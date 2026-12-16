@@ -85,6 +85,9 @@ pub struct Node {
     pub trailing: Option<String>,
     /// Comments after the last node of the document (root only).
     pub footer: Vec<String>,
+    /// Set when the parser already reported a problem here and substituted an empty value, so later
+    /// passes stay quiet instead of reporting a second, derived problem.
+    pub invalid: bool,
 }
 
 impl Node {
@@ -95,6 +98,7 @@ impl Node {
             leading: Vec::new(),
             trailing: None,
             footer: Vec::new(),
+            invalid: false,
         }
     }
 

@@ -1,1 +1,60 @@
-//! validate module (skeleton; see tasks.md).
+//! Validation: every problem reported in one pass, in deterministic order (INV-I4).
+
+use std::collections::BTreeSet;
+
+use crate::diag::{Diagnostic, sort_diagnostics};
+use crate::limits::Budget;
+use crate::model::diagram::Diagram;
+use crate::model::from_node::SpanTable;
+use crate::model::id::Id;
+
+mod references;
+mod structure;
+
+/// Shared state for validation passes.
+pub struct Cx<'a> {
+    /// The diagram under validation.
+    pub diagram: &'a Diagram,
+    /// Source positions for locating diagnostics.
+    pub spans: &'a SpanTable,
+    /// Ids dropped by the reader because of an error.
+    pub skipped: &'a BTreeSet<Id>,
+    /// Collected diagnostics.
+    pub diags: Vec<Diagnostic>,
+    budget: &'a mut Budget,
+    exhausted: bool,
+}
+
+impl Cx<'_> {
+    /// Spends `n` units of the work budget; returns true when the budget is exhausted and the pass must stop.
+    pub fn spend(&mut self, n: u64) -> bool {
+        if let Some(d) = self.budget.spend(n) {
+            self.diags.push(d);
+            self.exhausted = true;
+        }
+        self.exhausted || self.budget.exhausted()
+    }
+}
+
+/// Validates a diagram and returns all diagnostics, sorted.
+#[must_use]
+pub fn validate(
+    diagram: &Diagram,
+    spans: &SpanTable,
+    skipped: &BTreeSet<Id>,
+    budget: &mut Budget,
+) -> Vec<Diagnostic> {
+    let mut cx = Cx {
+        diagram,
+        spans,
+        skipped,
+        diags: Vec::new(),
+        budget,
+        exhausted: false,
+    };
+    references::check(&mut cx);
+    structure::check(&mut cx);
+    let mut diags = cx.diags;
+    sort_diagnostics(&mut diags);
+    diags
+}

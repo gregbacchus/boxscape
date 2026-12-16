@@ -496,7 +496,14 @@ impl<'a> Parser<'a, '_> {
         match lex_value(text, col) {
             Err(e) => {
                 self.lex_report(&e, line.no, 0);
-                Node::null()
+                let mut n = Node::null();
+                n.invalid = true;
+                n.span = Span {
+                    line: line.no,
+                    column: col_u32(vcol),
+                    length: 1,
+                };
+                n
             }
             Ok((tok, comment)) => {
                 let mut node = match tok {

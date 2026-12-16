@@ -1,0 +1,40 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "id.duplicate",
+      "severity": "error",
+      "message": "The id 'api' is defined more than once.",
+      "hint": "Ids are unique across the whole diagram; rename one of them.",
+      "location": {
+        "path": "connectors.api",
+        "id": "api",
+        "line": 13,
+        "column": 3,
+        "length": 3
+      },
+      "related": [
+        {
+          "path": "elements.api",
+          "id": "api",
+          "line": 5,
+          "column": 3,
+          "length": 3
+        }
+      ]
+    },
+    {
+      "code": "ref.unknown_element",
+      "severity": "error",
+      "message": "Connector 'c1' targets unknown element 'webb'.",
+      "hint": "Did you mean 'web'?",
+      "location": {
+        "path": "connectors.c1.to",
+        "id": "c1",
+        "line": 18,
+        "column": 9,
+        "length": 4
+      }
+    }
+  ]
+}

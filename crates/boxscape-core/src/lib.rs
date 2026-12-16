@@ -16,7 +16,64 @@ pub mod validate;
 pub mod value;
 pub mod yaml;
 
+pub use limits::{Budget, Limits};
+pub use model::diagram::Diagram;
+pub use model::from_node::SpanTable;
+pub use resolver::Resolver;
 pub use yaml::{Parsed, parse};
+
+use diag::{Diagnostic, sort_diagnostics};
+use yaml::Node;
+
+/// The result of [`load`]: the model (when interpretable), every diagnostic, and source positions.
+#[derive(Debug, Clone)]
+pub struct Loaded {
+    /// The diagram; `None` when the document could not be interpreted at all (for example an
+    /// unsupported version). When diagnostics contain errors the diagram is best-effort only.
+    pub diagram: Option<Diagram>,
+    /// Every diagnostic from parsing, reading, and validation, in deterministic order.
+    pub diagnostics: Vec<Diagnostic>,
+    /// Source positions by property path.
+    pub spans: SpanTable,
+    /// The parsed document tree, with comments.
+    pub root: Node,
+}
+
+impl Loaded {
+    /// True when no diagnostic has error severity.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        self.diagnostics
+            .iter()
+            .all(|d| d.severity != diag::Severity::Error)
+    }
+}
+
+/// Parses, reads, and validates a document, reporting every problem found in one pass.
+#[must_use]
+pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
+    let _ = resolver;
+    let mut budget = Budget::new(limits.work);
+    let parsed = yaml::parse_with(bytes, limits, &mut budget);
+    let mut diagnostics = parsed.diagnostics;
+    let read = model::from_node::read(&parsed.node, limits);
+    diagnostics.extend(read.diagnostics);
+    if let Some(d) = &read.diagram {
+        diagnostics.extend(validate::validate(
+            d,
+            &read.spans,
+            &read.skipped_ids,
+            &mut budget,
+        ));
+    }
+    sort_diagnostics(&mut diagnostics);
+    Loaded {
+        diagram: read.diagram,
+        diagnostics,
+        spans: read.spans,
+        root: parsed.node,
+    }
+}
 
 /// Crate version, exposed for `--version` and MCP server info.
 #[must_use]
