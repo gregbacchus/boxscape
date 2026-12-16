@@ -1,0 +1,62 @@
+# boxscape Invariants
+
+Invariants are guarantees that must **always** hold. Each has a stable ID, and each must be enforced by a named kind of test or tooling check. Specs and plans reference invariants by ID (e.g. "preserves INV-D2"). Changing or removing one is a constitution-level amendment.
+
+Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (assert_cmd), `mcp` (protocol test), `lint` (clippy/deny/CI), `ci` (CI script).
+
+## D — Determinism & Purity
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-D1 | Same input + options ⇒ byte-identical output (all formats), across runs and platforms. | snap, prop |
+| INV-D2 | Core crate performs no I/O, reads no clock/env/RNG, and uses no network. Auto-generated IDs are content-derived. | lint (no-std-io deny list), ci |
+| INV-D3 | Output never depends on hash-map iteration order or thread scheduling. | prop |
+
+## M — Model & Format
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-M1 | `parse(serialize(d)) == d` for every valid diagram `d` (lossless round-trip). | prop |
+| INV-M2 | A diagram that passes validation can always be rendered; rendering never fails for validity reasons. | prop |
+| INV-M3 | Every diagram has a `version` field; unknown major versions are rejected with a structured error. | unit |
+| INV-M4 | Element IDs are unique within a diagram; edges reference only existing elements. | prop |
+| INV-M5 | Layout never places two nodes overlapping and never produces NaN/∞ coordinates. | prop |
+
+## C — Contracts & Compatibility
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-C1 | Committed JSON Schemas in `schemas/` match what the code generates (no drift). | ci |
+| INV-C2 | Every error has a stable machine `code`, a `message`, and (where actionable) a `hint`; codes are never reused or silently renamed. | unit, snap |
+| INV-C3 | JSON output includes `schema_version`; fields are only added in minor versions. | snap |
+| INV-C4 | CLI exit codes are documented and stable: `0` ok, `1` internal error, `2` usage error, `3` invalid input/diagram, `4` I/O error, `5` limit exceeded. | cli |
+| INV-C5 | CLI and MCP produce identical results for equivalent requests (parity). | cli, mcp |
+
+## I — Interface Behaviour
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-I1 | stdout contains only the result payload; diagnostics/logs go to stderr. | cli |
+| INV-I2 | MCP server never writes non-protocol bytes to stdout. | mcp |
+| INV-I3 | No command prompts interactively or requires a TTY; colour only when explicitly requested. | cli |
+| INV-I4 | Validation reports **all** problems in one pass, each with a location (path/ID). | unit, snap |
+| INV-I5 | Every CLI command supports `--format json`; every MCP tool returns structured content plus a text fallback. | cli, mcp |
+| INV-I6 | Every MCP tool has a description, input schema, and at least one example; tools are annotated read-only/destructive correctly. | mcp |
+
+## S — Safety & Security
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-S1 | Resource limits (bytes, depth, nodes, edges, wall time) are enforced; exceeding one yields a `limit_exceeded` error, never a hang/OOM/panic. | prop, unit |
+| INV-S2 | Arbitrary bytes as input never cause a panic (fuzz-clean parser). | prop (+ cargo-fuzz) |
+| INV-S3 | All user-supplied text is escaped in rendered output (SVG/HTML); no script or external-resource injection. | snap, unit |
+| INV-S4 | File access is restricted to explicitly permitted paths; no traversal via `..` or symlinks escaping the root. | unit, mcp |
+| INV-S5 | No `unsafe`, and no `unwrap`/`expect`/`panic!` in non-test code. | lint |
+
+## Q — Quality Gates
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-Q1 | `fmt`, `clippy -D warnings`, `test`, `doc`, `cargo deny` all pass on `main`. | ci |
+| INV-Q2 | Website builds without errors and its generated reference matches the binary (`--help`, schemas, error codes). | ci |
+| INV-Q3 | Every public item is documented. | lint |

@@ -1,0 +1,6 @@
+/target
+node_modules/
+website/dist/
+website/.astro/
+.DS_Store
+.claude/settings.local.json
