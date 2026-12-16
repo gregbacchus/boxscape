@@ -23,6 +23,7 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
 - Q: In what space and units are positions measured? → A: Elements are positioned in their parent container's content box; connector fixed coordinates are in the connector's owning-container space (nearest common ancestor of its two ends). Units are abstract diagram units (1 unit = 1 px at 100% scale), Y axis down, origin top-left, fixed-precision decimals.
+- Q: Should diagrams carry descriptive text for non-visual readers? → A: Yes, optional: diagram title, description, and a source URL, plus an optional description on any element, used for accessible output; a warning (not an error) if the diagram has no title. Header metadata is embedded in output images where the format allows.
 - Q: How does a custom SVG object say where connectors attach, and how does it scale? → A: Box anchors by default, plus ellipse anchors (compass names and angles), plus anchors declared in the document in viewBox coordinates; aspect ratio preserved by default.
 - Q: What can a table cell hold, and how are widths and heights decided? → A: Text plus an optional icon or badge; column widths fixed, content-fit, or fill-remaining; row height is the tallest cell; no merged cells or arbitrary nested elements.
 - Q: Which relationship notations should ERDs support? → A: Crow's-foot and UML multiplicity labels (selectable per connector and by theme), plus a catalogue of non-UML arrowheads. Chen is out of scope.
@@ -202,6 +203,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - Text in scripts or fonts outside the reference metrics set (CJK, emoji, right-to-left): defined fallback metrics must still give identical results across tools.
 - Very large diagrams (thousands of elements): format and canonicalisation must remain practical.
 - Unknown properties/elements in a newer minor version (forward compatibility).
+- A `source` URL with a non-http(s) scheme, embedded credentials, or unescaped characters; descriptions containing markup-like text (must be escaped, never interpreted) in embedded image metadata.
 - Mixed line endings, byte-order marks, tabs, and non-canonical whitespace.
 - YAML features outside the permitted subset (anchors, aliases, tags, merge keys, implicit booleans/numbers, duplicate keys, flow style).
 
@@ -223,9 +225,12 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 **Core model**
 
 - **FR-007**: A diagram MUST consist of a header (version, theme reference, canvas settings) and a set of elements, with connectors, in a nesting hierarchy.
+- **FR-007a**: The diagram header MUST support optional descriptive metadata: `title`, `description`, and `source` (an absolute http or https URL identifying where the diagram's source document lives). Validation MUST warn when a diagram has no title and MUST reject a `source` that is not a well-formed absolute http(s) URL.
+- **FR-007b**: The format MUST define the set of header metadata (title, description, source URL, format version) that renderers are expected to embed in output images where the output format allows it (for example as SVG title/description and metadata, and as metadata fields in raster and document outputs), and the names those fields take, so that an image can be traced back to its source and described without being viewed. Embedding is performed by renderers (out of scope here); this feature defines the fields and their meaning.
 - **FR-008**: The element vocabulary MUST include at minimum: box, container, text, icon, custom (SVG) object, connector, table, entity (for ERDs), and mind-map topic.
 - **FR-008a**: The built-in box shapes for this version MUST be exactly: rectangle, rounded rectangle, ellipse, diamond, and cylinder. Adding a shape in a later version MUST NOT change the meaning of existing documents.
-- **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, human-readable name/description, and free-form metadata that does not affect rendering.
+- **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, a human-readable name, and free-form metadata that does not affect rendering.
+- **FR-009a**: Any element MAY carry an optional `description` intended for non-visual readers (AI agents, screen readers). Descriptions are used for accessible text in rendered output, are never required, and never affect geometry or style.
 - **FR-010**: Text MUST be attachable to elements (as labels and slot content) and to connectors (as labels at defined positions); text supports multi-line content and defined alignment and wrapping behaviours.
 
 **Geometry and layout**
