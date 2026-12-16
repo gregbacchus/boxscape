@@ -46,10 +46,11 @@ Build only what a current spec requires (YAGNI). Every new dependency, crate, or
 - Features follow speckit: constitution → specify → clarify → plan → tasks → analyze → implement.
 - Quality gates (`fmt`, `clippy -D warnings`, `test`, `doc`, schema-drift check, website build) must pass in CI before merge.
 - Plans include a "Constitution Check" against these principles and `invariants.md`; violations need written justification in the plan's complexity table.
+- **Documentation is part of "done".** Any change that adds, alters, or removes user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) MUST update `README.md`, the relevant `website/` pages, and examples in the same change. Every feature's `tasks.md` MUST include a documentation task, and `/speckit-analyze` flags its absence. Docs describe only what exists; planned work is labelled as such.
 - Changes to anything listed in `invariants.md` require updating that file and the tests that enforce it in the same change.
 
 ## Governance
 
 This constitution supersedes other practices. Amendments need: a written rationale, an updated version, a review of dependent specs/plans/templates, and a migration note if a contract changes. Compatibility rules: while pre-1.0, breaking contract changes are allowed but must be versioned and noted in the changelog; from 1.0, breaking changes require a MAJOR bump and a deprecation period. `AGENTS.md` provides runtime guidance for agents; `.specify/memory/invariants.md` lists the testable guarantees.
 
-**Version**: 0.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 0.3.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17

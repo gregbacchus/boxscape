@@ -60,3 +60,4 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-Q1 | `fmt`, `clippy -D warnings`, `test`, `doc`, `cargo deny` all pass on `main`. | ci |
 | INV-Q2 | Website builds without errors and its generated reference matches the binary (`--help`, schemas, error codes). | ci |
 | INV-Q3 | Every public item is documented. | lint |
+| INV-Q4 | Docs match behaviour: every user-visible change updates README, website pages, and examples in the same change; documented examples are executed in tests so they cannot rot. | ci, review |

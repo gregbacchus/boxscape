@@ -36,6 +36,14 @@ specs/                 speckit feature specs
 
 Governing documents: `.specify/memory/constitution.md` (principles) and `.specify/memory/invariants.md` (numbered, testable guarantees such as INV-D1). Cite invariant IDs in specs, plans, and tests; never weaken one without amending the constitution.
 
+## Documentation Is Part of Done
+- Any change to user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) updates `README.md`, the relevant `website/` pages, and `examples/` **in the same change**. Not "later".
+- Every feature's `tasks.md` includes a documentation task; a feature isn't complete without it.
+- Prefer generated reference (help text, schemas, error codes) over hand-written copies; hand-written pages cover concepts and guides.
+- Documented examples must be exercised by tests so they can't rot (INV-Q4).
+- Docs describe only what exists. Mark planned work explicitly as planned; remove docs for removed features.
+- Before declaring done, grep the docs for names you renamed or removed.
+
 ## Website (`website/`)
 - Astro Starlight; `cd website && npm ci && npm run build` must pass (INV-Q2).
 - Document only behaviour that exists. CLI/schema/error-code reference pages are generated from the binary, not hand-written.
