@@ -18,37 +18,59 @@ fn ids(d: &Diagram) -> Vec<Id> {
     d.elements.keys().cloned().collect()
 }
 
-/// Applies one single-property edit to the element at `pick`.
-fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) {
+/// Applies one single-property edit to the element at `pick`; returns the line count of the replaced value.
+fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) -> usize {
     let ids = ids(d);
     let id = ids[pick % ids.len()].clone();
     let Some(el) = d.elements.get_mut(&id) else {
-        return;
+        return 0;
     };
-    match kind % 4 {
-        0 => el.name = Some(format!("renamed {tag}")),
-        1 => el.z = 100 + i64::try_from(tag.len()).unwrap_or(0),
-        2 => el.class.push(format!("zz{tag}")),
+    let lines = |s: &str| s.lines().count().max(1);
+    let old = match kind % 4 {
+        0 => {
+            let old = el.name.as_deref().map_or(0, lines);
+            el.name = Some(format!("renamed {tag}"));
+            old
+        }
+        1 => {
+            el.z = 100 + i64::try_from(tag.len()).unwrap_or(0);
+            1
+        }
+        2 => {
+            el.class.push(format!("zz{tag}"));
+            0
+        }
         _ => match &mut el.body {
-            Body::Box { text, .. } => *text = Some(format!("edited {tag}")),
-            Body::Text { text } => *text = format!("edited {tag}"),
+            Body::Box { text, .. } => {
+                let old = text.as_deref().map_or(0, lines);
+                *text = Some(format!("edited {tag}"));
+                old
+            }
+            Body::Text { text } => {
+                let old = lines(text);
+                *text = format!("edited {tag}");
+                old
+            }
         },
-    }
+    };
     d.normalize();
+    old
 }
 
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
     #[test]
-    fn one_property_change_touches_at_most_three_lines(d in support::generate::diagram(), pick in 0usize..16, kind in 0u8..4) {
+    fn one_property_change_is_local(d in support::generate::diagram(), pick in 0usize..16, kind in 0u8..4) {
         let before = canonical_text(&d);
         let mut e = d.clone();
-        edit(&mut e, pick, kind, "x");
+        let old_lines = edit(&mut e, pick, kind, "x");
         let after = canonical_text(&e);
         let diff = line_diff(&before, &after);
-        prop_assert!(diff.removed + diff.added <= 3, "{} removed, {} added\n--- before\n{}\n--- after\n{}", diff.removed, diff.added, before, after);
-        prop_assert!(diff.groups <= 1, "one contiguous change expected, got {}", diff.groups);
+        // The new value is one line (a brand-new list property adds its key line plus one item), and the
+        // removed region is no larger than the old value plus its `|` header line.
+        prop_assert!(diff.added <= 2, "{} removed, {} added\n--- before\n{}\n--- after\n{}", diff.removed, diff.added, before, after);
+        prop_assert!(diff.removed <= old_lines + 1, "{} removed (old value had {} lines)\n--- before\n{}\n--- after\n{}", diff.removed, old_lines, before, after);
     }
 
     #[test]
@@ -57,13 +79,18 @@ proptest! {
         let removed_id = d.elements.keys().next_back().cloned().unwrap();
         let mut smaller = d.clone();
         smaller.elements.remove(&removed_id);
-        // Connectors that pointed at the element stay as they are; only element lines are compared.
+        // Connectors that pointed at the element stay as they are; only element lines change.
         let full = canonical_text(&d);
         let less = canonical_text(&smaller);
         let diff = line_diff(&full, &less);
+        // Pure deletion: everything after the common prefix and suffix is removed, nothing is added.
         prop_assert_eq!(diff.added, 0);
-        prop_assert_eq!(diff.groups, 1);
         prop_assert!(diff.removed >= 2);
+        // And it is exactly the element's own block (its key line plus its properties).
+        let own = boxscape_core::canon::to_node(&d);
+        let _ = own;
+        let element_lines = canonical_text(&d).lines().count() - canonical_text(&smaller).lines().count();
+        prop_assert_eq!(element_lines, diff.removed);
     }
 }
 

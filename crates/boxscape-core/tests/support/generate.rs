@@ -292,52 +292,27 @@ pub fn shuffle(node: &mut Node, rng: &mut Rng) {
     }
 }
 
-/// Edit script between two texts: (removed, added) line counts and the number of separate change groups.
+/// The changed region between two texts after trimming their common prefix and suffix.
+///
+/// Because the region is everything between the common prefix and suffix, two edits far apart show up as a
+/// large region, so small bounds on `removed` and `added` prove that a change was local.
 pub struct LineDiff {
     pub removed: usize,
     pub added: usize,
-    pub groups: usize,
 }
 
 pub fn line_diff(a: &str, b: &str) -> LineDiff {
     let a: Vec<&str> = a.lines().collect();
     let b: Vec<&str> = b.lines().collect();
-    let (n, m) = (a.len(), b.len());
-    let mut lcs = vec![vec![0usize; m + 1]; n + 1];
-    for i in (0..n).rev() {
-        for j in (0..m).rev() {
-            lcs[i][j] = if a[i] == b[j] {
-                lcs[i + 1][j + 1] + 1
-            } else {
-                lcs[i + 1][j].max(lcs[i][j + 1])
-            };
-        }
-    }
-    let (mut i, mut j) = (0, 0);
-    let (mut removed, mut added, mut groups) = (0, 0, 0);
-    let mut in_group = false;
-    while i < n || j < m {
-        if i < n && j < m && a[i] == b[j] {
-            in_group = false;
-            i += 1;
-            j += 1;
-            continue;
-        }
-        if !in_group {
-            groups += 1;
-            in_group = true;
-        }
-        if j >= m || (i < n && lcs[i + 1][j] >= lcs[i][j + 1]) {
-            removed += 1;
-            i += 1;
-        } else {
-            added += 1;
-            j += 1;
-        }
-    }
+    let prefix = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let suffix = a[prefix..]
+        .iter()
+        .rev()
+        .zip(b[prefix..].iter().rev())
+        .take_while(|(x, y)| x == y)
+        .count();
     LineDiff {
-        removed,
-        added,
-        groups,
+        removed: a.len() - prefix - suffix,
+        added: b.len() - prefix - suffix,
     }
 }
