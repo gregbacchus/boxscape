@@ -14,6 +14,14 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 
 "Users" of this feature are: **authoring agents** (generate and edit diagrams), **tools** (validate, render, convert; consumers of the format), and **human reviewers** (read diffs and files in git).
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: What kind of text syntax should a boxscape diagram file use? → A: YAML, restricted to a strict subset with a canonical writer (fixed key order, one property per line), not a custom grammar or JSON.
+- Q: When a container lays out children automatically and text size affects the result, should the file store only layout rules or also computed positions? → A: Rules only; computed geometry is never stored, and the format defines a deterministic text-measurement model so all conforming tools compute identical geometry.
+- Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Author a basic diagram with explicit layout (Priority: P1)
@@ -174,9 +182,11 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - Themes that omit a rule for an element type; theme references that are circular; theme inheritance conflicts.
 - Two connectors requesting the same anchor or overlapping segments; jumps over jumps.
 - Custom SVG with scripts, external resources, or no usable bounds.
+- Text in scripts or fonts outside the reference metrics set (CJK, emoji, right-to-left): defined fallback metrics must still give identical results across tools.
 - Very large diagrams (thousands of elements): format and canonicalisation must remain practical.
 - Unknown properties/elements in a newer minor version (forward compatibility).
-- Mixed line endings, byte-order marks, and non-canonical whitespace.
+- Mixed line endings, byte-order marks, tabs, and non-canonical whitespace.
+- YAML features outside the permitted subset (anchors, aliases, tags, merge keys, implicit booleans/numbers, duplicate keys, flow style).
 
 ## Requirements *(mandatory)*
 
@@ -185,6 +195,8 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 **Document and diff-friendliness**
 
 - **FR-001**: The format MUST be a plain-text document with a defined canonical form, such that normalising any valid document yields exactly one byte sequence.
+- **FR-001a**: The document syntax MUST be a restricted subset of YAML: block style only; UTF-8 with LF line endings; fixed indentation width; no anchors, aliases, merge keys, custom tags, or multi-document streams; no reliance on implicit type coercion (ambiguous scalars such as `no`, `on`, `1e3`, or `0777` are always written quoted or typed explicitly by the schema). Any document outside the subset MUST be rejected with a located error.
+- **FR-001b**: Comments MAY appear in documents; the canonical writer MUST preserve comments attached to their element or property, and MUST NOT let them affect meaning.
 - **FR-002**: Canonical form MUST be line-oriented: each element and each of its properties appears so that a change to one property alters only the lines for that property.
 - **FR-003**: Canonical ordering of elements, properties, and theme rules MUST be defined and stable, independent of authoring order, and MUST NOT depend on hash or locale ordering.
 - **FR-004**: Element identifiers MUST be stable and author-assigned (or deterministically derived from content), so that unrelated edits never rename them.
@@ -206,6 +218,8 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-014**: A container MAY mix auto-laid-out and explicitly positioned children; the format MUST define precisely how each is treated and how conflicts are resolved.
 - **FR-015**: Containers MUST expose named slots (at least title, subtitle, header, footer), whose existence, placement and internal layout are determined by the container type and the theme; slot content MUST be declared by name in the document.
 - **FR-016**: Given a document and its theme, resolution of every element's final geometry MUST be fully determined by the format's rules (no tool discretion), and unresolvable situations (cycles, impossible constraints) MUST be reported.
+- **FR-016a**: The file MUST NOT store computed (resolved) geometry for auto-laid-out content; it stores only authored rules and explicit sizes/positions.
+- **FR-016b**: The format MUST define a deterministic text-measurement model (a specified set of reference font metrics, wrapping, line-breaking, and rounding rules) so that every conforming tool computes identical text sizes, and therefore identical layout, for the same document and theme. Fonts a theme requests that are not in the reference set MUST map to a reference font by a documented rule.
 
 **Styling and themes**
 
@@ -223,6 +237,9 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-025**: Custom objects MUST be able to declare their own named anchors and anchor ranges, in the same terms as built-ins.
 - **FR-026**: Connectors MUST support routing styles including at least elbow (orthogonal; the default), straight, and curved.
 - **FR-027**: Elbow connectors MUST allow controlling the route: the exit/entry direction, the coordinate of individual segments, alignment of a segment with another connector's segment or an element edge, and explicit waypoints.
+- **FR-027a**: When a connector gives only its two attachments, the format MUST define one deterministic default elbow route, derived from the exit and entry directions of the attachments and using at most 3 segments. The default route MUST NOT depend on other elements (no obstacle avoidance), so that all conforming tools produce the same path.
+- **FR-027b**: Routes needing more than 3 segments, or avoiding obstacles, MUST be expressed with explicit waypoints and/or segment coordinates; the format MUST define how waypoints combine with the default route (for example, the default applies between consecutive waypoints).
+- **FR-027c**: A tool MAY diagnose (as a warning, not an error) a connector whose resolved route passes through an element that is not one of its endpoints or ancestors; it MUST NOT silently reroute.
 - **FR-028**: The format MUST support line jumps (hops) at connector crossings, controllable globally, per connector, and by theme, with a deterministic rule for which connector hops and the hop's style.
 - **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and colour via classes.
 - **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
@@ -279,13 +296,14 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **SC-008**: The conformance set covers an architecture diagram, an ERD with row-level relationship attachment, a mind map, and an icon/custom-SVG diagram, each with at least one themed variant.
 - **SC-009**: Every geometry or style question in the conformance fixtures has exactly one answer derivable from the specification alone (verified by two independent readers or implementations agreeing).
 - **SC-010**: Validation of a 5,000-element document completes in under 2 seconds on a typical developer machine.
+- **SC-011**: For every fixture, two independent conforming implementations compute resolved geometry that matches exactly (same integer or fixed-precision coordinates) for all elements, including text-dependent sizes.
 
 ## Assumptions
 
 - The format is **text-based** and is authored mainly by AI agents; humans mostly read and review it. Hand-authoring ergonomics are secondary but should not be hostile.
-- The concrete syntax (for example a structured data format versus a purpose-built line-oriented grammar, and the exact property spelling) is a design decision resolved during clarification and planning, subject to FR-001..FR-006 (canonical, line-oriented, diff-friendly). This spec states what the format must do, not how it is spelled.
+- The syntax family is decided: a restricted YAML subset (FR-001a). The exact property names and document layout are still design decisions resolved in clarification and planning, subject to FR-001..FR-006 (canonical, line-oriented, diff-friendly).
 - Rendering, layout *solving* algorithms, CLI, and MCP are out of scope; this feature defines what the format means, including enough resolution semantics (FR-016) that independent implementations agree.
-- Auto-routing of connectors is out of scope as a requirement: the format must be able to express explicit routes; whether a renderer proposes routes for under-specified connectors is decided later and is not part of the format's meaning unless explicitly specified.
+- Obstacle-avoiding auto-routing is out of scope for the format; the default route is deliberately simple and fully specified (FR-027a). Tools may offer optional routing assistance that proposes explicit waypoints, but the file always records them.
 - A single diagram is a single document (one canvas/page); multi-page diagrams and cross-file references (other than themes and shared icon/SVG assets) are out of scope for this version.
 - Interactivity, animation, and live data bindings are out of scope.
 - Other diagram families (sequence, flowchart-specific shapes beyond generic boxes, UML-specific notation, charts) are out of scope for v1 but must remain addable without breaking the format (FR-006).
