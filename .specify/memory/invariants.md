@@ -20,7 +20,7 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-M2 | A diagram that passes validation can always be rendered; rendering never fails for validity reasons. | prop |
 | INV-M3 | Every diagram has a `version` field; unknown major versions are rejected with a structured error. | unit |
 | INV-M4 | Element IDs are unique within a diagram; edges reference only existing elements. | prop |
-| INV-M5 | Layout never places two nodes overlapping and never produces NaN/∞ coordinates. | prop |
+| INV-M5 | Auto-layout never overlaps sibling elements and never produces NaN/∞ coordinates. Explicitly positioned overlap is permitted and reported as a warning. | prop |
 
 ## C — Contracts & Compatibility
 
