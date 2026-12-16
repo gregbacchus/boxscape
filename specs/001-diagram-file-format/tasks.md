@@ -43,14 +43,14 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T006 [P] Write failing tests for `Diagnostic` JSON shape and deterministic ordering by (line, path, code) in `crates/boxscape-core/src/diag.rs` (contracts/errors.md)
-- [ ] T007 Implement `Diagnostic`, `Severity`, `Location`, `related`, the `Code` constants for every code group in contracts/errors.md, `sort_diagnostics`, and the `ValidationReport { schema_version, diagnostics }` envelope (INV-C3) in `crates/boxscape-core/src/diag.rs` (serde + schemars derives)
-- [ ] T008 [P] Write failing tests for `Limits` defaults and breach diagnostics (`limit.*`) in `crates/boxscape-core/src/limits.rs` (research R9)
-- [ ] T009 Implement `Limits` with the research R9 defaults (including the deterministic work budget that replaces wall time in the pure core, `limit.work`) and check helpers returning `limit.*` diagnostics in `crates/boxscape-core/src/limits.rs`
-- [ ] T010 [P] Write failing tests for the `Id` newtype (charset `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, reserved separators `. @ + %` rejected) in `crates/boxscape-core/src/model/id.rs`
-- [ ] T011 Implement `Id` per data-model.md Conventions (IDs) in `crates/boxscape-core/src/model/id.rs`, returning `id.invalid` diagnostics
-- [ ] T012 [P] Write failing tests for `Num` (at most 3 decimals → `number.precision`, magnitude ≤ 10⁷ → `number.range`, shortest canonical formatting, `-0` → `0`) in `crates/boxscape-core/src/value.rs`
-- [ ] T013 Implement `Num` (i64 thousandths) with parse and canonical format in `crates/boxscape-core/src/value.rs` (contracts/value-forms.md Numbers and units)
+- [X] T006 [P] Write failing tests for `Diagnostic` JSON shape and deterministic ordering by (line, path, code) in `crates/boxscape-core/src/diag.rs` (contracts/errors.md)
+- [X] T007 Implement `Diagnostic`, `Severity`, `Location`, `related`, the `Code` constants for every code group in contracts/errors.md, `sort_diagnostics`, and the `ValidationReport { schema_version, diagnostics }` envelope (INV-C3) in `crates/boxscape-core/src/diag.rs` (serde + schemars derives)
+- [X] T008 [P] Write failing tests for `Limits` defaults and breach diagnostics (`limit.*`) in `crates/boxscape-core/src/limits.rs` (research R9)
+- [X] T009 Implement `Limits` with the research R9 defaults (including the deterministic work budget that replaces wall time in the pure core, `limit.work`) and check helpers returning `limit.*` diagnostics in `crates/boxscape-core/src/limits.rs`
+- [X] T010 [P] Write failing tests for the `Id` newtype (charset `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, reserved separators `. @ + %` rejected) in `crates/boxscape-core/src/model/id.rs`
+- [X] T011 Implement `Id` per data-model.md Conventions (IDs) in `crates/boxscape-core/src/model/id.rs`, returning `id.invalid` diagnostics
+- [X] T012 [P] Write failing tests for `Num` (at most 3 decimals → `number.precision`, magnitude ≤ 10⁷ → `number.range`, shortest canonical formatting, `-0` → `0`) in `crates/boxscape-core/src/value.rs`
+- [X] T013 Implement `Num` (i64 thousandths) with parse and canonical format in `crates/boxscape-core/src/value.rs` (contracts/value-forms.md Numbers and units)
 - [ ] T014 [P] Write failing tests for the YAML subset accept/reject table in `crates/boxscape-core/tests/yaml_subset.rs`: every rejected construct and code in contracts/yaml-subset.md (`syntax.tab`, `yaml.anchor`, `yaml.alias`, `yaml.merge`, `yaml.tag`, `yaml.flow`, `yaml.multidoc`, `yaml.directive`, `yaml.duplicate_key`, `yaml.complex_key`, `yaml.folded`), BOM/CRLF warnings, located line and column, short flow pairs of 2 to 4 scalars accepted
 - [ ] T015 Implement the `Node` tree (map, sequence, scalar with original style) with `Span` and attached leading/trailing comments in `crates/boxscape-core/src/yaml/node.rs`
 - [ ] T016 Implement the lexer (indentation, comment capture, plain/single/double-quoted scalars with escapes, literal block scalars, size, depth, and work-budget limits) in `crates/boxscape-core/src/yaml/lexer.rs`

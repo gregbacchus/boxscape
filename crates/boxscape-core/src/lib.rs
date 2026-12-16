@@ -2,6 +2,9 @@
 //!
 //! This crate performs no I/O and reads no clock, environment, or RNG (INV-D2).
 
+// `Diagnostic` is the error type throughout; boxing it everywhere would only add noise.
+#![allow(clippy::result_large_err)]
+
 pub mod canon;
 pub mod diag;
 pub mod limits;

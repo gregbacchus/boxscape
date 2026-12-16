@@ -1,1 +1,5 @@
-//! model module (skeleton; see tasks.md).
+//! The diagram model.
+
+pub mod id;
+
+pub use id::Id;
