@@ -23,6 +23,7 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
 - Q: In what space and units are positions measured? → A: Elements are positioned in their parent container's content box; connector fixed coordinates are in the connector's owning-container space (nearest common ancestor of its two ends). Units are abstract diagram units (1 unit = 1 px at 100% scale), Y axis down, origin top-left, fixed-precision decimals.
+- Q (user-raised): Should the format support callouts and comments with lead-lines? → A: Yes: callouts and notes with lead-lines to elements, anchors, rows, connector points, or free points; numbered markers; callouts excluded from auto-layout flow. Details such as legends are left for planning.
 - Q: Should diagrams carry descriptive text for non-visual readers? → A: Yes, optional: diagram title, description, and a source URL, plus an optional description on any element, used for accessible output; a warning (not an error) if the diagram has no title. Header metadata is embedded in output images where the format allows.
 - Q: How does a custom SVG object say where connectors attach, and how does it scale? → A: Box anchors by default, plus ellipse anchors (compass names and angles), plus anchors declared in the document in viewBox coordinates; aspect ratio preserved by default.
 - Q: What can a table cell hold, and how are widths and heights decided? → A: Text plus an optional icon or badge; column widths fixed, content-fit, or fill-remaining; row height is the tallest cell; no merged cells or arbitrary nested elements.
@@ -186,6 +187,24 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 ---
 
+### User Story 10 - Annotate complex diagrams with callouts and notes (Priority: P2)
+
+An agent labels a busy diagram by adding callouts: text notes placed in free space, each tied to the thing it explains by a lead-line (leader). A callout can point at a whole element, a specific anchor, a table row, a spot on a connector, or an arbitrary point. A plain note without a lead-line is also possible, and numbered markers can tag spots on the diagram so longer explanations can sit elsewhere.
+
+**Why this priority**: Labelling complex diagrams cleanly is a stated need, and callouts keep labels out of crowded areas without losing the link to what they describe.
+
+**Independent Test**: Add a callout to a box and another to a connector's midpoint, each with a lead-line; move the target and confirm the lead-line follows while the callout stays put; delete the target and confirm the dangling reference is reported.
+
+**Acceptance Scenarios**:
+
+1. **Given** a callout with a lead-line to an element anchor, **When** the element moves, **Then** the lead-line's attached end follows it and the callout keeps its own position (which may itself be fixed, percent, or relative).
+2. **Given** a callout targeting a point on a connector (by fractional position along its path), **When** the connector's route changes, **Then** the lead-line end stays on the connector at that fraction.
+3. **Given** a note with no lead-line, **When** placed using the usual value forms, **Then** it behaves as a text box with callout styling from the theme.
+4. **Given** numbered markers placed on several targets and callouts or notes carrying the matching numbers, **When** validated, **Then** duplicate or unmatched numbers are reported.
+5. **Given** a callout whose target does not exist, **When** validated, **Then** the error names the callout and the missing target.
+
+---
+
 ### Edge Cases
 
 - Empty diagram (no elements) is valid; a diagram with duplicate element identifiers is not.
@@ -197,6 +216,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - A container-scoped rule that conflicts with a diagram-level rule of higher specificity (the more local layer wins); a scoped stylesheet that targets elements outside its subtree (no effect, warning).
 - Themes that omit a rule for an element type; theme references that are circular; theme inheritance conflicts.
 - Percent or relative segment positions that push a route outside the diagram, or across the connected elements themselves; references that form cycles (A aligned to B, B aligned to A).
+- A callout whose lead-line target is hidden, clipped, or inside a collapsed container; a lead-line that crosses text or other callouts; two callouts overlapping each other; callouts positioned relative to targets that are themselves relative to the callout (reference cycles).
 - Two connectors with conflicting `over`/`under` overrides at the same crossing; a hop that would overlap a bend, an end style, or a label.
 - Two connectors requesting the same anchor or overlapping segments; jumps over jumps.
 - Custom SVG with scripts, external resources, or no usable bounds.
@@ -227,7 +247,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-007**: A diagram MUST consist of a header (version, theme reference, canvas settings) and a set of elements, with connectors, in a nesting hierarchy.
 - **FR-007a**: The diagram header MUST support optional descriptive metadata: `title`, `description`, and `source` (an absolute http or https URL identifying where the diagram's source document lives). Validation MUST warn when a diagram has no title and MUST reject a `source` that is not a well-formed absolute http(s) URL.
 - **FR-007b**: The format MUST define the set of header metadata (title, description, source URL, format version) that renderers are expected to embed in output images where the output format allows it (for example as SVG title/description and metadata, and as metadata fields in raster and document outputs), and the names those fields take, so that an image can be traced back to its source and described without being viewed. Embedding is performed by renderers (out of scope here); this feature defines the fields and their meaning.
-- **FR-008**: The element vocabulary MUST include at minimum: box, container, text, icon, custom (SVG) object, connector, table, entity (for ERDs), and mind-map topic.
+- **FR-008**: The element vocabulary MUST include at minimum: box, container, text, icon, custom (SVG) object, connector, callout and note, marker, table, entity (for ERDs), and mind-map topic.
 - **FR-008a**: The built-in box shapes for this version MUST be exactly: rectangle, rounded rectangle, ellipse, diamond, and cylinder. Adding a shape in a later version MUST NOT change the meaning of existing documents.
 - **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, a human-readable name, and free-form metadata that does not affect rendering.
 - **FR-009a**: Any element MAY carry an optional `description` intended for non-visual readers (AI agents, screen readers). Descriptions are used for accessible text in rendered output, are never required, and never affect geometry or style.
@@ -288,6 +308,15 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-029a**: The format MUST provide a catalogue of well-designed, non-UML end markers in addition to the cardinality markers, including at least: `arrow` (filled), `arrow-open`, `vee`, `stealth` (concave), `soft` (rounded tip), `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, and `diamond-open`. Marker size and stroke scale from the line weight via theme tokens, and markers MUST orient correctly on the final segment's direction.
 - **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
 
+**Callouts and annotations**
+
+- **FR-030a**: The format MUST provide a `callout` element: a text block (with optional icon) positioned using the value forms of FR-011a, with an optional lead-line to a target. A `note` is a callout without a lead-line. Both are styled by class and theme like any element.
+- **FR-030b**: A lead-line's target MUST be expressible as: an element (default anchor), a named or fractional anchor on an element (FR-023, FR-024), a table row or cell, a fractional position along a connector's path, or a free point given with the usual value forms. A lead-line end MUST follow its target when the target moves or the connector reroutes.
+- **FR-030c**: Lead-lines MUST support straight and elbow routes using the same route and segment-control rules as connectors (FR-026, FR-027a to FR-027d), an independent end style at the target (for example dot, arrow, or none, from FR-029a) and at the callout, and attachment to any anchor of the callout box. By default lead-lines neither hop nor are hopped at crossings (jumps `none`), and this is overridable.
+- **FR-030d**: The format MUST support numbered markers: small themed badges (a number or short label) attached to a target in the same ways as lead-line targets (FR-030b), with matching numbers carried by callouts or notes so longer explanations can sit elsewhere. Validation MUST report duplicate markers and markers with no matching text, or text with no matching marker, as warnings.
+- **FR-030e**: Callouts MAY be placed inside containers (positioned in the container's content box, taking part in or excluded from the container's auto-layout per FR-014) or at the diagram root; a callout's lead-line MAY cross container boundaries. A callout MUST be excludable from container auto-layout flow so that annotating a diagram does not move the things being annotated.
+- **FR-030f**: Callout shapes (for example plain box, rounded box, speech-bubble style, or text without a box) are chosen by theme class from a defined set, and a callout's text follows the same measurement and wrapping rules as other text (FR-016b).
+
 **Tables and ERDs**
 
 - **FR-031**: Tables MUST support a header, rows, and columns, in which rows and cells are individually addressable for styling and for connector attachment.
@@ -322,6 +351,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **Element**: Anything with an identity, type, class names, geometry rules, and optional text. Specialised as Box, Container, Text, Icon, Custom Object, Table, Entity, Topic.
 - **Container**: An element holding children with a layout mode, padding, spacing, alignment and named slots.
 - **Slot**: A named region of a container, from the fixed set for its container type (for example title, subtitle, header, footer, body), with a defined default layout that the theme may adjust.
+- **Callout / Note / Marker**: A text annotation with an optional lead-line to a target (element, anchor, row, point on a connector, or free point), and numbered badges that tag targets and link to annotation text.
 - **Connector**: A link between two attachments with a route style, route controls, end styles, labels, and jump behaviour.
 - **Attachment / Anchor**: A reference to a point or range on an element (named anchor, edge fraction, table row/cell).
 - **Theme**: A set of tokens and selector-based rules (plus slot layouts, container-type defaults, notation choices) that style a diagram; may extend an ordered list of other themes. Built-in themes ship with the format.
