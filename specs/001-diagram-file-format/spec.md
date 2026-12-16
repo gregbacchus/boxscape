@@ -23,6 +23,7 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
 - Q: In what space and units are positions measured? → A: Elements are positioned in their parent container's content box; connector fixed coordinates are in the connector's owning-container space (nearest common ancestor of its two ends). Units are abstract diagram units (1 unit = 1 px at 100% scale), Y axis down, origin top-left, fixed-precision decimals.
+- Q: How should a theme build on other themes? → A: Ordered extends list (later overrides earlier), tokens merge by name, cycles are errors. Additionally (user): built-in base themes ship with the format, and styling is layered theme → diagram-level stylesheet → container-scoped stylesheet → element inline, more local winning.
 - Q: What should happen when an explicitly positioned child extends outside its container's bounds? → A: Content-fit containers grow to include it; fixed-size containers keep their size and report a warning; `clip` is an opt-in per container.
 - Q: When two connectors cross and jumps are on, which hops? → A: Geometry rule: the horizontal segment hops over the vertical one, independent of declaration order, with per-connector `none` / `over` / `under` overrides. (Declaration order was the user's initial expectation; geometry rule adopted as trial and may be revisited.)
 - Q (user-raised): Can positions, including elbow segments, use fixed, percent, and relative values? → A: Yes. Three value forms (fixed, percent of a reference span, relative to one reference plus offset) apply to all positions and sizes, with no arithmetic expressions.
@@ -186,6 +187,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - Children extending outside their container: content-fit containers grow to include them; fixed-size containers keep their size and the overflow is a warning, unless the container opts in to clipping.
 - Auto-layout cycles (a container sized by children that are sized by the container).
 - Text that is very long, multi-line, contains markup-like characters, or right-to-left scripts.
+- A container-scoped rule that conflicts with a diagram-level rule of higher specificity (the more local layer wins); a scoped stylesheet that targets elements outside its subtree (no effect, warning).
 - Themes that omit a rule for an element type; theme references that are circular; theme inheritance conflicts.
 - Percent or relative segment positions that push a route outside the diagram, or across the connected elements themselves; references that form cycles (A aligned to B, B aligned to A).
 - Two connectors with conflicting `over`/`under` overrides at the same crossing; a hop that would overlap a bend, an end style, or a label.
@@ -245,8 +247,11 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-017**: Elements MUST be styleable by reference to classes and types, not by repeating full style on each element.
 - **FR-018**: Themes MUST define named tokens (for example colour, typography, spacing, stroke) and rules that select elements by type, class, and structural context and assign style properties and slot layouts, in a CSS-like manner.
 - **FR-018a**: The theme language MUST be a constrained CSS-like language: selectors match by element type, class, slot name, and structural context (direct-child and descendant); values may reference named tokens. It MUST NOT include expressions (`calc()`-style arithmetic), attribute or pseudo-class selectors, or an `!important` mechanism.
-- **FR-019**: The format MUST define rule precedence/specificity and inheritance so that style resolution is deterministic; inline per-element overrides MUST take highest precedence.
-- **FR-020**: Themes MUST be usable as separate files and as embedded definitions, and a theme MAY extend another theme with documented merge rules.
+- **FR-019**: The format MUST define a deterministic cascade. Between layers (FR-020b), the more local layer always wins regardless of selector specificity; between nested container-scoped stylesheets, the nearer ancestor wins. Within one layer, higher selector specificity wins, and for equal specificity the later rule (in extends order, then document order) wins. Inline per-element overrides have the highest precedence. Inheritance of properties from parent to child MUST be defined per property (for example text colour inherits; borders do not).
+- **FR-020**: Themes MUST be usable as separate files and as built-in themes shipped with the format, and a theme MAY extend an ordered list of other themes: later entries override earlier ones, the theme's own tokens and rules override everything it extends, tokens merge by name, and rules follow the cascade in FR-019. A cycle in the extends list MUST be a validation error.
+- **FR-020a**: The format MUST ship a small set of versioned built-in base themes (at least a default light theme, a dark theme, and a minimal monochrome theme) that every document can reference by name and then customise. Built-in themes are immutable per version: a change to one is a new versioned name, so existing documents never change appearance silently.
+- **FR-020b**: Styling MUST be layerable at four levels, from least to most specific: (1) extended and built-in themes, (2) a diagram-level stylesheet embedded in the document, (3) container-scoped stylesheets that apply only to that container's descendants, and (4) per-element inline overrides. Each level uses the same constrained rule language (FR-018a).
+- **FR-020c**: Entity-, table-, and connector-specific styling (for example ERD key markers or connector line styles) MUST be targetable by the same selectors, so a stylesheet at any level can style them without per-element repetition.
 - **FR-021**: Referencing an unknown theme, class, or token MUST be a validation error with close-match suggestions.
 
 **Connectors**
@@ -299,7 +304,8 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **Slot**: A named region of a container (title, subtitle, header, footer, and so on) with themed placement and its own internal layout.
 - **Connector**: A link between two attachments with a route style, route controls, end styles, labels, and jump behaviour.
 - **Attachment / Anchor**: A reference to a point or range on an element (named anchor, edge fraction, table row/cell).
-- **Theme**: A set of tokens and selector-based rules (plus slot layouts, container-type defaults, notation choices) that style a diagram; may extend another theme.
+- **Theme**: A set of tokens and selector-based rules (plus slot layouts, container-type defaults, notation choices) that style a diagram; may extend an ordered list of other themes. Built-in themes ship with the format.
+- **Stylesheet**: A set of rules in the theme rule language embedded at diagram level or scoped to a container's subtree.
 - **Style Class**: A named label an element carries so theme rules can target it.
 - **Table / Entity / Relationship**: Structured content for ERDs: columns, keys, cardinality.
 - **Topic**: A mind map node with parent, side, and level.
