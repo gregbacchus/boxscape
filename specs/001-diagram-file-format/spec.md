@@ -1,6 +1,6 @@
 # Feature Specification: Diagram File Format
 
-**Feature Branch**: `001-diagram-file-format` (spec directory only; no branch created)
+**Feature Branch**: `001-diagram-file-format`
 
 **Created**: 2026-12-17
 
@@ -267,7 +267,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-001a**: The document syntax MUST be a restricted subset of YAML: block style only; UTF-8 with LF line endings; fixed indentation width; no anchors, aliases, merge keys, custom tags, or multi-document streams; no reliance on implicit type coercion (ambiguous scalars such as `no`, `on`, `1e3`, or `0777` are always written quoted or typed explicitly by the schema). Any document outside the subset MUST be rejected with a located error.
 - **FR-001b**: Comments MAY appear in documents; the canonical writer MUST preserve comments attached to their element or property, and MUST NOT let them affect meaning.
 - **FR-002**: Canonical form MUST be line-oriented: each element and each of its properties appears so that a change to one property alters only the lines for that property.
-- **FR-003**: Canonical ordering of elements, properties, and theme rules MUST be defined and stable, independent of authoring order, and MUST NOT depend on hash or locale ordering.
+- **FR-003**: Canonical ordering of elements and properties MUST be defined and stable, independent of authoring order, and MUST NOT depend on hash or locale ordering. Lists whose order is part of the meaning (theme `extends` order, stylesheet rule order used as the cascade tie-break per FR-019, waypoints) keep their authored order and are documented as order-significant; all other lists and maps have a defined canonical order.
 - **FR-004**: Element identifiers MUST be stable and author-assigned (or deterministically derived from content), so that unrelated edits never rename them.
 - **FR-005**: Adding, removing, or moving one element MUST NOT cause unrelated elements to change in the canonical text (no global renumbering, reindexing, or reflow).
 - **FR-006**: The format MUST carry an explicit format version and MUST define compatibility rules for unknown fields and unsupported versions.
@@ -313,7 +313,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-020**: Themes MUST be usable as separate files and as built-in themes shipped with the format, and a theme MAY extend an ordered list of other themes: later entries override earlier ones, the theme's own tokens and rules override everything it extends, tokens merge by name, and rules follow the cascade in FR-019. A cycle in the extends list MUST be a validation error.
 - **FR-020a**: The format MUST ship a small set of versioned built-in base themes (at least a default light theme, a dark theme, and a minimal monochrome theme) that every document can reference by name and then customise. Built-in themes are immutable per version: a change to one is a new versioned name, so existing documents never change appearance silently.
 - **FR-020b**: Styling MUST be layerable at four levels, from least to most specific: (1) extended and built-in themes, (2) a diagram-level stylesheet embedded in the document, (3) container-scoped stylesheets that apply only to that container's descendants, and (4) per-element inline overrides. Each level uses the same constrained rule language (FR-018a).
-- **FR-020c**: Entity-, table-, and connector-specific styling (for example ERD key markers or connector line styles) MUST be targetable by the same selectors, so a stylesheet at any level can style them without per-element repetition.
+- **FR-020c** (connector selectors: 001; entity and table selectors: 003): Entity-, table-, and connector-specific styling (for example ERD key markers or connector line styles) MUST be targetable by the same selectors, so a stylesheet at any level can style them without per-element repetition.
 - **FR-021**: Referencing an unknown theme, class, or token MUST be a validation error with close-match suggestions.
 
 **Connectors**
@@ -330,12 +330,12 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-027a** `[→ 002]`: When a connector gives only its two attachments, the format MUST define one deterministic default elbow route, derived from the exit and entry directions of the attachments and using at most 3 segments. The default route MUST NOT depend on other elements (no obstacle avoidance), so that all conforming tools produce the same path. (`route` properties validated in 001; default route algorithm: 002.)
 - **FR-027b** `[→ 002]`: Routes needing more than 3 segments, or avoiding obstacles, MUST be expressed with explicit waypoints and/or segment coordinates; the format MUST define how waypoints combine with the default route (for example, the default applies between consecutive waypoints).
 - **FR-027c** `[→ 002]`: A tool MAY diagnose (as a warning, not an error) a connector whose resolved route passes through an element that is not one of its endpoints or ancestors; it MUST NOT silently reroute.
-- **FR-027d**: Elbow segment coordinates and waypoints MUST accept all four value forms of FR-011a (fixed, percent, relative, end-relative), so an author can pin a segment at a fixed coordinate, place it at a percentage of the span between the ends, set it a fixed distance from either end, or align it relative to another element's edge or another connector's segment, and the route stays valid, with the segment following its reference, when an end element moves.
+- **FR-027d**: Elbow segment coordinates and waypoints MUST accept all four value forms of FR-011a, so an author can pin a segment at a fixed coordinate, place it at a percentage of the span between the ends, set it a fixed distance from either end, or align it relative to another element's edge or another connector's segment; the segment follows its reference when an end element moves, and the route stays valid.
 - **FR-028**: The format MUST support line jumps (hops) at connector crossings, controllable globally, per connector, and by theme.
 - **FR-028a** `[→ 002]`: By default, where a horizontal segment crosses a vertical segment of a different connector, the horizontal segment hops over the vertical one. This rule depends only on geometry, never on declaration order. A connector MAY set its jumps to `none` (it neither hops nor is hopped, as far as its own segments are concerned) or to `over` / `under` to override the default at its crossings; where two overrides conflict, the outcome is defined by a documented tiebreak that does not depend on declaration order.
 - **FR-028b** `[→ 002]`: Hop appearance (shape such as arc, gap, or square; size) MUST come from the theme and be overridable per connector. Segments that merely touch (T-junctions) or overlap collinearly MUST NOT hop; collinear overlap of two connectors MUST be reported as a warning.
 - **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and colour via classes.
-- **FR-029a**: The format MUST provide a catalogue of well-designed, non-UML end markers in addition to the cardinality markers, including at least: `arrow` (filled), `arrow-open`, `vee`, `stealth` (concave), `soft` (rounded tip), `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, and `diamond-open`. Marker size and stroke scale from the line weight via theme tokens, and markers MUST orient correctly on the final segment's direction.
+- **FR-029a**: The format MUST provide a catalogue of visually consistent, non-UML end markers (each with one defined geometry that scales with line weight) in addition to the cardinality markers, including at least: `arrow` (filled), `arrow-open`, `vee`, `stealth` (concave), `soft` (rounded tip), `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, and `diamond-open`. Marker size and stroke scale from the line weight via theme tokens, and markers MUST orient correctly on the final segment's direction.
 - **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
 
 **Callouts and annotations**
@@ -380,7 +380,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-038**: Validation MUST report all problems in one pass, each with a stable error code, a location (element id and property path or line), a message, and where possible a fix hint.
 - **FR-039**: Validation MUST enforce resource limits (document size, nesting depth, element count) with a distinct error for exceeding them.
 - **FR-040**: The format MUST be round-trip stable: parsing then writing canonical form then parsing yields an identical model.
-- **FR-041**: The specification MUST define a worked example set (at least: architecture diagram, ERD, mind map, themed variant) that serves as conformance fixtures.
+- **FR-041**: The specification MUST define a worked example set (at least: architecture diagram, ERD, mind map, themed variant) that serves as conformance fixtures. Each feature contributes the examples for what it ships: 001 delivers the architecture and themed examples; the ERD example arrives with 003, and the mind map and icon/custom-SVG examples with 005.
 
 ### Key Entities
 
@@ -404,15 +404,15 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 ### Measurable Outcomes
 
 - **SC-001**: Moving one element or changing one element's class in a 100-element diagram changes no more than 3 lines of the canonical text.
-- **SC-002**: Two branches that edit different elements of the same diagram merge without conflict in at least 95% of randomised edit-pair trials.
+- **SC-002**: Two branches that edit different elements of the same diagram merge without conflict in at least 95% of 1,000 randomised edit-pair trials.
 - **SC-003**: Normalising any valid document twice yields byte-identical output, and parse → canonical write → parse yields an identical model for 100% of the conformance fixtures.
 - **SC-004**: Restyling a whole diagram by switching its theme requires editing exactly one reference in the diagram file (zero element edits).
 - **SC-005**: An authoring agent, given only the schema and format guide, produces a valid architecture diagram (about 20 elements, nested containers, 15 connectors) on the first attempt in at least 80% of trials, and on the second attempt (using validation feedback) in at least 95%.
 - **SC-006**: Every deliberately introduced error in the fixture suite is reported in a single validation pass with a code, location, and hint; no error masks another.
 - **SC-007** `[→ 002]`: Up to 8 connectors can attach to one side of a box at distinct, author-specified points with no two sharing an attachment point unless the author specifies so.
 - **SC-008** `[grows across features]`: The conformance set covers an architecture diagram, an ERD with row-level relationship attachment, a mind map, and an icon/custom-SVG diagram, each with at least one themed variant.
-- **SC-009** `[→ 002]`: Every geometry or style question in the conformance fixtures has exactly one answer derivable from the specification alone (verified by two independent readers or implementations agreeing).
-- **SC-010**: Validation of a 5,000-element document completes in under 2 seconds on a typical developer machine.
+- **SC-009** `[geometry questions → 002; style questions: 001]`: Every geometry or style question in the conformance fixtures has exactly one answer derivable from the specification alone (verified by two independent readers or implementations agreeing).
+- **SC-010**: Validation of a 5,000-element document completes in under 2 seconds in a release build on the reference machine (4 physical cores, x86-64 or ARM64 from 2020 or later, 16 GB RAM).
 - **SC-011** `[→ 002]`: For every fixture, two independent conforming implementations compute resolved geometry that matches exactly (same integer or fixed-precision coordinates) for all elements, including text-dependent sizes.
 
 ## Assumptions

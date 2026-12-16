@@ -32,7 +32,7 @@ The contracts in `contracts/` already describe the whole format so that later fe
 
 **Language/Version**: Rust (stable, edition 2024, pinned in `rust-toolchain.toml`; MSRV 1.85)
 
-**Primary Dependencies** (this feature): `serde`, `serde_json` (diagnostics, schema), `schemars` 1.x (schema generation), `thiserror`. Dev: `insta`, `proptest`, `saphyr-parser` (YAML oracle). No YAML runtime dependency (research R1). Later features add `libm` (002) and the `boxscape-icons` data crate (005).
+**Primary Dependencies** (this feature): `serde`, `serde_json` (diagnostics, schema), `schemars` 1.x (schema generation), `thiserror`. Dev: `insta`, `proptest`, `saphyr-parser` (YAML oracle), `diffy` (merge-cleanliness tests). No YAML runtime dependency (research R1). Later features add `libm` (002) and the `boxscape-icons` data crate (005).
 
 **Storage**: Files on disk are loaded at the edges (CLI/MCP, later features); the core takes bytes/strings plus a `Resolver`. N/A in core.
 
@@ -65,7 +65,8 @@ The contracts in `contracts/` already describe the whole format so that later fe
 | INV-M1 round-trip, INV-M4 id uniqueness | ✅ | Property tests. |
 | INV-M5 (amended) | ✅ | Amended to "auto-layout never overlaps siblings or yields non-finite coordinates; explicit overlap is a warning", which matches the spec. Enforced from feature 002; 001 computes no layout. |
 | INV-C1 schema drift | ✅ | New CI step and a test comparing generated schema to `schemas/`. |
-| INV-C2/C3 errors, schema_version | ✅ | Catalogue in `contracts/errors.md`; diagnostics JSON carries `schema_version` when serialised by frontends. |
+| INV-C2/C3 errors, schema_version | ✅ | Catalogue in `contracts/errors.md`; `ValidationReport { schema_version, diagnostics }` is defined in core (T007). |
+| VI/INV-S1 time limits | ✅ with design | The pure core has no clock (INV-D2), so it enforces a deterministic work budget (`limit.work`, research R9); wall-clock timeouts are enforced by the CLI/MCP frontends. |
 | INV-S1..S3 | ✅ | Limits, parser no-panic, SVG/URL safety, escaping contract in metadata-embedding. |
 | INV-Q4 docs with change | ⚠ planned | Each increment updates README and a `website/` page; see Documentation below. |
 
@@ -116,11 +117,14 @@ crates/
 │       ├── conformance/       # fixture-driven: input → canonical + diagnostics + geometry snapshots
 │       ├── roundtrip.rs       # proptest
 │       ├── locality.rs        # proptest: edit-locality and merge cleanliness
-│       ├── parser_fuzz.rs     # proptest: never panics, oracle comparison
+│       ├── yaml_subset.rs, yaml_emit.rs, parser_oracle.rs, parser_fuzz.rs   # parser/emitter, oracle, never-panics
+│       ├── canonical_order.rs, comments.rs, containers.rs, attachment.rs, connectors.rs
+│       ├── theme_cascade.rs, theme_extends.rs, theme_switch.rs, theme_builtin_pinned.rs, theme_builtin_slots.rs, theme_scoped.rs
+│       ├── value_static.rs, error_catalogue.rs, version.rs, limits.rs, meta.rs, perf.rs, doc_coverage.rs
 │       └── schema_drift.rs    # generated schema equals schemas/*.json
 ├── boxscape-cli/              # unchanged in this feature
 ├── boxscape-mcp/              # unchanged in this feature
-└── xtask/                     # `cargo xtask schemas` (later: metrics tables, icon bundles)
+└── xtask/                     # `cargo xtask schemas`, `cargo xtask docs` (later: metrics tables, icon bundles)
 
 schemas/                       # generated JSON Schemas (committed)
 examples/                      # conformance + doc examples (architecture, ERD, mind map, themed)
@@ -131,10 +135,11 @@ website/src/content/docs/format/   # format reference (generated pieces + concep
 
 ## Documentation (INV-Q4)
 
-- `website/src/content/docs/format/`: overview, writing your first diagram, layout and containers, styling and themes, connectors and anchors, tables and ERDs, callouts, mind maps, icons and SVG, error codes (generated from the catalogue), JSON Schema reference (generated).
+- `website/src/content/docs/format/` (this feature): overview, first diagram, canonical form and git workflow, layout and containers (including coordinate space and units), styling and themes, connectors and anchors, versioning; generated reference: errors, schema, properties, value forms, anchors, themes, limits, metadata. Pages for tables/ERDs, callouts, mind maps, and icons/SVG arrive with features 003 to 005.
 - `README.md`: format summary and link to the website.
 - `examples/` doubles as documentation and is executed by the conformance suite so examples cannot rot.
 - **Coverage test (INV-Q5)**: a test enumerates every property, enum value, value form, diagnostic code, theme token, and anchor from the generated schema and catalogues and fails if any lacks a reference entry and an example in `website/` / `examples/`. Reference pages are generated from the schema and catalogues where possible.
+- `cargo xtask docs` links `boxscape-core`, so the reference is generated from the same code and catalogues the library uses (satisfying the constitution's "generated from the code" rule; the CLI help reference arrives with the CLI feature). The authoring-agent skill `.agents/skills/boxscape-format/` (T089) supports SC-005 and is distilled from these docs.
 - Each increment's tasks include its documentation task; increment 8 consolidates.
 
 ## Complexity Tracking

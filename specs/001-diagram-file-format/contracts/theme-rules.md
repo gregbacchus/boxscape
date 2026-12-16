@@ -28,6 +28,35 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 - **Excluded**: attribute selectors, pseudo-classes, sibling combinators, `*`, `:not`, `!important`, expressions (`calc()`), `var()` (tokens use `$name`).
 - **Implicit classes** the format assigns: `depth-N` (nesting depth, mind map topics and containers), `side-left`, `side-right` (mind map branches), `kind-*` for container kinds.
 
+## Style property vocabulary (v0.1)
+
+`set` keys and `style` keys (flat, hyphen-free dotted names). Unknown property → `schema.unknown_property`; wrong value type → `schema.wrong_type`; `url(...)`, `expression(...)`, `javascript:` or any external reference in a value → `theme.unsafe_value`.
+
+| Property | Value | Applies to |
+|---|---|---|
+| `fill` | colour or `none` | box, container, callout (later), topic (later) |
+| `stroke` | colour or `none` | box, container, connector |
+| `stroke.width` | length ≥ 0 | box, container, connector |
+| `stroke.style` | `solid` / `dashed` / `dotted` | box, container, connector |
+| `radius` | length ≥ 0 | box (rounded), container |
+| `opacity` | number 0 to 1 | all |
+| `font.family` | string (generic keyword or name) | text-bearing elements |
+| `font.size` | length > 0 | text-bearing elements |
+| `font.weight` | integer 100 to 900, `normal`, `bold` | text-bearing elements |
+| `text.colour` | colour | text-bearing elements |
+| `text.align` | `start` / `centre` / `end` | text-bearing elements |
+| `text.valign` | `top` / `middle` / `bottom` | text-bearing elements |
+| `line.height` | number > 0 | text-bearing elements |
+| `padding`, `gap`, `margin` | length or `[t, r, b, l]` (padding, margin) | container defaults |
+| `align`, `justify` | per container layout enums | container defaults |
+| `marker.size` | length > 0 | connector |
+| `jump.shape` | `arc` / `gap` / `square` | connector |
+| `jump.size` | length > 0 | connector |
+
+**Colour syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$colour.*` token. No named CSS colours, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
+
+Later features add properties (for example `route.stub` in 002, table and callout properties in 003/004) as minor versions.
+
 ## Specificity
 
 A tuple compared lexicographically: (`#id` count is not available) → ( class count, type count, slot count, combinator count ). Higher wins. Equal → later rule wins (extends order, then document order).

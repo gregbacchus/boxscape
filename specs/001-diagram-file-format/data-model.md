@@ -9,6 +9,8 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 - File extension: `.boxscape.yaml`. Media type / syntax: restricted YAML subset (contracts/yaml-subset.md).
 - **IDs**: `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique **diagram-wide** across all elements, connectors, slots' content elements, table rows and columns. The characters `.`, `@`, `+`, and `%` are reserved as separators in reference strings and are never valid in ids. Ids are author-assigned and stable (FR-004).
 - **Lengths**: decimal numbers, ≤ 3 decimal places; internal type `Len` (thousandths).
+- **Property names**: lowercase; compound element properties use a hyphen (`min-size`, `max-size`); style and token names use dots (`font.size`, `space.2`) as in contracts/theme-rules.md.
+- **Collections in canonical form**: maps keyed by id (ascending); `class` sorted; order-significant lists (`theme`, `rules`, `styles`, `via`) keep authored order (contracts/yaml-subset.md).
 - **Value forms** (FR-011a): fixed number | `"N%"` | `"ref.anchor ± offset"` | `"start ± N"` / `"end ± N"`; see contracts/value-forms.md.
 - **Maps keyed by id** are emitted in ascending id order; **properties** in the declared order below (FR-002, FR-003).
 - Unknown properties: rejected in the same major+minor, ignored with a warning when the document's minor version is newer than the tool's (FR-006).
@@ -21,10 +23,10 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 | `title` | string | Optional; warning `meta.no_title` if absent. |
 | `description` | string | Optional; accessible text. |
 | `source` | absolute http(s) URL | Optional; rejected if malformed (`meta.bad_source`). |
-| `theme` | list of theme refs | Ordered extends list (FR-020). Built-in `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`, or `file:` refs resolved by the edge. |
-| `tokens` | map name → value | Diagram-level token overrides. |
+| `theme` | list of theme refs | Ordered extends list (FR-020). Built-in names `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`, or relative paths starting `./` or `../` (e.g. `./acme.theme.yaml`) resolved through the `Resolver` at the edge. |
+| `tokens` | map name → value | Diagram-level token overrides. Names `^(colour\|font\|space\|stroke\|radius\|marker\|jump\|slot)\.[a-z0-9.-]+$`; values are a colour (contracts/theme-rules.md), a length, a number, or a string; the value type must match the namespace (`colour.*` → colour, `space.*`/`stroke.*`/`radius.*` → length). |
 | `styles` | list of rules | Diagram-level stylesheet (FR-020b layer 2). |
-| `canvas` | `{ size?, background? }` | `size` may be `auto` (content bounds + margin token). |
+| `canvas` | `{ size?, background? }` | `size`: `auto` (default; content bounds plus the `space.canvas` token) or `[w, h]` fixed lengths ≥ 0; `background`: colour or `transparent`. |
 | `elements` | map id → Element | Root-space elements. |
 | `connectors` | map id → Connector | All connectors live here (flat); coordinate space = owning container (FR-011d). |
 
@@ -36,8 +38,11 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 | `class` | list of strings | Style classes; sorted in canonical form. |
 | `name` | string | Human-readable. |
 | `description` | string | Accessible text (never affects geometry). |
+| `shape` | enum | `box` only: `rectangle` (default), `rounded`, `ellipse`, `diamond`, `cylinder` (FR-008a). |
+| `text` | string | Text content for `box` and `text` elements; multi-line allowed; alignment and wrapping come from style properties (`text.align`, `text.valign`, FR-010). |
 | `at` | `[x, y]` value forms | Position in parent content box. Absent in auto-layout flow. |
-| `size` | `[w, h]` | Each: number, `"N%"`, `fit`, `fill`; optional `min`/`max` pairs. |
+| `size` | `[w, h]` | Each: number ≥ 0, `"N%"`, `fit`, `fill`. |
+| `min-size`, `max-size` | `[w, h]` | Optional clamps; numbers ≥ 0 or `"N%"`; `min-size` ≤ `max-size` per axis (`schema.bad_value`). |
 | `margin` | length or `[t,r,b,l]` | Token refs allowed (`$space-2`). |
 | `order` | integer | Flow order within auto-layout parent; default 0; ties by id. |
 | `z` | integer | Paint order within parent; default 0; ties by id. |
@@ -45,7 +50,7 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 | `meta` | map | Free-form, never affects rendering. |
 | `style` | map | Inline overrides (layer 4); same property vocabulary as rules. |
 
-Built-in `box` shapes (`shape`): `rectangle` (default), `rounded`, `ellipse`, `diamond`, `cylinder` (FR-008a). Text lives in `text` (string) with optional `icon`.
+Element types owned by later features (`icon`, `svg`, `table`, `entity`, `callout`, `note`, `marker`, `legend`, `mindmap`, `topic`) and the `icon` property are rejected by feature 001 with `schema.bad_enum` and a hint naming the feature that adds them.
 
 ## Container — FR-012 to FR-016, FR-015a
 

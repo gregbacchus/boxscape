@@ -64,7 +64,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R9. Resource limits (FR-039, INV-S1)
 
-- **Decision** (defaults, enforced in parser/validator, overridable only downward by callers): document ≤ 4 MiB; element nesting depth ≤ 32; elements ≤ 20 000; connectors ≤ 20 000; any scalar string ≤ 64 KiB; per-connector waypoints ≤ 64; stylesheet rules ≤ 5 000 per layer; theme `extends` depth ≤ 8; custom SVG ≤ 256 KiB each and ≤ 4 MiB in total; relative-reference chain depth ≤ 64. Exceeding any → `limit.*` error (exit code 5 at the CLI later).
+- **Decision** (defaults, enforced in parser/validator, overridable only downward by callers): a **deterministic work budget** of 50 000 000 counted operations (lexer tokens, parser nodes, validator visits) as the core's stand-in for a time limit, since the pure core has no clock (INV-D2); wall-clock timeouts are enforced by the CLI/MCP frontends; document ≤ 4 MiB; element nesting depth ≤ 32; elements ≤ 20 000; connectors ≤ 20 000; any scalar string ≤ 64 KiB; per-connector waypoints ≤ 64; stylesheet rules ≤ 5 000 per layer; theme `extends` depth ≤ 8; custom SVG ≤ 256 KiB each and ≤ 4 MiB in total; relative-reference chain depth ≤ 64. Exceeding any → `limit.*` error (exit code 5 at the CLI later).
 - **Rationale**: Comfortably above realistic diagrams (SC-010 uses 5 000 elements), small enough to bound memory/time for untrusted input (Principle VI). Numbers are provisional and recorded in one `Limits` struct so they can be tuned without format changes.
 
 ## R10. Cascade implementation
@@ -74,7 +74,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R11. Test tooling
 
-- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
+- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `diffy` (three-way text merge for merge-cleanliness tests, dev-only; avoids depending on a `git` binary; version 0.5.2 current on crates.io, licence to be confirmed by `cargo deny` in T001), `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
 - **Rationale**: Matches `AGENTS.md` testing policy.
 
 ## R12. Diagnostics

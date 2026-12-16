@@ -32,7 +32,7 @@ Expected: every fixture's canonical output is byte-identical to the expected fil
 cargo test -p boxscape-core --test locality
 ```
 
-Expected: property tests show that moving one element or changing one class changes ≤ 3 canonical lines, and that edits to different elements merge with `git merge-file` without conflict in ≥ 95% of generated trials.
+Expected: property tests show that moving one element or changing one class changes ≤ 3 canonical lines, and that edits to different elements three-way-merge (`diffy`) without conflict in ≥ 95% of 1 000 generated trials.
 
 ## 4. Round-trip and parser safety (INV-M1, INV-S2)
 
@@ -55,7 +55,7 @@ Expected: no diff; the committed schemas equal the generated ones.
 ## 6. Themes (SC-004)
 
 ```bash
-cargo test -p boxscape-core theme::
+cargo test -p boxscape-core --test theme_cascade --test theme_extends --test theme_switch --test theme_builtin_pinned --test theme_builtin_slots
 ```
 
 Expected: switching the single `theme:` reference on a fixture changes resolved styles with zero element edits; layer precedence tests (theme < diagram < container < inline) pass.

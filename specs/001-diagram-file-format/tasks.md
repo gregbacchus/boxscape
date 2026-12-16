@@ -29,11 +29,11 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **Purpose**: Dependencies, crate skeleton, test harness, CI.
 
-- [ ] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new licence is permitted by `deny.toml` (research R11, R1)
+- [ ] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser`, `diffy` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new licence is permitted by `deny.toml` (research R11, R1)
 - [ ] T002 [P] Create the `xtask` crate in `crates/xtask/Cargo.toml` and `crates/xtask/src/main.rs` (`publish = false`, subcommands `schemas` and `docs` as stubs) and add the alias `xtask = "run -p xtask --"` in `.cargo/config.toml`
 - [ ] T003 [P] Create the module skeleton with module-level docs in `crates/boxscape-core/src/` (`limits.rs`, `diag.rs`, `value.rs`, `canon.rs`, `resolver.rs`, `schema.rs`, `yaml/mod.rs`, `model/mod.rs`, `validate/mod.rs`, `theme/mod.rs`) so `cargo clippy` and `cargo doc` pass with `missing_docs`
-- [ ] T004 [P] Create the fixture harness `crates/boxscape-core/tests/conformance.rs` that walks `crates/boxscape-core/tests/conformance/*/` (`input.boxscape.yaml`, `canonical.boxscape.yaml`, `diagnostics.json`) and every `examples/**/*.boxscape.yaml`, plus the convention doc `crates/boxscape-core/tests/conformance/README.md` (quickstart.md section 2)
-- [ ] T005 Update `.github/workflows/ci.yml`: run the Rust job on an `ubuntu-latest`/`macos-latest`/`windows-latest` matrix and add the schema-drift step (`cargo xtask schemas && git diff --exit-code schemas/`) replacing the existing TODO (INV-C1)
+- [ ] T004 [P] Create the fixture harness `crates/boxscape-core/tests/conformance.rs` that walks `crates/boxscape-core/tests/conformance/*/` (`input.boxscape.yaml`, `canonical.boxscape.yaml`, `diagnostics.json`) and every `examples/**/*.boxscape.yaml`, plus the convention doc `crates/boxscape-core/tests/conformance/README.md` (quickstart.md section 2); add `.gitattributes` forcing `eol=lf` for `*.yaml`, `*.json`, and `*.md` so byte-exact fixtures pass on the Windows CI runner
+- [ ] T005 Update `.github/workflows/ci.yml`: run the Rust job on an `ubuntu-latest`/`macos-latest`/`windows-latest` matrix (the schema-drift step is added in T080, once the generator exists)
 
 ---
 
@@ -44,9 +44,9 @@ description: "Task list for 001-diagram-file-format (format core)"
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
 - [ ] T006 [P] Write failing tests for `Diagnostic` JSON shape and deterministic ordering by (line, path, code) in `crates/boxscape-core/src/diag.rs` (contracts/errors.md)
-- [ ] T007 Implement `Diagnostic`, `Severity`, `Location`, `related`, the `Code` constants for every code group in contracts/errors.md, and `sort_diagnostics` in `crates/boxscape-core/src/diag.rs` (serde + schemars derives)
+- [ ] T007 Implement `Diagnostic`, `Severity`, `Location`, `related`, the `Code` constants for every code group in contracts/errors.md, `sort_diagnostics`, and the `ValidationReport { schema_version, diagnostics }` envelope (INV-C3) in `crates/boxscape-core/src/diag.rs` (serde + schemars derives)
 - [ ] T008 [P] Write failing tests for `Limits` defaults and breach diagnostics (`limit.*`) in `crates/boxscape-core/src/limits.rs` (research R9)
-- [ ] T009 Implement `Limits` with the research R9 defaults and check helpers returning `limit.*` diagnostics in `crates/boxscape-core/src/limits.rs`
+- [ ] T009 Implement `Limits` with the research R9 defaults (including the deterministic work budget that replaces wall time in the pure core, `limit.work`) and check helpers returning `limit.*` diagnostics in `crates/boxscape-core/src/limits.rs`
 - [ ] T010 [P] Write failing tests for the `Id` newtype (charset `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, reserved separators `. @ + %` rejected) in `crates/boxscape-core/src/model/id.rs`
 - [ ] T011 Implement `Id` per data-model.md Conventions (IDs) in `crates/boxscape-core/src/model/id.rs`, returning `id.invalid` diagnostics
 - [ ] T012 [P] Write failing tests for `Num` (at most 3 decimals → `number.precision`, magnitude ≤ 10⁷ → `number.range`, shortest canonical formatting, `-0` → `0`) in `crates/boxscape-core/src/value.rs`
@@ -81,10 +81,10 @@ description: "Task list for 001-diagram-file-format (format core)"
 ### Implementation for User Story 1
 
 - [ ] T027 [US1] Implement `Value` (Fixed, Percent, Relative, EndRelative, Keyword) and `Ref` (`id[.part…][@fraction]`) parsing and formatting in `crates/boxscape-core/src/value.rs` (FR-011a, FR-011b)
-- [ ] T028 [P] [US1] Implement the diagram root and header in `crates/boxscape-core/src/model/diagram.rs` citing data-model.md `Diagram.boxscape`, `Diagram.title`, `Diagram.description`, `Diagram.source`, `Diagram.theme`, `Diagram.tokens`, `Diagram.styles`, `Diagram.canvas`, `Diagram.elements`, `Diagram.connectors` (serde + schemars; field order is the canonical order)
-- [ ] T029 [P] [US1] Implement common element properties and the `box` and `text` types in `crates/boxscape-core/src/model/element.rs` citing data-model.md `Element.type`, `Element.class`, `Element.name`, `Element.description`, `Element.at`, `Element.size`, `Element.margin`, `Element.order`, `Element.z`, `Element.meta`, `Element.style` and the box shapes (`rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`; FR-008a); element types owned by later features are rejected with `schema.bad_enum` and a hint
+- [ ] T028 [P] [US1] Implement the diagram root and header in `crates/boxscape-core/src/model/diagram.rs` citing data-model.md `Diagram.boxscape`, `Diagram.title`, `Diagram.description`, `Diagram.source`, `Diagram.theme`, `Diagram.tokens`, `Diagram.styles`, `Diagram.canvas`, `Diagram.elements`, `Diagram.connectors` (serde + schemars; field order is the canonical order; use `BTreeMap`/`IndexMap`, never `HashMap`, for any collection that reaches output, INV-D3); also create the `Rule` and `Style` value types in `crates/boxscape-core/src/model/theme.rs` that `Diagram.styles` and `Element.style` reference, extended in T047
+- [ ] T029 [P] [US1] Implement common element properties and the `box` and `text` types in `crates/boxscape-core/src/model/element.rs` citing data-model.md `Element.type`, `Element.class`, `Element.name`, `Element.description`, `Element.shape`, `Element.text`, `Element.at`, `Element.size`, `Element.min-size`, `Element.max-size`, `Element.margin`, `Element.order`, `Element.z`, `Element.meta`, `Element.style` and the box shapes (FR-008a); `container` is added to the element enum by T059; element types owned by later features are rejected with `schema.bad_enum` and a hint naming the feature
 - [ ] T030 [P] [US1] Implement the basic connector model in `crates/boxscape-core/src/model/connector.rs` citing data-model.md `Connector.from`, `Connector.to`, `Connector.labels` (attachment strings kept as parsed `Ref`s; full route and end data arrive in US5)
-- [ ] T031 [US1] Implement Node → typed model construction with serde path tracking and path → span mapping in `crates/boxscape-core/src/model/from_node.rs`; unknown properties produce `schema.unknown_property`
+- [ ] T031 [US1] Implement a `serde::Deserializer` over `Node` (typed-field extraction, not implicit scalar typing) with path tracking and path → span mapping in `crates/boxscape-core/src/model/from_node.rs`; unknown properties produce `schema.unknown_property`; deserialisation errors become `schema.wrong_type`/`schema.bad_enum`/`schema.missing_property` diagnostics with locations
 - [ ] T032 [US1] Implement `validate()` returning all diagnostics in one pass in `crates/boxscape-core/src/validate/mod.rs` and `crates/boxscape-core/src/validate/references.rs` (`id.duplicate`, `ref.unknown_element` with nearest-name hint of edit distance ≤ 2)
 - [ ] T033 [US1] Implement `load(bytes, &Limits, &dyn Resolver) -> Loaded { diagram, diagnostics }` in `crates/boxscape-core/src/lib.rs` and make the US1 fixtures pass (diagnostics snapshots with `insta`)
 
@@ -103,13 +103,13 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [ ] T034 [P] [US2] Write the proptest generator in `crates/boxscape-core/tests/support/gen.rs` producing random valid diagrams of boxes, text, and connectors, and the round-trip law test in `crates/boxscape-core/tests/roundtrip.rs` (`parse(canonical(parse(d))) == parse(d)`, canonical idempotence; INV-M1, FR-040)
 - [ ] T035 [P] [US2] Write the order-independence test in `crates/boxscape-core/tests/canonical_order.rs`: shuffled element order and property order in the input produce byte-identical canonical text (FR-003, US1 scenario 3)
 - [ ] T036 [P] [US2] Write the edit-locality test in `crates/boxscape-core/tests/locality.rs`: one property change alters at most 3 canonical lines; one element add or remove alters exactly one contiguous block (SC-001, FR-005)
-- [ ] T037 [P] [US2] Write the merge-cleanliness test in `crates/boxscape-core/tests/locality.rs`: edits to different elements merge cleanly with `git merge-file` in at least 95% of generated trials; skip with a visible message when `git` is not on `PATH` (SC-002)
+- [ ] T037 [P] [US2] Write the merge-cleanliness test in `crates/boxscape-core/tests/locality.rs`: edits to different elements three-way-merge cleanly with `diffy::merge` in at least 95% of 1 000 generated trials (SC-002; no external `git` binary, so the test is hermetic on every CI OS)
 - [ ] T038 [P] [US2] Write the comment-preservation test in `crates/boxscape-core/tests/comments.rs`: leading and trailing comments survive canonicalisation attached to their node; comments of a deleted node are dropped; comment text is never altered (FR-001b)
 
 ### Implementation for User Story 2
 
 - [ ] T039 [US2] Carry comments from `Node` to the model in a path-keyed side table in `crates/boxscape-core/src/model/from_node.rs`
-- [ ] T040 [US2] Implement the canonical writer in `crates/boxscape-core/src/canon.rs`: model → ordered `Node` (maps keyed by id sorted ascending, declared field order, defaults omitted, `class` sorted and de-duplicated, labels sorted by (`at`, text), shortest numbers) with comment re-attachment; expose `canonicalize(&Loaded) -> String`
+- [ ] T040 [US2] Implement the canonical writer in `crates/boxscape-core/src/canon.rs`: model → ordered `Node` (maps keyed by id sorted ascending, declared field order, defaults omitted, `class` sorted and de-duplicated, labels sorted by (`at`, text), shortest numbers; order-significant lists keep authored order) with comment re-attachment and no `HashMap` iteration (INV-D3); expose `canonicalize(&Loaded) -> String`
 - [ ] T041 [US2] Make T034 to T038 pass; add fixtures `crates/boxscape-core/tests/conformance/us2-reorder/` and `us2-comments/` with canonical expectations
 - [ ] T042 [P] [US2] Add the git-friendly worked example `examples/basic/three-boxes.boxscape.yaml` (canonical form, with comments) used by the conformance harness and the website
 
@@ -132,12 +132,12 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Implementation for User Story 3
 
-- [ ] T047 [US3] Implement the theme model in `crates/boxscape-core/src/model/theme.rs` citing data-model.md `Theme.theme`, `Theme.version`, `Theme.extends`, `Theme.tokens`, `Theme.rules`, `Theme.containers` and the style property vocabulary
+- [ ] T047 [US3] Extend the theme model in `crates/boxscape-core/src/model/theme.rs` (starting from the `Rule`/`Style` types created in T028) citing data-model.md `Theme.theme`, `Theme.version`, `Theme.extends`, `Theme.tokens`, `Theme.rules`, `Theme.containers` and the style property vocabulary
 - [ ] T048 [US3] Implement selector parsing, implicit classes, and specificity in `crates/boxscape-core/src/theme/selector.rs`
 - [ ] T049 [P] [US3] Implement token namespaces, `$name` resolution, and cycle detection in `crates/boxscape-core/src/theme/tokens.rs`
 - [ ] T050 [US3] Implement ordered `extends` resolution through the `Resolver` (built-in names and external refs) with cycle and depth detection in `crates/boxscape-core/src/theme/extends.rs`
 - [ ] T051 [US3] Implement the cascade (layers L1, L2, L4; specificity; source order; per-property merge; inheritance) and `effective_style(&Loaded, &Id) -> Style` in `crates/boxscape-core/src/theme/cascade.rs`
-- [ ] T052 [P] [US3] Author the built-in themes `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` (tokens and rules for `box`, `text`, `connector`) in `crates/boxscape-core/src/theme/builtin/{light,dark,mono}.theme.yaml`, embedded with `include_str!`, plus `crates/boxscape-core/tests/theme_builtin_pinned.rs` pinning each canonical text hash so a built-in can never change silently (FR-020a)
+- [ ] T052 [P] [US3] Author the built-in themes `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` (tokens, rules for `box`, `text`, `connector`, and slot layouts for `group`, `card`, `panel`, `lane`, using only slot names from FR-015a) in `crates/boxscape-core/src/theme/builtin/{light,dark,mono}.theme.yaml`, embedded with `include_str!`, plus `crates/boxscape-core/tests/theme_builtin_pinned.rs` pinning each canonical text hash so a built-in can never change silently (FR-020a)
 - [ ] T053 [US3] Implement theme validation in `crates/boxscape-core/src/validate/theme.rs` (`ref.unknown_theme`, `ref.unknown_class` as warning, `ref.unknown_token`, `theme.bad_selector`) with nearest-name hints (FR-021)
 - [ ] T054 [US3] Add fixtures `crates/boxscape-core/tests/conformance/us3-theme-switch/` and `us3-bad-theme/` and make T043 to T046 pass
 - [ ] T055 [P] [US3] Add themed worked examples `examples/themed/architecture-light.boxscape.yaml` and `architecture-dark.boxscape.yaml` (identical elements, different `theme` reference)
@@ -164,7 +164,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [ ] T060 [US4] Implement `crates/boxscape-core/src/validate/containers.rs`: slot validity per kind, diagram-wide id uniqueness across nested children, `limit.depth`, `limit.elements`
 - [ ] T061 [US4] Implement the static value dependency graph (unknown refs, cycles, depth) in `crates/boxscape-core/src/validate/values.rs`; resolution of values is feature 002
 - [ ] T062 [US4] Extend the cascade with L3 scoped stylesheets and validate theme `containers:` slot layouts in `crates/boxscape-core/src/theme/cascade.rs` and `crates/boxscape-core/src/validate/theme.rs`
-- [ ] T063 [US4] Add slot layouts for `group`, `card`, `panel`, `lane` to the three built-in themes and update the pinned hashes in `crates/boxscape-core/src/theme/builtin/*.theme.yaml` and `crates/boxscape-core/tests/theme_builtin_pinned.rs` (built-ins are still unreleased, so `@1` is edited in place; record this exception in the commit message)
+- [ ] T063 [US4] Add `crates/boxscape-core/tests/theme_builtin_slots.rs` asserting each built-in theme defines slot layouts for every container kind with only valid slot names, that the slot validation of T062 accepts them, and that the pinned hashes of T052 are unchanged (built-ins are never edited after T052; FR-020a)
 - [ ] T064 [US4] Add fixtures `crates/boxscape-core/tests/conformance/us4-containers/`, `us4-bad-slot/`, `us4-ref-cycle/` and make T056 to T058 pass
 - [ ] T065 [P] [US4] Add worked example `examples/containers/nested-cards.boxscape.yaml` (card, panel, lane, relative values)
 
@@ -202,15 +202,15 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [ ] T073 [P] [US9] Write the error-catalogue completeness test in `crates/boxscape-core/tests/error_catalogue.rs`: parse `specs/001-diagram-file-format/contracts/errors.md`; every code owned by this feature exists in `Code`, is unique, and is triggered by at least one fixture
 - [ ] T074 [P] [US9] Write the multi-error fixture and test `crates/boxscape-core/tests/conformance/us9-three-errors/` (three distinct mistakes, three diagnostics with code, line and column, hint; no masking; SC-006)
 - [ ] T075 [P] [US9] Write version tests in `crates/boxscape-core/tests/version.rs`: `version.missing`, `version.unsupported` (no further interpretation), newer minor with an unknown property → `version.unknown_property` warning, same minor → `schema.unknown_property`
-- [ ] T076 [P] [US9] Write limit tests in `crates/boxscape-core/tests/limits.rs` for every `limit.*` code with generated oversize inputs: no panic, no hang, bounded memory (INV-S1)
+- [ ] T076 [P] [US9] Write limit tests in `crates/boxscape-core/tests/limits.rs` for every `limit.*` code (including `limit.work` for the deterministic work budget) with generated oversize inputs: no panic, no hang, bounded memory (INV-S1)
 - [ ] T077 [P] [US9] Write metadata tests in `crates/boxscape-core/tests/meta.rs`: `meta.no_title` warning; `meta.bad_source` unless an absolute http(s) URL without credentials (data-model.md `Diagram.source`)
 
 ### Implementation for User Story 9
 
 - [ ] T078 [US9] Implement version handling (data-model.md `Diagram.boxscape` as `"MAJOR.MINOR"`, `version.*` diagnostics, minor-forward-compatible unknown properties) in `crates/boxscape-core/src/model/from_node.rs` and `crates/boxscape-core/src/validate/version.rs`
 - [ ] T079 [US9] Implement `crates/boxscape-core/src/validate/meta.rs` (`meta.no_title`, `meta.bad_source`) and the shared nearest-name hint helper (edit distance ≤ 2) in `crates/boxscape-core/src/diag.rs`
-- [ ] T080 [US9] Implement schema generation in `crates/boxscape-core/src/schema.rs` and the `xtask schemas` subcommand writing `schemas/diagram.schema.json`, `schemas/theme.schema.json`, `schemas/diagnostic.schema.json` (committed); update `schemas/README.md`
-- [ ] T081 [P] [US9] Write `crates/boxscape-core/tests/schema_drift.rs` asserting the committed schemas equal the generated ones (INV-C1)
+- [ ] T080 [US9] Implement schema generation in `crates/boxscape-core/src/schema.rs` and the `xtask schemas` subcommand writing `schemas/diagram.schema.json`, `schemas/theme.schema.json`, `schemas/diagnostic.schema.json` (committed); update `schemas/README.md`; add the schema-drift step (`cargo xtask schemas && git diff --exit-code schemas/`) to `.github/workflows/ci.yml` replacing its TODO (INV-C1); include the `ValidationReport` envelope schema
+- [ ] T081 [P] [US9] Write `crates/boxscape-core/tests/schema_drift.rs` asserting the committed schemas equal the generated ones (INV-C1) and that no schema property carries computed geometry (FR-016a: the file never stores resolved positions or sizes)
 - [ ] T082 [P] [US9] Write the performance test `crates/boxscape-core/tests/perf.rs` (`#[ignore]`, run in release): generated 5 000-element document parses and validates in under 2 s (SC-010)
 - [ ] T083 [P] [US9] Define the SC-005 agent-trial protocol (prompts, pass criteria, how many trials, who runs them) in `specs/001-diagram-file-format/checklists/agent-trials.md`; trials are manual and run before the feature is declared complete
 
@@ -222,8 +222,8 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **Purpose**: Exhaustive documentation with examples (Constitution Principle VIII, INV-Q4, INV-Q5), final gates.
 
-- [ ] T084 Implement `xtask docs` generating `website/src/content/docs/format/reference/{errors,schema,properties,value-forms,anchors,themes}.md` from the error catalogue, the generated schemas, and the model, in `crates/xtask/src/main.rs`
-- [ ] T085 [P] Write the hand-written website pages in `website/src/content/docs/format/` (`index.md` overview, `first-diagram.md`, `canonical-form.md` with git/diff guidance, `layout-and-containers.md`, `styling-and-themes.md`, `connectors-and-anchors.md`, `versioning.md`), each embedding examples from `examples/` rather than copying them
+- [ ] T084 Implement `xtask docs` generating `website/src/content/docs/format/reference/{errors,schema,properties,value-forms,anchors,themes,limits,metadata}.md` (limits from `Limits`, metadata fields from contracts/metadata-embedding.md) from the error catalogue, the generated schemas, and the model, in `crates/xtask/src/main.rs`
+- [ ] T085 [P] Write the hand-written website pages in `website/src/content/docs/format/` (`index.md` overview, `first-diagram.md`, `canonical-form.md` with git/diff guidance, `layout-and-containers.md` (including coordinate space, units, and the value forms, FR-011d), `styling-and-themes.md`, `connectors-and-anchors.md`, `versioning.md`), each embedding examples from `examples/` rather than copying them
 - [ ] T086 Complete the worked example set in `examples/` so every element type, property, value form, enum value, anchor name, built-in theme token, and end marker this feature ships appears in at least one example that passes the conformance harness (FR-041 for the core; architecture-style example included, ERD and mind map arrive with 003 and 005)
 - [ ] T087 Write the INV-Q5 coverage test `crates/boxscape-core/tests/doc_coverage.rs`: enumerate properties and enum values from the generated schema, diagnostic codes, value forms, anchors, and tokens; fail when any lacks a reference entry in `website/src/content/docs/format/reference/` and an example in `examples/`
 - [ ] T088 [P] Update `README.md` (format summary, link to the website docs) and the website sidebar in `website/astro.config.mjs`; run `cd website && npm ci && npm run build` (INV-Q2)
