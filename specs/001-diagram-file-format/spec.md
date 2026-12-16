@@ -21,6 +21,8 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: What kind of text syntax should a boxscape diagram file use? → A: YAML, restricted to a strict subset with a canonical writer (fixed key order, one property per line), not a custom grammar or JSON.
 - Q: When a container lays out children automatically and text size affects the result, should the file store only layout rules or also computed positions? → A: Rules only; computed geometry is never stored, and the format defines a deterministic text-measurement model so all conforming tools compute identical geometry.
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
+- Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
+- Q: Which built-in shapes should the first version include? → A: Core set: rectangle, rounded rectangle, ellipse, diamond, cylinder, plus the text, icon, table, entity, container, and topic element types. Other shapes are expressed as custom SVG and may become built-ins later without breaking the format.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -207,6 +209,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 - **FR-007**: A diagram MUST consist of a header (version, theme reference, canvas settings) and a set of elements, with connectors, in a nesting hierarchy.
 - **FR-008**: The element vocabulary MUST include at minimum: box, container, text, icon, custom (SVG) object, connector, table, entity (for ERDs), and mind-map topic.
+- **FR-008a**: The built-in box shapes for this version MUST be exactly: rectangle, rounded rectangle, ellipse, diamond, and cylinder. Adding a shape in a later version MUST NOT change the meaning of existing documents.
 - **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, human-readable name/description, and free-form metadata that does not affect rendering.
 - **FR-010**: Text MUST be attachable to elements (as labels and slot content) and to connectors (as labels at defined positions); text supports multi-line content and defined alignment and wrapping behaviours.
 
@@ -225,6 +228,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 - **FR-017**: Elements MUST be styleable by reference to classes and types, not by repeating full style on each element.
 - **FR-018**: Themes MUST define named tokens (for example colour, typography, spacing, stroke) and rules that select elements by type, class, and structural context and assign style properties and slot layouts, in a CSS-like manner.
+- **FR-018a**: The theme language MUST be a constrained CSS-like language: selectors match by element type, class, slot name, and structural context (direct-child and descendant); values may reference named tokens. It MUST NOT include expressions (`calc()`-style arithmetic), attribute or pseudo-class selectors, or an `!important` mechanism.
 - **FR-019**: The format MUST define rule precedence/specificity and inheritance so that style resolution is deterministic; inline per-element overrides MUST take highest precedence.
 - **FR-020**: Themes MUST be usable as separate files and as embedded definitions, and a theme MAY extend another theme with documented merge rules.
 - **FR-021**: Referencing an unknown theme, class, or token MUST be a validation error with close-match suggestions.
@@ -234,6 +238,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-022**: A connector MUST reference a start and an end, each being an element plus an attachment spec; connectors MAY also attach to table rows/cells and to other documented sub-parts.
 - **FR-023**: Every built-in object type MUST publish a set of named anchors (not limited to four side midpoints), including at least edge midpoints, corners, centre, and, where meaningful for the type, type-specific points.
 - **FR-024**: Attachments MUST support fractional positions along an edge or range (for example top at 0.3), with defined valid ranges and defined behaviour on rounded or irregular outlines.
+- **FR-024a**: For every built-in shape, a fractional edge position `side@f` MUST be defined as the point on the shape's outline reached by moving along the shape's bounding-box side by fraction f (0 to 1, from the start of the side in a documented direction) and then projecting perpendicular to that side onto the outline, taking the outline point nearest the side. Each shape's documented anchors (midpoints, corners or extremal points, centre) MUST be listed per shape, and the cylinder MUST additionally expose its top and bottom ellipse centres.
 - **FR-025**: Custom objects MUST be able to declare their own named anchors and anchor ranges, in the same terms as built-ins.
 - **FR-026**: Connectors MUST support routing styles including at least elbow (orthogonal; the default), straight, and curved.
 - **FR-027**: Elbow connectors MUST allow controlling the route: the exit/entry direction, the coordinate of individual segments, alignment of a segment with another connector's segment or an element edge, and explicit waypoints.
