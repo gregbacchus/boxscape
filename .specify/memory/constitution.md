@@ -33,6 +33,9 @@ All diagram input is untrusted. Parsing, layout, and rendering enforce configura
 ### VII. Simplicity and Evidence
 Build only what a current spec requires (YAGNI). Every new dependency, crate, or abstraction is justified in the plan. Claims of "done" require the quality gates to have actually been run and passed.
 
+### VIII. Exhaustive, Living Format Documentation
+The diagram file format MUST be documented exhaustively: every element type, property, value form, enum value, theme selector and token, anchor, algorithm, diagnostic code, limit, and metadata field has a reference entry stating its meaning, defaults, constraints and errors, and at least one working example. The documentation is normative alongside the generated schema, and a format feature without documentation and examples is not shipped. Documentation and examples MUST be updated in the same change as any change to the format, and examples MUST be executed by the test suite (parsed, validated, and snapshot-checked) so they cannot drift. The reference is generated from the code and schema wherever possible; hand-written pages cover concepts and guides.
+
 ## Additional Constraints
 
 - **Language/toolchain**: Rust stable, pinned in `rust-toolchain.toml`; `unsafe` is forbidden unless a ratified spec justifies it.
@@ -46,11 +49,11 @@ Build only what a current spec requires (YAGNI). Every new dependency, crate, or
 - Features follow speckit: constitution → specify → clarify → plan → tasks → analyze → implement.
 - Quality gates (`fmt`, `clippy -D warnings`, `test`, `doc`, schema-drift check, website build) must pass in CI before merge.
 - Plans include a "Constitution Check" against these principles and `invariants.md`; violations need written justification in the plan's complexity table.
-- **Documentation is part of "done".** Any change that adds, alters, or removes user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) MUST update `README.md`, the relevant `website/` pages, and examples in the same change. Every feature's `tasks.md` MUST include a documentation task, and `/speckit-analyze` flags its absence. Docs describe only what exists; planned work is labelled as such.
+- **Documentation is part of "done" (Principle VIII).** Any change that adds, alters, or removes user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) MUST update `README.md`, the relevant `website/` pages, and examples in the same change. Every feature's `tasks.md` MUST include a documentation task, and `/speckit-analyze` flags its absence. Docs describe only what exists; planned work is labelled as such.
 - Changes to anything listed in `invariants.md` require updating that file and the tests that enforce it in the same change.
 
 ## Governance
 
 This constitution supersedes other practices. Amendments need: a written rationale, an updated version, a review of dependent specs/plans/templates, and a migration note if a contract changes. Compatibility rules: while pre-1.0, breaking contract changes are allowed but must be versioned and noted in the changelog; from 1.0, breaking changes require a MAJOR bump and a deprecation period. `AGENTS.md` provides runtime guidance for agents; `.specify/memory/invariants.md` lists the testable guarantees.
 
-**Version**: 0.3.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 0.4.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17

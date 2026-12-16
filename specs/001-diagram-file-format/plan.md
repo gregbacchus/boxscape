@@ -132,6 +132,7 @@ NOTICE                         # font and icon licences, trademark disclaimer
 - `website/src/content/docs/format/`: overview, writing your first diagram, layout and containers, styling and themes, connectors and anchors, tables and ERDs, callouts, mind maps, icons and SVG, error codes (generated from the catalogue), JSON Schema reference (generated).
 - `README.md`: format summary and link to the website.
 - `examples/` doubles as documentation and is executed by the conformance suite so examples cannot rot.
+- **Coverage test (INV-Q5)**: a test enumerates every property, enum value, value form, diagnostic code, theme token, and anchor from the generated schema and catalogues and fails if any lacks a reference entry and an example in `website/` / `examples/`. Reference pages are generated from the schema and catalogues where possible.
 - Each increment's tasks include its documentation task; increment 8 consolidates.
 
 ## Complexity Tracking

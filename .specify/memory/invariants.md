@@ -61,3 +61,4 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-Q2 | Website builds without errors and its generated reference matches the binary (`--help`, schemas, error codes). | ci |
 | INV-Q3 | Every public item is documented. | lint |
 | INV-Q4 | Docs match behaviour: every user-visible change updates README, website pages, and examples in the same change; documented examples are executed in tests so they cannot rot. | ci, review |
+| INV-Q5 | Format documentation is exhaustive: every model property, enum value, value form, diagnostic code, built-in theme token, anchor, and algorithm has a reference entry and at least one example; a coverage test fails when the generated schema or code catalogue contains an item with no documentation entry. | ci |
