@@ -23,6 +23,7 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
 - Q: In what space and units are positions measured? → A: Elements are positioned in their parent container's content box; connector fixed coordinates are in the connector's owning-container space (nearest common ancestor of its two ends). Units are abstract diagram units (1 unit = 1 px at 100% scale), Y axis down, origin top-left, fixed-precision decimals.
+- Q: How should mind maps place their branches? → A: The author gives the topic hierarchy and a side per first-level branch; the format defines a deterministic two-sided tree layout driven by theme spacing, and any topic can override its position.
 - Q: How should a theme build on other themes? → A: Ordered extends list (later overrides earlier), tokens merge by name, cycles are errors. Additionally (user): built-in base themes ship with the format, and styling is layered theme → diagram-level stylesheet → container-scoped stylesheet → element inline, more local winning.
 - Q: What should happen when an explicitly positioned child extends outside its container's bounds? → A: Content-fit containers grow to include it; fixed-size containers keep their size and report a warning; `clip` is an opt-in per container.
 - Q: When two connectors cross and jumps are on, which hops? → A: Geometry rule: the horizontal segment hops over the vertical one, independent of declaration order, with per-connector `none` / `over` / `under` overrides. (Declaration order was the user's initial expectation; geometry rule adopted as trial and may be revisited.)
@@ -143,7 +144,7 @@ An agent describes a mind map as a central topic with nested branches. Branch pl
 **Acceptance Scenarios**:
 
 1. **Given** a hierarchy of topics, **When** validated, **Then** the parent-child structure is unambiguous and cycles are rejected.
-2. **Given** branches assigned to a side of the central topic, **When** resolved, **Then** placement follows documented level spacing and ordering, and explicit overrides win.
+2. **Given** branches assigned to a side of the central topic, **When** resolved, **Then** placement follows the format's two-sided tree layout with theme spacing, and an explicit position on a topic overrides it (its descendants follow).
 
 ---
 
@@ -281,7 +282,9 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 **Mind maps**
 
-- **FR-034**: Mind maps MUST be representable as a hierarchy of topics rooted at a central topic, with side and level assignment, optional explicit positioning, and themed branch styling.
+- **FR-034**: Mind maps MUST be representable as a hierarchy of topics rooted at a central topic, with a side (left or right) for each first-level branch, and themed branch styling.
+- **FR-034a**: The format MUST define a deterministic two-sided tree layout for mind maps: topics are placed by depth and sibling order on their side of the central topic, with level spacing and sibling spacing taken from the theme, and each subtree sized from its content (using FR-016b). Any topic MAY override its computed position using the value forms of FR-011a; a topic's descendants then follow it unless they are overridden too.
+- **FR-034b**: Mind map branches MUST be connectors (or an equivalent defined branch element) that can be styled by depth and side via the theme, and are subject to the same attachment and route rules as other connectors where those apply.
 
 **Icons and custom objects**
 
