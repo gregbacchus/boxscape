@@ -47,7 +47,7 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 
 | ID | Invariant | Enforced by |
 |---|---|---|
-| INV-S1 | Resource limits (bytes, depth, nodes, edges, wall time) are enforced; exceeding one yields a `limit_exceeded` error, never a hang/OOM/panic. | prop, unit |
+| INV-S1 | Resource limits are enforced and exceeding one yields a `limit.*` error, never a hang, OOM, or panic: bytes, depth, nodes, and edges, plus a deterministic work budget in the pure core (`limit.work`, standing in for time because the core has no clock) and wall-clock timeouts in the CLI/MCP frontends. | prop, unit |
 | INV-S2 | Arbitrary bytes as input never cause a panic (fuzz-clean parser). | prop (+ cargo-fuzz) |
 | INV-S3 | All user-supplied text is escaped in rendered output (SVG/HTML); no script or external-resource injection. | snap, unit |
 | INV-S4 | File access is restricted to explicitly permitted paths; no traversal via `..` or symlinks escaping the root. | unit, mcp |

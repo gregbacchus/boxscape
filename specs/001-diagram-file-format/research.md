@@ -74,7 +74,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R11. Test tooling
 
-- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `diffy` (three-way text merge for merge-cleanliness tests, dev-only; avoids depending on a `git` binary; version 0.5.2 current on crates.io, licence to be confirmed by `cargo deny` in T001), `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
+- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `diffy` (three-way text merge via `diffy::merge` for merge-cleanliness tests, dev-only; avoids depending on a `git` binary). **Verified** 2026-12-17: version 0.5.2 (2026-08-31), licence `MIT OR Apache-2.0`, MSRV 1.85 (equal to the workspace MSRV), not yanked, one required dependency (`hashbrown`) plus optional `anstyle`/`zlib-rs`; `cargo deny check` in T001 still confirms the transitive tree, `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
 - **Rationale**: Matches `AGENTS.md` testing policy.
 
 ## R12. Diagnostics
