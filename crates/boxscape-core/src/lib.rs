@@ -2,6 +2,17 @@
 //!
 //! This crate performs no I/O and reads no clock, environment, or RNG (INV-D2).
 
+pub mod canon;
+pub mod diag;
+pub mod limits;
+pub mod model;
+pub mod resolver;
+pub mod schema;
+pub mod theme;
+pub mod validate;
+pub mod value;
+pub mod yaml;
+
 /// Crate version, exposed for `--version` and MCP server info.
 #[must_use]
 pub const fn version() -> &'static str {

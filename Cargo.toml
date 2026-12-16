@@ -11,6 +11,14 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 boxscape-core = { path = "crates/boxscape-core", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1"
+thiserror = "2"
+insta = { version = "1", features = ["json"] }
+proptest = "1"
+saphyr-parser = "0.0.6"
+diffy = "0.5"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -29,11 +29,11 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **Purpose**: Dependencies, crate skeleton, test harness, CI.
 
-- [ ] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser`, `diffy` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new licence is permitted by `deny.toml` (research R11, R1)
-- [ ] T002 [P] Create the `xtask` crate in `crates/xtask/Cargo.toml` and `crates/xtask/src/main.rs` (`publish = false`, subcommands `schemas` and `docs` as stubs) and add the alias `xtask = "run -p xtask --"` in `.cargo/config.toml`
-- [ ] T003 [P] Create the module skeleton with module-level docs in `crates/boxscape-core/src/` (`limits.rs`, `diag.rs`, `value.rs`, `canon.rs`, `resolver.rs`, `schema.rs`, `yaml/mod.rs`, `model/mod.rs`, `validate/mod.rs`, `theme/mod.rs`) so `cargo clippy` and `cargo doc` pass with `missing_docs`
-- [ ] T004 [P] Create the fixture harness `crates/boxscape-core/tests/conformance.rs` that walks `crates/boxscape-core/tests/conformance/*/` (`input.boxscape.yaml`, `canonical.boxscape.yaml`, `diagnostics.json`) and every `examples/**/*.boxscape.yaml`, plus the convention doc `crates/boxscape-core/tests/conformance/README.md` (quickstart.md section 2); add `.gitattributes` forcing `eol=lf` for `*.yaml`, `*.json`, and `*.md` so byte-exact fixtures pass on the Windows CI runner
-- [ ] T005 Update `.github/workflows/ci.yml`: run the Rust job on an `ubuntu-latest`/`macos-latest`/`windows-latest` matrix (the schema-drift step is added in T080, once the generator exists)
+- [X] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser`, `diffy` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new licence is permitted by `deny.toml` (research R11, R1)
+- [X] T002 [P] Create the `xtask` crate in `crates/xtask/Cargo.toml` and `crates/xtask/src/main.rs` (`publish = false`, subcommands `schemas` and `docs` as stubs) and add the alias `xtask = "run -p xtask --"` in `.cargo/config.toml`
+- [X] T003 [P] Create the module skeleton with module-level docs in `crates/boxscape-core/src/` (`limits.rs`, `diag.rs`, `value.rs`, `canon.rs`, `resolver.rs`, `schema.rs`, `yaml/mod.rs`, `model/mod.rs`, `validate/mod.rs`, `theme/mod.rs`) so `cargo clippy` and `cargo doc` pass with `missing_docs`
+- [X] T004 [P] Create the fixture harness `crates/boxscape-core/tests/conformance.rs` that walks `crates/boxscape-core/tests/conformance/*/` (`input.boxscape.yaml`, `canonical.boxscape.yaml`, `diagnostics.json`) and every `examples/**/*.boxscape.yaml`, plus the convention doc `crates/boxscape-core/tests/conformance/README.md` (quickstart.md section 2); add `.gitattributes` forcing `eol=lf` for `*.yaml`, `*.json`, and `*.md` so byte-exact fixtures pass on the Windows CI runner
+- [X] T005 Update `.github/workflows/ci.yml`: run the Rust job on an `ubuntu-latest`/`macos-latest`/`windows-latest` matrix (the schema-drift step is added in T080, once the generator exists)
 
 ---
 
