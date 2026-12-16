@@ -1,6 +1,6 @@
 # Implementation Plan: Diagram File Format
 
-**Branch**: `001-diagram-file-format` (spec directory; work currently on local `main`, see Open Decisions) | **Date**: 2026-12-17 | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-diagram-file-format` | **Date**: 2026-12-17 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
 
@@ -63,13 +63,13 @@ The contracts in `contracts/` already describe the whole format so that later fe
 | VII. Simplicity | ⚠ justified | Custom parser, extra crates: see Complexity Tracking. |
 | INV-D1/D2/D3 | ✅ | See above; ordered maps only; no hash iteration into output. |
 | INV-M1 round-trip, INV-M4 id uniqueness | ✅ | Property tests. |
-| **INV-M5** "layout never overlaps nodes" | ⚠ **conflict (applies from 002)** | The spec deliberately allows explicit overlap and overflowing children (FR-014a, FR-030h) and only warns. **Proposed amendment** (needs your approval, not yet applied): *"Auto-layout never overlaps sibling elements and never produces non-finite coordinates; explicitly positioned overlap is permitted and reported as a warning."* This feature does not compute layout, so it is unaffected; feature 002 cannot claim INV-M5 compliance until the amendment is approved. |
+| INV-M5 (amended) | ✅ | Amended to "auto-layout never overlaps siblings or yields non-finite coordinates; explicit overlap is a warning", which matches the spec. Enforced from feature 002; 001 computes no layout. |
 | INV-C1 schema drift | ✅ | New CI step and a test comparing generated schema to `schemas/`. |
 | INV-C2/C3 errors, schema_version | ✅ | Catalogue in `contracts/errors.md`; diagnostics JSON carries `schema_version` when serialised by frontends. |
 | INV-S1..S3 | ✅ | Limits, parser no-panic, SVG/URL safety, escaping contract in metadata-embedding. |
 | INV-Q4 docs with change | ⚠ planned | Each increment updates README and a `website/` page; see Documentation below. |
 
-**Post-design re-check**: no new violations introduced by Phase 1 design; INV-M5 amendment remains the only open governance item.
+**Post-design re-check**: no new violations introduced by Phase 1 design; no open governance items remain.
 
 ## Project Structure
 
@@ -147,7 +147,7 @@ website/src/content/docs/format/   # format reference (generated pieces + concep
 ## Open Decisions for the User
 
 1. ~~Scope split~~ **Decided**: 001 is the format core; 002 to 005 follow.
-2. **INV-M5 amendment** (needed before 002): *"Auto-layout never overlaps sibling elements and never produces non-finite coordinates; explicitly positioned overlap is permitted and reported as a warning."* Not yet applied.
+2. ~~INV-M5 amendment~~ **Applied** (commit `ff34083`).
 3. **Element ordering model** (R7): maps keyed by id with explicit `order`/`z`, versus authored sequence order. Chosen: maps + explicit properties (FR-003); costs some agent ergonomics.
-4. **Branching**: all spec commits are on local `main`; AGENTS.md calls for a `001-diagram-file-format` branch. Moving them rewrites local `main`; needs your go-ahead.
+4. ~~Branching~~ **Done**: spec commits moved to branch `001-diagram-file-format`; local `main` reset to `origin/main`.
 5. Provisional constants in `contracts/algorithms.md` are confirmed during feature 002.
