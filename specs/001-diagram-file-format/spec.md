@@ -22,6 +22,7 @@ A boxscape diagram is a text document that fully describes what a diagram looks 
 - Q: When a container lays out children automatically and text size affects the result, should the file store only layout rules or also computed positions? → A: Rules only; computed geometry is never stored, and the format defines a deterministic text-measurement model so all conforming tools compute identical geometry.
 - Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction, at most 3 segments, no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
+- Q (user-raised): Can positions, including elbow segments, use fixed, percent, and relative values? → A: Yes. Three value forms (fixed, percent of a reference span, relative to one reference plus offset) apply to all positions and sizes, with no arithmetic expressions.
 - Q: Which built-in shapes should the first version include? → A: Core set: rectangle, rounded rectangle, ellipse, diamond, cylinder, plus the text, icon, table, entity, container, and topic element types. Other shapes are expressed as custom SVG and may become built-ins later without breaking the format.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -106,7 +107,8 @@ An agent draws connectors between objects, choosing exactly where each attaches 
 2. **Given** a connector using an edge position such as "top at 0.3", **When** resolved, **Then** the point lies 30% of the way along that edge; values outside the valid range are rejected.
 3. **Given** a connector with an elbow route, **When** the agent pins a segment's coordinate or aligns it with another connector's segment, **Then** the route honours that constraint while staying orthogonal.
 4. **Given** two connectors that cross, **When** line jumps are enabled, **Then** the format states which connector hops and in what style; the choice is deterministic.
-5. **Given** a connector whose end style is specified (arrowhead, open/filled, diamond, crow's-foot, none), **When** resolved, **Then** each end can have an independent style, plus optional text labels at defined positions along the connector.
+5. **Given** an elbow connector whose middle segment is positioned by percent or relative to an element edge, **When** one of the connected elements is moved, **Then** the segment follows (scaling with the span or tracking its reference), while a segment with a fixed coordinate stays where it is.
+6. **Given** a connector whose end style is specified (arrowhead, open/filled, diamond, crow's-foot, none), **When** resolved, **Then** each end can have an independent style, plus optional text labels at defined positions along the connector.
 
 ---
 
@@ -182,6 +184,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - Auto-layout cycles (a container sized by children that are sized by the container).
 - Text that is very long, multi-line, contains markup-like characters, or right-to-left scripts.
 - Themes that omit a rule for an element type; theme references that are circular; theme inheritance conflicts.
+- Percent or relative segment positions that push a route outside the diagram, or across the connected elements themselves; references that form cycles (A aligned to B, B aligned to A).
 - Two connectors requesting the same anchor or overlapping segments; jumps over jumps.
 - Custom SVG with scripts, external resources, or no usable bounds.
 - Text in scripts or fonts outside the reference metrics set (CJK, emoji, right-to-left): defined fallback metrics must still give identical results across tools.
@@ -216,6 +219,12 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 **Geometry and layout**
 
 - **FR-011**: Elements MUST support explicit position and size, with a defined coordinate system, units, and origin, and with positions relative to the parent container by default.
+- **FR-011a**: Wherever a position or size is given (element position and size, margins and gaps, connector segment coordinates, waypoints, label offsets), the format MUST accept these value forms, all resolving deterministically:
+  - **Fixed**: an absolute number in the documented unit and coordinate space. It never moves when other things move, which is the form to use when things must line up.
+  - **Percent**: a percentage of a documented reference span (for an element, the parent's content box along that axis; for a connector segment, the span between the connector's two attachment points along the segment's perpendicular axis). It scales when the reference changes.
+  - **Relative**: one named reference (an element edge or anchor, or a connector end) plus an optional signed offset, for example "the right edge of element A, plus 16". It follows the reference when it moves, and is the form for alignment ("same coordinate as B's top edge").
+- **FR-011b**: The value forms MUST be limited to one reference plus one offset; the format MUST NOT include arithmetic expressions (consistent with FR-018a). Offsets MAY reference theme tokens (for example a spacing token).
+- **FR-011c**: Validation MUST report relative references that cannot be resolved (missing target, reference cycles, or contradictory constraints on the same value) with the involved ids.
 - **FR-012**: Containers MUST support padding, per-child margin, alignment (both axes), gap/spacing, and a layout mode of at least: none/explicit, stack (horizontal/vertical), flow/wrap, and grid.
 - **FR-013**: Size rules MUST support fixed, content-fit (hug), and fill-available (stretch) behaviours, with optional min/max constraints.
 - **FR-014**: A container MAY mix auto-laid-out and explicitly positioned children; the format MUST define precisely how each is treated and how conflicts are resolved.
@@ -245,6 +254,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 - **FR-027a**: When a connector gives only its two attachments, the format MUST define one deterministic default elbow route, derived from the exit and entry directions of the attachments and using at most 3 segments. The default route MUST NOT depend on other elements (no obstacle avoidance), so that all conforming tools produce the same path.
 - **FR-027b**: Routes needing more than 3 segments, or avoiding obstacles, MUST be expressed with explicit waypoints and/or segment coordinates; the format MUST define how waypoints combine with the default route (for example, the default applies between consecutive waypoints).
 - **FR-027c**: A tool MAY diagnose (as a warning, not an error) a connector whose resolved route passes through an element that is not one of its endpoints or ancestors; it MUST NOT silently reroute.
+- **FR-027d**: Elbow segment coordinates and waypoints MUST accept all three value forms of FR-011a, so an author can pin a segment at a fixed coordinate, place it at a percentage of the span between the ends, or align it relative to another element's edge or another connector's segment, and the route stays valid, with the segment following its reference, when an end element moves.
 - **FR-028**: The format MUST support line jumps (hops) at connector crossings, controllable globally, per connector, and by theme, with a deterministic rule for which connector hops and the hop's style.
 - **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and colour via classes.
 - **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
