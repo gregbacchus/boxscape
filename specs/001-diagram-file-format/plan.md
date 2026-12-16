@@ -46,7 +46,7 @@ The contracts in `contracts/` already describe the whole format so that later fe
 
 **Constraints**: Pure core (no I/O, clock, env, RNG, network; INV-D2); `#![forbid(unsafe_code)]`; no `unwrap`/`expect`/`panic!` outside tests; resource limits per research R9; all geometry in decimal fixed-point; deterministic ordering everywhere.
 
-**Scale/Scope**: Documents up to 4 MiB, 20 000 elements, nesting depth 32. This feature covers the format core (about 40 of the spec's 74 requirements; the rest are tagged for 002 to 005).
+**Scale/Scope**: Documents up to 4 MiB, 20 000 elements, nesting depth 32. This feature covers the format core (45 of the spec's 84 requirement items; the rest are tagged for 002 to 005, with partial deliveries noted inline).
 
 ## Constitution Check
 

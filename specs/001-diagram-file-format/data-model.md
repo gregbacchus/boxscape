@@ -62,7 +62,7 @@ Extra properties for `type: container`:
 | `layout` | `{ mode, direction?, gap?, align?, justify?, columns?, wrap? }` | `mode`: `none`, `stack`, `flow`, `grid`. |
 | `padding` | length or `[t,r,b,l]` | |
 | `clip` | bool | FR-014a. Default false. |
-| `slots` | map slot-name → Element or text | Allowed names per `kind`: group {title, body-implicit}, card {header, footer}, panel {title, subtitle, footer?}, lane {header}; every kind also `icon`. `body` is the `children`. Unknown slot → `slot.unknown`. |
+| `slots` | map slot-name → Element or text | Allowed names per `kind`: group {title, body-implicit}, card {header, footer}, panel {title, subtitle}, lane {header}; every kind also allows an `icon` slot (accepted from feature 005; rejected by 001 with a hint). `body` is the `children`. Unknown slot → `slot.unknown`. |
 | `children` | map id → Element | The body content. |
 
 Slot sets per FR-015a: `group` (title, body), `card` (header, body, footer), `panel` (title, subtitle, body), `lane` (header, body); plus `icon` on all. The model exposes `body` as `children`, so `slots` never contains `body`.
