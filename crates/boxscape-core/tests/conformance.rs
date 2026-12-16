@@ -1,4 +1,10 @@
 //! Conformance harness: walks `tests/conformance/*/` and `examples/**/*.boxscape.yaml`.
+#![allow(
+    clippy::panic,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing
+)]
 //! Fixture checks are enabled by the loader (T033) and canonical writer (T040).
 
 use std::path::{Path, PathBuf};

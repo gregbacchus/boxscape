@@ -4,7 +4,6 @@ use crate::diag::{Diagnostic, code};
 
 /// All resource limits in one place so they can be tuned without format changes.
 #[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
 pub struct Limits {
     /// Deterministic work budget (counted operations) standing in for wall time.
     pub work: u64,

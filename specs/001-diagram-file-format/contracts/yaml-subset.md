@@ -27,7 +27,7 @@ Implements FR-001, FR-001a, FR-001b, FR-002, FR-003, FR-005, FR-040. A document 
 
 ## No implicit typing
 
-The parser never infers types from scalars. A scalar is a string until the **schema** says otherwise: numbers are parsed only where the model expects a number; booleans only where the model expects a bool (`true`/`false` lowercase only). Strings that could read as another YAML type (`yes`, `no`, `on`, `off`, `null`, `~`, `1e3`, `0777`, `0x1F`, `.5`, values starting with a special character, or containing `: ` or ` #`) are **always double-quoted by the canonical writer**, so the output is unambiguous under any YAML 1.1/1.2 reader. The conformance suite proves this using an independent full-YAML parser as an oracle (dev-only).
+The parser never infers types from scalars. A scalar is a string until the **schema** says otherwise: numbers are parsed only where the model expects a number; booleans only where the model expects a bool (`true`/`false` lowercase only). Strings that could read as another YAML type (`yes`, `no`, `on`, `off`, `null`, `~`, `1e3`, `0777`, `0x1F`, `.5`, values starting with a special character, or containing `: ` or ` #`) are **always double-quoted by the canonical writer**, so the output is unambiguous under any YAML 1.1/1.2 reader. The single letters `y` and `n` are left plain (only a strict YAML 1.1 reader treats them as booleans, and ids such as `x`/`y` are common); the oracle test pins this decision. The conformance suite proves this using an independent full-YAML parser as an oracle (dev-only).
 
 ## Canonical form (the single byte sequence, FR-001)
 

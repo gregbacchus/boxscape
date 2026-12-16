@@ -51,16 +51,16 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [X] T011 Implement `Id` per data-model.md Conventions (IDs) in `crates/boxscape-core/src/model/id.rs`, returning `id.invalid` diagnostics
 - [X] T012 [P] Write failing tests for `Num` (at most 3 decimals → `number.precision`, magnitude ≤ 10⁷ → `number.range`, shortest canonical formatting, `-0` → `0`) in `crates/boxscape-core/src/value.rs`
 - [X] T013 Implement `Num` (i64 thousandths) with parse and canonical format in `crates/boxscape-core/src/value.rs` (contracts/value-forms.md Numbers and units)
-- [ ] T014 [P] Write failing tests for the YAML subset accept/reject table in `crates/boxscape-core/tests/yaml_subset.rs`: every rejected construct and code in contracts/yaml-subset.md (`syntax.tab`, `yaml.anchor`, `yaml.alias`, `yaml.merge`, `yaml.tag`, `yaml.flow`, `yaml.multidoc`, `yaml.directive`, `yaml.duplicate_key`, `yaml.complex_key`, `yaml.folded`), BOM/CRLF warnings, located line and column, short flow pairs of 2 to 4 scalars accepted
-- [ ] T015 Implement the `Node` tree (map, sequence, scalar with original style) with `Span` and attached leading/trailing comments in `crates/boxscape-core/src/yaml/node.rs`
-- [ ] T016 Implement the lexer (indentation, comment capture, plain/single/double-quoted scalars with escapes, literal block scalars, size, depth, and work-budget limits) in `crates/boxscape-core/src/yaml/lexer.rs`
-- [ ] T017 Implement the parser producing `Node` plus diagnostics for every rejected construct (collect all, continue after errors; one optional leading `---` dropped) in `crates/boxscape-core/src/yaml/parser.rs`
-- [ ] T018 [P] Write failing tests for emitter quoting and layout in `crates/boxscape-core/tests/yaml_emit.rs`: always quote `yes no on off null ~ 1e3 0777 0x1F .5`, leading special characters, `: ` and ` #`; literal block for newlines; no wrapping; short flow pairs; 2-space indent; one final newline; one blank line between top-level sections
-- [ ] T019 Implement the emitter (Node → canonical text, comment re-emission) in `crates/boxscape-core/src/yaml/emitter.rs`
-- [ ] T020 [P] Write the oracle test in `crates/boxscape-core/tests/parser_oracle.rs`: every emitter output parses to the same structure under `saphyr-parser`, and `parse(emit(node)) == node` (research R1)
-- [ ] T021 [P] Write the proptest in `crates/boxscape-core/tests/parser_fuzz.rs`: arbitrary bytes never panic, limits are honoured, no unbounded recursion (INV-S2, INV-S1)
-- [ ] T022 Implement the `Resolver` trait and `InMemoryResolver` (theme text, named assets; no I/O) in `crates/boxscape-core/src/resolver.rs` with inline tests (research R6, INV-D2)
-- [ ] T023 Expose the parse entry point `parse(bytes, &Limits) -> Parsed { node, diagnostics }` with docs in `crates/boxscape-core/src/lib.rs`
+- [X] T014 [P] Write failing tests for the YAML subset accept/reject table in `crates/boxscape-core/tests/yaml_subset.rs`: every rejected construct and code in contracts/yaml-subset.md (`syntax.tab`, `yaml.anchor`, `yaml.alias`, `yaml.merge`, `yaml.tag`, `yaml.flow`, `yaml.multidoc`, `yaml.directive`, `yaml.duplicate_key`, `yaml.complex_key`, `yaml.folded`), BOM/CRLF warnings, located line and column, short flow pairs of 2 to 4 scalars accepted
+- [X] T015 Implement the `Node` tree (map, sequence, scalar with original style) with `Span` and attached leading/trailing comments in `crates/boxscape-core/src/yaml/node.rs`
+- [X] T016 Implement the lexer (indentation, comment capture, plain/single/double-quoted scalars with escapes, literal block scalars, size, depth, and work-budget limits) in `crates/boxscape-core/src/yaml/lexer.rs`
+- [X] T017 Implement the parser producing `Node` plus diagnostics for every rejected construct (collect all, continue after errors; one optional leading `---` dropped) in `crates/boxscape-core/src/yaml/parser.rs`
+- [X] T018 [P] Write failing tests for emitter quoting and layout in `crates/boxscape-core/tests/yaml_emit.rs`: always quote `yes no on off null ~ 1e3 0777 0x1F .5`, leading special characters, `: ` and ` #`; literal block for newlines; no wrapping; short flow pairs; 2-space indent; one final newline; one blank line between top-level sections
+- [X] T019 Implement the emitter (Node → canonical text, comment re-emission) in `crates/boxscape-core/src/yaml/emitter.rs`
+- [X] T020 [P] Write the oracle test in `crates/boxscape-core/tests/parser_oracle.rs`: every emitter output parses to the same structure under `saphyr-parser`, and `parse(emit(node)) == node` (research R1)
+- [X] T021 [P] Write the proptest in `crates/boxscape-core/tests/parser_fuzz.rs`: arbitrary bytes never panic, limits are honoured, no unbounded recursion (INV-S2, INV-S1)
+- [X] T022 Implement the `Resolver` trait and `InMemoryResolver` (theme text, named assets; no I/O) in `crates/boxscape-core/src/resolver.rs` with inline tests (research R6, INV-D2)
+- [X] T023 Expose the parse entry point `parse(bytes, &Limits) -> Parsed { node, diagnostics }` with docs in `crates/boxscape-core/src/lib.rs`
 
 **Checkpoint**: Foundation ready; the oracle and fuzz tests pass; user stories can begin.
 

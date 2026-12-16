@@ -16,6 +16,8 @@ pub mod validate;
 pub mod value;
 pub mod yaml;
 
+pub use yaml::{Parsed, parse};
+
 /// Crate version, exposed for `--version` and MCP server info.
 #[must_use]
 pub const fn version() -> &'static str {
