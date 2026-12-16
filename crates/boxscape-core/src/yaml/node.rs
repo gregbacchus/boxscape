@@ -126,6 +126,15 @@ impl Node {
         })
     }
 
+    /// A string scalar that is always written double-quoted (used where the format mandates quotes).
+    #[must_use]
+    pub fn quoted(s: impl Into<String>) -> Self {
+        Self::of(Kind::Scalar {
+            value: s.into(),
+            style: Style::Double,
+        })
+    }
+
     /// A mapping.
     #[must_use]
     pub fn map(entries: Vec<Entry>) -> Self {

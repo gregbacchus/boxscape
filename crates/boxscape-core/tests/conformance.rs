@@ -7,7 +7,8 @@
     clippy::panic,
     clippy::unwrap_used,
     clippy::expect_used,
-    clippy::indexing_slicing
+    clippy::indexing_slicing,
+    clippy::pedantic
 )]
 
 use std::path::{Path, PathBuf};
@@ -42,6 +43,81 @@ fn every_fixture_has_an_input() {
             "{} lacks input.boxscape.yaml",
             dir.display()
         );
+    }
+}
+
+#[test]
+fn fixture_canonical_forms_match() {
+    for dir in fixture_dirs() {
+        let canon_path = dir.join("canonical.boxscape.yaml");
+        if !canon_path.is_file() {
+            continue;
+        }
+        let input = std::fs::read(dir.join("input.boxscape.yaml")).unwrap();
+        let loaded = boxscape_core::load(&input, &Limits::default(), &InMemoryResolver::new());
+        let got = boxscape_core::canon::canonicalize(&loaded).unwrap_or_else(|| {
+            panic!(
+                "{} did not load cleanly: {:?}",
+                dir.display(),
+                loaded.diagnostics
+            )
+        });
+        if bless() {
+            std::fs::write(&canon_path, &got).unwrap();
+        }
+        let want = std::fs::read_to_string(&canon_path).unwrap();
+        assert_eq!(got, want, "canonical form differs for {}", dir.display());
+        // The canonical file is itself a fixed point.
+        let again = boxscape_core::load(
+            want.as_bytes(),
+            &Limits::default(),
+            &InMemoryResolver::new(),
+        );
+        assert_eq!(
+            boxscape_core::canon::canonicalize(&again).as_deref(),
+            Some(want.as_str())
+        );
+    }
+}
+
+#[test]
+fn examples_load_cleanly_and_are_canonical() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut files = Vec::new();
+    collect(&root, &mut files);
+    files.sort();
+    for f in files {
+        let text = std::fs::read_to_string(&f).unwrap();
+        let loaded = boxscape_core::load(
+            text.as_bytes(),
+            &Limits::default(),
+            &InMemoryResolver::new(),
+        );
+        let errors: Vec<_> = loaded
+            .diagnostics
+            .iter()
+            .filter(|d| d.severity == boxscape_core::diag::Severity::Error)
+            .collect();
+        assert!(errors.is_empty(), "{}: {errors:?}", f.display());
+        let canon = boxscape_core::canon::canonicalize(&loaded).unwrap();
+        if bless() {
+            std::fs::write(&f, &canon).unwrap();
+        }
+        assert_eq!(canon, text, "{} is not in canonical form", f.display());
+    }
+}
+
+fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.filter_map(Result::ok) {
+        let p = e.path();
+        if p.is_dir() {
+            collect(&p, out);
+        } else if p.to_string_lossy().ends_with(".boxscape.yaml") {
+            out.push(p);
+        }
     }
 }
 

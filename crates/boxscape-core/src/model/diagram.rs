@@ -15,9 +15,10 @@ use crate::value::Num;
 pub const FORMAT_VERSION: (u32, u32) = (0, 1);
 
 /// Canvas size: content bounds plus the canvas margin, or a fixed width and height.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum CanvasSize {
     /// Derived from the content (default).
+    #[default]
     Auto,
     /// A fixed width and height.
     Fixed(Num, Num),
@@ -49,12 +50,17 @@ impl JsonSchema for CanvasSize {
     }
 }
 
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_auto(s: &CanvasSize) -> bool {
+    *s == CanvasSize::Auto
+}
+
 /// Canvas settings.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct Canvas {
-    /// Canvas size.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub size: Option<CanvasSize>,
+    /// Canvas size (default `auto`).
+    #[serde(skip_serializing_if = "is_auto")]
+    pub size: CanvasSize,
     /// Background colour, or `transparent`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
@@ -110,6 +116,43 @@ impl Diagram {
             elements: BTreeMap::new(),
             connectors: BTreeMap::new(),
         }
+    }
+}
+
+impl Diagram {
+    /// Puts non-semantic orderings and spellings into canonical form: classes sorted and de-duplicated,
+    /// labels sorted by (position, text), empty inline styles and a default canvas removed.
+    ///
+    /// The reader applies this, so a model read from any spelling equals the model read from its canonical text.
+    pub fn normalize(&mut self) {
+        for el in self.elements.values_mut() {
+            normalize_classes(&mut el.class);
+            drop_empty_style(&mut el.style);
+        }
+        for c in self.connectors.values_mut() {
+            normalize_classes(&mut c.class);
+            c.labels
+                .sort_by(|a, b| (a.at.thousandths(), &a.text).cmp(&(b.at.thousandths(), &b.text)));
+            drop_empty_style(&mut c.style);
+        }
+        if self
+            .canvas
+            .as_ref()
+            .is_some_and(|c| *c == Canvas::default())
+        {
+            self.canvas = None;
+        }
+    }
+}
+
+fn normalize_classes(v: &mut Vec<String>) {
+    v.sort();
+    v.dedup();
+}
+
+fn drop_empty_style(s: &mut Option<crate::model::theme::Style>) {
+    if s.as_ref().is_some_and(|st| st.0.is_empty()) {
+        *s = None;
     }
 }
 

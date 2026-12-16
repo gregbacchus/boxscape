@@ -100,18 +100,18 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 2
 
-- [ ] T034 [P] [US2] Write the proptest generator in `crates/boxscape-core/tests/support/gen.rs` producing random valid diagrams of boxes, text, and connectors, and the round-trip law test in `crates/boxscape-core/tests/roundtrip.rs` (`parse(canonical(parse(d))) == parse(d)`, canonical idempotence; INV-M1, FR-040)
-- [ ] T035 [P] [US2] Write the order-independence test in `crates/boxscape-core/tests/canonical_order.rs`: shuffled element order and property order in the input produce byte-identical canonical text (FR-003, US1 scenario 3)
-- [ ] T036 [P] [US2] Write the edit-locality test in `crates/boxscape-core/tests/locality.rs`: one property change alters at most 3 canonical lines; one element add or remove alters exactly one contiguous block (SC-001, FR-005)
-- [ ] T037 [P] [US2] Write the merge-cleanliness test in `crates/boxscape-core/tests/locality.rs`: edits to different elements three-way-merge cleanly with `diffy::merge` in at least 95% of 1 000 generated trials (SC-002; no external `git` binary, so the test is hermetic on every CI OS)
-- [ ] T038 [P] [US2] Write the comment-preservation test in `crates/boxscape-core/tests/comments.rs`: leading and trailing comments survive canonicalisation attached to their node; comments of a deleted node are dropped; comment text is never altered (FR-001b)
+- [X] T034 [P] [US2] Write the proptest generator in `crates/boxscape-core/tests/support/gen.rs` producing random valid diagrams of boxes, text, and connectors, and the round-trip law test in `crates/boxscape-core/tests/roundtrip.rs` (`parse(canonical(parse(d))) == parse(d)`, canonical idempotence; INV-M1, FR-040)
+- [X] T035 [P] [US2] Write the order-independence test in `crates/boxscape-core/tests/canonical_order.rs`: shuffled element order and property order in the input produce byte-identical canonical text (FR-003, US1 scenario 3)
+- [X] T036 [P] [US2] Write the edit-locality test in `crates/boxscape-core/tests/locality.rs`: one property change alters at most 3 canonical lines; one element add or remove alters exactly one contiguous block (SC-001, FR-005)
+- [X] T037 [P] [US2] Write the merge-cleanliness test in `crates/boxscape-core/tests/locality.rs`: edits to different elements three-way-merge cleanly with `diffy::merge` in at least 95% of 1 000 generated trials (SC-002; no external `git` binary, so the test is hermetic on every CI OS)
+- [X] T038 [P] [US2] Write the comment-preservation test in `crates/boxscape-core/tests/comments.rs`: leading and trailing comments survive canonicalisation attached to their node; comments of a deleted node are dropped; comment text is never altered (FR-001b)
 
 ### Implementation for User Story 2
 
-- [ ] T039 [US2] Carry comments from `Node` to the model in a path-keyed side table in `crates/boxscape-core/src/model/from_node.rs`
-- [ ] T040 [US2] Implement the canonical writer in `crates/boxscape-core/src/canon.rs`: model → ordered `Node` (maps keyed by id sorted ascending, declared field order, defaults omitted, `class` sorted and de-duplicated, labels sorted by (`at`, text), shortest numbers; order-significant lists keep authored order) with comment re-attachment and no `HashMap` iteration (INV-D3); expose `canonicalize(&Loaded) -> String`
-- [ ] T041 [US2] Make T034 to T038 pass; add fixtures `crates/boxscape-core/tests/conformance/us2-reorder/` and `us2-comments/` with canonical expectations
-- [ ] T042 [P] [US2] Add the git-friendly worked example `examples/basic/three-boxes.boxscape.yaml` (canonical form, with comments) used by the conformance harness and the website
+- [X] T039 [US2] Carry comments from `Node` to the model in a path-keyed side table in `crates/boxscape-core/src/model/from_node.rs`
+- [X] T040 [US2] Implement the canonical writer in `crates/boxscape-core/src/canon.rs`: model → ordered `Node` (maps keyed by id sorted ascending, declared field order, defaults omitted, `class` sorted and de-duplicated, labels sorted by (`at`, text), shortest numbers; order-significant lists keep authored order) with comment re-attachment and no `HashMap` iteration (INV-D3); expose `canonicalize(&Loaded) -> String`
+- [X] T041 [US2] Make T034 to T038 pass; add fixtures `crates/boxscape-core/tests/conformance/us2-reorder/` and `us2-comments/` with canonical expectations
+- [X] T042 [P] [US2] Add the git-friendly worked example `examples/basic/three-boxes.boxscape.yaml` (canonical form, with comments) used by the conformance harness and the website
 
 **Checkpoint**: US1 and US2 work independently.
 

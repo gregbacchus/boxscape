@@ -1,6 +1,8 @@
 //! Shared test helpers: random YAML node trees.
 #![allow(dead_code)]
 
+pub mod generate;
+
 use boxscape_core::yaml::{Entry, Node};
 use proptest::prelude::*;
 

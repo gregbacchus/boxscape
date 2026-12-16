@@ -163,7 +163,10 @@ pub fn read(root: &Node, limits: &Limits) -> Read {
         limits,
         skipped: BTreeSet::new(),
     };
-    let diagram = rd.diagram(root);
+    let mut diagram = rd.diagram(root);
+    if let Some(d) = &mut diagram {
+        d.normalize();
+    }
     Read {
         diagram,
         diagnostics: rd.diags,
@@ -676,7 +679,7 @@ impl Rd<'_> {
             self.at(e.key.clone(), |rd| {
                 rd.record(e.key_span, e.value.span);
                 match e.key.as_str() {
-                    "size" => c.size = rd.canvas_size(&e.value),
+                    "size" => c.size = rd.canvas_size(&e.value).unwrap_or_default(),
                     "background" => c.background = rd.string(&e.value),
                     _ => {}
                 }
@@ -813,8 +816,8 @@ impl Rd<'_> {
                     "text" => text = rd.string(v),
                     "at" => el.at = rd.value_pair(v, ValueCtx::element_position()),
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
-                    "min-size" => el.min_size = rd.value_pair(v, ValueCtx::size()),
-                    "max-size" => el.max_size = rd.value_pair(v, ValueCtx::size()),
+                    "min-size" => el.min_size = rd.value_pair(v, ValueCtx::element_position()),
+                    "max-size" => el.max_size = rd.value_pair(v, ValueCtx::element_position()),
                     "margin" => el.margin = rd.margin(v),
                     "order" => el.order = rd.integer(v).unwrap_or(0),
                     "z" => el.z = rd.integer(v).unwrap_or(0),

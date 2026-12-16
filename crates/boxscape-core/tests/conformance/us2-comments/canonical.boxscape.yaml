@@ -1,0 +1,18 @@
+# Architecture sketch.
+boxscape: "0.1"
+title: Commented # shown in the title bar
+
+elements:
+  api:
+    type: box
+    text: API # internal only
+  web:
+    # Public entry point.
+    type: box
+    text: Web
+
+connectors:
+  # Web calls the API.
+  c1:
+    from: web
+    to: api

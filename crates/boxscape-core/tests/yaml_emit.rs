@@ -3,7 +3,8 @@
     clippy::panic,
     clippy::unwrap_used,
     clippy::expect_used,
-    clippy::indexing_slicing
+    clippy::indexing_slicing,
+    clippy::pedantic
 )]
 
 use boxscape_core::yaml::{Entry, Node, emit};

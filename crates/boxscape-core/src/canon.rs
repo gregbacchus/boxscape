@@ -1,1 +1,341 @@
-//! canon (skeleton; see tasks.md).
+//! The canonical writer: model to ordered [`Node`] tree to text (contracts/yaml-subset.md, canonical form).
+//!
+//! Property order is the declared order below, maps keyed by id are sorted ascending (they are `BTreeMap`s),
+//! defaults are omitted, and nothing here iterates a hash map (INV-D3).
+
+use std::collections::BTreeMap;
+
+use crate::Loaded;
+use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
+use crate::model::diagram::{Canvas, CanvasSize, Diagram};
+use crate::model::element::{Body, Edges, Element, Shape};
+use crate::model::theme::{Rule, Scalar, Style};
+use crate::value::{Length, Value};
+use crate::yaml::{Entry, Kind, Node, emit};
+
+/// Canonical text for a model, without comments.
+#[must_use]
+pub fn canonical_text(d: &Diagram) -> String {
+    emit(&to_node(d))
+}
+
+/// Canonical text for a loaded document, with its comments re-attached to their nodes.
+///
+/// Returns `None` when the document has errors or could not be interpreted, because writing it would
+/// silently drop whatever the reader rejected.
+#[must_use]
+pub fn canonicalize(l: &Loaded) -> Option<String> {
+    if !l.is_valid() {
+        return None;
+    }
+    let mut node = to_node(l.diagram.as_ref()?);
+    let table = CommentTable::from_root(&l.root);
+    table.attach(&mut node, "");
+    node.footer.clone_from(&l.root.footer);
+    Some(emit(&node))
+}
+
+fn entry(key: &str, value: Node) -> Entry {
+    Entry::new(key, value)
+}
+
+fn opt_string(out: &mut Vec<Entry>, key: &str, v: Option<&String>) {
+    if let Some(s) = v {
+        out.push(entry(key, Node::string(s.clone())));
+    }
+}
+
+fn string_list(items: &[String]) -> Node {
+    Node::seq(items.iter().map(|s| Node::string(s.clone())).collect())
+}
+
+fn scalar(s: &Scalar) -> Node {
+    match s {
+        Scalar::Text(t) => Node::string(t.clone()),
+        Scalar::Number(n) => Node::raw(n.to_string()),
+        Scalar::Bool(b) => Node::raw(b.to_string()),
+    }
+}
+
+fn scalar_map(m: &BTreeMap<String, Scalar>) -> Node {
+    Node::map(m.iter().map(|(k, v)| entry(k, scalar(v))).collect())
+}
+
+fn style_node(s: &Style) -> Node {
+    scalar_map(&s.0)
+}
+
+fn rule_node(r: &Rule) -> Node {
+    Node::map(vec![
+        entry("select", Node::string(r.select.clone())),
+        entry("set", style_node(&r.set)),
+    ])
+}
+
+fn value_node(v: &Value) -> Node {
+    match v {
+        Value::Fixed(_) | Value::Keyword(_) | Value::Token(_) => Node::raw(v.to_string()),
+        Value::Percent(_) | Value::Relative { .. } | Value::EndRelative { .. } => {
+            Node::quoted(v.to_string())
+        }
+    }
+}
+
+fn length_node(l: &Length) -> Node {
+    Node::raw(l.to_string())
+}
+
+fn value_pair(p: &[Value; 2]) -> Node {
+    Node::flow(p.iter().map(value_node).collect())
+}
+
+fn edges_node(e: &Edges) -> Node {
+    match e {
+        Edges::All(l) => length_node(l),
+        Edges::Each(four) => Node::flow(four.iter().map(length_node).collect()),
+    }
+}
+
+fn element_node(e: &Element) -> Node {
+    let mut m = vec![entry("type", Node::string(e.type_name()))];
+    if !e.class.is_empty() {
+        m.push(entry("class", string_list(&e.class)));
+    }
+    opt_string(&mut m, "name", e.name.as_ref());
+    opt_string(&mut m, "description", e.description.as_ref());
+    match &e.body {
+        Body::Box { shape, text } => {
+            if *shape != Shape::Rectangle {
+                m.push(entry("shape", Node::string(shape.as_str())));
+            }
+            opt_string(&mut m, "text", text.as_ref());
+        }
+        Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+    }
+    for (key, pair) in [
+        ("at", &e.at),
+        ("size", &e.size),
+        ("min-size", &e.min_size),
+        ("max-size", &e.max_size),
+    ] {
+        if let Some(p) = pair {
+            m.push(entry(key, value_pair(p)));
+        }
+    }
+    if let Some(margin) = &e.margin {
+        m.push(entry("margin", edges_node(margin)));
+    }
+    if e.order != 0 {
+        m.push(entry("order", Node::raw(e.order.to_string())));
+    }
+    if e.z != 0 {
+        m.push(entry("z", Node::raw(e.z.to_string())));
+    }
+    if !e.meta.is_empty() {
+        m.push(entry("meta", scalar_map(&e.meta)));
+    }
+    if let Some(s) = &e.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn label_node(l: &Label) -> Node {
+    let mut m = vec![entry("text", Node::string(l.text.clone()))];
+    match l.at {
+        LabelPos::Mid => {}
+        LabelPos::Start | LabelPos::End => m.push(entry("at", Node::string(l.at.text()))),
+        LabelPos::Fraction(_) => m.push(entry("at", Node::quoted(l.at.text()))),
+    }
+    if let Some(off) = &l.offset {
+        m.push(entry(
+            "offset",
+            Node::flow(off.iter().map(length_node).collect()),
+        ));
+    }
+    if l.align != LabelAlign::Centre {
+        m.push(entry("align", Node::string(l.align.as_str())));
+    }
+    Node::map(m)
+}
+
+fn connector_node(c: &Connector) -> Node {
+    let mut m = vec![
+        entry("from", Node::string(c.from.to_string())),
+        entry("to", Node::string(c.to.to_string())),
+    ];
+    if !c.class.is_empty() {
+        m.push(entry("class", string_list(&c.class)));
+    }
+    opt_string(&mut m, "name", c.name.as_ref());
+    opt_string(&mut m, "description", c.description.as_ref());
+    if !c.labels.is_empty() {
+        m.push(entry(
+            "labels",
+            Node::seq(c.labels.iter().map(label_node).collect()),
+        ));
+    }
+    if !c.meta.is_empty() {
+        m.push(entry("meta", scalar_map(&c.meta)));
+    }
+    if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn canvas_node(c: &Canvas) -> Node {
+    let mut m = Vec::new();
+    match c.size {
+        CanvasSize::Auto => {}
+        CanvasSize::Fixed(w, h) => m.push(entry(
+            "size",
+            Node::flow(vec![Node::raw(w.to_string()), Node::raw(h.to_string())]),
+        )),
+    }
+    opt_string(&mut m, "background", c.background.as_ref());
+    Node::map(m)
+}
+
+/// Builds the canonical node tree for a model.
+#[must_use]
+pub fn to_node(d: &Diagram) -> Node {
+    let mut m = vec![entry("boxscape", Node::string(d.boxscape.clone()))];
+    opt_string(&mut m, "title", d.title.as_ref());
+    opt_string(&mut m, "description", d.description.as_ref());
+    opt_string(&mut m, "source", d.source.as_ref());
+    if !d.theme.is_empty() {
+        m.push(entry("theme", string_list(&d.theme)));
+    }
+    if !d.tokens.is_empty() {
+        m.push(entry("tokens", scalar_map(&d.tokens)));
+    }
+    if !d.styles.is_empty() {
+        m.push(entry(
+            "styles",
+            Node::seq(d.styles.iter().map(rule_node).collect()),
+        ));
+    }
+    if let Some(c) = &d.canvas {
+        m.push(entry("canvas", canvas_node(c)));
+    }
+    if !d.elements.is_empty() {
+        m.push(entry(
+            "elements",
+            Node::map(
+                d.elements
+                    .iter()
+                    .map(|(id, e)| entry(id.as_str(), element_node(e)))
+                    .collect(),
+            ),
+        ));
+    }
+    if !d.connectors.is_empty() {
+        m.push(entry(
+            "connectors",
+            Node::map(
+                d.connectors
+                    .iter()
+                    .map(|(id, c)| entry(id.as_str(), connector_node(c)))
+                    .collect(),
+            ),
+        ));
+    }
+    Node::map(m)
+}
+
+/// Comments keyed by property path, so they follow their node through canonicalisation.
+///
+/// Items of the order-normalised lists `class` and `labels` are keyed by content, not position, so a
+/// comment stays with its class or label when the list is re-sorted.
+#[derive(Debug, Default)]
+struct CommentTable {
+    map: BTreeMap<String, (Vec<String>, Option<String>)>,
+}
+
+fn join(path: &str, seg: &str) -> String {
+    if path.is_empty() {
+        seg.to_string()
+    } else {
+        format!("{path}.{seg}")
+    }
+}
+
+/// The path segment for item `i` of the list at `path` named `list`.
+fn item_segment(list: &str, i: usize, item: &Node) -> String {
+    match (list, &item.kind) {
+        ("class", Kind::Scalar { value, .. }) => value.clone(),
+        ("labels", Kind::Map(_)) => match item.get("text").map(|n| &n.kind) {
+            Some(Kind::Scalar { value, .. }) => value.clone(),
+            _ => i.to_string(),
+        },
+        _ => i.to_string(),
+    }
+}
+
+impl CommentTable {
+    fn from_root(root: &Node) -> Self {
+        let mut t = Self::default();
+        t.walk(root, "", "");
+        t
+    }
+
+    fn walk(&mut self, node: &Node, path: &str, name: &str) {
+        match &node.kind {
+            Kind::Map(entries) => {
+                for e in entries {
+                    let p = join(path, &e.key);
+                    self.note(&p, &e.value);
+                    self.walk(&e.value, &p, &e.key);
+                }
+            }
+            Kind::Seq { items, .. } => {
+                for (i, item) in items.iter().enumerate() {
+                    let p = join(path, &item_segment(name, i, item));
+                    self.note(&p, item);
+                    self.walk(item, &p, "");
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn note(&mut self, path: &str, node: &Node) {
+        if !node.leading.is_empty() || node.trailing.is_some() {
+            self.map
+                .entry(path.to_string())
+                .or_insert_with(|| (node.leading.clone(), node.trailing.clone()));
+        }
+    }
+
+    fn attach(&self, node: &mut Node, path: &str) {
+        self.attach_named(node, path, "");
+    }
+
+    fn attach_named(&self, node: &mut Node, path: &str, name: &str) {
+        match &mut node.kind {
+            Kind::Map(entries) => {
+                for e in entries {
+                    let p = join(path, &e.key);
+                    self.apply(&p, &mut e.value);
+                    self.attach_named(&mut e.value, &p, &e.key);
+                }
+            }
+            Kind::Seq { items, .. } => {
+                for (i, item) in items.iter_mut().enumerate() {
+                    let p = join(path, &item_segment(name, i, item));
+                    self.apply(&p, item);
+                    self.attach_named(item, &p, "");
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn apply(&self, path: &str, node: &mut Node) {
+        if let Some((leading, trailing)) = self.map.get(path) {
+            node.leading.clone_from(leading);
+            node.trailing.clone_from(trailing);
+        }
+    }
+}
