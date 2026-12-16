@@ -1,0 +1,294 @@
+# Feature Specification: Diagram File Format
+
+**Feature Branch**: `001-diagram-file-format` (spec directory only; no branch created)
+
+**Created**: 2026-12-17
+
+**Status**: Draft
+
+**Input**: User description: "Define the boxscape diagram file format: git- and diff-friendly, layout- and style-focused (not auto-layout-focused), themed styling, boxes/containers/icons/text/connectors, container layout and slots, tables and ERDs, mind maps, built-in and custom (SVG) objects, rich snap points and fractional edge positions, elbow connectors with controllable segments and line jumps. Scope: the format specification and its JSON Schema, not the renderer, CLI, or MCP server."
+
+## Overview
+
+A boxscape diagram is a text document that fully describes what a diagram looks like: what exists, where it sits, how it is styled, and how connectors run between things. Unlike Mermaid, PlantUML or D2, which let a tool decide layout so that humans can author by hand, this format makes **layout and style first-class and explicit**, because its primary authors are AI agents (with humans reviewing diffs). It must be pleasant to diff in git, compact through theming, and rich enough for architecture diagrams, ERDs and mind maps.
+
+"Users" of this feature are: **authoring agents** (generate and edit diagrams), **tools** (validate, render, convert; consumers of the format), and **human reviewers** (read diffs and files in git).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Author a basic diagram with explicit layout (Priority: P1)
+
+An authoring agent writes a diagram containing boxes, text and connectors placed with explicit positions and sizes, plus a theme reference. A tool can parse and validate it, and the result is unambiguous: the same file always means the same diagram.
+
+**Why this priority**: Without a core model of elements, geometry, and connectors there is no format. Every other story builds on this.
+
+**Independent Test**: Write a diagram of three boxes and two connectors with labels; validate it; confirm the validator accepts it and reports exactly the intended structure. Introduce one deliberate error (a connector referencing a missing box) and confirm it is reported with its location.
+
+**Acceptance Scenarios**:
+
+1. **Given** a file with boxes, text, and connectors, **When** it is validated, **Then** it is accepted and every element's position, size, and style are fully determined by the file plus its theme.
+2. **Given** a connector that references a nonexistent element, **When** validated, **Then** the problem is reported with the element's identity and location, along with any other problems found in the same pass.
+3. **Given** the same diagram expressed twice with elements declared in different orders, **When** normalised, **Then** both produce byte-identical files.
+
+---
+
+### User Story 2 - Review and merge diagram changes in git (Priority: P1)
+
+A human reviewer opens a pull request in which an agent moved one box and restyled another. The diff shows only those two small changes, readable as text, and two agents editing different parts of the same diagram merge without conflicts.
+
+**Why this priority**: Git-friendliness is the headline constraint; it shapes the whole format.
+
+**Independent Test**: Take a 50-element diagram, move one element, change one theme class on another, and compare the files: the diff touches only the lines for those two elements. Edit two distant elements on two branches and merge: no conflict.
+
+**Acceptance Scenarios**:
+
+1. **Given** a canonical diagram, **When** one element's position changes, **Then** exactly the lines describing that position change and no unrelated lines move.
+2. **Given** an element is added, **When** the file is re-saved in canonical form, **Then** the addition appears as contiguous added lines, with no reflow of existing ones.
+3. **Given** two branches that edit different elements, **When** merged by git's standard text merge, **Then** they merge cleanly and the result is still a valid diagram.
+
+---
+
+### User Story 3 - Style through themes instead of inline styling (Priority: P1)
+
+An agent assigns elements to classes/roles (for example "service", "database", "warning") and a theme defines how each looks. Switching the theme restyles the whole diagram without touching any element.
+
+**Why this priority**: Keeps files small and diffs meaningful, and makes consistent look-and-feel achievable by agents.
+
+**Independent Test**: Apply two different themes to the same diagram file and confirm that no element data differs, only the theme reference; confirm an element-level override beats the theme.
+
+**Acceptance Scenarios**:
+
+1. **Given** elements referencing style classes, **When** the theme changes, **Then** all appearance changes come from the theme and no element needs editing.
+2. **Given** a theme defining tokens (colours, fonts, spacing scale), **When** a rule references a token, **Then** changing the token value changes every use.
+3. **Given** a style rule matching an element by type, class, or container context, **When** several rules match, **Then** a documented precedence decides the outcome deterministically, and an inline override has the highest precedence.
+4. **Given** a diagram that references an unknown class or token, **When** validated, **Then** it is reported with a suggestion for the closest known name.
+
+---
+
+### User Story 4 - Lay out contents inside containers (Priority: P2)
+
+An agent builds a container (for example a "VPC" or "Service" group) with padding and margins, children arranged by auto-layout (stack, flow, or grid, with alignment and spacing) or by explicit position, and slots such as title, subtitle, header and footer whose placement is governed by the container type and theme.
+
+**Why this priority**: Real diagrams are nested groups; a drawing-program layout vocabulary is what makes the format layout-focused.
+
+**Independent Test**: Define a container with a title slot and three children in a horizontal stack with gap and centre alignment; confirm the geometry is fully computable from the file and theme, and that changing the stack direction changes child placement without altering the children's own definitions.
+
+**Acceptance Scenarios**:
+
+1. **Given** a container with padding, a layout mode, spacing and alignment, **When** its geometry is resolved, **Then** each child's final position follows from those properties and the child's own margin and size rules.
+2. **Given** a container mixing auto-laid-out children and explicitly positioned children, **When** resolved, **Then** the two kinds are handled by documented rules (explicit children are removed from flow and positioned relative to the container).
+3. **Given** a container type with title, subtitle, header and footer slots, **When** content is supplied for a slot, **Then** it is placed per the container type and theme; empty slots occupy no space unless the theme says otherwise.
+4. **Given** nested containers, **When** a child's size depends on its content and the parent's size depends on its children, **Then** resolution is well-defined and reports cycles that cannot be resolved.
+
+---
+
+### User Story 5 - Connect objects precisely with elbow connectors (Priority: P2)
+
+An agent draws connectors between objects, choosing exactly where each attaches (a named anchor such as `top`, a corner, or a fractional position like "30% along the top edge"), so several connectors on one side fan out instead of converging. Routes are orthogonal by default, with controllable segment positions so lines can line up or steer clear of each other, and line jumps where crossings are unavoidable.
+
+**Why this priority**: Connector legibility is the main complaint about existing tools and a core differentiator.
+
+**Independent Test**: Attach four connectors to the top of one box at four distinct fractional positions and confirm they have four distinct attachment points. Declare two crossing connectors with jumps enabled and confirm the crossing is marked on the designated connector.
+
+**Acceptance Scenarios**:
+
+1. **Given** a built-in object, **When** a connector names an anchor on it, **Then** the anchor resolves to one well-defined point on that object's outline or inside it.
+2. **Given** a connector using an edge position such as "top at 0.3", **When** resolved, **Then** the point lies 30% of the way along that edge; values outside the valid range are rejected.
+3. **Given** a connector with an elbow route, **When** the agent pins a segment's coordinate or aligns it with another connector's segment, **Then** the route honours that constraint while staying orthogonal.
+4. **Given** two connectors that cross, **When** line jumps are enabled, **Then** the format states which connector hops and in what style; the choice is deterministic.
+5. **Given** a connector whose end style is specified (arrowhead, open/filled, diamond, crow's-foot, none), **When** resolved, **Then** each end can have an independent style, plus optional text labels at defined positions along the connector.
+
+---
+
+### User Story 6 - Draw ERDs and tables (Priority: P2)
+
+An agent describes entities with columns (name, type, key markers such as primary/foreign/unique, nullability) and relationships with cardinality notation on each end. The result is an ERD where relationship lines attach to specific rows, not just the entity box.
+
+**Why this priority**: ERDs were an explicit requirement and need row-level attachment, which stresses the anchor model.
+
+**Independent Test**: Define two entities and a one-to-many relationship attached from a primary-key row to a foreign-key row; validate; confirm both ends resolve to the named rows and carry the cardinality markers.
+
+**Acceptance Scenarios**:
+
+1. **Given** a table with a header and rows/columns, **When** content is supplied, **Then** each row and cell is individually addressable (for styling and connector attachment).
+2. **Given** an entity with typed columns and key markers, **When** validated, **Then** duplicate column names or keys that reference unknown columns are reported.
+3. **Given** a relationship with cardinality on both ends (zero-or-one, exactly-one, zero-or-many, one-or-many), **When** resolved, **Then** the correct end markers are determined from the notation selected by the theme or the connector.
+
+---
+
+### User Story 7 - Draw mind maps (Priority: P3)
+
+An agent describes a mind map as a central topic with nested branches. Branch placement may be explicit or derived from simple rules (side, level spacing), and branch lines follow themed styles.
+
+**Why this priority**: Requested, but follows the container/connector foundations and is lower risk to defer.
+
+**Independent Test**: Define a central topic with two levels of branches on both sides; validate; confirm every branch's parent relation, side, and level are determined.
+
+**Acceptance Scenarios**:
+
+1. **Given** a hierarchy of topics, **When** validated, **Then** the parent-child structure is unambiguous and cycles are rejected.
+2. **Given** branches assigned to a side of the central topic, **When** resolved, **Then** placement follows documented level spacing and ordering, and explicit overrides win.
+
+---
+
+### User Story 8 - Use icons and custom objects (Priority: P3)
+
+An agent places a predefined icon by name, or supplies a custom SVG as an object, and connects to it. A custom object declares its own anchors (named points and edge ranges) so connectors can attach just like on built-in ones.
+
+**Why this priority**: Extends the vocabulary; needs the anchor model from Story 5 to be stable first.
+
+**Independent Test**: Place a built-in icon and a custom SVG object; attach connectors to a built-in anchor and to a custom-declared anchor; confirm both resolve. Reference a nonexistent icon name and confirm a helpful error.
+
+**Acceptance Scenarios**:
+
+1. **Given** a predefined icon name, **When** validated, **Then** it resolves to a known icon; unknown names are rejected with close-match suggestions.
+2. **Given** a custom SVG object, **When** validated, **Then** its bounds are determined and unsafe content (scripts, external references) is rejected.
+3. **Given** a custom object with declared anchors, **When** a connector targets one, **Then** it resolves as for built-ins; connectors targeting an undeclared anchor are rejected.
+
+---
+
+### User Story 9 - Tools validate and evolve the format safely (Priority: P2)
+
+A tool (or CI job) validates any file against a published, machine-readable schema, receives all errors at once with locations and fix hints, and can tell which format version a file uses. Older files keep working or are migrated by documented rules.
+
+**Why this priority**: Constitution Principles V and I demand versioned, schema-backed contracts and agent-friendly errors.
+
+**Independent Test**: Validate a file with three distinct mistakes; get three errors with locations and hints. Validate a file declaring a future major version; get a clear "unsupported version" error.
+
+**Acceptance Scenarios**:
+
+1. **Given** any file, **When** validated against the published schema plus semantic rules, **Then** every problem is reported in one pass with a stable error code, location, and a hint.
+2. **Given** a file declaring an unsupported major version, **When** validated, **Then** it is rejected with a version error rather than partially interpreted.
+3. **Given** a file that is valid but not in canonical form, **When** normalised, **Then** the result is canonical and semantically identical.
+
+---
+
+### Edge Cases
+
+- Empty diagram (no elements) is valid; a diagram with duplicate element identifiers is not.
+- Connectors from an element to itself (self-loops); connectors between elements in different containers; connectors that attach to an element inside a collapsed or hidden container.
+- Zero-size or negative-size elements; absurd coordinates; non-finite numbers.
+- Elements outside their container's bounds (allowed with explicit positioning? clipped? flagged?).
+- Auto-layout cycles (a container sized by children that are sized by the container).
+- Text that is very long, multi-line, contains markup-like characters, or right-to-left scripts.
+- Themes that omit a rule for an element type; theme references that are circular; theme inheritance conflicts.
+- Two connectors requesting the same anchor or overlapping segments; jumps over jumps.
+- Custom SVG with scripts, external resources, or no usable bounds.
+- Very large diagrams (thousands of elements): format and canonicalisation must remain practical.
+- Unknown properties/elements in a newer minor version (forward compatibility).
+- Mixed line endings, byte-order marks, and non-canonical whitespace.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Document and diff-friendliness**
+
+- **FR-001**: The format MUST be a plain-text document with a defined canonical form, such that normalising any valid document yields exactly one byte sequence.
+- **FR-002**: Canonical form MUST be line-oriented: each element and each of its properties appears so that a change to one property alters only the lines for that property.
+- **FR-003**: Canonical ordering of elements, properties, and theme rules MUST be defined and stable, independent of authoring order, and MUST NOT depend on hash or locale ordering.
+- **FR-004**: Element identifiers MUST be stable and author-assigned (or deterministically derived from content), so that unrelated edits never rename them.
+- **FR-005**: Adding, removing, or moving one element MUST NOT cause unrelated elements to change in the canonical text (no global renumbering, reindexing, or reflow).
+- **FR-006**: The format MUST carry an explicit format version and MUST define compatibility rules for unknown fields and unsupported versions.
+
+**Core model**
+
+- **FR-007**: A diagram MUST consist of a header (version, theme reference, canvas settings) and a set of elements, with connectors, in a nesting hierarchy.
+- **FR-008**: The element vocabulary MUST include at minimum: box, container, text, icon, custom (SVG) object, connector, table, entity (for ERDs), and mind-map topic.
+- **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, human-readable name/description, and free-form metadata that does not affect rendering.
+- **FR-010**: Text MUST be attachable to elements (as labels and slot content) and to connectors (as labels at defined positions); text supports multi-line content and defined alignment and wrapping behaviours.
+
+**Geometry and layout**
+
+- **FR-011**: Elements MUST support explicit position and size, with a defined coordinate system, units, and origin, and with positions relative to the parent container by default.
+- **FR-012**: Containers MUST support padding, per-child margin, alignment (both axes), gap/spacing, and a layout mode of at least: none/explicit, stack (horizontal/vertical), flow/wrap, and grid.
+- **FR-013**: Size rules MUST support fixed, content-fit (hug), and fill-available (stretch) behaviours, with optional min/max constraints.
+- **FR-014**: A container MAY mix auto-laid-out and explicitly positioned children; the format MUST define precisely how each is treated and how conflicts are resolved.
+- **FR-015**: Containers MUST expose named slots (at least title, subtitle, header, footer), whose existence, placement and internal layout are determined by the container type and the theme; slot content MUST be declared by name in the document.
+- **FR-016**: Given a document and its theme, resolution of every element's final geometry MUST be fully determined by the format's rules (no tool discretion), and unresolvable situations (cycles, impossible constraints) MUST be reported.
+
+**Styling and themes**
+
+- **FR-017**: Elements MUST be styleable by reference to classes and types, not by repeating full style on each element.
+- **FR-018**: Themes MUST define named tokens (for example colour, typography, spacing, stroke) and rules that select elements by type, class, and structural context and assign style properties and slot layouts, in a CSS-like manner.
+- **FR-019**: The format MUST define rule precedence/specificity and inheritance so that style resolution is deterministic; inline per-element overrides MUST take highest precedence.
+- **FR-020**: Themes MUST be usable as separate files and as embedded definitions, and a theme MAY extend another theme with documented merge rules.
+- **FR-021**: Referencing an unknown theme, class, or token MUST be a validation error with close-match suggestions.
+
+**Connectors**
+
+- **FR-022**: A connector MUST reference a start and an end, each being an element plus an attachment spec; connectors MAY also attach to table rows/cells and to other documented sub-parts.
+- **FR-023**: Every built-in object type MUST publish a set of named anchors (not limited to four side midpoints), including at least edge midpoints, corners, centre, and, where meaningful for the type, type-specific points.
+- **FR-024**: Attachments MUST support fractional positions along an edge or range (for example top at 0.3), with defined valid ranges and defined behaviour on rounded or irregular outlines.
+- **FR-025**: Custom objects MUST be able to declare their own named anchors and anchor ranges, in the same terms as built-ins.
+- **FR-026**: Connectors MUST support routing styles including at least elbow (orthogonal; the default), straight, and curved.
+- **FR-027**: Elbow connectors MUST allow controlling the route: the exit/entry direction, the coordinate of individual segments, alignment of a segment with another connector's segment or an element edge, and explicit waypoints.
+- **FR-028**: The format MUST support line jumps (hops) at connector crossings, controllable globally, per connector, and by theme, with a deterministic rule for which connector hops and the hop's style.
+- **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and colour via classes.
+- **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
+
+**Tables and ERDs**
+
+- **FR-031**: Tables MUST support header, rows, and columns, in which rows and cells are individually addressable for styling and for connector attachment.
+- **FR-032**: Entities MUST support named, typed columns with key markers (primary, foreign, unique) and nullability, and validation of references between them.
+- **FR-033**: Relationships MUST support cardinality notation on each end, at least zero-or-one, exactly-one, zero-or-many, and one-or-many, with the notation family (for example crow's-foot) selectable by theme.
+
+**Mind maps**
+
+- **FR-034**: Mind maps MUST be representable as a hierarchy of topics rooted at a central topic, with side and level assignment, optional explicit positioning, and themed branch styling.
+
+**Icons and custom objects**
+
+- **FR-035**: The format MUST reference icons from a predefined, versioned built-in set by name, and MUST support embedding or referencing custom SVG as an object.
+- **FR-036**: Custom SVG MUST be validated: scripts, event handlers, and external resource references are rejected, and a usable bounding box is required.
+
+**Validation and schema**
+
+- **FR-037**: A machine-readable JSON Schema MUST describe the document's structure, and additional semantic rules (references, uniqueness, constraints) MUST be specified as testable validation rules.
+- **FR-038**: Validation MUST report all problems in one pass, each with a stable error code, a location (element id and property path or line), a message, and where possible a fix hint.
+- **FR-039**: Validation MUST enforce resource limits (document size, nesting depth, element count) with a distinct error for exceeding them.
+- **FR-040**: The format MUST be round-trip stable: parsing then writing canonical form then parsing yields an identical model.
+- **FR-041**: The specification MUST define a worked example set (at least: architecture diagram, ERD, mind map, themed variant) that serves as conformance fixtures.
+
+### Key Entities
+
+- **Diagram**: The root document. Has a format version, theme reference, canvas settings, and a hierarchy of elements and connectors.
+- **Element**: Anything with an identity, type, class names, geometry rules, and optional text. Specialised as Box, Container, Text, Icon, Custom Object, Table, Entity, Topic.
+- **Container**: An element holding children with a layout mode, padding, spacing, alignment and named slots.
+- **Slot**: A named region of a container (title, subtitle, header, footer, and so on) with themed placement and its own internal layout.
+- **Connector**: A link between two attachments with a route style, route controls, end styles, labels, and jump behaviour.
+- **Attachment / Anchor**: A reference to a point or range on an element (named anchor, edge fraction, table row/cell).
+- **Theme**: A set of tokens and selector-based rules (plus slot layouts, container-type defaults, notation choices) that style a diagram; may extend another theme.
+- **Style Class**: A named label an element carries so theme rules can target it.
+- **Table / Entity / Relationship**: Structured content for ERDs: columns, keys, cardinality.
+- **Topic**: A mind map node with parent, side, and level.
+- **Icon / Custom Object**: A predefined or user-supplied visual with declared bounds and anchors.
+- **Validation Diagnostic**: A coded, located, hinted problem report.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Moving one element or changing one element's class in a 100-element diagram changes no more than 3 lines of the canonical text.
+- **SC-002**: Two branches that edit different elements of the same diagram merge without conflict in at least 95% of randomised edit-pair trials.
+- **SC-003**: Normalising any valid document twice yields byte-identical output, and parse → canonical write → parse yields an identical model for 100% of the conformance fixtures.
+- **SC-004**: Restyling a whole diagram by switching its theme requires editing exactly one reference in the diagram file (zero element edits).
+- **SC-005**: An authoring agent, given only the schema and format guide, produces a valid architecture diagram (about 20 elements, nested containers, 15 connectors) on the first attempt in at least 80% of trials, and on the second attempt (using validation feedback) in at least 95%.
+- **SC-006**: Every deliberately introduced error in the fixture suite is reported in a single validation pass with a code, location, and hint; no error masks another.
+- **SC-007**: Up to 8 connectors can attach to one side of a box at distinct, author-specified points with no two sharing an attachment point unless the author specifies so.
+- **SC-008**: The conformance set covers an architecture diagram, an ERD with row-level relationship attachment, a mind map, and an icon/custom-SVG diagram, each with at least one themed variant.
+- **SC-009**: Every geometry or style question in the conformance fixtures has exactly one answer derivable from the specification alone (verified by two independent readers or implementations agreeing).
+- **SC-010**: Validation of a 5,000-element document completes in under 2 seconds on a typical developer machine.
+
+## Assumptions
+
+- The format is **text-based** and is authored mainly by AI agents; humans mostly read and review it. Hand-authoring ergonomics are secondary but should not be hostile.
+- The concrete syntax (for example a structured data format versus a purpose-built line-oriented grammar, and the exact property spelling) is a design decision resolved during clarification and planning, subject to FR-001..FR-006 (canonical, line-oriented, diff-friendly). This spec states what the format must do, not how it is spelled.
+- Rendering, layout *solving* algorithms, CLI, and MCP are out of scope; this feature defines what the format means, including enough resolution semantics (FR-016) that independent implementations agree.
+- Auto-routing of connectors is out of scope as a requirement: the format must be able to express explicit routes; whether a renderer proposes routes for under-specified connectors is decided later and is not part of the format's meaning unless explicitly specified.
+- A single diagram is a single document (one canvas/page); multi-page diagrams and cross-file references (other than themes and shared icon/SVG assets) are out of scope for this version.
+- Interactivity, animation, and live data bindings are out of scope.
+- Other diagram families (sequence, flowchart-specific shapes beyond generic boxes, UML-specific notation, charts) are out of scope for v1 but must remain addable without breaking the format (FR-006).
+- Predefined icon set contents and licensing are decided separately; the format only requires named, versioned references.
+- The format is pre-1.0; breaking changes are allowed but versioned per the constitution (Principle V).
+- Governing constraints: constitution Principles I, III, V, VI and invariants INV-D1, INV-M1..M5, INV-C1..C3, INV-I4, INV-S1..S3.
