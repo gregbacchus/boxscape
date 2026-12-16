@@ -256,7 +256,7 @@ Write the tests first and watch them fail; then models; then validation and serv
 
 - Setup: T002, T003, T004 in parallel after T001.
 - Foundational: the test tasks T006, T008, T010, T012, T014, T018 are parallel to each other; T020 and T021 in parallel once T019 and T017 exist.
-- US1: T024, T025, T026 in parallel; T028, T029, T030 in parallel.
+- US1: T024, T025, T026 in parallel; T028 and T030 in parallel, then T029 (it uses the `Rule`/`Style` types from T028).
 - US2: T034 to T038 in parallel.
 - US3: T043 to T046 in parallel; T049 and T052 in parallel with T048.
 - US4 and US5 can proceed in parallel by different contributors once US1 is complete; they touch different files except `model/connector.rs` and `validate/mod.rs` (coordinate).
@@ -294,4 +294,4 @@ Task: "Implement basic connector in crates/boxscape-core/src/model/connector.rs"
 
 - This feature ships no rendering, no geometry, and no CLI or MCP surface; each later feature (002 to 005) extends the format by a minor version and its own docs.
 - Verify each test fails before implementing; commit after each task or logical group once the gates pass; stage specific files.
-- Built-in themes are immutable once released; T063 edits `@1` in place only because `@1` is not yet released.
+- Built-in themes are immutable from the moment T052 authors them (pinned hashes); later tasks only add tests, never edit `@1`.
