@@ -2,6 +2,8 @@
 
 Phase 1 output. Describes entities, concrete property names, validation rules, and relationships. Property names are the **proposed v0.1 spelling** and are generated into JSON Schema from the Rust types (the generated schema in `schemas/` is the authority; this document describes intent). Requirement references use spec IDs.
 
+> **Scope**: this document describes the whole format. Feature 001 delivers `box`, `container`, `text`, `connector`, the header, themes, and the diagnostics model. `table`/`entity` (003), `callout`/`note`/`marker`/`legend` (004), `mindmap`/`topic`, `icon`/`svg` and icon libraries (005) are added by later features as minor format versions.
+
 ## Conventions
 
 - File extension: `.boxscape.yaml`. Media type / syntax: restricted YAML subset (contracts/yaml-subset.md).

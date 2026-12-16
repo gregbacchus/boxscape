@@ -16,7 +16,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 - **Rationale**: Principle V requires schemas generated from code, not hand-maintained. Deriving the schema from the same types that deserialise the file keeps them from drifting (INV-C1). Canonical key order is declared once per type (field declaration order).
 - **Alternatives**: hand-written model builder per element type (more code, drift risk); schema-first codegen (violates "schemas generated from code").
 
-## R3. Numeric determinism
+## R3. Numeric determinism (applies from feature 002)
 
 - **Decision**: All authored and computed lengths are **decimal fixed-point**: `i64` thousandths of a diagram unit (`Len(i64)`, scale 1000). Files allow up to 3 decimal places (canonical form drops trailing zeros). Arithmetic is integer; multiplications/divisions round half away from zero at specified points. Trigonometry and square roots (ellipse anchors by angle, FR-025a; curved route sampling) use `libm` (pure Rust) in `f64`, with results rounded to thousandths immediately; no `f64` value ever escapes into stored or compared geometry.
 - **Facts (verified)**: `libm` 0.2.16 (2026-03-17), pure Rust port. `fixed` 1.31.0 exists but is binary fixed-point, which cannot represent decimal authoring values exactly (0.1), so it is not used.
@@ -24,7 +24,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 - **Unverified / to check in tasks**: bit-identical `libm` results across Linux/macOS/Windows and x86/ARM via a CI matrix test of golden values.
 - **Alternatives**: `f64` everywhere with rounding at output (drifts across platforms); CORDIC (no benefit over `libm`).
 
-## R4. Reference text metrics (FR-016b)
+## R4. Reference text metrics (FR-016b; feature 002)
 
 - **Decision**: Three reference families — `sans`, `serif`, `mono` — each with embedded **advance-width tables** (regular and bold) in 1/1000 em, generated once by an `xtask` from open-licensed fonts and checked into the repo as Rust data. Measurement = sum of advances × font size; no kerning, shaping, or hinting. Fallbacks: CJK, Hangul, full-width forms and emoji = 1.0 em; combining marks = 0; other unlisted code points = 0.6 em; right-to-left text measured identically (visual order is a renderer concern; width is order-independent). Theme font family names map to a reference family by generic keyword (`serif`, `monospace`, `sans-serif`) or by a built-in alias table; unknown names → `sans`.
 - **Line breaking**: break opportunities only at ASCII space, after hyphen-minus, and at explicit newlines; no UAX #14. Words longer than the available width are placed on their own line and may overflow (reported as a warning). Ellipsis/truncation is not performed by the format.
@@ -32,7 +32,7 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 - **Rationale**: Determinism without a text shaper dependency (INV-D2, INV-D1). Renderers using other fonts may look slightly different from the reference geometry; that is accepted and documented (spec Assumption).
 - **Alternatives**: `rustybuzz`/`cosmic-text` (heavy, platform font discovery, non-deterministic); monospace-only (rejected, poor look).
 
-## R5. Icons (FR-035, FR-035a)
+## R5. Icons (FR-035, FR-035a; feature 005)
 
 - **Decision**: Icons are namespaced `library:name`. Bundled libraries in a separate data crate `boxscape-icons` behind Cargo features: `lucide` (default), `simple-icons`, `devicon`. Cloud-provider architecture sets (AWS/Azure/GCP) are **not bundled in v1**; authors supply them as custom SVG. Library versions are pinned and recorded (`lucide@<ver>`) and an unknown-version reference is an error.
 - **Facts (verified)**: Lucide: ISC licence (LICENSE file) with active development (pushed 2026-12-16). Simple Icons: CC0-1.0 for the artwork, but ships a **disclaimer that brand logos remain trademarks of their owners**; single-colour glyphs. Devicon: MIT, multi-colour technology logos, same trademark caveat. Cloud-provider icon terms: **unverified**, hence excluded.

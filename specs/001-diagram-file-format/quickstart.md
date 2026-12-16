@@ -18,7 +18,7 @@ RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 
 ## 2. Conformance fixtures (FR-041, SC-003, SC-006, SC-008)
 
-Each fixture directory under `crates/boxscape-core/tests/conformance/` has `input.boxscape.yaml`, and expected `canonical.boxscape.yaml`, `diagnostics.json`, and (from increment 4) `geometry.json`.
+Each fixture directory under `crates/boxscape-core/tests/conformance/` has `input.boxscape.yaml`, and expected `canonical.boxscape.yaml` and `diagnostics.json` (feature 002 adds `geometry.json`).
 
 ```bash
 cargo test -p boxscape-core --test conformance
@@ -60,7 +60,7 @@ cargo test -p boxscape-core theme::
 
 Expected: switching the single `theme:` reference on a fixture changes resolved styles with zero element edits; layer precedence tests (theme < diagram < container < inline) pass.
 
-## 7. Geometry (increments 4+; SC-009, SC-011)
+## 7. Geometry (feature 002, not part of 001; SC-009, SC-011)
 
 ```bash
 cargo test -p boxscape-core --test geometry
