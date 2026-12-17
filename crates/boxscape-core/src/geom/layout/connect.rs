@@ -148,6 +148,85 @@ impl Engine<'_> {
         })
     }
 
+    /// The room two consecutive in-flow siblings `a` then `b` need between them on `main` for the
+    /// labels of the connectors that join their facing sides (contracts/connector-gap.md): the largest
+    /// label extent along the flow, plus both end markers, plus the marker size as clearance on each
+    /// side. 0 when no such connector has a label. Depends on text and style only, never on positions.
+    pub(super) fn connector_gap(&mut self, a: usize, b: usize, main: Axis) -> i64 {
+        let loaded = self.loaded;
+        let Some(diagram) = &loaded.diagram else {
+            return 0;
+        };
+        let (Some(ida), Some(idb)) = (
+            self.nodes.get(a).and_then(|n| n.id),
+            self.nodes.get(b).and_then(|n| n.id),
+        ) else {
+            return 0;
+        };
+        let (before, after) = if main == Axis::X {
+            (Anchor::Left, Anchor::Right)
+        } else {
+            (Anchor::Top, Anchor::Bottom)
+        };
+        let faces = |att: &Attachment, id: &Id, side: Anchor| {
+            att.id == *id
+                && att.target == Target::Element
+                && att.anchor.is_none_or(|x| x == side || x == Anchor::Center)
+        };
+        let mut need = 0;
+        for (id, c) in &diagram.connectors {
+            if self.spend(1) {
+                break;
+            }
+            if c.labels.is_empty() {
+                continue;
+            }
+            let (Ok(f), Ok(t)) = (Attachment::from_ref(&c.from), Attachment::from_ref(&c.to))
+            else {
+                continue;
+            };
+            let forward = faces(&f, ida, after) && faces(&t, idb, before);
+            let backward = faces(&f, idb, before) && faces(&t, ida, after);
+            if !forward && !backward {
+                continue;
+            }
+            let style = effective_connector_style(loaded, id).unwrap_or_default();
+            let marker_size = match style.0.get("marker.size") {
+                Some(Scalar::Number(n)) => n.thousandths(),
+                _ => 8000,
+            };
+            let mut extent = 0;
+            for (k, label) in c.labels.iter().enumerate() {
+                let spec = self.text_spec(
+                    &style,
+                    &label.text,
+                    false,
+                    &format!("connectors.{id}.labels.{k}"),
+                );
+                let l = text::layout(
+                    &spec.text,
+                    spec.font,
+                    Num::from_thousandths(spec.size),
+                    Num::from_thousandths(spec.line_height),
+                    None,
+                    spec.align,
+                );
+                let e = if main == Axis::X { l.width } else { l.height };
+                extent = extent.max(e.thousandths());
+            }
+            let ends = c.ends.as_ref();
+            let markers_len: i64 = ends.map_or(0, |e| {
+                [e.from, e.to]
+                    .into_iter()
+                    .flatten()
+                    .map(|m| markers::extent(m, marker_size))
+                    .sum()
+            });
+            need = need.max(extent + markers_len + 2 * marker_size);
+        }
+        need
+    }
+
     fn stub_of(&self, id: &Id) -> i64 {
         match effective_connector_style(self.loaded, id)
             .unwrap_or_default()

@@ -1347,6 +1347,12 @@ impl<'a> Engine<'a> {
                 cross_unset,
             });
         }
+        // The gap after item `i`: the container gap, or more where a connector label needs room.
+        let mut between: Vec<i64> = Vec::new();
+        for w in items.windows(2) {
+            let extra = self.connector_gap(w[0].c, w[1].c, main);
+            between.push(gap.max(extra));
+        }
         let outer_main = |it: &Item| -> i64 {
             let v = match it.main {
                 Base::Val(v) => v,
@@ -1364,7 +1370,8 @@ impl<'a> Engine<'a> {
                     let need = if cur_line == 0 {
                         outer_main(it)
                     } else {
-                        cur + gap + outer_main(it)
+                        cur + between.get(i.wrapping_sub(1)).copied().unwrap_or(gap)
+                            + outer_main(it)
                     };
                     if cur_line > 0 && need > am {
                         lines.push(Vec::new());
@@ -1394,7 +1401,11 @@ impl<'a> Engine<'a> {
             first_line = false;
             // Fill distribution for this line.
             let n = line.len();
-            let gaps = i64::try_from(n.saturating_sub(1)).unwrap_or(0) * gap;
+            let gaps: i64 = line
+                .iter()
+                .take(n.saturating_sub(1))
+                .map(|&i| between.get(i).copied().unwrap_or(gap))
+                .sum();
             let mut sizes: Vec<i64> = Vec::new();
             let mut fills: Vec<(usize, (i64, Option<i64>))> = Vec::new();
             let mut fixed_total = gaps;
@@ -1500,7 +1511,10 @@ impl<'a> Engine<'a> {
                 r[main.i() + 2] = msize;
                 r[cross.i() + 2] = csize;
                 plan.rects.push((it.c, r));
-                cursor += msize + it.mm.1 + gap + extra_gaps.get(pos).copied().unwrap_or(0);
+                cursor += msize
+                    + it.mm.1
+                    + between.get(i).copied().unwrap_or(gap)
+                    + extra_gaps.get(pos).copied().unwrap_or(0);
             }
             cross_cursor += thickness;
         }

@@ -8,6 +8,7 @@ import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.j
 import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
 import pan from '../../../../../examples/geometry/pan-add-left.boxscape.yaml?raw';
 import panOut from '../../../../../examples/geometry/pan-add-left.geometry.json?raw';
+import room from '../../../../../examples/layout/connector-room.boxscape.yaml?raw';
 import sizes from '../../../../../examples/layout/default-box-sizes.boxscape.yaml?raw';
 
 ## The element anchor
@@ -55,6 +56,12 @@ Rules:
 - In `stack`, `flow` and `grid` containers, children start at the local origin as before; explicit children (with `at`) extend the bounds.
 - `min-size` and `max-size` clamp after the bounds are taken. `layout.overflow` is never reported on a panning axis.
 - A child may use a relative `at` or size that refers to a sibling (or a sibling's descendant). A reference to the container itself, to an ancestor, or to an element outside the container on a panning axis is `layout.cycle`: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+
+## Room for connector labels
+
+In a `stack` or `flow` container, the gap between two neighbors grows to fit the label of a connector joining their facing sides (`a.right` to `b.left` in a row, `a.bottom` to `b.top` in a column, or bare ids). The room is the label's extent along the flow, plus both end markers, plus the `marker.size` as clearance on each side. Only the pairs that need it grow; other gaps keep `gap`.
+
+<Code code={room} lang="yaml" title="examples/layout/connector-room.boxscape.yaml" />
 
 ## Migrating older diagrams
 

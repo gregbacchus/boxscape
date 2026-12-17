@@ -88,3 +88,9 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T045 Spec, contract A4 and 002 L10 amended: containers and the root default to `flow` row; `at` children leave the flow.
 - [x] T046 RED/GREEN: `geom_layout_anchor` tests for the default flow and an explicit `mode: none` no-`at` case; `anchor-no-at` fixture rewritten (hand derivation in the file).
 - [x] T047 Audit every example, rendered image and doc statement for correctness under the new defaults; fix examples that misrepresent their topic; review each snapshot.
+
+## Phase 9: Connector label room (FR-043)
+
+- [x] T048 Spec FR-043 and `contracts/connector-gap.md` (owner decisions: per pair, facing sides only).
+- [x] T049 RED/GREEN `geom_connector_gap.rs` (6 tests); `connector_gap` in `geom/layout/connect.rs`, used by `plan_lines` for gaps, wrapping and cursor advance.
+- [x] T050 Example `layout/connector-room`, guide section, generated reference includes the contract.

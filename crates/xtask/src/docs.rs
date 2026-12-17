@@ -102,6 +102,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "element-anchor.md",
         "panning.md",
         "default-size.md",
+        "connector-gap.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
         "connector-rounding.md",
@@ -111,7 +112,10 @@ fn geometry(root: &Path) -> std::io::Result<String> {
     ] {
         let from = if name == "connector-rounding.md" {
             root.join("specs/003-modern-themes/contracts")
-        } else if matches!(name, "element-anchor.md" | "panning.md" | "default-size.md") {
+        } else if matches!(
+            name,
+            "element-anchor.md" | "panning.md" | "default-size.md" | "connector-gap.md"
+        ) {
             root.join("specs/005-element-anchors/contracts")
         } else {
             dir.clone()

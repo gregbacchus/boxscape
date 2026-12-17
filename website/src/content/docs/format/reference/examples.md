@@ -3646,6 +3646,56 @@ elements:
       font.size: 10
 ```
 
+## `examples/layout/connector-room.boxscape.yaml`
+
+![Preview of layout/connector-room](../../../../../../crates/boxscape-cli/tests/snapshots/default/layout/connector-room.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Room for connector labels
+description: In an auto-layout container the gap between neighbors grows to fit the label of a connector joining their facing sides. Only the gap that needs it grows.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 24
+    children:
+      api:
+        type: box
+        text: API
+        order: 2
+      db:
+        type: box
+        text: Database
+        order: 3
+      web:
+        type: box
+        text: Web
+        order: 1
+
+connectors:
+  query:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+    labels:
+      - text: SQL over TLS
+  request:
+    from: web.right
+    to: api.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTPS
+```
+
 ## `examples/layout/containers-and-sizing.boxscape.yaml`
 
 ![Preview of layout/containers-and-sizing](../../../../../../crates/boxscape-cli/tests/snapshots/default/layout/containers-and-sizing.snap.png)
