@@ -1,0 +1,24 @@
+# Hand derivation (contracts/routes-and-jumps.md R4): a is 40 x 40 at the origin and b is 40 x 40 at (300, 200). S = a.right = (40, 20); E = b.left = (300, 220); one waypoint (150, 100).
+# First leg: S -> W is not aligned, so an L whose first segment runs along dS (right): (40,20) -> (150,20) -> (150,100).
+# Second leg: the first segment is perpendicular to the previous (vertical) one, so horizontal: (150,100) -> (300,100), then (300,100) -> (300,220) arrives at E.
+# Path (40,20) -> (150,20) -> (150,100) -> (300,100) -> (300,220).
+boxscape: "0.1"
+title: route-waypoints
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [300, 200]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+    route:
+      via:
+        - [150, 100]

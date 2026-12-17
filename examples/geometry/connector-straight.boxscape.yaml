@@ -1,0 +1,20 @@
+# Hand derivation (contracts/anchors.md A4, contracts/routes-and-jumps.md R1): a is 40 x 40 at (0, 0), b is 40 x 40 at (100, 0).
+# The other end lies to the right, so a exits on its right side and b is entered on its left side.
+# One end per side -> fraction 0.5: a.right = (40, 20), b.left = (100, 20). Same y, so one straight segment.
+boxscape: "0.1"
+title: Straight connector
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b

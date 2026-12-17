@@ -180,3 +180,45 @@ fn bad_class_names_and_sizes_are_flagged() {
         ["schema.bad_value", "schema.bad_value", "schema.bad_value"]
     );
 }
+
+// ---- max-width (feature 002, G-011a, G-084) ----
+
+#[test]
+fn max_width_is_accepted_on_text_and_box_and_canonicalised_after_max_size() {
+    let l = run(
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    text: A\n    max-width: 120\n    max-size: [200, 50]\n  t:\n    type: text\n    text: T\n    max-width: 80.5\n",
+    );
+    assert!(l.is_valid(), "{:?}", l.diagnostics);
+    let c = boxscape_core::canon::canonicalize(&l).unwrap();
+    let a = c.find("max-size").unwrap();
+    let b = c.find("max-width: 120").unwrap();
+    assert!(a < b, "{c}");
+    assert!(c.contains("max-width: 80.5"), "{c}");
+    // parse -> serialise -> parse is stable
+    let again = run(&c);
+    assert_eq!(boxscape_core::canon::canonicalize(&again).unwrap(), c);
+}
+
+#[test]
+fn max_width_must_be_positive() {
+    for bad in ["0", "-5"] {
+        let l = run(&format!(
+            "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: text\n    text: A\n    max-width: {bad}\n"
+        ));
+        let d = find(&l, "schema.bad_value");
+        assert!(d.message.contains("max-width"), "{d:?}");
+        assert_eq!(d.line(), Some(7), "{d:?}");
+    }
+}
+
+#[test]
+fn max_width_is_rejected_on_containers_and_unknown_tokens_are_reported() {
+    let l = run(
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  c:\n    type: container\n    max-width: 10\n",
+    );
+    find(&l, "schema.unknown_property");
+    let l = run(
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: text\n    text: A\n    max-width: $nope\n",
+    );
+    find(&l, "ref.unknown_token");
+}

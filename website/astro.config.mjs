@@ -22,6 +22,18 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Geometry resolution',
+					items: [
+						{ label: 'Resolving geometry', slug: 'format/resolving-geometry' },
+						{ label: 'Text and measurement', slug: 'format/text-and-measurement' },
+						{ label: 'Layout in depth', slug: 'format/layout-in-depth' },
+						{ label: 'Anchors and spacing', slug: 'format/anchors-and-spacing' },
+						{ label: 'Routes, jumps and labels', slug: 'format/routes-and-jumps' },
+						{ label: 'Markers', slug: 'format/markers' },
+						{ label: 'Geometry reference (generated)', slug: 'format/reference/geometry' },
+					],
+				},
+				{
 					label: 'Format reference (generated)',
 					items: [{ autogenerate: { directory: 'format/reference' } }],
 				},

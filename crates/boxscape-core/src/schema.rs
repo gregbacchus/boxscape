@@ -6,6 +6,7 @@
 use schemars::{JsonSchema, schema_for};
 
 use crate::diag::ValidationReport;
+use crate::geom::result::Resolution;
 use crate::model::diagram::Diagram;
 use crate::model::theme::ThemeDoc;
 
@@ -24,5 +25,6 @@ pub fn all() -> Vec<(&'static str, String)> {
         ("diagram.schema.json", render::<Diagram>()),
         ("theme.schema.json", render::<ThemeDoc>()),
         ("diagnostic.schema.json", render::<ValidationReport>()),
+        ("geometry.schema.json", render::<Resolution>()),
     ]
 }

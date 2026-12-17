@@ -16,9 +16,11 @@ fraction    = 0 .. 1  (inclusive)
 
 Examples: `web` (default anchor), `web.right`, `web.top@0.3`, `db.title.bottom`, `users.rows.email.right`, `blob.ellipse@45` (angle in degrees), `conn1@0.5` (a point on a connector's path, only valid for lead-lines and markers).
 
-If `anchor` is omitted the **default anchor** is chosen deterministically from the geometry: the side midpoint facing the other end (largest dominant axis; ties resolve in the order right, bottom, left, top).
+If `anchor` is omitted the **default anchor** is chosen deterministically from the geometry: the **side** facing the other end (largest dominant axis; ties resolve in the order right, bottom, left, top). Ends that share a side are spaced evenly along it rather than all at the midpoint (below).
 
 ## Fraction on a side (FR-024, FR-024a)
+
+A bare side name (`web.right`) means "this side, auto-spaced among the other ends on it"; only `side@f` is an explicit position, and equal explicit fractions share a point (feature 002, `contracts/anchors-and-spacing.md`).
 
 `side@f`: move along the bounding-box side by fraction `f` from the **start** of the side, then project perpendicular to that side onto the outline, taking the outline point nearest the side. Side start points: `top` from left to right, `right` from top to bottom, `bottom` from left to right, `left` from top to bottom. `f=0` or `1` give the corner-side points. Values outside 0..1 → `anchor.fraction_range`. For `rectangle` and `rounded`, the projection lands on the straight part of the side; if the straight part is shorter than the fractional position (rounded corners), the point is clamped to the nearest end of the straight part. Rounded-corner radius is taken from the effective style (`radius.*`).
 
@@ -33,7 +35,9 @@ If `anchor` is omitted the **default anchor** is chosen deterministically from t
 | cylinder | Rectangle's 4 sides, 4 corners, centre, plus `top-ellipse` and `bottom-ellipse` centres (`top-centre`, `bottom-centre`) | The silhouette outline (straight vertical sides; ellipse arcs at top and bottom) |
 | text / icon / svg / table / container / entity / callout | Rectangle family on the element's box (svg: plus the ellipse family, FR-025a, plus declared anchors) | The side itself |
 
-`ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed with `libm` and rounded to thousandths (research R3). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
+`ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed in exact integer arithmetic and rounded to thousandths (feature 002, `contracts/anchors-and-spacing.md`; this replaces research R3's `libm`). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
+
+> **Status (feature 002):** geometry resolution publishes the ellipse anchors `top right bottom left` (aliases `n e s w`), `ne se sw nw` and `centre` (`contracts/anchors-and-spacing.md` A1). An arbitrary `ellipse@degrees` is accepted by the format but **planned** (feature 005 may add an integer method): geometry resolution currently treats it as the `right` anchor.
 
 ## Containers and slots (FR-030j)
 

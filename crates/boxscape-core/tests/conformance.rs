@@ -88,11 +88,7 @@ fn examples_load_cleanly_and_are_canonical() {
     files.sort();
     for f in files {
         let text = std::fs::read_to_string(&f).unwrap();
-        let loaded = boxscape_core::load(
-            text.as_bytes(),
-            &Limits::default(),
-            &InMemoryResolver::new(),
-        );
+        let loaded = boxscape_core::load(text.as_bytes(), &Limits::default(), &example_themes());
         let errors: Vec<_> = loaded
             .diagnostics
             .iter()
@@ -111,6 +107,18 @@ fn examples_load_cleanly_and_are_canonical() {
         }
         assert_eq!(canon, text, "{} is not in canonical form", f.display());
     }
+}
+
+/// A resolver holding every `*.theme.yaml` under `examples/`, keyed `./<file name>`.
+fn example_themes() -> InMemoryResolver {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut files = Vec::new();
+    collect_with(&root, ".theme.yaml", &mut files);
+    files.sort();
+    files.into_iter().fold(InMemoryResolver::new(), |r, f| {
+        let name = f.file_name().unwrap().to_string_lossy().to_string();
+        r.with_theme(format!("./{name}"), std::fs::read_to_string(&f).unwrap())
+    })
 }
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {

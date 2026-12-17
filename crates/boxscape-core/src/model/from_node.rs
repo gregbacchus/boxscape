@@ -123,8 +123,8 @@ const COMMON_FIELDS: &[&str] = &[
     "meta",
     "style",
 ];
-const BOX_FIELDS: &[&str] = &["shape", "text"];
-const TEXT_FIELDS: &[&str] = &["text"];
+const BOX_FIELDS: &[&str] = &["shape", "text", "max-width"];
+const TEXT_FIELDS: &[&str] = &["text", "max-width"];
 const CONTAINER_FIELDS: &[&str] = &[
     "kind", "layout", "padding", "clip", "styles", "slots", "children",
 ];
@@ -979,6 +979,7 @@ impl Rd<'_> {
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
                     "min-size" => el.min_size = rd.value_pair(v, ValueCtx::element_position()),
                     "max-size" => el.max_size = rd.value_pair(v, ValueCtx::element_position()),
+                    "max-width" if kind != ElKind::Container => el.max_width = rd.length(v),
                     "margin" => el.margin = rd.margin(v),
                     "order" => el.order = rd.integer(v).unwrap_or(0),
                     "z" => el.z = rd.integer(v).unwrap_or(0),

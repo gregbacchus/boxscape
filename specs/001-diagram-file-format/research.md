@@ -19,6 +19,8 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R3. Numeric determinism (applies from feature 002)
 
+> **Superseded by feature 002 research R1**: the resolver uses integer arithmetic only, with exact integer square roots; `libm` and `f64` are not used.
+
 - **Decision**: All authored and computed lengths are **decimal fixed-point**: `i64` thousandths of a diagram unit (`Len(i64)`, scale 1000). Files allow up to 3 decimal places (canonical form drops trailing zeros). Arithmetic is integer; multiplications/divisions round half away from zero at specified points. Trigonometry and square roots (ellipse anchors by angle, FR-025a; curved route sampling) use `libm` (pure Rust) in `f64`, with results rounded to thousandths immediately; no `f64` value ever escapes into stored or compared geometry.
 - **Facts (verified)**: `libm` 0.2.16 (2026-03-17), pure Rust port. `fixed` 1.31.0 exists but is binary fixed-point, which cannot represent decimal authoring values exactly (0.1), so it is not used.
 - **Rationale**: Same input → byte-identical output across platforms (INV-D1). Decimal scale makes authored values exact; `libm` removes platform libm variance.

@@ -412,6 +412,17 @@
           "maxItems": 2,
           "minItems": 2
         },
+        "max-width": {
+          "description": "Author-set maximum width for text; makes wrapping happen (box and text elements only).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "meta": {
           "description": "Free-form metadata; never affects rendering.",
           "type": "object",

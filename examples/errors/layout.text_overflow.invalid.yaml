@@ -1,0 +1,7 @@
+boxscape: "0.1"
+title: T
+elements:
+  label:
+    type: box
+    text: a-very-long-unbreakable-word
+    size: [40, fit]

@@ -1,0 +1,39 @@
+# Theme for the slot fixtures: mono 10 text (6 wide per glyph, 12.5 line height) and fixed slot bands.
+theme: t
+version: 1
+rules:
+  - select: text
+    set:
+      font.family: mono
+      font.size: 10
+  - select: box
+    set:
+      font.family: mono
+      font.size: 10
+  - select: connector
+    set:
+      font.family: mono
+      font.size: 10
+containers:
+  group:
+    title:
+      placement: top-left
+      padding: 3
+  card:
+    header:
+      placement: top
+      padding: 4
+    footer:
+      placement: bottom
+      padding: 2
+  panel:
+    title:
+      placement: top
+      padding: 4
+    subtitle:
+      placement: top
+      padding: 2
+  lane:
+    header:
+      placement: left
+      size: 40

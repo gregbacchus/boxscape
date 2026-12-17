@@ -1,0 +1,213 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 272,
+      "h": 72
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 40
+          },
+          "centre": {
+            "x": 20,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 40,
+            "y": 20
+          },
+          "top": {
+            "x": 20,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 40,
+            "y": 0
+          }
+        }
+      },
+      "b": {
+        "box": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 220,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 200,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 240,
+            "y": 40
+          },
+          "centre": {
+            "x": 220,
+            "y": 20
+          },
+          "left": {
+            "x": 200,
+            "y": 20
+          },
+          "right": {
+            "x": 240,
+            "y": 20
+          },
+          "top": {
+            "x": 220,
+            "y": 0
+          },
+          "top-left": {
+            "x": 200,
+            "y": 0
+          },
+          "top-right": {
+            "x": 240,
+            "y": 0
+          }
+        }
+      }
+    },
+    "connectors": {
+      "ab": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 20
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "end": {
+          "point": {
+            "x": 200,
+            "y": 20
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 20
+            },
+            "to": {
+              "x": 200,
+              "y": 20
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {},
+        "labels": [
+          {
+            "text": "Hi",
+            "box": {
+              "x": 114,
+              "y": 13.75,
+              "w": 12,
+              "h": 12.5
+            },
+            "position": "0.5"
+          },
+          {
+            "text": "Hi",
+            "box": {
+              "x": 120,
+              "y": 13.75,
+              "w": 12,
+              "h": 12.5
+            },
+            "position": "0.5"
+          },
+          {
+            "text": "Hi",
+            "box": {
+              "x": 108,
+              "y": 13.75,
+              "w": 12,
+              "h": 12.5
+            },
+            "position": "0.5"
+          },
+          {
+            "text": "Hi",
+            "box": {
+              "x": 114,
+              "y": 3.75,
+              "w": 12,
+              "h": 12.5
+            },
+            "position": "0.5"
+          }
+        ]
+      }
+    }
+  },
+  "diagnostics": []
+}

@@ -21,12 +21,7 @@ const NOT_YET: &[&str] = &[
     "value.axis",
     "anchor.empty_slot",
     "anchor.name_collision",
-    "layout.cycle",
-    "layout.overflow",
-    "layout.text_overflow",
     "layout.callout_no_space",
-    "route.overlap",
-    "route.crosses_element",
     "erd.duplicate_column",
     "erd.unknown_column",
     "erd.bad_cardinality",
@@ -186,4 +181,24 @@ fn every_owned_code_has_an_example() {
             "{c}: reserved codes have no example yet"
         );
     }
+}
+
+/// T009: a setup file can ask for geometry resolution, and the runner adds its diagnostics.
+#[test]
+fn the_runner_resolves_when_the_setup_asks_for_it() {
+    let setup = Setup::parse(r#"{"resolve": true, "limits": {"work": 50000000}}"#).unwrap();
+    assert!(setup.resolve);
+    assert!(
+        setup
+            .notes
+            .iter()
+            .any(|n| n.contains("geometry resolution"))
+    );
+    let doc = "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n";
+    let plain = error_example::run(doc, &Setup::default());
+    let resolved = error_example::run(doc, &setup);
+    let direct = boxscape_core::geom::resolve(&plain, &setup.limits);
+    let mut want = plain.diagnostics.clone();
+    want.extend(direct.diagnostics);
+    assert_eq!(resolved.diagnostics, want);
 }

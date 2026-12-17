@@ -1,0 +1,20 @@
+# Hand derivation (contracts/routes-and-jumps.md R1 rule 1): a is 40 x 40 at the origin, b is 40 x 40 at (200, 100).
+# S = a.right@0.5 = (40, 20) leaving right; E = b.left@0.5 = (200, 120) entered from the left. Opposite directions, E ahead: a Z.
+# m is the midpoint along the main axis: round((40 + 200) / 2) = 120. Path (40,20) -> (120,20) -> (120,120) -> (200,120).
+boxscape: "0.1"
+title: route-facing
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left

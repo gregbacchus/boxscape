@@ -1,0 +1,11 @@
+boxscape: "0.1"
+title: T
+elements:
+  panel:
+    type: container
+    size: [50, 50]
+    children:
+      a:
+        type: box
+        at: [40, 0]
+        size: [30, 10]

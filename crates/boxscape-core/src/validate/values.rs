@@ -52,6 +52,9 @@ fn edge_tokens<'a>(path: &str, e: Option<&'a Edges>, out: &mut Vec<(String, &'a 
 
 fn element_tokens<'a>(f: &Found<'a>, el: &'a Element, out: &mut Vec<(String, &'a str)>) {
     edge_tokens(&format!("{}.margin", f.path), el.margin.as_ref(), out);
+    if let Some(w) = &el.max_width {
+        length_tokens(&format!("{}.max-width", f.path), w, out);
+    }
     if let Some(c) = el.container() {
         edge_tokens(&format!("{}.padding", f.path), c.padding.as_ref(), out);
         if let Some(Some(g)) = c.layout.as_ref().map(|l| l.gap.as_ref()) {

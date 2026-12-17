@@ -1,0 +1,27 @@
+# Hand derivation (routes-and-jumps.md J1): a, b and c are 40 x 40 at x = 0, 100, 200 on one row. Both connectors leave a.right@0.5 = (40, 20).
+# c1 ends at b.left (100, 20); c2 ends at c.left (200, 20) and so also runs along y = 20 from 40 to 100: collinear overlap, route.overlap warns once.
+# c2 also passes through the interior of b, so route.crosses_element warns for c2 and b.
+boxscape: "0.1"
+title: edge-collinear-overlap
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+  c:
+    type: box
+    at: [200, 0]
+    size: [40, 40]
+
+connectors:
+  c1:
+    from: a.right@0.5
+    to: b.left
+  c2:
+    from: a.right@0.5
+    to: c.left

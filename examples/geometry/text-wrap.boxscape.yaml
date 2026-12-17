@@ -1,0 +1,33 @@
+# Hand derivation (contracts/numerics-and-text.md T3, layout.md text in boxes): mono 10 is 6 wide per glyph, 12.5 high per line.
+# t: "ab cd ef" at max-width 30 wraps at the spaces: "ab cd" is 5 x 6 = 30 <= 30, then "ef". Box 30 x 25.
+# p: a box with padding 5 and max-width 40 has 40 - 10 = 30 available, so the same two lines; the box is 40 wide and 25 + 10 = 35 high.
+# long: the word "abcdefgh" is 48 wide, wider than max-width 30: it gets its own line and overflows; max-width caps the box at 30, so the box is 30 x 12.5 and layout.text_overflow warns.
+boxscape: "0.1"
+title: text-wrap
+
+elements:
+  long:
+    type: text
+    text: abcdefgh
+    at: [0, 140]
+    max-width: 30
+    style:
+      font.family: mono
+      font.size: 10
+  p:
+    type: box
+    text: ab cd ef
+    at: [0, 60]
+    max-width: 40
+    style:
+      font.family: mono
+      font.size: 10
+      padding: 5
+  t:
+    type: text
+    text: ab cd ef
+    at: [0, 0]
+    max-width: 30
+    style:
+      font.family: mono
+      font.size: 10

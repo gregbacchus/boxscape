@@ -337,6 +337,12 @@ pub mod code {
     pub const ROUTE_CROSSES_ELEMENT: &str = "route.crosses_element";
     /// `route.bad_segment`
     pub const ROUTE_BAD_SEGMENT: &str = "route.bad_segment";
+    /// `route.marker_clearance`
+    pub const ROUTE_MARKER_CLEARANCE: &str = "route.marker_clearance";
+    /// `resolve.overflow`
+    pub const RESOLVE_OVERFLOW: &str = "resolve.overflow";
+    /// `text.font_substituted`
+    pub const TEXT_FONT_SUBSTITUTED: &str = "text.font_substituted";
     /// `theme.cycle`
     pub const THEME_CYCLE: &str = "theme.cycle";
     /// `theme.token_cycle`
@@ -438,6 +444,18 @@ pub mod code {
         (
             "yaml.flow",
             "Flow style (`[...]`, `{...}`) is only allowed for pairs of two to four scalars and for empty collections.",
+        ),
+        (
+            "resolve.overflow",
+            "A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution.",
+        ),
+        (
+            "route.marker_clearance",
+            "The final segment of a connector is shorter than its end marker, so the marker's outline reaches back past the segment's start. The path is not shortened.",
+        ),
+        (
+            "text.font_substituted",
+            "The requested font family is not a reference family; a reference family was used for measurement.",
         ),
         ("yaml.multidoc", "More than one YAML document in the file."),
         (
@@ -561,19 +579,19 @@ pub mod code {
         ),
         (
             "anchor.coincident",
-            "Two connectors attach to the same point on one element through different spellings.",
+            "Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units.",
         ),
         (
             "layout.cycle",
-            "Layout constraints form a cycle. Reserved for the layout feature.",
+            "A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named.",
         ),
         (
             "layout.overflow",
-            "Content overflows its container. Reserved for the layout feature.",
+            "A child lies outside its parent's content box and the parent does not clip.",
         ),
         (
             "layout.text_overflow",
-            "Text does not fit its box. Reserved for the layout feature.",
+            "A word is wider than the available width, or the text is taller than its box.",
         ),
         (
             "layout.callout_no_space",
@@ -585,11 +603,11 @@ pub mod code {
         ),
         (
             "route.overlap",
-            "Two routes overlap. Reserved for the layout feature.",
+            "Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design.",
         ),
         (
             "route.crosses_element",
-            "A route passes through an element. Reserved for the layout feature.",
+            "A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked.",
         ),
         (
             "route.bad_segment",
@@ -755,6 +773,9 @@ pub mod code {
         (ROUTE_OVERLAP, Severity::Warning),
         (ROUTE_CROSSES_ELEMENT, Severity::Warning),
         (ROUTE_BAD_SEGMENT, Severity::Error),
+        (ROUTE_MARKER_CLEARANCE, Severity::Warning),
+        (RESOLVE_OVERFLOW, Severity::Error),
+        (TEXT_FONT_SUBSTITUTED, Severity::Warning),
         (THEME_CYCLE, Severity::Error),
         (THEME_TOKEN_CYCLE, Severity::Error),
         (THEME_BAD_SELECTOR, Severity::Error),

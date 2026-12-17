@@ -1,0 +1,275 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 72,
+      "h": 184.5
+    },
+    "elements": {
+      "long": {
+        "box": {
+          "x": 0,
+          "y": 140,
+          "w": 30,
+          "h": 12.5
+        },
+        "abs": {
+          "x": 0,
+          "y": 140,
+          "w": 30,
+          "h": 12.5
+        },
+        "content": {
+          "x": 0,
+          "y": 140,
+          "w": 30,
+          "h": 12.5
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 0,
+            "y": 140
+          },
+          "lines": [
+            {
+              "text": "abcdefgh",
+              "x": 0,
+              "y": 0,
+              "width": 48
+            }
+          ],
+          "width": 48,
+          "height": 12.5,
+          "font": "mono",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 15,
+            "y": 152.5
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 152.5
+          },
+          "bottom-right": {
+            "x": 30,
+            "y": 152.5
+          },
+          "centre": {
+            "x": 15,
+            "y": 146.25
+          },
+          "left": {
+            "x": 0,
+            "y": 146.25
+          },
+          "right": {
+            "x": 30,
+            "y": 146.25
+          },
+          "top": {
+            "x": 15,
+            "y": 140
+          },
+          "top-left": {
+            "x": 0,
+            "y": 140
+          },
+          "top-right": {
+            "x": 30,
+            "y": 140
+          }
+        }
+      },
+      "p": {
+        "box": {
+          "x": 0,
+          "y": 60,
+          "w": 40,
+          "h": 35
+        },
+        "abs": {
+          "x": 0,
+          "y": 60,
+          "w": 40,
+          "h": 35
+        },
+        "content": {
+          "x": 5,
+          "y": 65,
+          "w": 30,
+          "h": 25
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 5,
+            "y": 65
+          },
+          "lines": [
+            {
+              "text": "ab cd",
+              "x": 0,
+              "y": 0,
+              "width": 30
+            },
+            {
+              "text": "ef",
+              "x": 9,
+              "y": 12.5,
+              "width": 12
+            }
+          ],
+          "width": 30,
+          "height": 25,
+          "font": "mono",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 95
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 95
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 95
+          },
+          "centre": {
+            "x": 20,
+            "y": 77.5
+          },
+          "left": {
+            "x": 0,
+            "y": 77.5
+          },
+          "right": {
+            "x": 40,
+            "y": 77.5
+          },
+          "top": {
+            "x": 20,
+            "y": 60
+          },
+          "top-left": {
+            "x": 0,
+            "y": 60
+          },
+          "top-right": {
+            "x": 40,
+            "y": 60
+          }
+        }
+      },
+      "t": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 30,
+          "h": 25
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 30,
+          "h": 25
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 30,
+          "h": 25
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 0,
+            "y": 0
+          },
+          "lines": [
+            {
+              "text": "ab cd",
+              "x": 0,
+              "y": 0,
+              "width": 30
+            },
+            {
+              "text": "ef",
+              "x": 0,
+              "y": 12.5,
+              "width": 12
+            }
+          ],
+          "width": 30,
+          "height": 25,
+          "font": "mono",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 15,
+            "y": 25
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 25
+          },
+          "bottom-right": {
+            "x": 30,
+            "y": 25
+          },
+          "centre": {
+            "x": 15,
+            "y": 12.5
+          },
+          "left": {
+            "x": 0,
+            "y": 12.5
+          },
+          "right": {
+            "x": 30,
+            "y": 12.5
+          },
+          "top": {
+            "x": 15,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 30,
+            "y": 0
+          }
+        }
+      }
+    },
+    "connectors": {}
+  },
+  "diagnostics": [
+    {
+      "code": "layout.text_overflow",
+      "severity": "warning",
+      "message": "The text of 'long' does not fit its box.",
+      "hint": "Widen or heighten the box, shorten the text, or lower the font size.",
+      "location": {
+        "path": "elements.long",
+        "id": "long",
+        "line": 9,
+        "column": 3,
+        "length": 4
+      }
+    }
+  ]
+}

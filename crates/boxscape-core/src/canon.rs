@@ -133,6 +133,9 @@ fn element_node(e: &Element) -> Node {
             m.push(entry(key, value_pair(p)));
         }
     }
+    if let Some(w) = &e.max_width {
+        m.push(entry("max-width", length_node(w)));
+    }
     if let Some(margin) = &e.margin {
         m.push(entry("margin", edges_node(margin)));
     }

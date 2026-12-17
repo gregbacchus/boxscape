@@ -3,7 +3,8 @@
 //!
 //! Used by the tests and by `cargo xtask docs`, so the errors reference page shows real, executed output.
 //! The setup is a JSON object: `{"limits": {"elements": 2}, "themes": {"./t.theme.yaml": "..."},
-//! "append_hex": "fffe", "crlf": true}`. All keys are optional.
+//! "append_hex": "fffe", "crlf": true, "resolve": true}`. All keys are optional. `resolve` runs
+//! geometry resolution after a document that validates, and adds its diagnostics (002).
 
 use serde_json::Value;
 
@@ -22,6 +23,8 @@ pub struct Setup {
     pub append: Vec<u8>,
     /// Convert every `\n` in the text to `\r\n` before loading (git normalises line endings in files).
     pub crlf: bool,
+    /// Run `geom::resolve` after a clean load and add its diagnostics (resolution-phase codes).
+    pub resolve: bool,
     /// Human-readable notes describing the setup, for documentation.
     pub notes: Vec<String>,
 }
@@ -55,6 +58,11 @@ impl Setup {
         if v.get("crlf").and_then(Value::as_bool) == Some(true) {
             s.crlf = true;
             s.notes.push("every line ends with CRLF".to_string());
+        }
+        if v.get("resolve").and_then(Value::as_bool) == Some(true) {
+            s.resolve = true;
+            s.notes
+                .push("geometry resolution runs after validation".to_string());
         }
         if let Some(h) = v.get("append_hex").and_then(Value::as_str) {
             s.append = (0..h.len())
@@ -102,5 +110,10 @@ pub fn run(text: &str, setup: &Setup) -> Loaded {
     for (k, t) in &setup.themes {
         r = r.with_theme(k.clone(), t.clone());
     }
-    load(&bytes, &setup.limits, &r)
+    let mut loaded = load(&bytes, &setup.limits, &r);
+    if setup.resolve && loaded.is_valid() {
+        let res = crate::geom::resolve(&loaded, &setup.limits);
+        loaded.diagnostics.extend(res.diagnostics);
+    }
+    loaded
 }

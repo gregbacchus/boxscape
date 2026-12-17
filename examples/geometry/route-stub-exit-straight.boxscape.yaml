@@ -1,0 +1,52 @@
+# Hand derivation (contracts/routes-and-jumps.md R1, R5): every box is 40 x 40.
+# u: a1 (0,0) and b1 (200,100), a1.right -> b1.right with route.stub 24: both leave right (a U). S = (40,20), E = (240,120); X = larger x 240 + stub 24 = 264.
+#  Path (40,20) -> (264,20) -> (264,120) -> (240,120).
+# l: a2 (0,300) and b2 (200,400): exit bottom, enter left. S = a2.bottom = (20,340) leaving down; E = b2.left = (200,420) entered from the left. Perpendicular: C = (S.x, E.y) = (20,420)
+#  is ahead of S (420 > 340) and ahead of E (20 < 200): an L. Path (20,340) -> (20,420) -> (200,420).
+# s: a3 (0,600) and b3 (200,700), style straight: one segment from a3.right = (40,620) to b3.left = (200,720).
+boxscape: "0.1"
+title: route-stub-exit-straight
+
+elements:
+  a1:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  a2:
+    type: box
+    at: [0, 300]
+    size: [40, 40]
+  a3:
+    type: box
+    at: [0, 600]
+    size: [40, 40]
+  b1:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+  b2:
+    type: box
+    at: [200, 400]
+    size: [40, 40]
+  b3:
+    type: box
+    at: [200, 700]
+    size: [40, 40]
+
+connectors:
+  l:
+    from: a2
+    to: b2.left
+    route:
+      exit: bottom
+      enter: left
+  s:
+    from: a3.right
+    to: b3.left
+    route:
+      style: straight
+  u:
+    from: a1.right
+    to: b1.right
+    style:
+      route.stub: 24

@@ -1,0 +1,21 @@
+# Hand derivation (routes-and-jumps.md R5): b is 40 x 40 at (200, 100); S = (40, 20) leaving right, E = (200, 120) entered from the left.
+# d = round((|200 - 40| + |120 - 20|) / 4) = round(260 / 4) = 65. P0 = (40,20), P1 = S + right x d = (105,20), P2 = E + left x d = (135,120), P3 = (200,120).
+boxscape: "0.1"
+title: route-curve
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+    route:
+      style: curve

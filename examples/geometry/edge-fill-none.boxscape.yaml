@@ -1,0 +1,21 @@
+# Hand derivation (layout.md L5): container c is 100 x 20 with a stack row. a is 60 wide and b is 40 wide: no space is left for the fill child f.
+# f is 0 wide and sits at x = 60 + 40 = 100.
+boxscape: "0.1"
+title: edge-fill-none
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+    size: [100, 20]
+    children:
+      a:
+        type: box
+        size: [60, 10]
+      b:
+        type: box
+        size: [40, 10]
+      f:
+        type: box
+        size: [fill, 10]

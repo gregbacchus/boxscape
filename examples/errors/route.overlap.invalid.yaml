@@ -1,0 +1,18 @@
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [200, 0]
+    size: [100, 60]
+connectors:
+  c1:
+    from: a.right@0.5
+    to: b.left@0.5
+  c2:
+    from: a.right@0.5
+    to: b.left@0.5

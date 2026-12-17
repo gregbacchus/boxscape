@@ -1,0 +1,32 @@
+# Hand derivation (routes-and-jumps.md J1): h ends in an arrow (size 8) at r.left = (180, 50), so its marker base is (172, 50).
+# v crosses h at x = 170, which is 2 from the base: less than jump.size 6, so the hop is omitted. No connector hops.
+boxscape: "0.1"
+title: jump-suppressed
+
+elements:
+  l:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  m:
+    type: box
+    at: [160, 100]
+    size: [20, 20]
+  r:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  t:
+    type: box
+    at: [160, 0]
+    size: [20, 20]
+
+connectors:
+  h:
+    from: l.right@0.5
+    to: r.left@0.5
+    ends:
+      to: arrow
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5

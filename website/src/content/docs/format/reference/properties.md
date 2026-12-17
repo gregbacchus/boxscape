@@ -23,6 +23,7 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `opacity` | a number from 0 to 1 | no |
 | `padding` | a length, or a list of four lengths [top, right, bottom, left] | no |
 | `radius` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
+| `route.stub` | a length greater than 0 (a number or a token) | no |
 | `stroke` | a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token | no |
 | `stroke.style` | one of solid, dashed, dotted | no |
 | `stroke.width` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |

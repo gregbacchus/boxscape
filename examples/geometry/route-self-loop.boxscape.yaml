@@ -1,0 +1,16 @@
+# Hand derivation (routes-and-jumps.md R1 rule 6, anchors-and-spacing.md A4): a is 40 x 40 at the origin and both ends use its right side.
+# Two spaced ends: fractions round(1000 x 1 / 3) = 333 and round(1000 x 2 / 3) = 667, so y = 13.32 and 26.68 (start first).
+# Same direction: X = 40 + stub 16 = 56. Path (40,13.32) -> (56,13.32) -> (56,26.68) -> (40,26.68). The owner is the root.
+boxscape: "0.1"
+title: route-self-loop
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+
+connectors:
+  loop:
+    from: a.right
+    to: a.right

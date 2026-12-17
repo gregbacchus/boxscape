@@ -1,0 +1,304 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 272,
+      "h": 72
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 40
+          },
+          "centre": {
+            "x": 20,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 40,
+            "y": 20
+          },
+          "top": {
+            "x": 20,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 40,
+            "y": 0
+          }
+        }
+      },
+      "b": {
+        "box": {
+          "x": 100,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 100,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 100,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 120,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 100,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 140,
+            "y": 40
+          },
+          "centre": {
+            "x": 120,
+            "y": 20
+          },
+          "left": {
+            "x": 100,
+            "y": 20
+          },
+          "right": {
+            "x": 140,
+            "y": 20
+          },
+          "top": {
+            "x": 120,
+            "y": 0
+          },
+          "top-left": {
+            "x": 100,
+            "y": 0
+          },
+          "top-right": {
+            "x": 140,
+            "y": 0
+          }
+        }
+      },
+      "c": {
+        "box": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 220,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 200,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 240,
+            "y": 40
+          },
+          "centre": {
+            "x": 220,
+            "y": 20
+          },
+          "left": {
+            "x": 200,
+            "y": 20
+          },
+          "right": {
+            "x": 240,
+            "y": 20
+          },
+          "top": {
+            "x": 220,
+            "y": 0
+          },
+          "top-left": {
+            "x": 200,
+            "y": 0
+          },
+          "top-right": {
+            "x": 240,
+            "y": 0
+          }
+        }
+      }
+    },
+    "connectors": {
+      "c1": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 20
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": false
+        },
+        "end": {
+          "point": {
+            "x": 100,
+            "y": 20
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 20
+            },
+            "to": {
+              "x": 100,
+              "y": 20
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {},
+        "labels": []
+      },
+      "c2": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 20
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": false
+        },
+        "end": {
+          "point": {
+            "x": 200,
+            "y": 20
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 20
+            },
+            "to": {
+              "x": 200,
+              "y": 20
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {},
+        "labels": []
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "route.crosses_element",
+      "severity": "warning",
+      "message": "Connector 'c2' crosses element 'b'.",
+      "hint": "Add a waypoint under 'route.via' or pin a segment under 'route.segments' to steer around it.",
+      "location": {
+        "path": "connectors.c2",
+        "id": "c2",
+        "line": 25,
+        "column": 3,
+        "length": 2
+      }
+    },
+    {
+      "code": "route.overlap",
+      "severity": "warning",
+      "message": "Connectors 'c1' and 'c2' run along the same line.",
+      "hint": "Attach them at different fractions, or let the ends be spaced evenly.",
+      "location": {
+        "path": "connectors.c1",
+        "id": "c1",
+        "line": 22,
+        "column": 3,
+        "length": 2
+      },
+      "related": [
+        {
+          "path": "connectors.c2",
+          "id": "c2",
+          "line": 25,
+          "column": 3,
+          "length": 2
+        }
+      ]
+    }
+  ]
+}

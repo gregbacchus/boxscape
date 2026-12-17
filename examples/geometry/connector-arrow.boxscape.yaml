@@ -1,0 +1,21 @@
+# Hand derivation: Straight path as in connector-label, ending in an `arrow` marker of the default size 8 (markers.md M3, M4). The tip is the end point (100, 20);
+# the base is 8 back along the path at (92, 20); the barbs are +-4 across: (92, 16) and (92, 24).
+boxscape: "0.1"
+title: Connector arrow
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    ends:
+      to: arrow

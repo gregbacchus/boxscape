@@ -1,0 +1,21 @@
+# Hand derivation: a is 100 x 60 at the origin and b is 100 x 60 at (105, 0): the gap is 5. `a.right` is (100, 30) and `b.left` (105, 30), a final segment of length 5.
+# The default `arrow` marker is 8 long, so `route.marker_clearance` is a warning (markers.md M5); the marker is still drawn: tip (105, 30), base (97, 30), barbs (97, 26) and (97, 34).
+boxscape: "0.1"
+title: Short final segment
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [105, 0]
+    size: [100, 60]
+
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow

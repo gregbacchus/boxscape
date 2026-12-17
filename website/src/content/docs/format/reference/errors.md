@@ -782,7 +782,7 @@ Error number.range at line 6, column 9: '999999999999' is outside +/-10000000.
 | `anchor.fraction_range` | error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | error | A reference names an empty slot. Reserved for the layout feature. *(reserved)* |
 | `anchor.name_collision` | error | Two anchors share a name. Reserved for the callout feature. *(reserved)* |
-| `anchor.coincident` | warning | Two connectors attach to the same point on one element through different spellings. |
+| `anchor.coincident` | warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 
 ### Example: `anchor.fraction_range`
 
@@ -841,10 +841,79 @@ Warning anchor.coincident at line 17, column 11: 'a.top' is the same point as 'a
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `layout.cycle` | error | Layout constraints form a cycle. Reserved for the layout feature. *(reserved)* |
-| `layout.overflow` | warning | Content overflows its container. Reserved for the layout feature. *(reserved)* |
-| `layout.text_overflow` | warning | Text does not fit its box. Reserved for the layout feature. *(reserved)* |
+| `layout.cycle` | error | A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named. |
+| `layout.overflow` | warning | A child lies outside its parent's content box and the parent does not clip. |
+| `layout.text_overflow` | warning | A word is wider than the available width, or the text is taller than its box. |
 | `layout.callout_no_space` | warning | A callout has no room to be placed. Reserved for the callout feature. *(reserved)* |
+
+### Example: `layout.cycle`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  card:
+    type: container
+    children:
+      a:
+        type: box
+        size: ["50%", 10]
+```
+
+Reported:
+
+```text
+Error layout.cycle at line 4, column 3: The size or position of 'card', '', 'a' depends on itself.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value.
+```
+
+### Example: `layout.overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  panel:
+    type: container
+    size: [50, 50]
+    children:
+      a:
+        type: box
+        at: [40, 0]
+        size: [30, 10]
+```
+
+Reported:
+
+```text
+Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel'.
+  hint: Enlarge the container, move the child, or set 'clip: true' on the container.
+```
+
+### Example: `layout.text_overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  label:
+    type: box
+    text: a-very-long-unbreakable-word
+    size: [40, fit]
+```
+
+Reported:
+
+```text
+Warning layout.text_overflow at line 4, column 3: The text of 'label' does not fit its box.
+  hint: Widen or heighten the box, shorten the text, or lower the font size.
+```
 
 ## `slot.*`
 
@@ -876,9 +945,77 @@ Error slot.unknown at line 8, column 7: A 'group' container has no slot 'header'
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `route.overlap` | warning | Two routes overlap. Reserved for the layout feature. *(reserved)* |
-| `route.crosses_element` | warning | A route passes through an element. Reserved for the layout feature. *(reserved)* |
+| `route.overlap` | warning | Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design. |
+| `route.crosses_element` | warning | A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked. |
 | `route.bad_segment` | error | A segment index is out of range for the route, or segments are set on a non-elbow route. |
+| `route.marker_clearance` | warning | The final segment of a connector is shorter than its end marker, so the marker's outline reaches back past the segment's start. The path is not shortened. |
+
+### Example: `route.overlap`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [200, 0]
+    size: [100, 60]
+connectors:
+  c1:
+    from: a.right@0.5
+    to: b.left@0.5
+  c2:
+    from: a.right@0.5
+    to: b.left@0.5
+```
+
+Reported:
+
+```text
+Warning route.overlap at line 13, column 3: Connectors 'c1' and 'c2' run along the same line.
+  hint: Attach them at different fractions, or let the ends be spaced evenly.
+```
+
+### Example: `route.crosses_element`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  blocker:
+    type: box
+    at: [120, 10]
+    size: [60, 40]
+  b:
+    type: box
+    at: [200, 0]
+    size: [100, 60]
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    route:
+      style: straight
+```
+
+Reported:
+
+```text
+Warning route.crosses_element at line 21, column 1: Connector 'c' crosses element 'blocker'.
+  hint: Add a waypoint under 'route.via' or pin a segment under 'route.segments' to steer around it.
+```
 
 ### Example: `route.bad_segment`
 
@@ -902,8 +1039,94 @@ connectors:
 Reported:
 
 ```text
-Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this route has at most 3 segments.
-  hint: Use an index from 0 to 2; each waypoint adds up to 3 segments.
+Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this route has at most 5 segments.
+  hint: Use an index from 0 to 4; each waypoint adds up to 5 segments.
+```
+
+### Example: `route.marker_clearance`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [105, 0]
+    size: [100, 60]
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+```
+
+Reported:
+
+```text
+Warning route.marker_clearance at line 17, column 1: The last segment of connector 'c' is shorter than its 'arrow' marker.
+  hint: Lengthen the segment, move the element, or use a smaller 'marker.size'.
+```
+
+## `resolve.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `resolve.overflow` | error | A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution. |
+
+### Example: `resolve.overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  far:
+    type: box
+    at: [9000000, 0]
+    size: [10, 10]
+```
+
+Reported:
+
+```text
+Error resolve.overflow at line 4, column 3: The x position of 'far' is outside +/-1000000 diagram units.
+  hint: Use smaller coordinates, sizes or percentages.
+```
+
+## `text.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `text.font_substituted` | warning | The requested font family is not a reference family; a reference family was used for measurement. |
+
+### Example: `text.font_substituted`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  label:
+    type: text
+    text: Hello
+    style:
+      font.family: Comic Sans
+```
+
+Reported:
+
+```text
+Warning text.font_substituted at line 8, column 20: Font family 'Comic Sans' is not a reference family; 'sans' is used for measurement.
+  hint: Use 'sans' or 'mono', or accept the mapping.
 ```
 
 ## `theme.*`

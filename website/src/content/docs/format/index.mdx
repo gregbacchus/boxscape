@@ -21,8 +21,9 @@ Design goals, in order:
 - [Styling and themes](/format/styling-and-themes/): classes, rules, tokens and the cascade.
 - [Connectors and anchors](/format/connectors-and-anchors/): where lines attach and how they route.
 - [Versioning](/format/versioning/): how the format evolves.
+- **Geometry resolution** (exact positions, routes, hops and marker outlines): [Resolving geometry](/format/resolving-geometry/), [Text and measurement](/format/text-and-measurement/), [Layout in depth](/format/layout-in-depth/), [Anchors and spacing](/format/anchors-and-spacing/), [Routes, jumps and labels](/format/routes-and-jumps/), [Markers](/format/markers/) and the [geometry reference](/format/reference/geometry/).
 - [Reference](/format/reference/schema/): every property, value, anchor, token, limit and diagnostic code.
 
 ## What this version covers
 
-Format version `0.1`: boxes (five shapes), text, containers (`group`, `card`, `panel`, `lane`), connectors, themes and styles, and the validation and canonical-form rules. Tables, entity diagrams, callouts, mind maps, icons and SVG are planned for later versions and are rejected today with a hint naming the version that adds them. Rendering is also a later feature; this version defines the file, not the picture.
+Format version `0.1`: boxes (five shapes), text, containers (`group`, `card`, `panel`, `lane`), connectors, themes and styles, and the validation and canonical-form rules. Tables, entity diagrams, callouts, mind maps, icons and SVG are planned for later versions and are rejected today with a hint naming the version that adds them. Geometry resolution (feature 002) computes exact boxes, anchors, routes, hops, label boxes and marker outlines from a valid file, as a library function; there is no command for it yet. Rendering is a later feature; this version defines the file and its geometry, not the picture.

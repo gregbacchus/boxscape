@@ -23,12 +23,12 @@ Rules:
 ## Repository Layout
 
 ```
-crates/boxscape-core   pure model, validation, layout, rendering (no I/O)
+crates/boxscape-core   pure model, validation, geometry resolution (`geom/`), rendering (no I/O)
 crates/boxscape-cli    `boxscape` binary, thin adapter
 crates/boxscape-mcp    MCP server, thin adapter
 crates/xtask           `cargo xtask schemas|docs` generators (repo automation, not published)
 schemas/               generated JSON Schemas (never hand-edit; CI drift check)
-examples/              sample diagrams shared by tests and docs
+examples/              sample diagrams shared by tests and docs (`geometry/`: hand-derived resolution fixtures)
 website/               Astro Starlight docs site (npm; separate from Cargo)
 specs/                 speckit feature specs
 .specify/              speckit config, constitution.md, invariants.md

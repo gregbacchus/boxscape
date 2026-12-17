@@ -1,0 +1,22 @@
+# Hand derivation (contracts/layout.md L5): content width 100, three fill children, no gap.
+# 100 / 3 = 33.333...; the remainder 0.001 goes to the first child (largest remainder, earliest first):
+# widths 33.334, 33.333, 33.333; x positions 0, 33.334, 66.667.
+boxscape: "0.1"
+title: Fill remainder
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+    size: [100, 40]
+    children:
+      a:
+        type: box
+        size: [fill, 10]
+      b:
+        type: box
+        size: [fill, 10]
+      d:
+        type: box
+        size: [fill, 10]

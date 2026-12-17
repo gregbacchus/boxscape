@@ -1,0 +1,36 @@
+# Hand derivation (contracts/routes-and-jumps.md L1): a is 40 x 40 at the origin, b at (200, 0). The path is (40,20) -> (200,20), length 160; fraction 0.5 is the point (120, 20).
+# The label "Hi" in mono 10 is 12 x 12.5. centre: the box centre is on the point: x = 120 - 6 = 114, y = 20 - 6.25 = 13.75.
+# start: the left edge midpoint is on the point: x = 120, y = 13.75. end: the right edge midpoint is: x = 120 - 12 = 108.
+# offset [0, -10] with centre: y = 13.75 - 10 = 3.75.
+boxscape: "0.1"
+title: label-align
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    labels:
+      - text: Hi
+        at: "0.5"
+      - text: Hi
+        at: "0.5"
+        align: start
+      - text: Hi
+        at: "0.5"
+        align: end
+      - text: Hi
+        at: "0.5"
+        offset: [0, -10]
+    style:
+      font.family: mono
+      font.size: 10

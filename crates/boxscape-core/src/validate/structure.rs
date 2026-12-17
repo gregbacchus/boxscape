@@ -32,6 +32,19 @@ pub fn check(cx: &mut Cx<'_>) {
                 }
             }
         }
+        if let Some(crate::value::Length::Fixed(n)) = &el.max_width {
+            if n.thousandths() <= 0 {
+                let d = Diagnostic::coded(
+                    code::SCHEMA_BAD_VALUE,
+                    "'max-width' must be greater than 0.".to_string(),
+                )
+                .with_hint(
+                    "Use a positive width, or remove 'max-width' to let the text stay on one line.",
+                )
+                .at(cx.spans.location(&format!("{}.max-width", f.path), false));
+                cx.diags.push(d);
+            }
+        }
         if let (Some(min), Some(max)) = (&el.min_size, &el.max_size) {
             for axis in 0..2 {
                 if let (Some(Value::Fixed(a)), Some(Value::Fixed(b))) =

@@ -1,0 +1,26 @@
+# Hand derivation (contracts/layout.md L4): grid with 2 columns, gap 5, four 30 x 20 items.
+# Column width = max item width = 30, row height = 20. Cells at (0, 0), (35, 0), (0, 25), (35, 25).
+boxscape: "0.1"
+title: Grid
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: grid
+      gap: 5
+      columns: 2
+    size: [100, 80]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [30, 20]
+      d:
+        type: box
+        size: [30, 20]
+      e:
+        type: box
+        size: [30, 20]

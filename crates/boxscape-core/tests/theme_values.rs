@@ -171,10 +171,24 @@ fn vocabulary_accepts_valid_values() {
         ("marker.size", num(8)),
         ("jump.shape", text("arc")),
         ("jump.size", num(6)),
+        ("route.stub", num(24)),
+        ("route.stub", text("$space.4")),
     ];
     for (name, v) in ok {
         check_property(name, &v).unwrap_or_else(|e| panic!("{name} = {v:?}: {e:?}"));
     }
+}
+
+#[test]
+fn route_stub_must_be_a_positive_length() {
+    assert_eq!(
+        code(check_property("route.stub", &num(0))),
+        "schema.wrong_type"
+    );
+    assert_eq!(
+        code(check_property("route.stub", &text("long"))),
+        "schema.wrong_type"
+    );
 }
 
 #[test]

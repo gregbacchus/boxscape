@@ -1,0 +1,35 @@
+---
+title: Anchors and spacing
+description: "Where connector ends land and how they are spaced."
+---
+import { Code } from '@astrojs/starlight/components';
+import shapes from '../../../../../examples/geometry/anchors-all-shapes.boxscape.yaml?raw';
+import coin from '../../../../../examples/geometry/edge-coincident-ends.boxscape.yaml?raw';
+import straight from '../../../../../examples/geometry/connector-straight.boxscape.yaml?raw';
+import straightOut from '../../../../../examples/geometry/connector-straight.geometry.json?raw';
+
+A connector end that names an element with no anchor, or only a **side** (`a.right`), is **spaced**: the ends sharing a side are spread evenly along it instead of piling up on the midpoint.
+
+- With no explicit ends on the side, `n` ends sit at `round(length × i / (n + 1))` for i = 1…n. One end lands at 0.5.
+- Explicit fractions (`a.right@0.25`) are fixed. Spaced ends share out the remaining intervals between them, by largest remainder.
+- The order along the side follows where the other end is (its centre projected onto the side's axis), then the connector id, then start before end. **Declaration order never matters.**
+- With no side named, the side faces the other element (ties go right, bottom, left, top), or `route.exit` / `route.enter` decides.
+
+**To share one point on purpose**, give the ends the same explicit fraction: `a.right@0.5` on both. Corner, centre and compass anchors are fixed points too. Two connectors that attach to the same point of one element through different spellings raise the warning `anchor.coincident`.
+
+<Code code={straight} lang="yaml" title="examples/geometry/connector-straight.boxscape.yaml" />
+<Code code={straightOut} lang="json" title="examples/geometry/connector-straight.geometry.json" />
+
+The anchors each shape publishes, and the formulae for ellipse, diamond and cylinder outlines, are in the [geometry reference](/format/reference/geometry/). An arbitrary `ellipse@degrees` is planned and currently counts as `right`.
+
+## Every shape
+
+The five shapes publish different anchor sets (rounded corners are arc midpoints; ellipse `ne` and friends sit at 0.707107 of the half-axes; diamond `ne` is an edge midpoint; cylinders add cap centres):
+
+<Code code={shapes} lang="yaml" title="examples/geometry/anchors-all-shapes.boxscape.yaml" />
+
+## Coincident ends
+
+Two ends within 0.5 unit of each other that were not given equal explicit fractions raise `anchor.coincident` when geometry is resolved:
+
+<Code code={coin} lang="yaml" title="examples/geometry/edge-coincident-ends.boxscape.yaml" />
