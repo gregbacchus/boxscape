@@ -39,6 +39,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: Does resolved geometry include connector label boxes? → A: Yes. Each label gets an exact box from its path position (start, middle, end or fraction), offset and alignment, measured with the text model, and these boxes are obstacles for hop suppression.
 - Q: Which side does a self-loop use by default? → A: The right side. This fixes only the side, not the attachment points: the author's anchors or fractional positions (`side@f`) are used wherever they put them, and the default points when none are given are decided in planning (not necessarily the side's midpoint).
 - Q (user-raised): How are connectors spread along a side? → A: Connector entry and exit points on one side of an element MUST be evenly spaced along that side unless the author explicitly says to share a point. An author-given fractional position is explicit; sharing a point must be stated, never a side effect.
+- Q: Does a side name written without a fraction mean the exact midpoint? → A: No. A bare side name (`web.right`) or a bare element id means "this side, evenly spaced with the other unpositioned ends"; only `side@f` is an explicit position. A lone connector on a side lands at its midpoint, and an author who wants the midpoint when others share the side writes `side@0.5`. This amends the 001 anchor contract, whose default and side anchors meant the side midpoint.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -218,6 +219,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-031**: `side@f` MUST resolve per FR-024a for every shape, including rounded and curved outlines, with documented behaviour at f = 0 and f = 1 and in corner regions.
 - **G-032**: Up to 8 connectors on one side MUST be attachable at distinct author-specified points; the tool MUST NOT move an author-specified attachment point to avoid sharing.
 - **G-033**: Connector ends that attach to the same side of an element without an explicit position MUST be placed at evenly spaced points along that side. Two connector ends share a point only when the author explicitly says they share it. The order in which connector ends take the spaced points MUST be deterministic and independent of declaration order, and the spacing rule (including how it treats ends with explicit positions on the same side) MUST be specified exactly.
+- **G-033a**: A side name without a fraction, and a bare element id (whose side is chosen by the default-anchor rule), MUST mean "this side, spaced evenly with the other unpositioned ends"; only `side@f` is an explicit position. A single unpositioned end on a side MUST land at the side's midpoint. This amends the 001 anchor contract (`contracts/anchors.md`), which MUST be updated in the same change.
 
 **Routes (FR-027a to FR-027c)**
 
