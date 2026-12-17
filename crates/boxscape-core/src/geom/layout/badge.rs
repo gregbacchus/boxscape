@@ -9,7 +9,6 @@ use crate::geom::result::{BadgeGeometry, Point, Rect, TextBox};
 use crate::geom::text;
 use crate::model::connector::Side;
 use crate::model::element::{Body, Position};
-use crate::theme::effective_part_style;
 use crate::value::Num;
 
 use super::{Engine, num_of, rdiv};
@@ -47,7 +46,7 @@ impl Engine<'_> {
             return Vec::new();
         };
         let (
-            Some(id),
+            Some(_),
             Body::Box {
                 badge: Some(map), ..
             },
@@ -55,13 +54,14 @@ impl Engine<'_> {
         else {
             return Vec::new();
         };
-        let (path, map) = (node.path.clone(), map.clone());
+        let (path, map, styles) = (node.path.clone(), map.clone(), node.badge_styles.clone());
         let (shape, node_radius) = self.shape_of(n);
         let mut out = Vec::new();
         for (pos, part) in &map.0 {
-            let style =
-                effective_part_style(self.loaded, id, "badge", &part.class, part.style.as_ref());
-            let spec = self.text_spec(&style, &part.text, false, &path);
+            let Some((_, style)) = styles.iter().find(|(p, _)| p == pos) else {
+                continue;
+            };
+            let spec = self.text_spec(style, &part.text, false, &path);
             if self.spend(part.text.chars().count() as u64) {
                 break;
             }
@@ -73,14 +73,14 @@ impl Engine<'_> {
                 None,
                 text::Align::Start,
             );
-            let pad = Self::style_edges(&style, "padding");
+            let pad = Self::style_edges(style, "padding");
             let w = lay.width.thousandths() + pad[1] + pad[3];
             let h = lay.height.thousandths() + pad[0] + pad[2];
             let Some(p) = anchors::anchor(shape, abs, node_radius, pos.as_str()) else {
                 continue;
             };
             let (x, y) = (p[0] - rdiv(i128::from(w), 2), p[1] - rdiv(i128::from(h), 2));
-            let radius = num_of(&style, "radius")
+            let radius = num_of(style, "radius")
                 .unwrap_or(0)
                 .clamp(0, rdiv(i128::from(w.min(h)), 2));
             let at = Point {

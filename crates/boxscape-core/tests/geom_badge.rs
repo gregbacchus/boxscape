@@ -188,3 +188,47 @@ fn a_badge_clear_of_the_text_does_not_warn() {
     );
     assert!(w.is_empty(), "{w:?}");
 }
+
+#[test]
+fn a_box_with_every_text_and_badge_and_long_strings_resolves_within_bounds() {
+    // FR-024: at most nine texts and eight badges per box; long strings are bounded by the limits.
+    let long = "x".repeat(500);
+    let mut body = String::from(
+        "elements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    text:\n",
+    );
+    for p in [
+        "top-left",
+        "top",
+        "top-right",
+        "left",
+        "center",
+        "right",
+        "bottom-left",
+        "bottom",
+        "bottom-right",
+    ] {
+        body.push_str(&format!("      {p}: {long}\n"));
+    }
+    body.push_str("    badge:\n");
+    for p in [
+        "top-left",
+        "top",
+        "top-right",
+        "left",
+        "right",
+        "bottom-left",
+        "bottom",
+        "bottom-right",
+    ] {
+        body.push_str(&format!("      {p}: {long}\n"));
+    }
+    let g = geo_raw(&body);
+    assert_eq!(g.elements["a"].texts.len(), 9);
+    assert_eq!(g.elements["a"].badges.len(), 8);
+    // Resolving twice gives identical output (INV-D1).
+    let again = geo_raw(&body);
+    assert_eq!(
+        serde_json::to_string(&g).unwrap(),
+        serde_json::to_string(&again).unwrap()
+    );
+}

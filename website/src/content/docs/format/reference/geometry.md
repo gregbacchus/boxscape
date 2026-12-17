@@ -235,6 +235,18 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 
 > **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** L2 (`fit` wraps tight bounds), L6 (`at` positions the anchor point) and L10 (default box size from tokens, no-`at` placement) are amended; see the element anchor, panning and default size contracts.
 
+### L11. Text zones and badges (feature 006)
+
+> **Amended by [006-box-text-badges](../../006-box-text-badges/spec.md).** The normative text is `specs/006-box-text-badges/contracts/text-zones.md` and `badges.md`; this section summarizes it so the generated reference carries it.
+
+**Text zones.** A box's `text` may be a map from position (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`) to text. The existing `text` string is the `center` zone, so a plain string resolves exactly as before and `text` in the geometry is always the center text. Nine positions form three rows (top, middle, bottom) by three columns (left, center, right). Each zone is measured at its own font. A zone is placed inside the content area: left column flush left, center column centered, right column flush right; top row at the top, bottom row at the bottom, the middle row vertically centered. A zone wraps at its row's available width: the content width less the other texts in the row and the gaps (a lone side text may use the width less one `text.gap`). `text.gap` is a style property (a length of at least 0, default `$space.2`).
+
+`size: fit` on an axis is the largest row need, plus the padding. Width, per row: a lone `center` needs its width; `center` with `left` and/or `right` needs `center + 2 x (max(left, right) + gap)` so the center stays centered; `left` and `right` only need `left + gap + right`; a lone `left` or `right` needs `width + gap`. Height over the row heights `top`, `middle`, `bottom`: lone middle `m`; top and bottom only `top + gap + bottom`; a lone top or bottom `h + gap`; a middle with top or bottom `m + 2 x (max(top, bottom) + gap)`. A text that is not centered on an axis reserves one gap on the opposite side. On a fixed axis `layout.text_overflow` applies to any zone that does not fit.
+
+**Badges.** A box may carry `badge` (a string at `top-right`, or a map from position). A badge is a pill centered on `anchors::anchor(shape, rect, radius, position)`: a side's midpoint, or for a corner the corner itself (radius 0) or the point of the arc at 45 degrees (`r - r/sqrt(2)` in from each side). Its size is the one-line text plus its `padding`; its origin is the point minus half its size (half away from zero). Rectangles and rounded boxes accept the eight outline positions, ellipses, diamonds and cylinders `top`, `right`, `bottom`, `left`. A badge takes no part in fit sizing or layout; the canvas bounds include it. `layout.badge_overlap` (warning) when a badge's rectangle overlaps the box's own text block.
+
+**Geometry.** `texts` (position to text block, `center` included) is published when the `text` is not a plain string, and `badges` (position to `{box, text}`, the pill in diagram space) when the box has badges; both are omitted when empty.
+
 ## Element Anchor
 
 **Worked, executed examples:** `examples/geometry/anchor-all-nine.boxscape.yaml`, `examples/geometry/anchor-in-stack-ignored.boxscape.yaml`, `examples/geometry/anchor-no-at.boxscape.yaml`, `examples/geometry/anchor-odd-size.boxscape.yaml`, `examples/geometry/anchor-relative-size.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
@@ -628,6 +640,10 @@ Only segments of orthogonal connectors (elbow, and straight lines that are exact
 ### L1. Connector labels
 
 Each label has `position` (`start`, `middle`, `end`, or a fraction), offset `(dx, dy)` and `align`. The anchor point is the point at that fraction of the **path length** (sum of segment lengths, jumps ignored; P-frac; for curves, the point at parameter `t = f`). The label box is the text box (numerics-and-text T3) placed so that its center (`align: center`), left edge midpoint (`start`) or right edge midpoint (`end`) sits on the anchor point plus the offset (P-mid for halves). Label boxes appear in the resolved geometry and act as obstacles for hop omission (J1.5); overlap with other label boxes is not an error.
+
+### L12. Badges (feature 006)
+
+A connector end whose attachment point lies inside a badge of the same element stops at the badge's outline: it moves along the side's outward normal from the attachment point to the first point on the pill's outline (the pill is a rectangle with a corner radius clamped to half its short side). The published attachment's side and fraction, the spacing of ends along the side, and the element's `anchors` are unchanged. A badge is an obstacle of its own element: a route that crosses another element's badge raises `route.crosses_element` naming the element and the badge position; ends attached to the element and its ancestors are exempt.
 
 ## Connector corner rounding
 

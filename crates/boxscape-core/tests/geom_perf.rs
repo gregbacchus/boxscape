@@ -50,3 +50,27 @@ fn five_thousand_elements_resolve_in_under_five_seconds() {
     );
     assert!(took.as_secs_f64() < 5.0, "resolve took {took:?}");
 }
+
+#[test]
+#[ignore = "performance check; run in release mode"]
+fn five_thousand_boxes_with_badges_and_zones_resolve_in_under_five_seconds() {
+    let mut doc = String::from(
+        "boxscape: \"0.1\"\ntitle: Big\ntheme:\n  - boxscape/default@1\nelements:\n  grid:\n    type: container\n    size: [fit, fit]\n    layout:\n      mode: grid\n      columns: 70\n      gap: 12\n    children:\n",
+    );
+    for i in 0..5000 {
+        doc.push_str(&format!(
+            "      e{i}:\n        type: box\n        size: [fit, fit]\n        badge: \"{i}\"\n        text:\n          top-left: Element {i}\n          center: body\n          bottom-right: v{i}\n"
+        ));
+    }
+    let l = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+    assert!(
+        l.is_valid(),
+        "{:?}",
+        l.diagnostics.iter().take(3).collect::<Vec<_>>()
+    );
+    let start = Instant::now();
+    let out = resolve(&l, &Limits::default());
+    let took = start.elapsed();
+    assert!(out.geometry.is_some());
+    assert!(took.as_secs_f64() < 5.0, "resolve took {took:?}");
+}

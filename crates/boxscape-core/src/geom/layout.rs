@@ -27,7 +27,7 @@ use crate::model::diagram::CanvasSize;
 use crate::model::element::{Body, Edges, Element, Place, Position, Shape};
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
-use crate::theme::{effective_part_style, effective_style_of_chain, tokens};
+use crate::theme::{effective_part_style_of_chain, effective_style_of_chain, tokens};
 use crate::value::{Keyword, Length, Num, Value};
 
 mod badge;
@@ -138,6 +138,8 @@ struct Node<'a> {
     zones: Vec<(Position, TextSpec)>,
     /// True when the `text` map is published as `texts` (anything but a plain center).
     texts_published: bool,
+    /// The resolved style of each badge of a box, by position.
+    badge_styles: Vec<(Position, crate::model::theme::Style)>,
     pad: [i64; 4],
     margin: [i64; 4],
     kind: Option<ContainerKind>,
@@ -259,6 +261,7 @@ impl<'a> Engine<'a> {
             text: None,
             zones: Vec::new(),
             texts_published: false,
+            badge_styles: Vec::new(),
             pad: [0; 4],
             margin: [0; 4],
             kind: None,
@@ -443,6 +446,7 @@ impl<'a> Engine<'a> {
             text: None,
             zones: Vec::new(),
             texts_published: false,
+            badge_styles: Vec::new(),
             pad: [0; 4],
             margin,
             kind: None,
@@ -455,24 +459,43 @@ impl<'a> Engine<'a> {
                     None => Self::style_edges(&node.style, "padding"),
                 };
             }
-            Body::Box { text, .. } => {
+            Body::Box { text, badge, .. } => {
                 node.pad = Self::style_edges(&node.style, "padding");
+                if let Some(map) = badge {
+                    let mut c: Vec<&Element> = chain.clone();
+                    c.push(el.as_ref());
+                    node.badge_styles = map
+                        .0
+                        .iter()
+                        .map(|(pos, part)| {
+                            let style = effective_part_style_of_chain(
+                                self.loaded,
+                                &c,
+                                "badge",
+                                &part.class,
+                                part.style.as_ref(),
+                            );
+                            (*pos, style)
+                        })
+                        .collect();
+                }
                 if let Some(map) = text {
                     node.texts_published = map.only_plain(Position::Center).is_none();
                     for (pos, part) in &map.0 {
                         // A plain center keeps the box's own text style, so a string `text` resolves
                         // as before; every other part is styled as a zone (feature 006).
-                        let style = match id {
-                            Some(id) if !(part.is_plain() && *pos == Position::Center) => {
-                                effective_part_style(
-                                    self.loaded,
-                                    id,
-                                    "zone",
-                                    &part.class,
-                                    part.style.as_ref(),
-                                )
-                            }
-                            _ => node.style.clone(),
+                        let style = if part.is_plain() && *pos == Position::Center {
+                            node.style.clone()
+                        } else {
+                            let mut c: Vec<&Element> = chain.clone();
+                            c.push(el.as_ref());
+                            effective_part_style_of_chain(
+                                self.loaded,
+                                &c,
+                                "zone",
+                                &part.class,
+                                part.style.as_ref(),
+                            )
                         };
                         let spec = self.text_spec(&style, &part.text, true, &path);
                         if *pos == Position::Center {

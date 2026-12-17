@@ -59,3 +59,7 @@ Only segments of orthogonal connectors (elbow, and straight lines that are exact
 ## L1. Connector labels
 
 Each label has `position` (`start`, `middle`, `end`, or a fraction), offset `(dx, dy)` and `align`. The anchor point is the point at that fraction of the **path length** (sum of segment lengths, jumps ignored; P-frac; for curves, the point at parameter `t = f`). The label box is the text box (numerics-and-text T3) placed so that its center (`align: center`), left edge midpoint (`start`) or right edge midpoint (`end`) sits on the anchor point plus the offset (P-mid for halves). Label boxes appear in the resolved geometry and act as obstacles for hop omission (J1.5); overlap with other label boxes is not an error.
+
+## L12. Badges (feature 006)
+
+A connector end whose attachment point lies inside a badge of the same element stops at the badge's outline: it moves along the side's outward normal from the attachment point to the first point on the pill's outline (the pill is a rectangle with a corner radius clamped to half its short side). The published attachment's side and fraction, the spacing of ends along the side, and the element's `anchors` are unchanged. A badge is an obstacle of its own element: a route that crosses another element's badge raises `route.crosses_element` naming the element and the badge position; ends attached to the element and its ancestors are exempt.

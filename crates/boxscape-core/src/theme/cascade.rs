@@ -117,11 +117,8 @@ pub fn effective_style_of_chain(loaded: &Loaded, chain: &[&Element]) -> Style {
 
 /// The effective style of a part (`slot` is `badge` or `zone`) of the box `id`.
 ///
-/// It starts from the box's inherited text properties, then applies every rule that selects the part
-/// (a subject of the box's type with the part's slot and `classes`), then the part's own `inline`
-/// style; tokens are resolved. Box properties such as `fill` and `padding` do not flow into a part.
-///
-/// Returns an empty style when the diagram is absent or has no such element.
+/// See [`effective_part_style_of_chain`]. Returns an empty style when the diagram is absent or has
+/// no such element.
 #[must_use]
 pub fn effective_part_style(
     loaded: &Loaded,
@@ -138,7 +135,27 @@ pub fn effective_part_style(
     };
     let mut chain: Vec<&Element> = f.ancestors.clone();
     chain.push(f.element);
-    let boxed = effective_style_of_chain(loaded, &chain);
+    effective_part_style_of_chain(loaded, &chain, slot, classes, inline)
+}
+
+/// The effective style of a part (`slot` is `badge` or `zone`) of the box at the end of `chain`
+/// (outermost first).
+///
+/// It starts from the box's inherited text properties, then applies every rule that selects the part
+/// (a subject of the box's type with the part's slot and `classes`), then the part's own `inline`
+/// style; tokens are resolved. Box properties such as `fill` and `padding` do not flow into a part.
+#[must_use]
+pub fn effective_part_style_of_chain(
+    loaded: &Loaded,
+    chain: &[&Element],
+    slot: &str,
+    classes: &[String],
+    inline: Option<&Style>,
+) -> Style {
+    let Some(d) = &loaded.diagram else {
+        return Style::default();
+    };
+    let boxed = effective_style_of_chain(loaded, chain);
     let mut subjects: Vec<Subject> = chain
         .iter()
         .enumerate()
