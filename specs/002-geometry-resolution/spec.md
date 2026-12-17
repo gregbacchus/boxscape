@@ -36,6 +36,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: When does text wrap? → A: Only when it has a definite width (a fixed width on the text or its box, or an author-set `max-width`); explicit newlines always break; otherwise the label stays on one line and grows its box.
 - Q: What happens when hops on one segment would overlap? → A: They merge into one hop spanning from the first hop's start to the last hop's end.
 - Q: Do curved or diagonal connectors take part in jumps? → A: No. Only orthogonal segments (elbow routes and horizontal or vertical straight lines) hop or are hopped.
+- Q: Does resolved geometry include connector label boxes? → A: Yes. Each label gets an exact box from its path position (start, middle, end or fraction), offset and alignment, measured with the text model, and these boxes are obstacles for hop suppression.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -222,6 +223,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-042**: `straight` and `curve` routing styles MUST be fully specified, including curve control geometry.
 - **G-043**: A route passing through a non-endpoint, non-ancestor element MAY be reported as a warning; the route MUST NOT be rerouted.
 - **G-044**: Self-loops, connectors between elements in different containers, and connectors whose ends coincide MUST each have defined routes.
+- **G-045**: Each connector text label MUST resolve to an exact box (position and size) from its path position (start, middle, end, or fraction along the path), offset and alignment, measured with the text model (G-014); label boxes MUST appear in the resolved geometry and act as obstacles for hop suppression (G-052).
 
 **Jumps (FR-028a, FR-028b)**
 
@@ -238,7 +240,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Output, determinism and limits**
 
-- **G-070**: On success resolution MUST yield a **resolved geometry** structure: per element box, per connector anchor points, path, hops and marker outlines, plus all warnings with locations; it MUST be deterministic and byte-identical across runs and platforms (INV-D1, INV-D3).
+- **G-070**: On success resolution MUST yield a **resolved geometry** structure: per element box, per connector anchor points, path, hops, label boxes and marker outlines, plus all warnings with locations; it MUST be deterministic and byte-identical across runs and platforms (INV-D1, INV-D3).
 - **G-071**: Resolution MUST be pure: no clock, randomness, environment, network or file access (INV-D2).
 - **G-072**: Resolution MUST enforce resource limits (element count, nesting depth, work budget) and fail with structured `limit.*` errors, never hang or exhaust memory (Constitution VI).
 - **G-073**: Every diagnostic raised by resolution MUST have a stable code, location, message and hint, and be listed in the generated reference (INV-C2, INV-Q5).
@@ -260,6 +262,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **Box**: position and size of an element in its parent's content box.
 - **Anchor**: a named or fractional point on an object's outline or interior.
 - **Route**: the ordered points (or curve) of a connector between two attachments, in its owning container's space.
+- **Label box**: the exact position and size of a connector's text label.
 - **Hop**: a local detour in a segment at a crossing, with shape and size.
 - **Marker outline**: the exact shape of a connector end marker after scaling and orientation.
 - **Conformance fixture**: a document plus its exact expected resolved geometry.
