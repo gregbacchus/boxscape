@@ -2251,7 +2251,7 @@ connectors:
 
 ```yaml
 # Resets every geometry-relevant property to the engine's bare value (no padding, gap or rounding,
-# default marker and jump sizes), so a fixture's numbers do not depend on the default theme.
+# default marker and jump sizes, sharp corners), so a fixture's numbers do not depend on the default theme.
 # Listed after the implicit default theme, it wins because later rules win at equal specificity.
 theme: geometry/plain
 version: 1
@@ -2269,6 +2269,236 @@ rules:
     set:
       marker.size: 8
       jump.size: 6
+      route.radius: 0
+```
+
+## `examples/geometry/round-adjacent.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0), b is 100 x 40 at (200, 30).
+# The route runs a.right@0.5 = (100, 20) to b.left@0.5 = (200, 50) through x = 150: (100, 20) -> (150, 20) -> (150, 50) -> (200, 50).
+# Segments 50, 30, 50. route.radius 40. Bend 1 at (150, 20): d = min(40, 25, 15) = 15. Bend 2 at (150, 50): d = min(40, 15, 25) = 15.
+# Corner 1: from (135, 20), control (150, 20), to (150, 35). Corner 2: from (150, 35), control (150, 50), to (165, 50).
+# The two corners meet at (150, 35) and never overlap, because each takes at most half of the middle segment.
+boxscape: "0.1"
+title: Round adjacent
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 30]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.left@0.5
+    style:
+      route.radius: 40
+```
+
+## `examples/geometry/round-beside-hop.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): c is the route of round-elbow, (100, 20) -> (250, 20) -> (250, 100), route.radius 16.
+# v runs t.bottom@0.5 = (240, -30) to m.top@0.5 = (240, 40) and crosses c's horizontal segment at (240, 20). jump.size is 6, so c hops over v across [237, 243].
+# Bend at (250, 20): the free distance back to the hop edge is 250 - 243 = 7. d = min(16, 75, 40, 7) = 7.
+# Corner: from = (250 - 7, 20) = (243, 20), control = (250, 20), to = (250, 20 + 7) = (250, 27). The rounding never touches the hop.
+boxscape: "0.1"
+title: Round beside hop
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+  m:
+    type: box
+    at: [232, 40]
+    size: [16, 30]
+  t:
+    type: box
+    at: [232, -60]
+    size: [16, 30]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 16
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5
+```
+
+## `examples/geometry/round-clamped.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): the route of round-elbow, (100, 20) -> (250, 20) -> (250, 100).
+# route.radius 100 is larger than half of either segment: half of 150 is 75, half of 80 is 40, so d = min(100, 75, 40) = 40.
+# Corner: from = (250 - 40, 20) = (210, 20), control = (250, 20), to = (250, 20 + 40) = (250, 60).
+boxscape: "0.1"
+title: Round clamped
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 100
+```
+
+## `examples/geometry/round-curve.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a curve route has no orthogonal bends, so route.radius 16 is ignored.
+# The connector has a `curve` and no `corners` key.
+boxscape: "0.1"
+title: Round curve
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    route:
+      style: curve
+    style:
+      route.radius: 16
+```
+
+## `examples/geometry/round-elbow.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0) and b is 100 x 40 at (200, 100).
+# The route leaves a.right@0.5 = (100, 20) and enters b.top@0.5 = (250, 100): (100, 20) -> (250, 20) -> (250, 100), one bend at (250, 20).
+# route.radius 16: the segments are 150 and 80 long, half of each is 75 and 40, so d = min(16, 75, 40) = 16.
+# Corner: from = (250 - 16, 20) = (234, 20), control = (250, 20), to = (250, 20 + 16) = (250, 36).
+boxscape: "0.1"
+title: Round elbow
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 16
+```
+
+## `examples/geometry/round-marker.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0), b is 100 x 40 at (200, 60).
+# The route is (100, 20) -> (250, 20) -> (250, 60), one bend at (250, 20); segments 150 and 40. The end marker is an arrow of size 30, which reaches 30 back from the tip.
+# route.radius 30: half of 150 is 75, half of 40 is 20, and the last segment keeps the marker clear: 40 - 30 = 10. d = min(30, 75, 20, 10) = 10.
+# Corner: from = (250 - 10, 20) = (240, 20), control = (250, 20), to = (250, 30). The arrow keeps 30 straight units to its tip at (250, 60).
+boxscape: "0.1"
+title: Round marker
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 60]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    ends:
+      to: arrow
+    style:
+      marker.size: 30
+      route.radius: 30
+```
+
+## `examples/geometry/round-zero.boxscape.yaml`
+
+```yaml
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): the route of round-elbow with route.radius 0.
+# Zero means sharp corners, so d = 0 at every bend and the connector has no `corners` key (identical to feature 002 output).
+boxscape: "0.1"
+title: Round zero
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 0
 ```
 
 ## `examples/geometry/route-behind.boxscape.yaml`
@@ -2645,6 +2875,7 @@ rules:
       font.size: 10
       marker.size: 8
       jump.size: 6
+      route.radius: 0
 containers:
   group:
     title:

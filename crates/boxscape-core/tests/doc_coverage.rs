@@ -323,6 +323,8 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         ("jump.size", "jump.size"),
         ("jump.shape", "jump.shape"),
         ("route.stub", "route.stub"),
+        ("route.radius", "route.radius"),
+        ("route.radius:", "corners"),
         ("via:", "route.via"),
         ("segments:", "route.segments"),
         ("exit:", "route.exit"),

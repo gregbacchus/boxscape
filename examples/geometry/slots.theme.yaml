@@ -25,6 +25,7 @@ rules:
       font.size: 10
       marker.size: 8
       jump.size: 6
+      route.radius: 0
 containers:
   group:
     title:

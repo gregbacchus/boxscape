@@ -89,7 +89,7 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
     ])
 }
 
-/// The geometry resolution reference: the 002 contracts followed by tables read from the code.
+/// The geometry resolution reference: the 002 contracts (and 003's connector rounding) followed by tables read from the code.
 #[allow(clippy::too_many_lines)]
 fn geometry(root: &Path) -> std::io::Result<String> {
     use boxscape_core::geom::{anchors, markers, metrics, num};
@@ -101,11 +101,17 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "layout.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
+        "connector-rounding.md",
         "markers.md",
         "resolved-geometry.md",
         "diagnostics.md",
     ] {
-        let text = std::fs::read_to_string(dir.join(name))?;
+        let from = if name == "connector-rounding.md" {
+            root.join("specs/003-modern-themes/contracts")
+        } else {
+            dir.clone()
+        };
+        let text = std::fs::read_to_string(from.join(name))?;
         // Demote each contract's headings by one level under a per-contract section.
         let title = text
             .lines()

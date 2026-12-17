@@ -64,6 +64,13 @@
       "description": "One connector's resolved geometry.",
       "type": "object",
       "properties": {
+        "corners": {
+          "description": "Rounded bends (`route.radius`); absent when no bend is rounded.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Corner"
+          }
+        },
         "curve": {
           "description": "The curve, for curve connectors.",
           "anyOf": [
@@ -121,6 +128,36 @@
         "hops",
         "markers",
         "labels"
+      ]
+    },
+    "Corner": {
+      "description": "One rounded bend: a quadratic Bézier from `from` to `to` with `control` as its control point.",
+      "type": "object",
+      "properties": {
+        "bend": {
+          "description": "Index of the vertex in the polyline of `path` points (the first bend is 1).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "control": {
+          "description": "The control point: the original vertex.",
+          "$ref": "#/$defs/Point"
+        },
+        "from": {
+          "description": "Where the curve starts, on the incoming segment.",
+          "$ref": "#/$defs/Point"
+        },
+        "to": {
+          "description": "Where the curve ends, on the outgoing segment.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "bend",
+        "from",
+        "control",
+        "to"
       ]
     },
     "Curve": {

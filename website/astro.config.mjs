@@ -29,6 +29,7 @@ export default defineConfig({
 						{ label: 'Layout in depth', slug: 'format/layout-in-depth' },
 						{ label: 'Anchors and spacing', slug: 'format/anchors-and-spacing' },
 						{ label: 'Routes, jumps and labels', slug: 'format/routes-and-jumps' },
+						{ label: 'Rounded corners', slug: 'format/rounded-corners' },
 						{ label: 'Markers', slug: 'format/markers' },
 						{ label: 'Geometry reference (generated)', slug: 'format/reference/geometry' },
 					],

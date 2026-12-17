@@ -232,6 +232,19 @@ impl Hop {
     }
 }
 
+/// One rounded bend: a quadratic Bézier from `from` to `to` with `control` as its control point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Corner {
+    /// Index of the vertex in the polyline of `path` points (the first bend is 1).
+    pub bend: usize,
+    /// Where the curve starts, on the incoming segment.
+    pub from: Point,
+    /// The control point: the original vertex.
+    pub control: Point,
+    /// Where the curve ends, on the outgoing segment.
+    pub to: Point,
+}
+
 /// A connector label's box.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct LabelBox {
@@ -321,6 +334,9 @@ pub struct ConnectorGeometry {
     pub curve: Option<Curve>,
     /// Hops on orthogonal segments.
     pub hops: Vec<Hop>,
+    /// Rounded bends (`route.radius`); absent when no bend is rounded.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub corners: Vec<Corner>,
     /// End markers.
     pub markers: Markers,
     /// Label boxes.
