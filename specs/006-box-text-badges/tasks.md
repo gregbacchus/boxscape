@@ -62,3 +62,7 @@
 
 - T002 to T005 before everything. T007 before T008 to T016. T011 before T012 to T016. Phase 2 needs Phase 1. T022 before T023, T024. Phase 3 needs T022. T031 to T034 last.
 - Parallel: T004, T005; T029 beside T027, T028.
+
+## Phase 5: Convergence
+
+- [X] T036 Make a badge on a box used as slot content (which has no id) either draw it or raise a validation diagnostic with a hint and example, instead of accepting it silently and drawing nothing (reproduced: a container slot `title` holding `{type: box, text: Hi, badge: "3"}` renders with no diagnostic); then update the limit note in `website/.../badges-and-text-zones.mdx` per FR-006, FR-022 (partial)

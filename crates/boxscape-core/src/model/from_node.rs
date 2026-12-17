@@ -1064,13 +1064,19 @@ impl Rd<'_> {
             .iter()
             .chain(extra)
             .copied()
-            .filter(|f| !(in_slot && *f == "anchor"))
+            .filter(|f| !(in_slot && matches!(*f, "anchor" | "badge")))
             .collect();
         if in_slot {
-            let hints = [(
-                "anchor",
-                "A slot element is placed by its container's slot layout, so it has no placement properties. Place the container instead.",
-            )];
+            let hints = [
+                (
+                    "anchor",
+                    "A slot element is placed by its container's slot layout, so it has no placement properties. Place the container instead.",
+                ),
+                (
+                    "badge",
+                    "A slot element has no id, so it cannot carry a badge. Put the badge on a box in 'children' instead.",
+                ),
+            ];
             self.unknown_fields_with(entries, &allowed, &hints);
         } else {
             self.unknown_fields(entries, &allowed);

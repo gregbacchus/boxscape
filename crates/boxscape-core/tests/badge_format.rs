@@ -160,3 +160,17 @@ fn every_problem_is_reported_in_one_pass() {
     let l = run("    badge:\n      center: x\n      start: y\n      top: \"\"\n");
     assert_eq!(l.diagnostics.len(), 3, "{:?}", l.diagnostics);
 }
+
+#[test]
+fn a_badge_on_slot_content_is_rejected_with_a_hint() {
+    let doc = "boxscape: \"0.1\"\ntitle: T\nelements:\n  c:\n    type: container\n    kind: panel\n    size: [300, 160]\n    slots:\n      title:\n        type: box\n        text: Hi\n        badge: \"3\"\n";
+    let l = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+    assert!(!l.is_valid());
+    let d = l
+        .diagnostics
+        .iter()
+        .find(|d| d.code == "schema.unknown_property")
+        .unwrap_or_else(|| panic!("{:?}", l.diagnostics));
+    let hint = d.hint.clone().unwrap_or_default();
+    assert!(hint.contains("no id"), "{hint}");
+}

@@ -37,7 +37,7 @@ A position the shape does not accept (including `center`, or the default `top-ri
 
 The pill is centered on the outline point of its position: the midpoint of a side, or for a corner the point on the drawn outline at 45 degrees. On a sharp corner that is the corner itself; on a rounded corner of radius `r` it is `r − r/√2` (about `0.293 r`) in from each side, so the pill always touches the drawn outline. A one-line pill is the text plus the badge `padding` on each side. Geometry is published as `badges` (position → `{box, text}`), only for boxes that have a badge.
 
-A badge needs an element with an id, so a box used as slot content (which has none) shows no badge.
+A badge needs an element with an id. A box used as slot content has none, so a `badge` there is rejected with `schema.unknown_property` and a hint; put the badge on a box in `children` instead.
 
 ### Look and themes
 
