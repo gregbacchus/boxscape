@@ -30,5 +30,5 @@ The far cap (`bottom-center`, `right-center`) is not drawn as a face, so its cen
 The text of a cylinder is laid out in the **body**: the box less `2 × cap` on the cap axis, taken from the end-face side (the top for `cylinder`, the left for `cylinder-horizontal`), with padding inside that area. Centering uses that area, so the text center is `cap` lower (or further right) than the box center.
 
 - `fit` on the cap axis: `size = text + 2 × cap`, where `cap = min(size, cross) / 6`. That is `1.5 × text` while that is at most the cross size, otherwise `text + cross / 3`. The text here includes padding.
-- A fixed width on a `cylinder-horizontal` wraps at `width − 2 × round(width / 6) − padding`.
+- A fixed width on a `cylinder-horizontal` wraps at `width − 2 × cap − padding`, where `cap = round(min(width, height) / 6)` when the height is fixed and `round(width / 6)` otherwise.
 - `layout.text_overflow` compares the text height with `height − 2 × cap − padding` for a `cylinder`.

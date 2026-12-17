@@ -1242,12 +1242,17 @@ impl<'a> Engine<'a> {
         // A diamond's text area is its inscribed rectangle: half the width (contract D6).
         let diamond = self.shape_of(n).0 == Shape::Diamond;
         let lying = self.shape_of(n).0 == Shape::CylinderHorizontal;
-        // A lying cylinder's text sits between its caps (contract C5); the cap is bounded by the width.
+        // A lying cylinder's text sits between its caps (contract C5). The cap follows the smaller
+        // side: the fixed height when there is one, otherwise the width.
+        let cross = match self.rule(n, Axis::Y) {
+            Rule::Fixed(h) => Some(h),
+            _ => None,
+        };
         let area = |w: i64| {
             if diamond {
                 w / 2
             } else if lying {
-                w - 2 * anchors::cylinder_cap(w, w)
+                w - 2 * anchors::cylinder_cap(w, cross.unwrap_or(w))
             } else {
                 w
             }

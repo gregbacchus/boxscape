@@ -227,3 +227,20 @@ fn a_cylinder_warns_when_text_is_taller_than_its_body() {
             .any(|d| d.code == "layout.text_overflow")
     );
 }
+
+#[test]
+fn a_short_horizontal_cylinder_wraps_by_its_real_cap() {
+    // [60, 30]: cap = 30 / 6 = 5, so 60 - 10 = 50 is available and "ab cd ef" (48) stays on one line
+    let g = geo(&cylinder("cylinder-horizontal", "ab cd ef", "[60, 30]"));
+    assert_eq!(
+        g.elements
+            .get("c")
+            .unwrap()
+            .text
+            .as_ref()
+            .unwrap()
+            .lines
+            .len(),
+        1
+    );
+}
