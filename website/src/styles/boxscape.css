@@ -1,0 +1,249 @@
+:root {
+	--sl-font: 'Inter', system-ui, sans-serif;
+	--sl-color-white: #f3f3fc;
+	--sl-color-gray-1: #e8e9f5;
+	--sl-color-gray-2: #c4c7db;
+	--sl-color-gray-3: #a2a7c1;
+	--sl-color-gray-4: #777b98;
+	--sl-color-gray-5: #383d57;
+	--sl-color-gray-6: #22263a;
+	--sl-color-black: #131625;
+	--sl-color-accent-low: #2b2855;
+	--sl-color-accent: #8e86ff;
+	--sl-color-accent-high: #c6c1ff;
+	--sl-color-bg-nav: #171a2b;
+	--sl-color-bg-sidebar: #171a2b;
+	--sl-color-hairline-shade: #2e324a;
+	--boxscape-surface: #1c2033;
+	--boxscape-page: #161829;
+	--boxscape-grid: #9c9aff21;
+	--boxscape-glow: #302858;
+	--boxscape-accent: #b2a9ff;
+	--boxscape-button: #6051dc;
+	--boxscape-button-hover: #5041c6;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #171832;
+	--sl-color-gray-1: #242641;
+	--sl-color-gray-2: #434968;
+	--sl-color-gray-3: #565d77;
+	--sl-color-gray-4: #646c88;
+	--sl-color-gray-5: #d9ddec;
+	--sl-color-gray-6: #eaeaf5;
+	--sl-color-gray-7: #f7f8fc;
+	--sl-color-black: #fff;
+	--sl-color-accent-low: #eeebff;
+	--sl-color-accent: #5142cf;
+	--sl-color-accent-high: #35288f;
+	--sl-color-bg-nav: #fff;
+	--sl-color-bg-sidebar: #f8f9fd;
+	--sl-color-hairline: #e1e4f0;
+	--sl-color-hairline-shade: #e1e4f0;
+	--boxscape-surface: #fff;
+	--boxscape-page: #f8f9fd;
+	--boxscape-grid: #5f58ad24;
+	--boxscape-glow: #efedff;
+	--boxscape-accent: #5142cf;
+	--boxscape-button: #5142cf;
+	--boxscape-button-hover: #4031b4;
+}
+
+.site-title {
+	gap: 0.6rem;
+	color: var(--sl-color-white);
+	font-size: 1.25rem;
+	font-weight: 750;
+	letter-spacing: -0.045em;
+}
+
+.site-title::before {
+	content: '';
+	flex: 0 0 1.8rem;
+	aspect-ratio: 1;
+	background: url('/favicon.svg') center / contain no-repeat;
+}
+
+site-search button[data-open-modal] {
+	border-color: var(--sl-color-hairline-shade);
+	border-radius: 0.55rem;
+}
+
+[data-has-sidebar] #_top {
+	font-weight: 730;
+	letter-spacing: -0.045em;
+}
+
+[data-has-sidebar] .sl-markdown-content :is(h2, h3, h4) {
+	letter-spacing: -0.025em;
+}
+
+[data-has-sidebar] .sidebar-content a {
+	border-radius: 0.35rem;
+}
+
+a:focus-visible, button:focus-visible, select:focus-visible {
+	outline: 2px solid var(--boxscape-accent);
+	outline-offset: 3px;
+}
+
+/* Keep the landing page in Starlight's splash layout with the shared navigation and search. */
+html[data-has-hero]:not([data-has-sidebar]) {
+	--sl-content-width: 76rem;
+	--sl-content-pad-x: clamp(1rem, 4vw, 3rem);
+	--sl-main-pad: 0;
+}
+
+[data-has-hero]:not([data-has-sidebar]) header.header {
+	padding-inline: var(--sl-content-pad-x);
+}
+
+[data-has-hero]:not([data-has-sidebar]) header.header > .header {
+	max-width: var(--sl-content-width);
+	margin-inline: auto;
+}
+
+[data-has-hero]:not([data-has-sidebar]) main {
+	background:
+		linear-gradient(to bottom, transparent 0, var(--boxscape-page) 44rem),
+		radial-gradient(circle, var(--boxscape-grid) 1px, transparent 1.25px) center top / 21px 21px,
+		radial-gradient(ellipse at 78% 0, var(--boxscape-glow), transparent 70%),
+		var(--boxscape-page);
+}
+
+[data-has-hero]:not([data-has-sidebar]) .content-panel {
+	padding-block: 0;
+}
+
+[data-has-hero]:not([data-has-sidebar]) .sl-container {
+	margin-inline: auto;
+}
+
+@media (min-width: 50rem) {
+	[data-has-hero]:not([data-has-sidebar]) header.header > .header {
+		grid-template-columns: 1fr auto auto;
+	}
+
+	[data-has-hero]:not([data-has-sidebar]) site-search button[data-open-modal] {
+		width: clamp(12rem, 22vw, 18rem);
+	}
+}
+
+@media (max-width: 49.999rem) {
+	[data-has-hero]:not([data-has-sidebar]) header.header > .header {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		gap: 0.75rem;
+	}
+
+	[data-has-hero]:not([data-has-sidebar]) header.header .right-group {
+		display: flex;
+	}
+
+	[data-has-hero]:not([data-has-sidebar]) header.header .social-icons {
+		display: none;
+	}
+}
+
+.sl-markdown-content .home-docs {
+	margin-block: 0;
+	padding-block: clamp(1.5rem, 3vw, 2.25rem) 2rem;
+	border-top: 1px solid var(--sl-color-hairline-shade);
+}
+
+.sl-markdown-content .home-docs h2 {
+	margin: 0 0 1rem;
+	font-size: clamp(1.45rem, 2.3vw, 2rem);
+	font-weight: 730;
+	letter-spacing: -0.045em;
+}
+
+.home-docs-grid {
+	display: grid;
+	gap: 0.875rem;
+}
+
+@media (min-width: 50rem) {
+	.home-docs-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.sl-markdown-content .home-doc-card {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-content: start;
+	align-items: center;
+	gap: 0.675rem;
+	margin: 0;
+	padding: 1.15rem 1.25rem;
+	border: 1px solid var(--sl-color-hairline-shade);
+	border-radius: 0.8rem;
+	background: var(--boxscape-surface);
+	text-decoration: none;
+}
+
+.sl-markdown-content .home-doc-card:hover {
+	border-color: var(--boxscape-accent);
+}
+
+.home-doc-icon {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	aspect-ratio: 1;
+	border-radius: 0.55rem;
+	background: var(--sl-color-accent-low);
+	color: var(--boxscape-accent);
+}
+
+.home-doc-arrow {
+	color: var(--boxscape-accent);
+}
+
+.sl-markdown-content .home-doc-card h3,
+.sl-markdown-content .home-doc-card p {
+	grid-column: 1 / -1;
+	margin: 0;
+}
+
+.sl-markdown-content .home-doc-card h3 {
+	font-size: 1.125rem;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+}
+
+.sl-markdown-content .home-doc-card p {
+	color: var(--sl-color-text);
+	font-size: 0.9rem;
+	line-height: 1.55;
+}
+
+.sl-markdown-content .home-status {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0;
+	padding-block: 1.25rem 2rem;
+	border-top: 1px solid var(--sl-color-hairline-shade);
+	font-size: 0.875rem;
+}
+
+.sl-markdown-content .home-status p {
+	max-width: 76ch;
+	margin: 0;
+}
+
+.home-status strong {
+	margin-inline-end: 0.4rem;
+}
+
+.sl-markdown-content .home-status a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0;
+	color: var(--boxscape-accent);
+}
