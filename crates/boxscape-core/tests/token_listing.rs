@@ -114,3 +114,18 @@ fn an_unknown_token_hint_lists_the_valid_names_of_its_namespace() {
         "{hint}"
     );
 }
+
+#[test]
+fn vivid_becomes_the_origin_of_the_colour_tokens_it_sets() {
+    let a = token_listing(&run(&["boxscape/vivid@1"], ""));
+    let get = |n: &str| a.iter().find(|t| t.name == n).unwrap();
+    assert_eq!(get("colour.fill.blue").origin, "boxscape/vivid@1");
+    assert_eq!(
+        get("colour.fill.blue")
+            .purpose
+            .as_deref()
+            .map(|p| p.contains("blue")),
+        Some(true)
+    );
+    assert_eq!(get("space.3").origin, "boxscape/default@1");
+}

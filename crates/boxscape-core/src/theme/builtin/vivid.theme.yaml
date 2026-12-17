@@ -1,0 +1,23 @@
+theme: boxscape/vivid
+version: 1
+tokens:
+  colour.canvas: "#ffffff"
+  colour.text: "#1f2937"
+  colour.text-muted: "#475569"
+  colour.line: "#475569"
+  colour.container.fill: "#f1f5f9"
+  colour.container.line: "#cbd5e1"
+  colour.fill.grey: "#64748b"
+  colour.ink.grey: "#ffffff"
+  colour.fill.blue: "#2563eb"
+  colour.ink.blue: "#ffffff"
+  colour.fill.indigo: "#4f46e5"
+  colour.ink.indigo: "#ffffff"
+  colour.fill.violet: "#7c3aed"
+  colour.ink.violet: "#ffffff"
+  colour.fill.green: "#047857"
+  colour.ink.green: "#ffffff"
+  colour.fill.amber: "#fbbf24"
+  colour.ink.amber: "#1f2937"
+  colour.fill.rose: "#e11d48"
+  colour.ink.rose: "#ffffff"

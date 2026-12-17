@@ -1,9 +1,9 @@
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram as architecture-default. It gets the night theme when that theme exists.
+description: The same diagram as architecture-default on the night palette. The stack is the default theme plus boxscape/night@1.
 
 theme:
-  - boxscape/default@1
+  - boxscape/night@1
 
 styles:
   - select: box.datastore

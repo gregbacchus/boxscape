@@ -144,6 +144,76 @@ Immutable per version: `@1` never changes. `boxscape/default@1` is always the fi
 | `$stroke.hairline` | `1` | Thinnest line: container outlines. |
 | `$stroke.line` | `1.5` | Connector line width. |
 
+### `boxscape/compact@1`
+
+| Token | Value | Purpose |
+|---|---|---|
+| `$font.lg` | `15` | Large text size. |
+| `$font.md` | `12` | Body text size. |
+| `$font.sm` | `10.5` | Small text size. |
+| `$jump.md` | `6` | Line-jump (hop) size. |
+| `$marker.md` | `6` | Connector end-marker size. |
+| `$radius.box` | `8` | Corner radius of boxes. |
+| `$radius.connector` | `6` | Radius of rounded connector bends (`route.radius`). |
+| `$radius.container` | `12` | Corner radius of containers. |
+| `$space.1` | `2` | Smallest spacing step. |
+| `$space.2` | `4` | Small spacing step. |
+| `$space.3` | `8` | Medium spacing step: padding inside boxes and slot bands. |
+| `$space.4` | `12` | Large spacing step: padding and gap inside containers. |
+| `$space.5` | `16` | Largest spacing step. |
+| `$stroke.hairline` | `1` | Thinnest line: container outlines. |
+| `$stroke.line` | `1.25` | Connector line width. |
+
+### `boxscape/vivid@1`
+
+| Token | Value | Purpose |
+|---|---|---|
+| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$colour.container.fill` | `#f1f5f9` | Fill of containers (groups, cards, panels, lanes). |
+| `$colour.container.line` | `#cbd5e1` | Subtle outline of containers. |
+| `$colour.fill.amber` | `#fbbf24` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$colour.fill.blue` | `#2563eb` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$colour.fill.green` | `#047857` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$colour.fill.grey` | `#64748b` | Fill of the grey hue; the neutral hue is the default box fill. |
+| `$colour.fill.indigo` | `#4f46e5` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$colour.fill.rose` | `#e11d48` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$colour.fill.violet` | `#7c3aed` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$colour.ink.amber` | `#1f2937` | Text colour for use on the amber fill. |
+| `$colour.ink.blue` | `#ffffff` | Text colour for use on the blue fill. |
+| `$colour.ink.green` | `#ffffff` | Text colour for use on the green fill. |
+| `$colour.ink.grey` | `#ffffff` | Text colour for use on the grey fill. |
+| `$colour.ink.indigo` | `#ffffff` | Text colour for use on the indigo fill. |
+| `$colour.ink.rose` | `#ffffff` | Text colour for use on the rose fill. |
+| `$colour.ink.violet` | `#ffffff` | Text colour for use on the violet fill. |
+| `$colour.line` | `#475569` | Connector line colour. |
+| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
+| `$colour.text-muted` | `#475569` | Quiet text such as connector labels and captions. |
+
+### `boxscape/night@1`
+
+| Token | Value | Purpose |
+|---|---|---|
+| `$colour.canvas` | `#0f172a` | Background of the whole diagram. |
+| `$colour.container.fill` | `#1e293b` | Fill of containers (groups, cards, panels, lanes). |
+| `$colour.container.line` | `#334155` | Subtle outline of containers. |
+| `$colour.fill.amber` | `#5a4410` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$colour.fill.blue` | `#1e3a5f` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$colour.fill.green` | `#14463a` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$colour.fill.grey` | `#334155` | Fill of the grey hue; the neutral hue is the default box fill. |
+| `$colour.fill.indigo` | `#2e2f6b` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$colour.fill.rose` | `#5c1f2e` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$colour.fill.violet` | `#3f2d6b` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$colour.ink.amber` | `#fef3c7` | Text colour for use on the amber fill. |
+| `$colour.ink.blue` | `#dbeafe` | Text colour for use on the blue fill. |
+| `$colour.ink.green` | `#d1fae5` | Text colour for use on the green fill. |
+| `$colour.ink.grey` | `#f1f5f9` | Text colour for use on the grey fill. |
+| `$colour.ink.indigo` | `#e0e7ff` | Text colour for use on the indigo fill. |
+| `$colour.ink.rose` | `#ffe4e6` | Text colour for use on the rose fill. |
+| `$colour.ink.violet` | `#ede9fe` | Text colour for use on the violet fill. |
+| `$colour.line` | `#64748b` | Connector line colour. |
+| `$colour.text` | `#e5e7eb` | Default text colour on the canvas and on containers. |
+| `$colour.text-muted` | `#94a3b8` | Quiet text such as connector labels and captions. |
+
 ### Palette hues
 
 Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `text.colour: $colour.ink.blue`). The class is defined by the default theme, so a stack that recolours the tokens recolours every use. Every pair meets a contrast ratio of 4.5.
@@ -159,6 +229,30 @@ Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `te
 | `green` | `#d1fae5` | `#065f46` | 6.8 |
 | `amber` | `#fef3c7` | `#78350f` | 8.1 |
 | `rose` | `#ffe4e6` | `#881337` | 8.0 |
+
+**default + vivid**
+
+| Hue | Fill | Ink | Contrast |
+|---|---|---|---|
+| `grey` | `#64748b` | `#ffffff` | 4.8 |
+| `blue` | `#2563eb` | `#ffffff` | 5.2 |
+| `indigo` | `#4f46e5` | `#ffffff` | 6.3 |
+| `violet` | `#7c3aed` | `#ffffff` | 5.7 |
+| `green` | `#047857` | `#ffffff` | 5.5 |
+| `amber` | `#fbbf24` | `#1f2937` | 8.8 |
+| `rose` | `#e11d48` | `#ffffff` | 4.7 |
+
+**default + night**
+
+| Hue | Fill | Ink | Contrast |
+|---|---|---|---|
+| `grey` | `#334155` | `#f1f5f9` | 9.5 |
+| `blue` | `#1e3a5f` | `#dbeafe` | 9.4 |
+| `indigo` | `#2e2f6b` | `#e0e7ff` | 9.8 |
+| `violet` | `#3f2d6b` | `#ede9fe` | 9.8 |
+| `green` | `#14463a` | `#d1fae5` | 9.4 |
+| `amber` | `#5a4410` | `#fef3c7` | 8.3 |
+| `rose` | `#5c1f2e` | `#ffe4e6` | 10.3 |
 
 ### Token listing
 

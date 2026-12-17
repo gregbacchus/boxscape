@@ -1,0 +1,35 @@
+boxscape: "0.1"
+title: Night theme
+description: The default theme with boxscape/night@1 on top. A dark canvas and deep fills. Sizes are unchanged.
+
+theme:
+  - boxscape/night@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow

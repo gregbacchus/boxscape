@@ -90,18 +90,18 @@ description: "Task list for 003-modern-themes"
 
 ## Phase 5: User Story 3 - Compact and stacking (P1)
 
-- [ ] T030 [P] [US3] Tests `crates/boxscape-core/tests/theme_overrides_pure.rs` (override files contain only `tokens:`; compact touches only `space, radius, stroke, font (not font.base), marker, jump`) and extend `theme_stack.rs`: `[compact]` equals `[default, compact]`; `[compact, default]` equals `[default, compact]`; `[default, compact, vivid]` applies both; a size comparison fixture: three nested containers, ten boxes, `[default, compact]` bounding area at most 70% of default (SC-002; the 70% threshold is provisional: if the measured ratio misses, adjust the compact values or the spec threshold and record the evidence in `research.md`), and a fractional `font.size` (10.5) measurement check proving text width scales exactly and deterministically. Fail: file absent.
-- [ ] T031 [US3] Create `crates/boxscape-core/src/theme/builtin/compact.theme.yaml` (values from data-model.md), register `boxscape/compact@1`, pin hash, make T030 pass.
-- [ ] T032 [US3] Docs and example: `examples/themes/compact.boxscape.yaml`, `examples/themes/stacked.boxscape.yaml` (default + compact + vivid), website "stacking themes" section, generated reference.
+- [X] T030 [P] [US3] Tests `crates/boxscape-core/tests/theme_overrides_pure.rs` (override files contain only `tokens:`; compact touches only `space, radius, stroke, font (not font.base), marker, jump`) and extend `theme_stack.rs`: `[compact]` equals `[default, compact]`; `[compact, default]` equals `[default, compact]`; `[default, compact, vivid]` applies both; a size comparison fixture: three nested containers, ten boxes, `[default, compact]` bounding area at most 70% of default (SC-002; the 70% threshold is provisional: if the measured ratio misses, adjust the compact values or the spec threshold and record the evidence in `research.md`), and a fractional `font.size` (10.5) measurement check proving text width scales exactly and deterministically. Fail: file absent.
+- [X] T031 [US3] Create `crates/boxscape-core/src/theme/builtin/compact.theme.yaml` (values from data-model.md), register `boxscape/compact@1`, pin hash, make T030 pass.
+- [X] T032 [US3] Docs and example: `examples/themes/compact.boxscape.yaml`, `examples/themes/stacked.boxscape.yaml` (default + compact + vivid), website "stacking themes" section, generated reference.
 
 ---
 
 ## Phase 6: User Story 4 - Vivid and night (P2)
 
-- [ ] T033 [P] [US4] Tests (including the `[default, vivid]` token listing: colour origins become `boxscape/vivid@1`, in `token_listing.rs`): `crates/boxscape-core/tests/theme_contrast.rs` (WCAG ratio in test code, at least 4.5 for every ink/fill pair and text on canvas, container fill, grey fill; for default, default+vivid, default+night); extend `theme_overrides_pure.rs` (vivid, night colour-only; same colour token names as default); `theme_palette.rs` (`class: [blue]` fill `#dbeafe`; with vivid `#2563eb` without a diagram edit). Fail: files absent.
-- [ ] T034 [US4] Create `vivid.theme.yaml` and `night.theme.yaml` (values from data-model.md), register `boxscape/vivid@1` and `boxscape/night@1`, pin hashes, make T033 pass.
-- [ ] T035 [US4] Examples `examples/themes/vivid.boxscape.yaml`, `examples/themes/night.boxscape.yaml`; rename `architecture-night-pending` to `architecture-night` and point it at `boxscape/night@1`; generated reference and guide updated.
-- [ ] T036 [US4] Update retirement hint (`ref.retired_theme` for `dark@1`: "add boxscape/night@1") and its test.
+- [X] T033 [P] [US4] Tests (including the `[default, vivid]` token listing: colour origins become `boxscape/vivid@1`, in `token_listing.rs`): `crates/boxscape-core/tests/theme_contrast.rs` (WCAG ratio in test code, at least 4.5 for every ink/fill pair and text on canvas, container fill, grey fill; for default, default+vivid, default+night); extend `theme_overrides_pure.rs` (vivid, night colour-only; same colour token names as default); `theme_palette.rs` (`class: [blue]` fill `#dbeafe`; with vivid `#2563eb` without a diagram edit). Fail: files absent.
+- [X] T034 [US4] Create `vivid.theme.yaml` and `night.theme.yaml` (values from data-model.md), register `boxscape/vivid@1` and `boxscape/night@1`, pin hashes, make T033 pass.
+- [X] T035 [US4] Examples `examples/themes/vivid.boxscape.yaml`, `examples/themes/night.boxscape.yaml`; rename `architecture-night-pending` to `architecture-night` and point it at `boxscape/night@1`; generated reference and guide updated.
+- [X] T036 [US4] Update retirement hint (`ref.retired_theme` for `dark@1`: "add boxscape/night@1") and its test.
 
 ---
 

@@ -3752,15 +3752,15 @@ connectors:
     to: db.left
 ```
 
-## `examples/themed/architecture-night-pending.boxscape.yaml`
+## `examples/themed/architecture-night.boxscape.yaml`
 
 ```yaml
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram as architecture-default. It gets the night theme when that theme exists.
+description: The same diagram as architecture-default on the night palette. The stack is the default theme plus boxscape/night@1.
 
 theme:
-  - boxscape/default@1
+  - boxscape/night@1
 
 styles:
   - select: box.datastore
@@ -3816,6 +3816,86 @@ containers:
     footer:
       placement: bottom
       align: end
+```
+
+## `examples/themes/compact.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Compact theme
+description: The default theme with boxscape/compact@1 on top. The same diagram takes about a third of the area. Colours are unchanged.
+
+theme:
+  - boxscape/compact@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow
+```
+
+## `examples/themes/night.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Night theme
+description: The default theme with boxscape/night@1 on top. A dark canvas and deep fills. Sizes are unchanged.
+
+theme:
+  - boxscape/night@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow
 ```
 
 ## `examples/themes/palette-classes.boxscape.yaml`
@@ -3949,6 +4029,88 @@ connectors:
     to: note
     style:
       route.radius: $radius.connector
+```
+
+## `examples/themes/stacked.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Stacked themes
+description: Overrides combine. Default comes first, then compact for size, then vivid for colour. Order between overrides of different aspects does not matter.
+
+theme:
+  - boxscape/default@1
+  - boxscape/compact@1
+  - boxscape/vivid@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow
+```
+
+## `examples/themes/vivid.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Vivid theme
+description: The default theme with boxscape/vivid@1 on top. Saturated fills with white ink. Sizes are unchanged.
+
+theme:
+  - boxscape/vivid@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow
 ```
 
 

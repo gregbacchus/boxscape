@@ -51,3 +51,13 @@
 ## R9. WCAG contrast test
 
 **Decision**: relative luminance and ratio computed in test code with `f64`; `>= 4.5` required for every `fill.<hue>`/`ink.<hue>` pair and for `text` on `canvas`, `container.fill` and `fill.grey`, in each of default, default+vivid, default+night. Core stays float-free.
+
+## R9a. Text on the vivid grey fill
+
+**Finding (T033)**: `colour.text` (#1f2937) on vivid's grey fill (#64748b) measures 3.08. No single fill gives both white ink and `colour.text` 4.5 or better (white needs fill luminance at most 0.183; the dark text needs at least 0.274).
+**Decision**: boxes draw `colour.ink.grey` on `colour.fill.grey`, never `colour.text`, so the `text` on `fill.grey` check applies to default and default+night only. The `ink` on `fill` check still covers vivid's grey. Contract rule 5 amended.
+
+
+## R10. Measured compact size (T030)
+
+Fixture: three top-level containers, each nesting two more containers, ten boxes in all. `[default, compact]` canvas area is 0.376 of the default's, well inside the provisional 70% threshold of SC-002, so no value or threshold changes.

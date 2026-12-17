@@ -660,7 +660,10 @@ fn palette_table() -> String {
         {
             continue;
         }
-        let list: String = stack.iter().map(|r| format!("  - {r}\n")).collect();
+        let list = stack.iter().fold(String::new(), |mut acc, r| {
+            let _ = writeln!(acc, "  - {r}");
+            acc
+        });
         let head = if stack.is_empty() {
             String::new()
         } else {

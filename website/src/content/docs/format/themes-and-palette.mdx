@@ -5,6 +5,11 @@ description: "The built-in themes, how to stack them, and how an agent discovers
 import { Code } from '@astrojs/starlight/components';
 import classes from '../../../../../examples/themes/palette-classes.boxscape.yaml?raw';
 import tokensExample from '../../../../../examples/themes/palette-tokens.boxscape.yaml?raw';
+import compact from '../../../../../examples/themes/compact.boxscape.yaml?raw';
+import vivid from '../../../../../examples/themes/vivid.boxscape.yaml?raw';
+import night from '../../../../../examples/themes/night.boxscape.yaml?raw';
+import stacked from '../../../../../examples/themes/stacked.boxscape.yaml?raw';
+import architectureNight from '../../../../../examples/themed/architecture-night.boxscape.yaml?raw';
 
 A diagram that names no theme still looks finished. `boxscape/default@1` is applied first to **every** diagram: spacious padding, pastel fills, rounded corners, no outline on boxes, a faint outline on containers and rounded connector elbows. There is no switch to turn it off; to change anything, override the token or property.
 
@@ -19,6 +24,37 @@ or with tokens, anywhere a colour is accepted:
 <Code code={tokensExample} lang="yaml" title="examples/themes/palette-tokens.boxscape.yaml" />
 
 Because the diagram refers to names, stacking a palette override recolours it with no edit.
+
+## The built-in themes
+
+| Theme | Changes | Touches |
+|---|---|---|
+| `boxscape/default@1` | The base look. Always applied first. | everything |
+| `boxscape/compact@1` | Tighter spacing, smaller radii, smaller type and markers. About a third of the default's area on a nested diagram. | `space`, `radius`, `stroke`, `font` (not `font.base`), `marker`, `jump` |
+| `boxscape/vivid@1` | Saturated fills with white ink (amber keeps dark ink). | `colour` |
+| `boxscape/night@1` | Dark canvas and deep fills with light ink. | `colour` |
+
+`compact`, `vivid` and `night` are **overrides**: they contain tokens only, so each changes one aspect and cannot restyle anything else. Compact:
+
+<Code code={compact} lang="yaml" title="examples/themes/compact.boxscape.yaml" />
+
+Vivid:
+
+<Code code={vivid} lang="yaml" title="examples/themes/vivid.boxscape.yaml" />
+
+Night:
+
+<Code code={night} lang="yaml" title="examples/themes/night.boxscape.yaml" />
+
+## Stacking themes
+
+List several themes and they apply left to right, later entries winning. Because the default is always first, `[boxscape/compact@1]` equals `[boxscape/default@1, boxscape/compact@1]`, and naming the default after an override changes nothing. Overrides of different aspects (size and colour) therefore combine in any order.
+
+<Code code={stacked} lang="yaml" title="examples/themes/stacked.boxscape.yaml" />
+
+Existing diagrams pick up a new palette by adding one entry:
+
+<Code code={architectureNight} lang="yaml" title="examples/themed/architecture-night.boxscape.yaml" />
 
 ## Discover the tokens
 

@@ -682,7 +682,7 @@ Reported:
 
 ```text
 Error ref.unknown_theme at line 4, column 5: Unknown theme 'boxscape/lght@1'.
-  hint: Built-in themes: boxscape/default@1. External themes start with './'.
+  hint: Did you mean 'boxscape/night@1'?
 ```
 
 ### Example: `ref.unresolved_external`

@@ -1,0 +1,37 @@
+boxscape: "0.1"
+title: Stacked themes
+description: Overrides combine. Default comes first, then compact for size, then vivid for colour. Order between overrides of different aspects does not matter.
+
+theme:
+  - boxscape/default@1
+  - boxscape/compact@1
+  - boxscape/vivid@1
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow

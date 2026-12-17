@@ -11,10 +11,18 @@ use crate::resolver::Resolver;
 use crate::yaml;
 
 /// The built-in themes: (reference, document text). Immutable per version (FR-020a).
-pub const BUILTIN: &[(&str, &str)] = &[(
-    "boxscape/default@1",
-    include_str!("builtin/default.theme.yaml"),
-)];
+pub const BUILTIN: &[(&str, &str)] = &[
+    (
+        "boxscape/default@1",
+        include_str!("builtin/default.theme.yaml"),
+    ),
+    (
+        "boxscape/compact@1",
+        include_str!("builtin/compact.theme.yaml"),
+    ),
+    ("boxscape/vivid@1", include_str!("builtin/vivid.theme.yaml")),
+    ("boxscape/night@1", include_str!("builtin/night.theme.yaml")),
+];
 
 /// The built-in theme every theme stack starts from (feature 003, FR-002).
 pub const BASE: &str = "boxscape/default@1";

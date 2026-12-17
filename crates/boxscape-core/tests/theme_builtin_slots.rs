@@ -24,6 +24,11 @@ fn builtin_themes_cover_every_slot_exactly() {
             .iter()
             .find(|t| t.reference == *name)
             .unwrap();
+        if *name != "boxscape/default@1" {
+            // Overrides are token-only (contracts/builtin-themes.md rule 3).
+            assert!(theme.doc.containers.is_empty(), "{name}");
+            continue;
+        }
         for kind in ContainerKind::ALL {
             let slots = theme
                 .doc
