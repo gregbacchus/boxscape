@@ -48,6 +48,10 @@ Out of scope: auto-layout (the format has none; skills teach manual layout); ski
 - Q: How does install tell an untouched installed folder from an edited one? → A: Each installed skill folder holds a marker file recording the tool version and a sha-256 digest per file. Install recomputes the digests: all match means pristine (safe to update or skip as unchanged); any mismatch, extra file, or missing marker means refuse without `--force`.
 - Q: Where do a skill's diagram examples live? → A: In the skill's own folder (for example `draw-flowchart/examples/*.boxscape.yaml`), shipped as-is and executed by the skill tests; `examples/` stays the home of format-documentation examples. No build-time copying between them.
 
+### Session 2026-12-18 (find example)
+
+- Q: Should agents be able to search for a worked example directly? → A: Yes (owner). A `find_example` MCP tool and a matching CLI command `boxscape skills examples <query>` search every shipped skill's examples by what they show (for example "swim lane with labeled connectors", "diamond decision", "badge") and return ranked matches, each with its skill, path, title, description, tags, and optionally the full file content. Search is deterministic keyword matching over example metadata (title, description, tags, skill name, and the file name); no network and no embeddings. Every example file carries that metadata, and tests require it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An agent learns to draw a diagram from the tool alone (Priority: P1)
@@ -81,6 +85,24 @@ An agent drawing a swim-lane diagram with labeled connectors follows the skills 
 1. **Given** the `route-diagram-connectors` skill, **When** an agent reads its Gotchas, **Then** each entry names a diagnostic code, shows the mistake, and shows how to avoid it before validating.
 2. **Given** any skill example marked as a diagram, **When** the test suite runs, **Then** the example parses, validates with no errors, and is in canonical form.
 3. **Given** an example that is meant to demonstrate a mistake, **When** the test suite runs, **Then** it produces exactly the diagnostic code the skill names.
+
+---
+
+### User Story 2b - Find a worked example by what it shows (Priority: P2)
+
+An agent knows what it wants to draw (a decision diamond with yes/no branches, a lane crossing, a badge on a box) but not which skill holds a matching example. It searches examples and gets back the best matches with their content, then adapts one.
+
+**Why this priority**: Agents learn fastest by adapting a working example; search removes the need to read whole skills to find one.
+
+**Independent Test**: Query a phrase that describes a shipped example and see that example ranked first, in both the CLI and MCP, with identical results.
+
+**Acceptance Scenarios**:
+
+1. **Given** the MCP server, **When** an agent calls `find_example` with `query: "decision diamond yes no"`, **Then** it receives up to a default number of ranked matches, each with skill, path, title, description, tags, and a score, in a deterministic order.
+2. **Given** `include_content: true`, **When** the call is made, **Then** each match also carries the full example file content.
+3. **Given** `boxscape skills examples "swim lane" --format json`, **When** run, **Then** the output is identical to the MCP result for the same query and options.
+4. **Given** a query with no matches, **When** run, **Then** the result is an empty list with a hint suggesting broader terms and listing the available tags, not an error.
+5. **Given** an optional `skill` filter or `tag` filter, **When** supplied, **Then** only matching examples are searched.
 
 ---
 
@@ -191,6 +213,8 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - **FR-022**: `skills/list` and `skills/get` MUST return, for each skill, its URI, verbatim frontmatter, and its file list with sizes and sha-256 digests, as the extension requires; reading a file uses ordinary resource reads. Unknown URIs return the specified invalid-params error.
 - **FR-023**: Every skill MUST satisfy the extension's limits (at most 512 files and 16 MiB per skill); the build MUST verify this.
 - **FR-024**: The MCP server MUST provide a `get_skill` tool (read-only, annotated as such) that takes an optional skill name and optional file path: with no name it returns the skill list (the same content as `skills list`), with a name it returns that `SKILL.md`, and with a name and file path that file (the same content as `skills show`), so clients without the extension can use skills. Its description is written for an LLM reader and gives an example (INV-I6).
+- **FR-024a**: The MCP server MUST provide a read-only `find_example` tool taking `query` (text), optional `skill`, optional `tag`, optional `limit` (default 5, a documented maximum), and optional `include_content` (default false), and returning ranked matches (skill, path, title, description, tags, score, and content when requested). Ranking is deterministic keyword matching over example metadata; equal scores are ordered by skill then path (INV-D1). `boxscape skills examples <query>` with the same options MUST return identical results (INV-C5). A query with no match returns an empty list plus a hint, not an error.
+- **FR-024b**: Every example file in a skill MUST carry metadata (title, description, tags) in a leading comment block, and tests MUST fail when it is missing or when an example is not findable by its own title.
 - **FR-025**: The server instructions MUST tell an agent that skills exist and to start with `draw-diagram`, naming both access paths.
 - **FR-026**: Serving skills MUST NOT write anything but protocol bytes to stdout (INV-I2) and MUST NOT access the filesystem or network at request time; content is embedded.
 
@@ -205,6 +229,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 ### Key Entities
 
 - **Skill**: a named folder of files (a `SKILL.md` plus supporting files) with a name and description; the unit of listing, serving, and installing.
+- **Example**: a diagram file in a skill's `examples/` folder, with title, description, and tags metadata; the unit `find_example` searches.
 - **Skill file**: one file within a skill, addressed by `<skill>/<relative path>` in the CLI and by a `skill://` URI in MCP; has a media type, size, and digest.
 - **Gotcha**: a documented common mistake, tied to a diagnostic code, with an avoidance and (where practical) a demonstrating example.
 - **Install target**: a host skills directory selected by a flag (`--user`, `--claude <dir>`, agents-standard `<dir>`).

@@ -53,6 +53,19 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-S4 | File access is restricted to explicitly permitted paths; no traversal via `..` or symlinks escaping the root. | unit, mcp |
 | INV-S5 | No `unsafe`, and no `unwrap`/`expect`/`panic!` in non-test code. | lint |
 
+## K — Knowledge (shipped skills)
+
+| ID | Invariant | Enforced by |
+|---|---|---|
+| INV-K1 | The CLI and MCP serve byte-identical content, digests and file lists for every skill file, from the single embedded source. | cli, mcp |
+| INV-K2 | Every shipped skill is valid: frontmatter `name` equals its folder, `description` present, `SKILL.md` under 500 lines, at most 512 files and 512 KiB, all paths safe and unique ignoring case. | unit |
+| INV-K3 | Every diagram in a skill (fence or example file) resolves with zero diagnostics and is canonical, unless it declares `expect=` / `# expect:`, in which case it produces exactly those codes. | unit, snap |
+| INV-K4 | Every diagnostic code, CLI command and flag, and MCP tool argument a skill cites exists; every relative link and cross-skill link resolves. | unit, cli, mcp |
+| INV-K5 | Generated skill regions equal what the code produces (no drift). | ci, unit |
+| INV-K6 | Install writes only inside the chosen root and only boxscape-owned skill folders; never follows a symlink inside the root; never overwrites a non-pristine or unmanaged folder without `--force`; is idempotent; leaves no partial folder on failure. | unit, prop, cli |
+| INV-K7 | `find_example` and `skills examples` return identical, deterministic results (score then skill then path); every example is findable by its own title at rank 1. | unit, cli, mcp |
+| INV-K8 | Every specialist skill has a Gotchas section whose entries each cite a diagnostic code (or `No diagnostic`) and an avoidance; every cited code is demonstrated by an `expect` example. | unit |
+
 ## Q — Quality Gates
 
 | ID | Invariant | Enforced by |
