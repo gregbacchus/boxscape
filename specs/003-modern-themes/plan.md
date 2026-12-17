@@ -97,3 +97,7 @@ website/src/content/docs/format/     # styling guide, new "themes" guide, connec
 ## Complexity Tracking
 
 None. Two things look like extra machinery but are not: the implicit base is a single early `include` call, and the catalogue is one static table that replaces what would otherwise be a new `describe:` field in the theme format.
+
+## Visual verification of 003
+
+Extend the existing conformance suite with test-only SVG previews of resolved geometry and effective styles. Compare exact vector images against reviewed files, including missing and stale images. Write candidates only on explicit request outside the baselines. Reuse the theme resolver, escape text, restrict paint values and use fixed-point coordinates (INV-D1, INV-S3, INV-Q4). No new dependency, product renderer, CLI, MCP or format change. Browser font rasterization is outside this comparison.

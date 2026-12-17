@@ -146,3 +146,9 @@ MVP is Phase 2 (green repository, new default look) plus Phase 3 (rounded elbows
 - [X] T045 Exercise the quickstart default-look example in the style assertions per SC-001 (partial)
 - [X] T046 Compare resolved rounding fixtures and quadratic samples with the independent oracle per SC-004 and T020 (partial)
 - [X] T047 Compute hop clearance in linear work across segments and hops per plan VI and INV-S1 (partial)
+
+## Phase 11: Visual regression coverage
+
+- [ ] T048 Require one matching image per diagram, detect stale images and test hostile text per SC-009.
+- [ ] T049 Draw resolved examples and review the individual vector baselines per SC-009.
+- [ ] T050 Document gallery access, comparison and selective snapshot review per INV-Q4.

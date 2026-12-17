@@ -216,3 +216,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/night@1`.
 - This feature is stacked on `002-geometry-resolution` (PR #2 unmerged) because it extends resolved route geometry and updates 002 fixtures that reference the retired themes. It rebases onto `main` after PR #2 merges.
 - Gradient fills (FR-016, FR-017, User Story 6) are deferred to feature 004 and are not implemented here; the design sketch is in research R8.
+
+## Example regression coverage
+
+- **SC-009** (INV-D1, INV-Q4, INV-S3) Reviewers can inspect an image of each valid diagram, including geometry fixtures. Adding, deleting or visually changing a diagram requires reviewing its snapshot. Invalid diagnostic inputs and standalone theme definitions are outside the diagram set.
