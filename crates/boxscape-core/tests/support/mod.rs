@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod generate;
+pub mod oracle;
 
 use boxscape_core::yaml::{Entry, Node};
 use proptest::prelude::*;

@@ -8,6 +8,7 @@
 pub mod canon;
 pub mod diag;
 pub mod error_example;
+pub mod geom;
 pub mod limits;
 pub mod model;
 pub mod resolver;

@@ -50,8 +50,12 @@ fn main() -> ExitCode {
                 ExitCode::from(1)
             }
         },
+        Some("metrics") => {
+            eprintln!("xtask metrics: not implemented yet");
+            ExitCode::from(1)
+        }
         _ => {
-            eprintln!("usage: cargo xtask <schemas|docs>");
+            eprintln!("usage: cargo xtask <schemas|docs|metrics>");
             ExitCode::from(2)
         }
     }
