@@ -6,5 +6,5 @@ pub mod selector;
 pub mod style;
 pub mod tokens;
 
-pub use cascade::effective_style;
+pub use cascade::{effective_style, effective_style_of_chain};
 pub use extends::{BUILTIN, LoadedTheme, Resolved};

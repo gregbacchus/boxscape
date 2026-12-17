@@ -24,15 +24,17 @@ All lengths are `Num` (thousandths of a diagram unit), serialised as in 001 (can
 |---|---|---|
 | `box` | Rect | position in the parent's content box and size |
 | `abs` | Rect | position in diagram space |
-| `content` | Rect | content box (inside padding and reserved slots) |
-| `slots` | map slot name → Rect | non-empty or reserved slots only |
+| `content` | Rect | content box in diagram space (inside padding and reserved slots) |
+| `slots` | map slot name → SlotGeometry | non-empty or reserved slots only |
 | `text` | TextBox, optional | label or text content |
 | `clipped` | bool | `clip` set |
 | `anchors` | map anchor name → Point | the element's published anchors (G-030) |
 
 ## TextBox
 
-`lines` (list of `{ text, x, y, width }`), `width`, `height`, `font` (resolved reference family and weight), `substituted` (bool, true when the requested family was mapped).
+`at` (Point: top-left of the block in diagram space), `lines` (list of `{ text, x, y, width }`, offsets within the block), `width`, `height`, `font` (resolved reference family, with `-bold` for the bold table), `substituted` (bool, true when the requested family was mapped).
+
+SlotGeometry: `{ box, text? }` where `box` is the band rectangle in diagram space and `text` the slot content's TextBox.
 
 ## ConnectorGeometry
 

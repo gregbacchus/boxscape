@@ -3,7 +3,7 @@
 //! Pure and integer-only. Widths are `round(Σ advance × size / 1000)` with one rounding (P-text).
 
 use super::metrics;
-use super::result::{TextBox, TextLine};
+use super::result::{Point, TextBox, TextLine};
 use crate::value::Num;
 
 /// A reference font family.
@@ -167,8 +167,9 @@ pub struct TextLayout {
 impl TextLayout {
     /// The geometry record for this layout.
     #[must_use]
-    pub fn into_box(self, font: Font, substituted: bool) -> TextBox {
+    pub fn into_box(self, at: Point, font: Font, substituted: bool) -> TextBox {
         TextBox {
+            at,
             lines: self.lines,
             width: self.width,
             height: self.height,

@@ -447,7 +447,7 @@ pub mod code {
         ),
         (
             "resolve.overflow",
-            "Reserved for geometry resolution (feature 002), not raised yet. A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution.",
+            "A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution.",
         ),
         (
             "route.marker_clearance",
@@ -455,7 +455,7 @@ pub mod code {
         ),
         (
             "text.font_substituted",
-            "Reserved for geometry resolution (feature 002), not raised yet. The requested font family is not a reference family; a reference family was used for measurement.",
+            "The requested font family is not a reference family; a reference family was used for measurement.",
         ),
         ("yaml.multidoc", "More than one YAML document in the file."),
         (
@@ -583,15 +583,15 @@ pub mod code {
         ),
         (
             "layout.cycle",
-            "Layout constraints form a cycle. Reserved for the layout feature.",
+            "A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named.",
         ),
         (
             "layout.overflow",
-            "Content overflows its container. Reserved for the layout feature.",
+            "A child lies outside its parent's content box and the parent does not clip.",
         ),
         (
             "layout.text_overflow",
-            "Text does not fit its box. Reserved for the layout feature.",
+            "A word is wider than the available width, or the text is taller than its box.",
         ),
         (
             "layout.callout_no_space",

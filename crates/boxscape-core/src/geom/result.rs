@@ -115,7 +115,7 @@ pub struct ElementGeometry {
     /// Content box (inside padding and reserved slots).
     pub content: Rect,
     /// Non-empty or reserved slots, by name.
-    pub slots: BTreeMap<String, Rect>,
+    pub slots: BTreeMap<String, SlotGeometry>,
     /// Label or text content.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextBox>,
@@ -123,6 +123,16 @@ pub struct ElementGeometry {
     pub clipped: bool,
     /// Published anchors, by name.
     pub anchors: BTreeMap<String, Point>,
+}
+
+/// A reserved or filled container slot.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SlotGeometry {
+    /// The band rectangle in diagram space.
+    pub r#box: Rect,
+    /// The slot content's text block, when it has text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextBox>,
 }
 
 /// One laid-out line of text.
@@ -141,7 +151,9 @@ pub struct TextLine {
 /// Measured and wrapped text.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct TextBox {
-    /// Lines in order.
+    /// Top-left corner of the block in diagram space.
+    pub at: Point,
+    /// Lines in order, offsets inside the block.
     pub lines: Vec<TextLine>,
     /// Widest line.
     pub width: Num,

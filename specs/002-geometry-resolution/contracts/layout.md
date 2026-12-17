@@ -64,3 +64,27 @@ Auto-laid-out siblings never overlap (INV-M5); no coordinate overflows (N1). Exp
 - `canvas.size: [w, h]` (fixed): the canvas rectangle is `(0, 0, w, h)` in diagram space; content is not moved.
 - `canvas.size: auto` (default): the smallest rectangle containing every element's absolute box, every connector path point (for a curve, its four control points), every label box, and every marker outline point (a circle contributes its bounding square), grown on all four sides by the token `space.canvas`. If the token is absent the margin is `16000` (constant `CANVAS_MARGIN_DEFAULT`). The rectangle's origin is its minimum corner, so coordinates can be negative.
 - An empty diagram has the canvas `(0, 0, 2 × margin, 2 × margin)` under `auto`.
+
+## L10. Defaults and details fixed by implementation
+
+These rules close gaps found while building the fixtures (G-083). They apply on top of L1 to L9.
+
+**Evaluation.** Sizes and positions are evaluated on demand with memoisation. Asking for a quantity that is already being computed is a cycle (`layout.cycle`, listing every element on the path between the two requests, in dependency order). The quantities are: an element's width and height, its position in the parent content box, and its absolute origin.
+
+**Sources of defaults.**
+- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` sits at `(0, 0)`.
+- `stack` and `flow` direction `row`; `align` `start`; `justify` `start`; `columns` 1.
+- Container padding: the `padding` property, else the style property `padding`, else 0. Gap: `layout.gap`, else the style property `gap`, else 0. Box and `text` element padding: the style property `padding`, else 0. A `$token` is resolved from the token table; a token that is not a number is treated as 0.
+- `size` absent, or a keyword `auto`: `fit` on both axes.
+- A `Relative` value used as a size is the distance from the element's own position on that axis to the referenced coordinate, never below 0.
+- A relative reference yields the coordinate on the needed axis of the named anchor, in diagram space, converted into the parent content box by subtracting the parent's absolute content origin. A bare id means the element's `centre`. In this version the anchors `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `centre` of the element's box are available; other anchor names are completed by the anchor tasks.
+
+**Text in boxes.** A `box` or `text` element's label is measured by T1 to T3 with `font.family`, `font.weight` (default 400), `font.size` (default 14000) and `line.height` (default 1250) from the effective style. It wraps at a definite width only: the element's fixed width minus horizontal padding, or `max-width` minus horizontal padding, the smaller of the two when both exist. The natural size is the text size plus padding (a box with no text: padding only). The text block is placed inside the content box (the box less padding): horizontally by `text.align` (default `centre` for a box, `start` for a text element), vertically by `text.valign` (default `middle` for a box, `top` for a text element); centring uses P-div. `TextBox.at` publishes the block's top-left corner in diagram space.
+
+**`fill` outside flow.** Under mode `none`, and for an element positioned by `at`, `fill` means the parent's content size on that axis. In a `grid`, `fill` stretches the child to its cell and contributes its minimum (or 0) to the track.
+
+**Root.** The root is a `none` container. Its content box is the fixed canvas rectangle when `canvas.size` is fixed; with `auto` it has no definite size, so a percent or `fill` at the root is `layout.cycle`.
+
+**Warnings.** `layout.overflow` (warning) for each child whose box leaves its parent's content box (negative or beyond), unless the parent has `clip`. `layout.text_overflow` (warning) when a word is wider than the available width, or the text block is taller than the content box of an element whose height is not `fit`.
+
+**Slots.** Slot content is laid out as an anonymous element (a text shorthand is a `text` element with the effective style of the container's slot). Its band is reserved per L7; the content is placed in the band by the slot's `align` (default `start`; plain `top`/`bottom` bands default to `centre`) and the band's vertical centre for `top`/`bottom` and horizontal centre for `left`/`right` bands. `padding` of the slot layout is the band padding on all sides. The published `slots` entry has the band rectangle and the text block.

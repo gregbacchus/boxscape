@@ -16,8 +16,8 @@ pub mod text;
 
 use crate::diag::{Diagnostic, Severity};
 use crate::limits::{Budget, Limits};
-use crate::model::diagram::Diagram;
 use crate::value::Num;
+use layout::Engine;
 use result::{Rect, Resolution, ResolvedGeometry};
 
 /// Resolves a loaded diagram to exact geometry (contracts/resolved-geometry.md).
@@ -32,40 +32,63 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
         .filter(|d| d.severity == Severity::Error)
         .cloned()
         .collect();
-    let Some(diagram) = loaded.diagram.as_ref().filter(|_| errors.is_empty()) else {
+    if loaded.diagram.is_none() || !errors.is_empty() {
+        return Resolution::failed(errors);
+    }
+    let Some(mut engine) = Engine::new(loaded, Budget::new(limits.work)) else {
         return Resolution::failed(errors);
     };
-    let mut budget = Budget::new(limits.work);
-    let mut diags = Vec::new();
-    let mut geometry = None;
-    stage_all(diagram, loaded, &mut budget, &mut diags, &mut geometry);
-    match geometry {
-        Some(g) if !diags.iter().any(|d| d.severity == Severity::Error) => {
-            Resolution::succeeded(g, diags)
-        }
-        _ => Resolution::failed(diags),
+    let elements = if engine.aborted() {
+        std::collections::BTreeMap::new()
+    } else {
+        engine.finish()
+    };
+    let diags = std::mem::take(&mut engine.diags);
+    if diags.iter().any(|d| d.severity == Severity::Error) {
+        return Resolution::failed(diags);
     }
+    let canvas = canvas(&engine, &elements);
+    let mut geometry = ResolvedGeometry::empty(canvas);
+    geometry.elements = elements;
+    Resolution::succeeded(geometry, diags)
 }
 
-/// Runs the resolution stages in order. Later stages are added by their tasks.
-fn stage_all(
-    diagram: &Diagram,
-    _loaded: &crate::Loaded,
-    budget: &mut Budget,
-    diags: &mut Vec<Diagnostic>,
-    geometry: &mut Option<ResolvedGeometry>,
-) {
-    if let Some(d) = budget.spend(diagram.elements.len() as u64) {
-        diags.push(d);
-        return;
+/// The canvas rectangle (contracts/layout.md L9).
+#[allow(clippy::many_single_char_names)]
+fn canvas(
+    engine: &Engine<'_>,
+    elements: &std::collections::BTreeMap<String, result::ElementGeometry>,
+) -> Rect {
+    let n = Num::from_thousandths;
+    if let Some((w, h)) = engine.canvas_fixed() {
+        return Rect {
+            x: n(0),
+            y: n(0),
+            w: n(w),
+            h: n(h),
+        };
     }
-    let m = num::CANVAS_MARGIN_DEFAULT;
-    let side = Num::from_thousandths(2 * m);
-    let canvas = Rect {
-        x: Num::from_thousandths(0),
-        y: Num::from_thousandths(0),
-        w: side,
-        h: side,
-    };
-    *geometry = Some(ResolvedGeometry::empty(canvas));
+    let m = engine.canvas_margin();
+    let mut bounds: Option<(i64, i64, i64, i64)> = None;
+    for e in elements.values() {
+        let (x, y) = (e.abs.x.thousandths(), e.abs.y.thousandths());
+        let (r, b) = (x + e.abs.w.thousandths(), y + e.abs.h.thousandths());
+        bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
+            (l.min(x), t.min(y), rr.max(r), bb.max(b))
+        }));
+    }
+    match bounds {
+        Some((l, t, r, b)) => Rect {
+            x: n(l - m),
+            y: n(t - m),
+            w: n(r - l + 2 * m),
+            h: n(b - t + 2 * m),
+        },
+        None => Rect {
+            x: n(0),
+            y: n(0),
+            w: n(2 * m),
+            h: n(2 * m),
+        },
+    }
 }

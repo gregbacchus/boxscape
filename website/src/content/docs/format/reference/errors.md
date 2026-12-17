@@ -841,10 +841,79 @@ Warning anchor.coincident at line 17, column 11: 'a.top' is the same point as 'a
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `layout.cycle` | error | Layout constraints form a cycle. Reserved for the layout feature. *(reserved)* |
-| `layout.overflow` | warning | Content overflows its container. Reserved for the layout feature. *(reserved)* |
-| `layout.text_overflow` | warning | Text does not fit its box. Reserved for the layout feature. *(reserved)* |
+| `layout.cycle` | error | A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named. |
+| `layout.overflow` | warning | A child lies outside its parent's content box and the parent does not clip. |
+| `layout.text_overflow` | warning | A word is wider than the available width, or the text is taller than its box. |
 | `layout.callout_no_space` | warning | A callout has no room to be placed. Reserved for the callout feature. *(reserved)* |
+
+### Example: `layout.cycle`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  card:
+    type: container
+    children:
+      a:
+        type: box
+        size: ["50%", 10]
+```
+
+Reported:
+
+```text
+Error layout.cycle at line 4, column 3: The size or position of 'card', '', 'a' depends on itself.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value.
+```
+
+### Example: `layout.overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  panel:
+    type: container
+    size: [50, 50]
+    children:
+      a:
+        type: box
+        at: [40, 0]
+        size: [30, 10]
+```
+
+Reported:
+
+```text
+Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel'.
+  hint: Enlarge the container, move the child, or set 'clip: true' on the container.
+```
+
+### Example: `layout.text_overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  label:
+    type: box
+    text: a-very-long-unbreakable-word
+    size: [40, fit]
+```
+
+Reported:
+
+```text
+Warning layout.text_overflow at line 4, column 3: The text of 'label' does not fit its box.
+  hint: Widen or heighten the box, shorten the text, or lower the font size.
+```
 
 ## `slot.*`
 
@@ -911,13 +980,56 @@ Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this rou
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `resolve.overflow` | error | Reserved for geometry resolution (feature 002), not raised yet. A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution. *(reserved)* |
+| `resolve.overflow` | error | A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution. |
+
+### Example: `resolve.overflow`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  far:
+    type: box
+    at: [9000000, 0]
+    size: [10, 10]
+```
+
+Reported:
+
+```text
+Error resolve.overflow at line 4, column 3: The x position of 'far' is outside +/-1000000 diagram units.
+  hint: Use smaller coordinates, sizes or percentages.
+```
 
 ## `text.*`
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `text.font_substituted` | warning | Reserved for geometry resolution (feature 002), not raised yet. The requested font family is not a reference family; a reference family was used for measurement. *(reserved)* |
+| `text.font_substituted` | warning | The requested font family is not a reference family; a reference family was used for measurement. |
+
+### Example: `text.font_substituted`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  label:
+    type: text
+    text: Hello
+    style:
+      font.family: Comic Sans
+```
+
+Reported:
+
+```text
+Warning text.font_substituted at line 8, column 20: Font family 'Comic Sans' is not a reference family; 'sans' is used for measurement.
+  hint: Use 'sans' or 'mono', or accept the mapping.
+```
 
 ## `theme.*`
 

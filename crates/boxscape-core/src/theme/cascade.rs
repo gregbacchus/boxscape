@@ -76,6 +76,42 @@ fn own_cascade(
     out
 }
 
+/// The effective style of the last element of `chain` (outermost first): every layer applied,
+/// inheritable properties inherited, tokens resolved. Used for elements that have no id, such as
+/// slot content.
+#[must_use]
+pub fn effective_style_of_chain(loaded: &Loaded, chain: &[&Element]) -> Style {
+    let subjects: Vec<Subject> = chain
+        .iter()
+        .enumerate()
+        .map(|(i, e)| subject_of(e, i))
+        .collect();
+    let mut inherited: BTreeMap<String, Scalar> = BTreeMap::new();
+    let mut last = BTreeMap::new();
+    for k in 0..chain.len() {
+        let c = chain.get(..=k).unwrap_or_default();
+        let s = subjects.get(..=k).unwrap_or_default();
+        let mut own = own_cascade(loaded, c, s);
+        for name in INHERITED {
+            if !own.contains_key(*name) {
+                if let Some(v) = inherited.get(*name) {
+                    own.insert((*name).to_string(), v.clone());
+                }
+            }
+        }
+        inherited = own
+            .iter()
+            .filter(|(n, _)| INHERITED.contains(&n.as_str()))
+            .map(|(n, v)| (n.clone(), v.clone()))
+            .collect();
+        last = own;
+    }
+    for v in last.values_mut() {
+        *v = tokens::substitute(&loaded.themes.tokens, v);
+    }
+    Style(last)
+}
+
 /// The effective style of the element or connector `id`: every layer applied, inheritable
 /// properties inherited, tokens resolved.
 ///
@@ -85,36 +121,12 @@ pub fn effective_style(loaded: &Loaded, id: &Id) -> Style {
     let Some(d) = &loaded.diagram else {
         return Style::default();
     };
-    let mut out = if let Some(f) = d.walk_elements().into_iter().find(|f| f.id == Some(id)) {
+    if let Some(f) = d.walk_elements().into_iter().find(|f| f.id == Some(id)) {
         let mut chain: Vec<&Element> = f.ancestors.clone();
         chain.push(f.element);
-        let subjects: Vec<Subject> = chain
-            .iter()
-            .enumerate()
-            .map(|(i, e)| subject_of(e, i))
-            .collect();
-        let mut inherited: BTreeMap<String, Scalar> = BTreeMap::new();
-        let mut last = BTreeMap::new();
-        for k in 0..chain.len() {
-            let c = chain.get(..=k).unwrap_or_default();
-            let s = subjects.get(..=k).unwrap_or_default();
-            let mut own = own_cascade(loaded, c, s);
-            for name in INHERITED {
-                if !own.contains_key(*name) {
-                    if let Some(v) = inherited.get(*name) {
-                        own.insert((*name).to_string(), v.clone());
-                    }
-                }
-            }
-            inherited = own
-                .iter()
-                .filter(|(n, _)| INHERITED.contains(&n.as_str()))
-                .map(|(n, v)| (n.clone(), v.clone()))
-                .collect();
-            last = own;
-        }
-        last
-    } else if let Some(c) = d.connectors.get(id) {
+        return effective_style_of_chain(loaded, &chain);
+    }
+    let mut out = if let Some(c) = d.connectors.get(id) {
         let subject = Subject::from_owned("connector", {
             let mut cl = c.class.clone();
             cl.push("depth-0".to_string());

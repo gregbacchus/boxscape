@@ -230,7 +230,7 @@
           "description": "Non-empty or reserved slots, by name.",
           "type": "object",
           "additionalProperties": {
-            "$ref": "#/$defs/Rect"
+            "$ref": "#/$defs/SlotGeometry"
           }
         },
         "text": {
@@ -632,10 +632,38 @@
         }
       ]
     },
+    "SlotGeometry": {
+      "description": "A reserved or filled container slot.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The band rectangle in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "text": {
+          "description": "The slot content's text block, when it has text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "box"
+      ]
+    },
     "TextBox": {
       "description": "Measured and wrapped text.",
       "type": "object",
       "properties": {
+        "at": {
+          "description": "Top-left corner of the block in diagram space.",
+          "$ref": "#/$defs/Point"
+        },
         "font": {
           "description": "Resolved reference family: `sans` or `mono`.",
           "type": "string"
@@ -645,7 +673,7 @@
           "$ref": "#/$defs/Num"
         },
         "lines": {
-          "description": "Lines in order.",
+          "description": "Lines in order, offsets inside the block.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/TextLine"
@@ -661,6 +689,7 @@
         }
       },
       "required": [
+        "at",
         "lines",
         "width",
         "height",
