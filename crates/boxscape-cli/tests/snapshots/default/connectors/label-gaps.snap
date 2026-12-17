@@ -1,7 +1,7 @@
 ---
 source: crates/boxscape-cli/tests/visual.rs
 expression: boxscape render
-input_file: examples/connectors/label-backgrounds.boxscape.yaml
+input_file: examples/connectors/label-gaps.boxscape.yaml
 extension: png
 snapshot_kind: binary
 ---

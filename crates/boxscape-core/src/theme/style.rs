@@ -33,7 +33,6 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ),
     ("jump.shape", Kind::Enum(&["arc", "gap", "square"])),
     ("jump.size", Kind::PositiveLength),
-    ("label.fill", Kind::Color),
     ("label.padding", Kind::Length),
     ("line.height", Kind::Positive),
     ("margin", Kind::Edges),

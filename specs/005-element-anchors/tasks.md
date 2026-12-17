@@ -128,3 +128,11 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T065 RED/GREEN `theme_surface.rs`: implicit `shape-*` class and the smaller cylinder padding in the base theme.
 - [x] T066 RED/GREEN `render::tests` (surface under a label, translucent blend, padding); `label.fill` and `label.padding` properties; container surfaces recorded while drawing.
 - [x] T067 Contract `connector-labels.md`, example `connectors/label-backgrounds`, guide text, theme-rules implicit-class note; re-pin the default theme hash; review changed snapshots.
+
+## Phase 15: Label gap instead of a background fill (FR-055, revised)
+
+User feedback: cut the line under a label and fill nothing, so a label never paints over a box or a tint.
+
+- [x] T068 Spec FR-055 and `connector-labels.md` rewritten: the line is cut by `label.padding`; `label.fill` and the surface lookup are removed.
+- [x] T069 RED/GREEN `render::tests`: the cut mask clears the padded label rects and keeps the rest; remove `surface_under`, `composite`, `surfaces` and the `label.fill` property.
+- [x] T070 Docs: example `connectors/label-backgrounds` renamed to `label-gaps`, guide section, regenerated reference and schemas; review changed snapshots; gates.

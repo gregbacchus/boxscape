@@ -196,33 +196,33 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
     path.finish()
 }
 
-/// The surface a label sits on: the fill of the deepest container under its center, else the canvas.
-/// `surfaces` is in painting order, outermost first.
-fn surface_under(surfaces: &[(Rect, Color)], background: Color, label: Rect) -> Color {
-    let (cx, cy) = (
-        px(label.x) + px(label.w) / 2.,
-        px(label.y) + px(label.h) / 2.,
-    );
-    surfaces
-        .iter()
-        .rev()
-        .find(|(r, _)| {
-            cx >= px(r.x) && cx <= px(r.x) + px(r.w) && cy >= px(r.y) && cy <= px(r.y) + px(r.h)
-        })
-        .map_or(background, |(_, c)| *c)
-}
-
-/// `src` painted over the opaque `dst`; the result is opaque.
-fn composite(src: Color, dst: Color) -> Color {
-    let a = src.alpha();
-    let mix = |s: f32, d: f32| s * a + d * (1. - a);
-    Color::from_rgba(
-        mix(src.red(), dst.red()),
-        mix(src.green(), dst.green()),
-        mix(src.blue(), dst.blue()),
-        1.,
-    )
-    .unwrap_or(dst)
+/// The clip that cuts `gaps` out of `existing` (or out of the whole canvas), for the line of a
+/// connector whose labels sit on it. `transform` maps the gaps to pixels.
+fn gap_mask(
+    width: u32,
+    height: u32,
+    existing: Option<&Mask>,
+    gaps: &[tiny_skia::Rect],
+    transform: Transform,
+) -> Option<Mask> {
+    let mut cut = Mask::new(width, height)?;
+    let mut holes = PathBuilder::new();
+    for gap in gaps {
+        holes.push_rect(*gap);
+    }
+    cut.fill_path(&holes.finish()?, FillRule::Winding, true, transform);
+    let mut mask = if let Some(clip) = existing {
+        clip.clone()
+    } else {
+        let mut all = Mask::new(width, height)?;
+        all.data_mut().fill(255);
+        all
+    };
+    for (kept, hole) in mask.data_mut().iter_mut().zip(cut.data()) {
+        let keep = (u16::from(*kept) * (255 - u16::from(*hole)) + 127) / 255;
+        *kept = u8::try_from(keep).unwrap_or(0);
+    }
+    Some(mask)
 }
 
 /// `r` grown by `pad` on every side.
@@ -238,11 +238,8 @@ fn padded(r: Rect, pad: f32) -> Option<tiny_skia::Rect> {
 struct Canvas {
     image: Pixmap,
     transform: Transform,
-    background: Color,
     clip: Option<Mask>,
     budget: Budget,
-    /// Container fills painted so far, outermost first: what a connector label sits on.
-    surfaces: Vec<(Rect, Color)>,
 }
 impl Canvas {
     fn spend(&mut self, work: u64) -> Result<(), Diagnostic> {
@@ -367,11 +364,9 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
     let background = color(bg, 1.).unwrap_or(Color::TRANSPARENT);
     let mut canvas = Canvas {
         image: Pixmap::new(width, height).ok_or_else(limit)?,
-        background,
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,
         budget: Budget::new(limits.work),
-        surfaces: Vec::new(),
     };
     canvas.image.fill(background);
     let mut elements = doc.walk_elements();
@@ -409,13 +404,6 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, &style)?;
-            if matches!(e.element.body, Body::Container(_)) {
-                if let Some(c) = color(word(&style, "fill", "none"), number(&style, "opacity", 1.))
-                {
-                    let base = surface_under(&canvas.surfaces, canvas.background, geo.abs);
-                    canvas.surfaces.push((geo.abs, composite(c, base)));
-                }
-            }
         }
         if let Some(text) = &geo.text {
             canvas.text(text, &style)?;
@@ -506,49 +494,52 @@ mod tests {
         }
     }
 
-    fn rgb(r: u8, g: u8, b: u8) -> Color {
-        Color::from_rgba8(r, g, b, 255)
+    fn alpha_at(mask: &Mask, x: u32, y: u32) -> u8 {
+        mask.data()
+            .get((y * mask.width() + x) as usize)
+            .copied()
+            .unwrap_or(0)
     }
 
     #[test]
-    fn a_label_sits_on_the_canvas_when_no_container_is_under_it() {
-        let white = rgb(255, 255, 255);
-        let blue = rgb(219, 234, 254);
-        let surfaces = vec![(rect_at(0, 0, 100, 100), blue)];
-        assert_eq!(
-            surface_under(&surfaces, white, rect_at(200, 200, 40, 10)),
-            white
-        );
+    fn a_gap_clears_the_label_rects_and_keeps_the_rest() {
+        let gaps = [padded(rect_at(20, 20, 20, 10), 4.).unwrap()];
+        let mask = gap_mask(100, 60, None, &gaps, Transform::identity()).unwrap();
+        // inside the padded rect (16..44, 16..34): cut
+        assert_eq!(alpha_at(&mask, 30, 25), 0);
+        assert_eq!(alpha_at(&mask, 17, 17), 0);
+        // outside: kept
+        assert_eq!(alpha_at(&mask, 5, 25), 255);
+        assert_eq!(alpha_at(&mask, 30, 50), 255);
+        assert_eq!(alpha_at(&mask, 47, 25), 255);
     }
 
     #[test]
-    fn a_label_takes_the_deepest_container_under_its_center() {
-        let white = rgb(255, 255, 255);
-        let (blue, amber) = (rgb(219, 234, 254), rgb(254, 243, 199));
-        // painted outermost first, so the last match is the deepest
-        let surfaces = vec![
-            (rect_at(0, 0, 100, 100), blue),
-            (rect_at(10, 10, 30, 30), amber),
+    fn overlapping_gaps_stay_cut() {
+        let gaps = [
+            padded(rect_at(10, 10, 20, 10), 0.).unwrap(),
+            padded(rect_at(20, 10, 20, 10), 0.).unwrap(),
         ];
-        assert_eq!(
-            surface_under(&surfaces, white, rect_at(15, 15, 10, 10)),
-            amber
-        );
-        assert_eq!(
-            surface_under(&surfaces, white, rect_at(60, 60, 10, 10)),
-            blue
-        );
+        let mask = gap_mask(60, 40, None, &gaps, Transform::identity()).unwrap();
+        for x in [12, 25, 38] {
+            assert_eq!(alpha_at(&mask, x, 15), 0, "x={x}");
+        }
     }
 
     #[test]
-    fn a_translucent_container_blends_over_what_is_behind_it() {
-        let white = rgb(255, 255, 255);
-        let half_black = Color::from_rgba8(0, 0, 0, 128);
-        let got = composite(half_black, white);
-        assert!(
-            (got.red() - 0.498).abs() < 0.01 && (got.alpha() - 1.0).abs() < 1e-6,
-            "{got:?}"
+    fn a_gap_keeps_an_existing_clip() {
+        let mut clip = Mask::new(60, 40).unwrap();
+        clip.fill_path(
+            &PathBuilder::from_rect(tiny_skia::Rect::from_xywh(0., 0., 30., 40.).unwrap()),
+            FillRule::Winding,
+            false,
+            Transform::identity(),
         );
+        let gaps = [padded(rect_at(5, 5, 4, 4), 0.).unwrap()];
+        let mask = gap_mask(60, 40, Some(&clip), &gaps, Transform::identity()).unwrap();
+        assert_eq!(alpha_at(&mask, 20, 30), 255);
+        assert_eq!(alpha_at(&mask, 45, 30), 0, "outside the clip stays clipped");
+        assert_eq!(alpha_at(&mask, 6, 6), 0);
     }
 
     #[test]

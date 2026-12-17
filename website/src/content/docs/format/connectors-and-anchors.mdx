@@ -3,7 +3,7 @@ title: Connectors and anchors
 description: "Where lines attach and how they route."
 ---
 import { Code } from '@astrojs/starlight/components';
-import labelBg from '../../../../../examples/connectors/label-backgrounds.boxscape.yaml?raw';
+import labelGaps from '../../../../../examples/connectors/label-gaps.boxscape.yaml?raw';
 import fan from '../../../../../examples/connectors/fan-out.boxscape.yaml?raw';
 import anch from '../../../../../examples/shapes/anchors.boxscape.yaml?raw';
 import marks from '../../../../../examples/connectors/markers-routes-jumps.boxscape.yaml?raw';
@@ -20,11 +20,11 @@ Each shape has its own anchors; a name the shape lacks is `ref.unknown_anchor` w
 
 <Code code={anch} lang="yaml" title="examples/shapes/anchors.boxscape.yaml" />
 
-## Label backgrounds
+## Label gaps
 
-A label breaks the line behind it. The background is the surface the label sits on: the fill of the container under it, or the canvas, so a label on a tinted group does not show a white patch. `label.padding` (default `$space.1`) grows the background around the text, and `label.fill` replaces it with a color, or with `none` to let the line run through the text.
+A label cuts a gap in its own connector line and paints nothing behind it, so it never covers a box or the tint of a container. `label.padding` (default `$space.1`) is the clear space around the text; `0` cuts exactly the text box. Markers and other connectors are not cut.
 
-<Code code={labelBg} lang="yaml" title="examples/connectors/label-backgrounds.boxscape.yaml" />
+<Code code={labelGaps} lang="yaml" title="examples/connectors/label-gaps.boxscape.yaml" />
 
 ## Routes
 

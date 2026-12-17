@@ -1,7 +1,7 @@
 //! Routes are owner-local, while markers and labels are already in diagram space.
 use super::{
-    Canvas, Diagnostic, Num, PathBuilder, ResolvedGeometry, Scalar, Style, color, geom, number,
-    padded, point, px, surface_under, word,
+    Canvas, Diagnostic, Num, PathBuilder, ResolvedGeometry, Scalar, Style, color, gap_mask, geom,
+    number, padded, point, px, word,
 };
 use geom::{
     result::{ConnectorGeometry, Hop, MarkerFill, MarkerPart, Point, Segment},
@@ -93,6 +93,43 @@ fn route(c: &ConnectorGeometry, x: f32, y: f32) -> Option<tiny_skia::Path> {
 }
 
 impl Canvas {
+    /// Strokes a connector line, cut where its labels sit; nothing is painted behind the text.
+    fn stroke_route(
+        &mut self,
+        path: &tiny_skia::Path,
+        c: &ConnectorGeometry,
+        s: &Style,
+        (x, y): (f32, f32),
+    ) -> Result<(), Diagnostic> {
+        let original = self.transform;
+        let pad = number(s, "label.padding", 0.);
+        let gaps: Vec<_> = c
+            .labels
+            .iter()
+            .filter_map(|l| padded(l.r#box, pad))
+            .collect();
+        let clip = self.clip.take();
+        if !gaps.is_empty() {
+            self.spend(u64::from(self.image.width()) * u64::from(self.image.height()))?;
+        }
+        self.clip = if gaps.is_empty() {
+            clip.clone()
+        } else {
+            gap_mask(
+                self.image.width(),
+                self.image.height(),
+                clip.as_ref(),
+                &gaps,
+                original,
+            )
+            .or_else(|| clip.clone())
+        };
+        self.transform = original.post_translate(x, y);
+        let stroked = self.stroke(path, s, false);
+        self.transform = original;
+        self.clip = clip;
+        stroked
+    }
     pub(super) fn connector(
         &mut self,
         c: &ConnectorGeometry,
@@ -105,10 +142,7 @@ impl Canvas {
             .filter(|_| c.owner != "root")
             .map_or((0., 0.), |e| (px(e.content.x), px(e.content.y)));
         if let Some(path) = route(c, x, y) {
-            let original = self.transform;
-            self.transform = original.post_translate(x, y);
-            self.stroke(&path, s, false)?;
-            self.transform = original;
+            self.stroke_route(&path, c, s, (x, y))?;
         }
         for m in c.markers.start.iter().chain(&c.markers.end) {
             for part in &m.parts {
@@ -147,20 +181,6 @@ impl Canvas {
                     }
                     self.stroke(&path, s, true)?;
                 }
-            }
-        }
-        // Every background first, then every text, so overlapping labels never wipe each other.
-        for label in &c.labels {
-            let r = label.r#box;
-            // `label.fill` (a color, or `none`) wins; otherwise the label sits on what is behind it.
-            let fill = match s.0.get("label.fill") {
-                Some(Scalar::Text(_)) => {
-                    color(word(s, "label.fill", "none"), number(s, "opacity", 1.))
-                }
-                _ => Some(surface_under(&self.surfaces, self.background, r)),
-            };
-            if let (Some(fill), Some(bounds)) = (fill, padded(r, number(s, "label.padding", 0.))) {
-                self.fill(&tiny_skia::PathBuilder::from_rect(bounds), fill);
             }
         }
         for label in &c.labels {

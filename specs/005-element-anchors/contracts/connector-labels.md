@@ -1,20 +1,19 @@
-# Contract: Connector label backgrounds
+# Contract: Connector label gaps
 
 Implements FR-055.
 
-## L1. Properties
+## L1. Property
 
 | Property | Value | Default |
 |---|---|---|
-| `label.fill` | a color, `none` or `transparent` | unset: the surface behind the label (L2) |
 | `label.padding` | a length of at least 0 | `$space.1` (theme `connector` rule) |
 
-Both are connector style properties, set in a theme rule, in `styles`, or in a connector's own `style`. Neither inherits.
+A connector style property, set in a theme rule, in `styles`, or in a connector's own `style`. It does not inherit.
 
-## L2. The surface behind a label
+## L2. The gap
 
-Elements are painted outermost first. For each container with a visible fill, its rectangle and fill are recorded; a translucent fill is composited over the surface already behind it, so the recorded color is opaque. A label sits on the **last** recorded container whose rectangle contains the center of the label box, or on the canvas when none does.
+The connector line is stroked with a cut-out: no pixel of the line inside any of its labels' boxes, each grown by `label.padding` on every side, is drawn. With a padding of 0 the cut is exactly the label box. Dashes, hops and corners are unaffected outside the cut.
 
-## L3. Drawing
+## L3. What is not touched
 
-The background rectangle is the label box grown by `label.padding` on every side, filled with `label.fill` when set (`none` and `transparent` draw nothing) and with the surface otherwise. It is painted over the connector line and under the label text. Geometry is unchanged: `labels[].box` is still the text box.
+Nothing is painted behind a label, so the surface under it (canvas, container tint, a box) shows through unchanged. Markers are not cut. Other connectors' lines that cross a label are not cut. Geometry is unchanged: `labels[].box` is still the text box.

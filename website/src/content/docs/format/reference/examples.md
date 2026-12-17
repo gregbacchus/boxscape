@@ -133,14 +133,14 @@ connectors:
         at: "0.5"
 ```
 
-## `examples/connectors/label-backgrounds.boxscape.yaml`
+## `examples/connectors/label-gaps.boxscape.yaml`
 
-![Preview of connectors/label-backgrounds](../../../../../../crates/boxscape-cli/tests/snapshots/default/connectors/label-backgrounds.snap.png)
+![Preview of connectors/label-gaps](../../../../../../crates/boxscape-cli/tests/snapshots/default/connectors/label-gaps.snap.png)
 
 ```yaml
 boxscape: "0.1"
-title: Connector label backgrounds
-description: A label breaks its line with the surface behind it, so it reads on a tinted container too; label.fill and label.padding change that.
+title: Connector label gaps
+description: A label cuts a gap in its line and paints nothing behind it, so it reads on a tinted container too; label.padding sets the gap.
 
 theme:
   - boxscape/default@1
@@ -179,31 +179,31 @@ elements:
         size: [100, 50]
 
 connectors:
-  none:
-    from: a.bottom
-    to: c.top
-    ends:
-      to: arrow
-    labels:
-      - text: none
-    style:
-      label.fill: none
-  on-surface:
+  default:
     from: a.right
     to: b.left
     ends:
       to: arrow
     labels:
-      - text: on the surface
+      - text: default gap
   tight:
     from: c.right
     to: d.left
     ends:
       to: arrow
     labels:
-      - text: no padding
+      - text: no gap
     style:
       label.padding: 0
+  wide:
+    from: a.bottom
+    to: c.top
+    ends:
+      to: arrow
+    labels:
+      - text: wide gap
+    style:
+      label.padding: 12
 ```
 
 ## `examples/connectors/markers-routes-jumps.boxscape.yaml`
