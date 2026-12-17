@@ -199,20 +199,20 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 9
 
-- [ ] T073 [P] [US9] Write the error-catalogue completeness test in `crates/boxscape-core/tests/error_catalogue.rs`: parse `specs/001-diagram-file-format/contracts/errors.md`; every code owned by this feature exists in `Code`, is unique, and is triggered by at least one fixture
-- [ ] T074 [P] [US9] Write the multi-error fixture and test `crates/boxscape-core/tests/conformance/us9-three-errors/` (three distinct mistakes, three diagnostics with code, line and column, hint; no masking; SC-006)
-- [ ] T075 [P] [US9] Write version tests in `crates/boxscape-core/tests/version.rs`: `version.missing`, `version.unsupported` (no further interpretation), newer minor with an unknown property → `version.unknown_property` warning, same minor → `schema.unknown_property`
-- [ ] T076 [P] [US9] Write limit tests in `crates/boxscape-core/tests/limits.rs` for every `limit.*` code (including `limit.work` for the deterministic work budget) with generated oversize inputs: no panic, no hang, bounded memory (INV-S1)
-- [ ] T077 [P] [US9] Write metadata tests in `crates/boxscape-core/tests/meta.rs`: `meta.no_title` warning; `meta.bad_source` unless an absolute http(s) URL without credentials (data-model.md `Diagram.source`)
+- [X] T073 [P] [US9] Write the error-catalogue completeness test in `crates/boxscape-core/tests/error_catalogue.rs`: parse `specs/001-diagram-file-format/contracts/errors.md`; every code owned by this feature exists in `Code`, is unique, and is triggered by at least one fixture
+- [X] T074 [P] [US9] Write the multi-error fixture and test `crates/boxscape-core/tests/conformance/us9-three-errors/` (three distinct mistakes, three diagnostics with code, line and column, hint; no masking; SC-006)
+- [X] T075 [P] [US9] Write version tests in `crates/boxscape-core/tests/version.rs`: `version.missing`, `version.unsupported` (no further interpretation), newer minor with an unknown property → `version.unknown_property` warning, same minor → `schema.unknown_property`
+- [X] T076 [P] [US9] Write limit tests in `crates/boxscape-core/tests/limits.rs` for every `limit.*` code (including `limit.work` for the deterministic work budget) with generated oversize inputs: no panic, no hang, bounded memory (INV-S1)
+- [X] T077 [P] [US9] Write metadata tests in `crates/boxscape-core/tests/meta.rs`: `meta.no_title` warning; `meta.bad_source` unless an absolute http(s) URL without credentials (data-model.md `Diagram.source`)
 
 ### Implementation for User Story 9
 
-- [ ] T078 [US9] Implement version handling (data-model.md `Diagram.boxscape` as `"MAJOR.MINOR"`, `version.*` diagnostics, minor-forward-compatible unknown properties) in `crates/boxscape-core/src/model/from_node.rs` and `crates/boxscape-core/src/validate/version.rs`
-- [ ] T079 [US9] Implement `crates/boxscape-core/src/validate/meta.rs` (`meta.no_title`, `meta.bad_source`) and the shared nearest-name hint helper (edit distance ≤ 2) in `crates/boxscape-core/src/diag.rs`
-- [ ] T080 [US9] Implement schema generation in `crates/boxscape-core/src/schema.rs` and the `xtask schemas` subcommand writing `schemas/diagram.schema.json`, `schemas/theme.schema.json`, `schemas/diagnostic.schema.json` (committed); update `schemas/README.md`; add the schema-drift step (`cargo xtask schemas && git diff --exit-code schemas/`) to `.github/workflows/ci.yml` replacing its TODO (INV-C1); include the `ValidationReport` envelope schema
-- [ ] T081 [P] [US9] Write `crates/boxscape-core/tests/schema_drift.rs` asserting the committed schemas equal the generated ones (INV-C1) and that no schema property carries computed geometry (FR-016a: the file never stores resolved positions or sizes)
-- [ ] T082 [P] [US9] Write the performance test `crates/boxscape-core/tests/perf.rs` (`#[ignore]`, run in release): generated 5 000-element document parses and validates in under 2 s (SC-010)
-- [ ] T083 [P] [US9] Define the SC-005 agent-trial protocol (prompts, pass criteria, how many trials, who runs them) in `specs/001-diagram-file-format/checklists/agent-trials.md`; trials are manual and run before the feature is declared complete
+- [X] T078 [US9] Implement version handling (data-model.md `Diagram.boxscape` as `"MAJOR.MINOR"`, `version.*` diagnostics, minor-forward-compatible unknown properties) in `crates/boxscape-core/src/model/from_node.rs` and `crates/boxscape-core/src/validate/version.rs`
+- [X] T079 [US9] Implement `crates/boxscape-core/src/validate/meta.rs` (`meta.no_title`, `meta.bad_source`) and the shared nearest-name hint helper (edit distance ≤ 2) in `crates/boxscape-core/src/diag.rs`
+- [X] T080 [US9] Implement schema generation in `crates/boxscape-core/src/schema.rs` and the `xtask schemas` subcommand writing `schemas/diagram.schema.json`, `schemas/theme.schema.json`, `schemas/diagnostic.schema.json` (committed); update `schemas/README.md`; add the schema-drift step (`cargo xtask schemas && git diff --exit-code schemas/`) to `.github/workflows/ci.yml` replacing its TODO (INV-C1); include the `ValidationReport` envelope schema
+- [X] T081 [P] [US9] Write `crates/boxscape-core/tests/schema_drift.rs` asserting the committed schemas equal the generated ones (INV-C1) and that no schema property carries computed geometry (FR-016a: the file never stores resolved positions or sizes)
+- [X] T082 [P] [US9] Write the performance test `crates/boxscape-core/tests/perf.rs` (`#[ignore]`, run in release): generated 5 000-element document parses and validates in under 2 s (SC-010)
+- [X] T083 [P] [US9] Define the SC-005 agent-trial protocol (prompts, pass criteria, how many trials, who runs them) in `specs/001-diagram-file-format/checklists/agent-trials.md`; trials are manual and run before the feature is declared complete
 
 **Checkpoint**: All in-scope stories work; schema, diagnostics, and limits are enforced.
 

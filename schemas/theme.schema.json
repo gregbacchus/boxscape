@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ThemeDoc",
+  "description": "A theme document (data-model.md `Theme`): tokens, rules, and container slot layouts.",
+  "type": "object",
+  "properties": {
+    "containers": {
+      "description": "Container kind → slot name → slot layout.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/Style"
+        }
+      }
+    },
+    "extends": {
+      "description": "Themes this one extends, applied left to right before its own content.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rules": {
+      "description": "Style rules, in source order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Rule"
+      }
+    },
+    "theme": {
+      "description": "The theme's name.",
+      "type": "string"
+    },
+    "tokens": {
+      "description": "Token definitions.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Scalar"
+      }
+    },
+    "version": {
+      "description": "Theme revision (informational).",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "int64"
+    }
+  },
+  "required": [
+    "theme",
+    "extends",
+    "tokens",
+    "rules",
+    "containers"
+  ],
+  "$defs": {
+    "Num": {
+      "type": "number",
+      "maximum": 10000000,
+      "minimum": -10000000,
+      "multipleOf": 0.001
+    },
+    "Rule": {
+      "description": "One stylesheet rule: a selector and the properties it sets.",
+      "type": "object",
+      "properties": {
+        "select": {
+          "description": "The selector (contracts/theme-rules.md).",
+          "type": "string"
+        },
+        "set": {
+          "description": "The properties set.",
+          "$ref": "#/$defs/Style"
+        }
+      },
+      "required": [
+        "select",
+        "set"
+      ]
+    },
+    "Scalar": {
+      "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
+      "anyOf": [
+        {
+          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "$ref": "#/$defs/Num"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A list of scalars (for example `padding: [8, 12, 8, 12]`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        }
+      ]
+    },
+    "Style": {
+      "description": "A flat map of style properties (`fill`, `font.size`, ...), sorted by name in canonical form.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Scalar"
+      }
+    }
+  }
+}

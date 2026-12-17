@@ -769,6 +769,11 @@ impl Rd<'_> {
         let Some(items) = self.items(node, "a list of rules") else {
             return Vec::new();
         };
+        if let Some(d) = self.limits.check_rules(items.len()) {
+            let loc = self.loc(node.span);
+            self.diags.push(d.at(loc));
+            return Vec::new();
+        }
         let mut out = Vec::new();
         for (i, item) in items.iter().enumerate() {
             let rule = self.at(i.to_string(), |rd| {

@@ -1,16 +1,44 @@
 //! Repository automation: `cargo xtask schemas` and `cargo xtask docs`.
 //!
-//! Both subcommands are stubs until the generators land (tasks T080 and T084).
+//! `docs` is a stub until the reference generator lands (task T084).
 
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+
+fn repo_root() -> PathBuf {
+    // `crates/xtask` is two levels below the repository root.
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
+}
+
+fn schemas() -> std::io::Result<()> {
+    let dir = repo_root().join("schemas");
+    std::fs::create_dir_all(&dir)?;
+    for (name, text) in boxscape_core::schema::all() {
+        std::fs::write(dir.join(name), text)?;
+    }
+    Ok(())
+}
 
 #[allow(clippy::print_stderr)]
 fn main() -> ExitCode {
-    let arg = std::env::args().nth(1);
-    if matches!(arg.as_deref(), Some("schemas" | "docs")) {
-        eprintln!("xtask: subcommand not implemented yet");
-    } else {
-        eprintln!("usage: cargo xtask <schemas|docs>");
+    match std::env::args().nth(1).as_deref() {
+        Some("schemas") => match schemas() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("xtask schemas: {e}");
+                ExitCode::from(1)
+            }
+        },
+        Some("docs") => {
+            eprintln!("xtask: docs is not implemented yet");
+            ExitCode::from(2)
+        }
+        _ => {
+            eprintln!("usage: cargo xtask <schemas|docs>");
+            ExitCode::from(2)
+        }
     }
-    ExitCode::from(2)
 }

@@ -1,0 +1,1096 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Diagram",
+  "description": "A whole diagram document.",
+  "type": "object",
+  "properties": {
+    "boxscape": {
+      "description": "Format version, `\"MAJOR.MINOR\"`.",
+      "type": "string"
+    },
+    "canvas": {
+      "description": "Canvas settings.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Canvas"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "connectors": {
+      "description": "Connectors, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Connector"
+        }
+      }
+    },
+    "description": {
+      "description": "Accessible description of the whole diagram.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "elements": {
+      "description": "Root-space elements, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Element"
+        }
+      }
+    },
+    "source": {
+      "description": "Absolute http(s) URL of the source.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "styles": {
+      "description": "Diagram-level stylesheet (cascade layer 2), in source order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Rule"
+      }
+    },
+    "theme": {
+      "description": "Ordered theme `extends` list (later overrides earlier).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "title": {
+      "description": "Title; a warning is raised when absent.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tokens": {
+      "description": "Diagram-level token overrides.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Scalar"
+      }
+    }
+  },
+  "required": [
+    "boxscape",
+    "theme",
+    "tokens",
+    "styles",
+    "elements",
+    "connectors"
+  ],
+  "$defs": {
+    "Align": {
+      "description": "Cross-axis alignment.",
+      "oneOf": [
+        {
+          "description": "At the start.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Centred.",
+          "type": "string",
+          "const": "centre"
+        },
+        {
+          "description": "At the end.",
+          "type": "string",
+          "const": "end"
+        },
+        {
+          "description": "Stretched to fill.",
+          "type": "string",
+          "const": "stretch"
+        }
+      ]
+    },
+    "Canvas": {
+      "description": "Canvas settings.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "Background colour, or `transparent`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Canvas size (default `auto`).",
+          "$ref": "#/$defs/CanvasSize"
+        }
+      },
+      "required": [
+        "size"
+      ]
+    },
+    "CanvasSize": {
+      "description": "auto, or [width, height] with lengths of at least 0.",
+      "oneOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Num"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      ]
+    },
+    "Connector": {
+      "description": "A connector between two attachments.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Style classes, sorted and de-duplicated in canonical form.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ends": {
+          "description": "End markers.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ends"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "description": "Start attachment, `id[.target-path][.anchor][@fraction]`.",
+          "type": "string"
+        },
+        "jumps": {
+          "description": "Line-jump behaviour; the theme decides when absent.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Jumps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "labels": {
+          "description": "Text labels, sorted by (`at`, `text`) in canonical form.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Label"
+          }
+        },
+        "meta": {
+          "description": "Free-form metadata.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "name": {
+          "description": "Human-readable name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "route": {
+          "description": "Route controls.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Route"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "style": {
+          "description": "Inline style overrides (cascade layer 4).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "description": "End attachment.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "class",
+        "labels",
+        "meta"
+      ]
+    },
+    "Container": {
+      "description": "The extra properties of `type: container`.",
+      "type": "object",
+      "properties": {
+        "children": {
+          "description": "The body content.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+              "$ref": "#/$defs/Element"
+            }
+          }
+        },
+        "clip": {
+          "description": "Whether overflow is hidden (default false).",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "Selects the slot set (default `group`).",
+          "$ref": "#/$defs/ContainerKind"
+        },
+        "layout": {
+          "description": "How children are laid out.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Layout"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "padding": {
+          "description": "Inner padding.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slots": {
+          "description": "Slot content by slot name.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Slot"
+          }
+        },
+        "styles": {
+          "description": "Layer 3 stylesheet, scoped to this container's subtree.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "clip",
+        "styles",
+        "slots",
+        "children"
+      ]
+    },
+    "ContainerKind": {
+      "description": "The built-in container kinds (FR-015a).",
+      "oneOf": [
+        {
+          "description": "A plain group with a title.",
+          "type": "string",
+          "const": "group"
+        },
+        {
+          "description": "A card with header and footer.",
+          "type": "string",
+          "const": "card"
+        },
+        {
+          "description": "A panel with title and subtitle.",
+          "type": "string",
+          "const": "panel"
+        },
+        {
+          "description": "A swimlane with a side header.",
+          "type": "string",
+          "const": "lane"
+        }
+      ]
+    },
+    "Direction": {
+      "description": "The main axis of a stack or flow.",
+      "oneOf": [
+        {
+          "description": "Left to right.",
+          "type": "string",
+          "const": "row"
+        },
+        {
+          "description": "Top to bottom.",
+          "type": "string",
+          "const": "column"
+        }
+      ]
+    },
+    "Edges": {
+      "description": "Margin: one length for all sides, or `[top, right, bottom, left]`.",
+      "anyOf": [
+        {
+          "description": "The same on all four sides.",
+          "$ref": "#/$defs/Length"
+        },
+        {
+          "description": "Top, right, bottom, left.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "maxItems": 4,
+          "minItems": 4
+        }
+      ]
+    },
+    "Element": {
+      "description": "A diagram element.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Position in the parent content box.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "class": {
+          "description": "Style classes, sorted and de-duplicated in canonical form.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description; never affects geometry.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "margin": {
+          "description": "Outer margin.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Edges"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max-size": {
+          "description": "Maximum width and height.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "meta": {
+          "description": "Free-form metadata; never affects rendering.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Scalar"
+          }
+        },
+        "min-size": {
+          "description": "Minimum width and height.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "name": {
+          "description": "Human-readable name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order": {
+          "description": "Flow order within an auto-layout parent (default 0).",
+          "type": "integer",
+          "format": "int64"
+        },
+        "size": {
+          "description": "Width and height.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "style": {
+          "description": "Inline style overrides (cascade layer 4).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "z": {
+          "description": "Paint order within the parent (default 0).",
+          "type": "integer",
+          "format": "int64"
+        }
+      },
+      "oneOf": [
+        {
+          "description": "A shape with optional text.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The outline shape.",
+              "$ref": "#/$defs/Shape"
+            },
+            "text": {
+              "description": "Text content.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "box"
+            }
+          },
+          "required": [
+            "type",
+            "shape"
+          ]
+        },
+        {
+          "description": "Free text with no outline.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "Text content.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "text"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ]
+        },
+        {
+          "description": "A container with slots and children.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "container"
+            }
+          },
+          "$ref": "#/$defs/Container",
+          "required": [
+            "type"
+          ]
+        }
+      ],
+      "required": [
+        "class",
+        "order",
+        "z",
+        "meta"
+      ]
+    },
+    "Ends": {
+      "description": "The markers at each end of a connector.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Marker at the start.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Marker"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "description": "Marker at the end.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Marker"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Jumps": {
+      "description": "Line-jump behaviour at crossings (FR-028).",
+      "oneOf": [
+        {
+          "description": "Neither hops nor is hopped.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Hops over crossing lines.",
+          "type": "string",
+          "const": "over"
+        },
+        {
+          "description": "Is hopped by crossing lines.",
+          "type": "string",
+          "const": "under"
+        }
+      ]
+    },
+    "Justify": {
+      "description": "Main-axis distribution.",
+      "oneOf": [
+        {
+          "description": "At the start.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Centred.",
+          "type": "string",
+          "const": "centre"
+        },
+        {
+          "description": "At the end.",
+          "type": "string",
+          "const": "end"
+        },
+        {
+          "description": "Spread with equal space between.",
+          "type": "string",
+          "const": "space-between"
+        }
+      ]
+    },
+    "Label": {
+      "description": "A text label on a connector (FR-030).",
+      "type": "object",
+      "properties": {
+        "align": {
+          "description": "Text alignment (default `centre`).",
+          "$ref": "#/$defs/LabelAlign"
+        },
+        "at": {
+          "description": "Position along the path (default `mid`).",
+          "$ref": "#/$defs/LabelPos"
+        },
+        "offset": {
+          "description": "Displacement `[dx, dy]` of the label anchor point, in the connector's space.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Length"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "at",
+        "align"
+      ]
+    },
+    "LabelAlign": {
+      "description": "Horizontal alignment of label text.",
+      "oneOf": [
+        {
+          "description": "Start-aligned.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Centred (default).",
+          "type": "string",
+          "const": "centre"
+        },
+        {
+          "description": "End-aligned.",
+          "type": "string",
+          "const": "end"
+        }
+      ]
+    },
+    "LabelPos": {
+      "description": "start, mid, end, or a quoted fraction of the path length between 0 and 1.",
+      "type": "string",
+      "pattern": "^(start|mid|end|0|1|0\\.[0-9]{1,3})$"
+    },
+    "Layout": {
+      "description": "How a container lays out its children.",
+      "type": "object",
+      "properties": {
+        "align": {
+          "description": "Cross-axis alignment.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Align"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "columns": {
+          "description": "Number of columns (`grid`, at least 1).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64"
+        },
+        "direction": {
+          "description": "Main axis (`stack` and `flow`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gap": {
+          "description": "Space between children.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "justify": {
+          "description": "Main-axis distribution.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Justify"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "description": "The layout mode.",
+          "$ref": "#/$defs/LayoutMode"
+        },
+        "wrap": {
+          "description": "Whether a stack wraps on overflow.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "mode"
+      ]
+    },
+    "LayoutMode": {
+      "description": "The layout mode of a container's children.",
+      "oneOf": [
+        {
+          "description": "Children are placed only by `at`.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A row or a column.",
+          "type": "string",
+          "const": "stack"
+        },
+        {
+          "description": "Wraps on overflow.",
+          "type": "string",
+          "const": "flow"
+        },
+        {
+          "description": "A grid with a fixed number of columns.",
+          "type": "string",
+          "const": "grid"
+        }
+      ]
+    },
+    "Length": {
+      "description": "A number of diagram units, or a $token.",
+      "oneOf": [
+        {
+          "type": "number",
+          "maximum": 10000000,
+          "minimum": -10000000,
+          "multipleOf": 0.001
+        },
+        {
+          "type": "string",
+          "pattern": "^\\$[a-z0-9._-]+$"
+        }
+      ]
+    },
+    "Marker": {
+      "description": "The end-marker catalogue (FR-029a).",
+      "oneOf": [
+        {
+          "description": "No marker.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "Filled arrow.",
+          "type": "string",
+          "const": "arrow"
+        },
+        {
+          "description": "Open arrow.",
+          "type": "string",
+          "const": "arrow-open"
+        },
+        {
+          "description": "Vee.",
+          "type": "string",
+          "const": "vee"
+        },
+        {
+          "description": "Concave stealth arrow.",
+          "type": "string",
+          "const": "stealth"
+        },
+        {
+          "description": "Soft (rounded tip) arrow.",
+          "type": "string",
+          "const": "soft"
+        },
+        {
+          "description": "Chevron.",
+          "type": "string",
+          "const": "chevron"
+        },
+        {
+          "description": "Double chevron.",
+          "type": "string",
+          "const": "double-chevron"
+        },
+        {
+          "description": "Filled dot.",
+          "type": "string",
+          "const": "dot"
+        },
+        {
+          "description": "Open circle.",
+          "type": "string",
+          "const": "circle"
+        },
+        {
+          "description": "Square.",
+          "type": "string",
+          "const": "square"
+        },
+        {
+          "description": "Bar.",
+          "type": "string",
+          "const": "bar"
+        },
+        {
+          "description": "Filled diamond.",
+          "type": "string",
+          "const": "diamond"
+        },
+        {
+          "description": "Open diamond.",
+          "type": "string",
+          "const": "diamond-open"
+        }
+      ]
+    },
+    "Num": {
+      "type": "number",
+      "maximum": 10000000,
+      "minimum": -10000000,
+      "multipleOf": 0.001
+    },
+    "Route": {
+      "description": "Route controls (FR-027).",
+      "type": "object",
+      "properties": {
+        "enter": {
+          "description": "The side the route enters the end at.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit": {
+          "description": "The side the route leaves the start from.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Side"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segments": {
+          "description": "Pinned segment coordinates by segment index.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^\\d+$": {
+              "$ref": "#/$defs/Value"
+            }
+          }
+        },
+        "style": {
+          "description": "Route style (default `elbow`).",
+          "$ref": "#/$defs/RouteStyle"
+        },
+        "via": {
+          "description": "Explicit waypoints, each `[x, y]` in any value form.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Value"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        }
+      },
+      "required": [
+        "style",
+        "via",
+        "segments"
+      ]
+    },
+    "RouteStyle": {
+      "description": "How a connector is drawn between its ends.",
+      "oneOf": [
+        {
+          "description": "Orthogonal segments (default).",
+          "type": "string",
+          "const": "elbow"
+        },
+        {
+          "description": "A straight line.",
+          "type": "string",
+          "const": "straight"
+        },
+        {
+          "description": "A smooth curve.",
+          "type": "string",
+          "const": "curve"
+        }
+      ]
+    },
+    "Rule": {
+      "description": "One stylesheet rule: a selector and the properties it sets.",
+      "type": "object",
+      "properties": {
+        "select": {
+          "description": "The selector (contracts/theme-rules.md).",
+          "type": "string"
+        },
+        "set": {
+          "description": "The properties set.",
+          "$ref": "#/$defs/Style"
+        }
+      },
+      "required": [
+        "select",
+        "set"
+      ]
+    },
+    "Scalar": {
+      "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
+      "anyOf": [
+        {
+          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "$ref": "#/$defs/Num"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A list of scalars (for example `padding: [8, 12, 8, 12]`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        }
+      ]
+    },
+    "Shape": {
+      "description": "The built-in box shapes (FR-008a).",
+      "oneOf": [
+        {
+          "description": "Plain rectangle (default).",
+          "type": "string",
+          "const": "rectangle"
+        },
+        {
+          "description": "Rectangle with rounded corners.",
+          "type": "string",
+          "const": "rounded"
+        },
+        {
+          "description": "Ellipse.",
+          "type": "string",
+          "const": "ellipse"
+        },
+        {
+          "description": "Diamond.",
+          "type": "string",
+          "const": "diamond"
+        },
+        {
+          "description": "Cylinder (database).",
+          "type": "string",
+          "const": "cylinder"
+        }
+      ]
+    },
+    "Side": {
+      "description": "The side of an element a route leaves from or enters at.",
+      "oneOf": [
+        {
+          "description": "Top.",
+          "type": "string",
+          "const": "top"
+        },
+        {
+          "description": "Right.",
+          "type": "string",
+          "const": "right"
+        },
+        {
+          "description": "Bottom.",
+          "type": "string",
+          "const": "bottom"
+        },
+        {
+          "description": "Left.",
+          "type": "string",
+          "const": "left"
+        }
+      ]
+    },
+    "Slot": {
+      "description": "The content of one slot: plain text (shorthand for a text element) or an anonymous element.",
+      "anyOf": [
+        {
+          "description": "Text shorthand.",
+          "type": "string"
+        },
+        {
+          "description": "A full element. Slot elements have no id; address the slot itself (`card.header`).",
+          "$ref": "#/$defs/Element"
+        }
+      ]
+    },
+    "Style": {
+      "description": "A flat map of style properties (`fill`, `font.size`, ...), sorted by name in canonical form.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Scalar"
+      }
+    },
+    "Value": {
+      "description": "A fixed number, or a string: \"N%\", \"ref.anchor + 16\", \"start + 20\", fit, fill, auto, or $token.",
+      "oneOf": [
+        {
+          "type": "number",
+          "maximum": 10000000,
+          "minimum": -10000000,
+          "multipleOf": 0.001
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

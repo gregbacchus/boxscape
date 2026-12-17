@@ -11,6 +11,7 @@ use crate::model::theme::Scalar;
 
 mod connectors;
 mod containers;
+mod meta;
 mod references;
 mod structure;
 pub mod theme;
@@ -67,6 +68,7 @@ pub fn validate(
     };
     references::check(&mut cx);
     structure::check(&mut cx);
+    meta::check(&mut cx);
     containers::check(&mut cx);
     connectors::check(&mut cx);
     values::check(&mut cx);

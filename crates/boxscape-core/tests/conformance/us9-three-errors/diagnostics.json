@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "value.bad_form",
+      "severity": "error",
+      "message": "'12px' is not a valid value.",
+      "hint": "Use a number (120), a percentage (\"50%\"), a reference with one offset (\"web.right + 16\"), or a size keyword.",
+      "location": {
+        "path": "elements.web.size.1",
+        "id": "web",
+        "line": 10,
+        "column": 11,
+        "length": 1
+      }
+    },
+    {
+      "code": "schema.unknown_property",
+      "severity": "error",
+      "message": "Unknown property 'shpe'.",
+      "hint": "Did you mean 'shape'?",
+      "location": {
+        "path": "elements.db.shpe",
+        "id": "db",
+        "line": 13,
+        "column": 5,
+        "length": 4
+      }
+    },
+    {
+      "code": "ref.unknown_element",
+      "severity": "error",
+      "message": "Connector 'c1' targets unknown element 'dbb'.",
+      "hint": "Did you mean 'db'?",
+      "location": {
+        "path": "connectors.c1.to",
+        "id": "c1",
+        "line": 18,
+        "column": 9,
+        "length": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ValidationReport",
+  "description": "The serialised validation result (INV-C3).",
+  "type": "object",
+  "properties": {
+    "diagnostics": {
+      "description": "Diagnostics in deterministic order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      }
+    },
+    "schema_version": {
+      "description": "Report schema version; only minor additions are allowed within `\"1\"`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "diagnostics"
+  ],
+  "$defs": {
+    "Diagnostic": {
+      "description": "One located, coded problem with an optional fix hint.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Stable machine code, e.g. `ref.unknown_element`.",
+          "type": "string"
+        },
+        "hint": {
+          "description": "How to fix it, when a likely fix exists.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "description": "Primary location.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "description": "Human-readable message.",
+          "type": "string"
+        },
+        "related": {
+          "description": "Related locations.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Location"
+          }
+        },
+        "severity": {
+          "description": "Severity.",
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ]
+    },
+    "Location": {
+      "description": "Where a diagnostic applies.",
+      "type": "object",
+      "properties": {
+        "column": {
+          "description": "1-based column (characters).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "id": {
+          "description": "Element or connector id, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length": {
+          "description": "Length in characters.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "line": {
+          "description": "1-based line, when the diagnostic came from text.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Document property path, e.g. `connectors.c1.to`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "Severity": {
+      "description": "Diagnostic severity.",
+      "oneOf": [
+        {
+          "description": "The document is invalid.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "The document is valid but suspect.",
+          "type": "string",
+          "const": "warning"
+        },
+        {
+          "description": "Informational.",
+          "type": "string",
+          "const": "info"
+        }
+      ]
+    }
+  }
+}

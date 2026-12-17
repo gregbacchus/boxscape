@@ -22,7 +22,7 @@ jobs:
       - run: cargo test --workspace --all-features
       - run: cargo doc --workspace --no-deps
       - uses: EmbarkStudios/cargo-deny-action@v2
-      # TODO(INV-C1): add schema drift check once `boxscape schema` exists
+      - run: cargo xtask schemas && git diff --exit-code schemas/
   website:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: website } }
