@@ -23,6 +23,11 @@ pub fn emit(root: &Node) -> String {
                 emit_entry(&mut out, &e.key, &e.value, 0);
             }
         }
+        Kind::Seq { items, flow } if !*flow && !items.is_empty() => {
+            for item in items {
+                emit_item(&mut out, item, 0);
+            }
+        }
         _ => emit_inline_or_block(&mut out, root, 0, ""),
     }
     for c in &root.footer {
@@ -230,6 +235,10 @@ fn literal_block(value: &str, style: Style) -> Option<(&'static str, Vec<&str>)>
 
 fn scalar_text(value: &str, style: Style, in_flow: bool) -> String {
     match style {
+        // A plain scalar written inside a flow pair must not contain flow indicators.
+        Style::Plain if in_flow && value.contains([',', '[', ']', '{', '}']) => {
+            quote_if_needed(value, true)
+        }
         Style::Plain => value.to_string(),
         Style::Auto | Style::Literal | Style::Single | Style::Double => {
             quote_if_needed(value, in_flow)

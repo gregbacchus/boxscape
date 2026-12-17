@@ -60,3 +60,26 @@ proptest! {
         }
     }
 }
+
+/// Regression: found by proptest in CI. A plain scalar containing a comma was emitted unquoted inside a
+/// flow pair, so the output no longer parsed back to the same structure.
+#[test]
+fn comma_in_a_plain_scalar_survives_emit_and_reparse() {
+    for s in ["- ,\n", "-\n", "- a,b\n- c\n", "a: ,\n"] {
+        let p = parse(s.as_bytes(), &tight());
+        if p.diagnostics
+            .iter()
+            .any(|d| d.severity == boxscape_core::diag::Severity::Error)
+        {
+            continue;
+        }
+        let out = emit(&p.node);
+        let again = parse(out.as_bytes(), &Limits::default());
+        assert!(
+            again.diagnostics.is_empty(),
+            "{:?} from {out:?}",
+            again.diagnostics
+        );
+        assert!(again.node.structure_eq(&p.node), "{s:?} -> {out:?}");
+    }
+}
