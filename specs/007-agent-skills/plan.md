@@ -29,7 +29,7 @@ Ship six agent skills (`draw-diagram`, `draw-flowchart`, `draw-swimlane-diagram`
 | V Contracts versioned | Pass | `schema_version` on every JSON output; contracts in `contracts/`; extension revision pinned. |
 | VI Untrusted input | Pass | Install paths validated; queries length-limited; skill files are trusted build inputs but validated at build/test time; hosts treat served skills as untrusted (our content avoids `allowed-tools` and scripts). |
 | VII Simplicity | Pass | One new crate (`sha2`, already in the tree); no markdown/search dependency; no `--dest` flag; no images. |
-| VIII Format docs | Pass | New behaviour documented (README, website guide, generated reference, errors page); skills teach but do not replace the format reference. |
+| VIII Format docs | Pass | New behavior documented (README, website guide, generated reference, errors page); skills teach but do not replace the format reference. |
 | IX Shipped skills | Pass | This feature builds the mechanism; tasks include content, tests, and the doc and skills tasks. |
 
 Invariants: preserves INV-D1..D3, I1..I6, C1..C5, S4, S5, Q1..Q5; adds INV-K1..K8 (already added to `.specify/memory/invariants.md`). INV-C5 is extended to skills (parity). INV-S4 covers install and export paths.

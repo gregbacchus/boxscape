@@ -1,6 +1,6 @@
 # Contract: `skills.*` error codes
 
-A separate family from diagram diagnostics (not in the diagram catalogue); stable, never reused (INV-C2). Shape in JSON mode and over MCP: `{ "schema_version":"1", "error": { "code", "message", "hint", "path"? } }`; in CLI text mode: `error[<code>]: <message>` then `hint: <hint>` on stderr.
+A separate family from diagram diagnostics (not in the diagram catalog); stable, never reused (INV-C2). Shape in JSON mode and over MCP: `{ "schema_version":"1", "error": { "code", "message", "hint", "path"? } }`; in CLI text mode: `error[<code>]: <message>` then `hint: <hint>` on stderr.
 
 | Code | Exit | Meaning | Hint |
 |---|---|---|---|
