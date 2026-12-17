@@ -38,6 +38,14 @@ The developer skill `.agents/skills/boxscape-format` is superseded: its authorin
 
 Out of scope: auto-layout (the format has none; skills teach manual layout); skills for tools other than boxscape; a skill marketplace or remote fetching; executable scripts inside skills; element types the format does not support yet (skills mark them planned or omit them); localization.
 
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which host does `skills install --user` install for? → A: `--user` requires `--host claude|agents`; with no host it errors with the valid hosts in the hint. Hosts are never guessed.
+- Q: How does a skill mark an example that deliberately shows a mistake? → A: An info string on the code fence, e.g. ` ```yaml expect=route.marker_clearance `, naming the diagnostic code(s) the example must produce. Every unmarked diagram block must validate with no errors and be canonical. Blocks that are not diagrams use a different language tag and are not checked as diagrams.
+- Q: How do clients without the skills extension discover skills? → A: One tool, `get_skill`: with no name it lists skills (name and description), with a name it returns that `SKILL.md`, with a name and file path it returns that file. There is no separate list tool.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An agent learns to draw a diagram from the tool alone (Priority: P1)
@@ -86,7 +94,7 @@ A user wants Claude Code (or another Agent Skills host) to know how to draw boxs
 
 1. **Given** a project directory, **When** the user runs `boxscape skills install --claude <dir>`, **Then** every skill is written under `<dir>/.claude/skills/<name>/` as plain Agent Skills folders.
 2. **Given** the same directory, **When** the user runs the command with the agents-standard target, **Then** the skills are written under `<dir>/.agents/skills/<name>/`.
-3. **Given** `--user`, **When** the command runs, **Then** the skills are written to the user-level skills directory for the chosen host, without needing a project directory.
+3. **Given** `--user --host claude` (or `--host agents`), **When** the command runs, **Then** the skills are written to that host's user-level skills directory, without needing a project directory; **When** `--host` is missing, **Then** it errors listing the valid hosts and writes nothing.
 4. **Given** skills already installed by boxscape, **When** the same version is installed again, **Then** nothing changes and the result says so (idempotent); **When** a newer version is installed, **Then** the boxscape-owned folders are updated.
 5. **Given** a target folder with the same name that boxscape did not install, **When** install runs without `--force`, **Then** it refuses with a structured error naming the folder and a hint; with `--force` it replaces it.
 6. **Given** `--dry-run`, **When** install runs, **Then** it reports every path it would write and writes nothing.
@@ -140,7 +148,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - A client reads a supporting file by `skill://` URI directly, without listing first: it works.
 - A client asks for a skill resource list larger than the spec limits: cannot happen; the build verifies the 512-file and 16 MiB limits per skill.
 - Output determinism: `list`, `show`, `export`, MCP responses are byte-identical across runs and platforms (INV-D1).
-- A skill example that deliberately shows an invalid diagram must be marked so tests expect the stated diagnostic rather than success.
+- A deliberately wrong example without an `expect=` marker fails the tests; an `expect=` marker naming a code the example does not produce also fails.
 
 ## Requirements *(mandatory)*
 
@@ -167,7 +175,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - **FR-011**: `boxscape skills list` MUST list every skill with name and description; with `--format json` the output is a versioned, stable structure (INV-C3, INV-I5).
 - **FR-012**: `boxscape skills show <name>` MUST print the skill's `SKILL.md`; `show <name>/<file>` MUST print a supporting file; `show <name> --files` (or equivalent) MUST list the skill's files. stdout carries only the result (INV-I1).
 - **FR-013**: `boxscape skills export <dir>` MUST write every skill as a plain folder under `<dir>`, byte-identical to the served content, with no ownership marker.
-- **FR-014**: `boxscape skills install` MUST write skills into a host skills directory selected by a target flag: `--user` (the user-level skills directory), `--claude <dir>` (`<dir>/.claude/skills`), and an agents-standard target (`<dir>/.agents/skills`). Exactly one target MUST be required; with none, it errors with the valid targets in the hint (no interactive prompt, INV-I3).
+- **FR-014**: `boxscape skills install` MUST write skills into a host skills directory selected by a target flag: `--user` (the user-level skills directory of the host named by the required `--host claude|agents`), `--claude <dir>` (`<dir>/.claude/skills`), and an agents-standard target (`<dir>/.agents/skills`). Exactly one target MUST be required; with none, it errors with the valid targets in the hint (no interactive prompt, INV-I3).
 - **FR-015**: Install and export MUST accept `--dry-run` (report, write nothing) and `--format json`. Install MUST accept `--force`. An optional skill-name filter MAY restrict which skills are written.
 - **FR-016**: Install MUST write only folders named after boxscape's own skills, and MUST mark each installed folder as installed by boxscape, recording the tool version and a content fingerprint, so that updates and drift are detectable.
 - **FR-017**: Install MUST be idempotent: reinstalling identical content changes nothing and reports `unchanged`. Installing a newer version MUST update folders that are unmodified. A folder that was modified since install, or that exists without the marker, MUST NOT be overwritten without `--force`; the error names the folder and says how to proceed.
@@ -180,14 +188,14 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - **FR-021**: The MCP server MUST implement the `io.modelcontextprotocol/skills` extension: declare it in its capabilities (together with the resources capability), implement `skills/list` and `skills/get`, serve every file of every skill as a `skill://<skill-name>/<path>` resource with the proper media type, and serve directory resources for skill folders.
 - **FR-022**: `skills/list` and `skills/get` MUST return, for each skill, its URI, verbatim frontmatter, and its file list with sizes and sha-256 digests, as the extension requires; reading a file uses ordinary resource reads. Unknown URIs return the specified invalid-params error.
 - **FR-023**: Every skill MUST satisfy the extension's limits (at most 512 files and 16 MiB per skill); the build MUST verify this.
-- **FR-024**: The MCP server MUST provide a `get_skill` tool (read-only, annotated as such) that takes a skill name and optional file path and returns the same content as `skills show`, and a way to list skills, so clients without the extension can use skills. Its description is written for an LLM reader and gives an example (INV-I6).
+- **FR-024**: The MCP server MUST provide a `get_skill` tool (read-only, annotated as such) that takes an optional skill name and optional file path: with no name it returns the skill list (the same content as `skills list`), with a name it returns that `SKILL.md`, and with a name and file path that file (the same content as `skills show`), so clients without the extension can use skills. Its description is written for an LLM reader and gives an example (INV-I6).
 - **FR-025**: The server instructions MUST tell an agent that skills exist and to start with `draw-diagram`, naming both access paths.
 - **FR-026**: Serving skills MUST NOT write anything but protocol bytes to stdout (INV-I2) and MUST NOT access the filesystem or network at request time; content is embedded.
 
 **Quality**
 
 - **FR-027**: Tests MUST verify, for every skill: frontmatter validity and name-equals-folder; size and file-count limits; every relative link resolves to a shipped file; every referenced skill exists.
-- **FR-028**: Tests MUST verify that every diagram example in a skill parses, validates without errors, and is canonical, except examples explicitly marked as demonstrating a diagnostic, which MUST produce exactly that code. Examples SHOULD be sourced from `examples/` so existing example tests cover them (INV-Q4).
+- **FR-028**: Tests MUST verify that every diagram example in a skill parses, validates without errors, and is canonical, except blocks whose code-fence info string says `expect=<code>[,<code>]`, which MUST produce exactly those diagnostic codes. Examples SHOULD be sourced from `examples/` so existing example tests cover them (INV-Q4).
 - **FR-029**: Tests MUST verify that every diagnostic code, CLI flag, and MCP tool name a skill mentions exists in the tool.
 - **FR-030**: Tests MUST verify CLI/MCP content parity, install behavior (idempotence, refusal, force, dry-run, path safety), and the MCP methods over a scripted client.
 - **FR-031**: README, the website, and `examples/` MUST be updated in the same change: a skills guide page, generated reference for the `skills` commands and the new error codes, and at least one example per skill (Principle VIII, IX). New invariants MUST be recorded in a new category K (INV-K*) in `invariants.md`.
@@ -219,7 +227,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - Skills follow the Agent Skills specification (agentskills.io) unchanged; boxscape adds no frontmatter fields it depends on. Extra boxscape information, if any, lives in `metadata` under a boxscape prefix.
 - The MCP skills extension is at Beta and written against protocol revision 2026-07-28 or later; boxscape pins to the revision current at planning time and records it. If the MCP server library cannot yet serve the extension, the plan decides how (a time-boxed spike first, per the constitution); the requirement to ship it stands.
 - Skill content is English, en-US spelling, plain Markdown, with diagram examples in the boxscape file format.
-- Host skills directories are conventional: Claude Code `.claude/skills/` (project) and its user-level equivalent under the home directory; the agents-standard `.agents/skills/`. The exact user-level locations per host and whether `--user` takes a host selector are settled in clarification.
+- Host skills directories are conventional: Claude Code `.claude/skills/` (project) and its user-level equivalent under the home directory; the agents-standard `.agents/skills/`. The user-level directories are `~/.claude/skills` for `--host claude` and `~/.agents/skills` for `--host agents`; other hosts are added by adding a host name.
 - Supporting files are text (Markdown, YAML, JSON); the render image of an example, if useful, is not shipped inside the binary unless planning shows the size is acceptable.
 - A skill is updated by replacing its folder; users who want to customize copy a skill under a different name.
 - Skill authoring is human/agent work; this feature builds the delivery, verification and a first complete content set, not an authoring tool.
