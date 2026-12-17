@@ -948,7 +948,7 @@ Error slot.unknown at line 8, column 7: A 'group' container has no slot 'header'
 | `route.overlap` | warning | Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design. |
 | `route.crosses_element` | warning | A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked. |
 | `route.bad_segment` | error | A segment index is out of range for the route, or segments are set on a non-elbow route. |
-| `route.marker_clearance` | warning | Reserved for geometry resolution (feature 002), not raised yet. The final segment of a connector is shorter than its end marker. *(reserved)* |
+| `route.marker_clearance` | warning | The final segment of a connector is shorter than its end marker, so the marker's outline reaches back past the segment's start. The path is not shortened. |
 
 ### Example: `route.overlap`
 
@@ -1041,6 +1041,37 @@ Reported:
 ```text
 Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this route has at most 5 segments.
   hint: Use an index from 0 to 4; each waypoint adds up to 5 segments.
+```
+
+### Example: `route.marker_clearance`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [105, 0]
+    size: [100, 60]
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+```
+
+Reported:
+
+```text
+Warning route.marker_clearance at line 17, column 1: The last segment of connector 'c' is shorter than its 'arrow' marker.
+  hint: Lengthen the segment, move the element, or use a smaller 'marker.size'.
 ```
 
 ## `resolve.*`

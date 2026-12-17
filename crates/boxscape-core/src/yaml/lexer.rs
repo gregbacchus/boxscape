@@ -450,7 +450,11 @@ pub struct KeySplit {
 /// # Errors
 /// A [`LexError`] for rejected keys (complex keys, anchors, tags, merge keys).
 pub fn split_key(text: &str) -> Result<Option<KeySplit>, LexError> {
-    if text.starts_with("? ") || text == "?" {
+    if text == "?"
+        || text
+            .strip_prefix('?')
+            .is_some_and(|r| r.starts_with([' ', '\t']))
+    {
         return Err(LexError::new(
             code::YAML_COMPLEX_KEY,
             "Complex keys ('? ') are not allowed.",

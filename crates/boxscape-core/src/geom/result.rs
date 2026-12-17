@@ -243,6 +243,16 @@ pub struct LabelBox {
     pub position: String,
 }
 
+/// Whether a closed marker primitive is filled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum MarkerFill {
+    /// Filled with the stroke colour.
+    Line,
+    /// Outline only.
+    None,
+}
+
 /// One primitive of a marker outline, in diagram space.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "lowercase")]
@@ -251,6 +261,11 @@ pub enum MarkerPart {
     Polygon {
         /// Vertices.
         points: Vec<Point>,
+        /// Fill.
+        fill: MarkerFill,
+        /// `round` for the `soft` marker.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        join: Option<String>,
     },
     /// An open polyline.
     Polyline {
@@ -263,6 +278,8 @@ pub enum MarkerPart {
         centre: Point,
         /// Radius.
         radius: Num,
+        /// Fill.
+        fill: MarkerFill,
     },
 }
 

@@ -45,6 +45,9 @@ fn rejected_constructs_have_their_codes() {
         ("%YAML 1.2\n---\na: 1\n", "yaml.directive"),
         ("a: 1\na: 2\n", "yaml.duplicate_key"),
         ("? a\n: 1\n", "yaml.complex_key"),
+        // A question mark followed by a tab is a complex key too, not a plain scalar (found by the
+        // emit/parse round-trip fuzz).
+        ("?\t", "yaml.complex_key"),
         ("a: >\n  text\n", "yaml.folded"),
         ("a: \"abc\n", "syntax.unterminated_string"),
         ("a: \"bad \\q escape\"\n", "syntax.bad_escape"),

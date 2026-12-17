@@ -10,11 +10,12 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
 use crate::geom::result::{
-    Attachment as Att, ConnectorGeometry, Curve, LabelBox, Markers, Point, Rect, Segment,
+    Attachment as Att, ConnectorGeometry, Curve, LabelBox, MarkerFill, MarkerOutline, MarkerPart,
+    Markers, Point, Rect, Segment,
 };
 use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
-use crate::geom::{labels, text};
+use crate::geom::{labels, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::connector::{Connector, RouteStyle, Side};
 use crate::model::element::Shape;
@@ -499,6 +500,82 @@ impl Engine<'_> {
                     });
                 }
             }
+            let mut marker_outlines = Markers::default();
+            if let Some(ends) = &c.ends {
+                let style = effective_style(loaded, id);
+                let size = match style.0.get("marker.size") {
+                    Some(Scalar::Number(n)) => n.thousandths(),
+                    _ => 8000,
+                };
+                for (k, marker) in [(0_usize, ends.from), (1, ends.to)] {
+                    let Some(marker) = marker else { continue };
+                    let (end, tip) = if k == 0 { (s, s.point) } else { (e, e.point) };
+                    // Travel direction at the tip (markers.md M5).
+                    let dir = match (&curve, poly.as_slice()) {
+                        (Some(_), _) | (None, []) => opposite(end.side),
+                        (None, pts) => {
+                            let (from, to) = if k == 0 {
+                                (pts.get(1), pts.first())
+                            } else {
+                                (
+                                    pts.len().checked_sub(2).and_then(|i| pts.get(i)),
+                                    pts.last(),
+                                )
+                            };
+                            match from.zip(to) {
+                                Some((f, t)) => spacing::default_side(t[0] - f[0], t[1] - f[1]),
+                                None => opposite(end.side),
+                            }
+                        }
+                    };
+                    let Some(o) = markers::outline(marker, tip, dir, size) else {
+                        continue;
+                    };
+                    for part in &o.parts {
+                        match part {
+                            markers::Part::Polygon { points, .. }
+                            | markers::Part::Polyline { points } => {
+                                for p in points {
+                                    grow(*p);
+                                }
+                            }
+                            markers::Part::Circle { centre, radius, .. } => {
+                                grow([centre[0] - radius, centre[1] - radius]);
+                                grow([centre[0] + radius, centre[1] + radius]);
+                            }
+                        }
+                    }
+                    // Short final segment (markers.md M3); curves have no final segment.
+                    if curve.is_none() {
+                        let seg = if k == 0 {
+                            poly.get(..2)
+                        } else {
+                            poly.len().checked_sub(2).and_then(|i| poly.get(i..))
+                        };
+                        if let Some([a, b]) = seg {
+                            if labels::length(*a, *b) < markers::extent(marker, size) {
+                                let d = Diagnostic::warning(
+                                    code::ROUTE_MARKER_CLEARANCE,
+                                    format!(
+                                        "The {} segment of connector '{id}' is shorter than its '{}' marker.",
+                                        if k == 0 { "first" } else { "last" },
+                                        marker.as_str()
+                                    ),
+                                )
+                                .with_hint("Lengthen the segment, move the element, or use a smaller 'marker.size'.")
+                                .at(self.loc(&format!("connectors.{id}"), "ends"));
+                                self.diags.push(d);
+                            }
+                        }
+                    }
+                    let outline = to_outline(marker, &o);
+                    if k == 0 {
+                        marker_outlines.start = Some(outline);
+                    } else {
+                        marker_outlines.end = Some(outline);
+                    }
+                }
+            }
             let att = |e: &End| Att {
                 point: pt(local(e.point)),
                 side: e.side,
@@ -518,7 +595,7 @@ impl Engine<'_> {
                     path,
                     curve,
                     hops: Vec::new(),
-                    markers: Markers::default(),
+                    markers: marker_outlines,
                     labels: label_boxes,
                 },
             );
@@ -689,4 +766,54 @@ fn crosses(a: [i64; 2], b: [i64; 2], r: [i64; 4]) -> bool {
         }
     }
     lo.lt(hi)
+}
+
+/// The direction opposite to `d`.
+const fn opposite(d: Side) -> Side {
+    match d {
+        Side::Top => Side::Bottom,
+        Side::Right => Side::Left,
+        Side::Bottom => Side::Top,
+        Side::Left => Side::Right,
+    }
+}
+
+/// An outline as published, in diagram space (like label boxes; paths are in the owner's space).
+fn to_outline(marker: crate::model::connector::Marker, o: &markers::Outline) -> MarkerOutline {
+    let fill = |f: markers::Fill| match f {
+        markers::Fill::Line => MarkerFill::Line,
+        markers::Fill::None => MarkerFill::None,
+    };
+    let parts = o
+        .parts
+        .iter()
+        .map(|p| match p {
+            markers::Part::Polygon {
+                points,
+                fill: f,
+                join,
+            } => MarkerPart::Polygon {
+                points: points.iter().map(|q| pt(*q)).collect(),
+                fill: fill(*f),
+                join: join.then(|| "round".to_string()),
+            },
+            markers::Part::Polyline { points } => MarkerPart::Polyline {
+                points: points.iter().map(|q| pt(*q)).collect(),
+            },
+            markers::Part::Circle {
+                centre,
+                radius,
+                fill: f,
+            } => MarkerPart::Circle {
+                centre: pt(*centre),
+                radius: Num::from_thousandths(*radius),
+                fill: fill(*f),
+            },
+        })
+        .collect();
+    MarkerOutline {
+        marker: marker.as_str().to_string(),
+        parts,
+        base: pt(o.base),
+    }
 }

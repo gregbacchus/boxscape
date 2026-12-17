@@ -451,7 +451,7 @@ pub mod code {
         ),
         (
             "route.marker_clearance",
-            "Reserved for geometry resolution (feature 002), not raised yet. The final segment of a connector is shorter than its end marker.",
+            "The final segment of a connector is shorter than its end marker, so the marker's outline reaches back past the segment's start. The path is not shortened.",
         ),
         (
             "text.font_substituted",

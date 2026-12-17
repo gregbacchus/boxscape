@@ -364,6 +364,21 @@
         "path"
       ]
     },
+    "MarkerFill": {
+      "description": "Whether a closed marker primitive is filled.",
+      "oneOf": [
+        {
+          "description": "Filled with the stroke colour.",
+          "type": "string",
+          "const": "line"
+        },
+        {
+          "description": "Outline only.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
     "MarkerOutline": {
       "description": "A marker at one end.",
       "type": "object",
@@ -397,6 +412,17 @@
           "description": "A closed polygon.",
           "type": "object",
           "properties": {
+            "fill": {
+              "description": "Fill.",
+              "$ref": "#/$defs/MarkerFill"
+            },
+            "join": {
+              "description": "`round` for the `soft` marker.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "kind": {
               "type": "string",
               "const": "polygon"
@@ -411,7 +437,8 @@
           },
           "required": [
             "kind",
-            "points"
+            "points",
+            "fill"
           ]
         },
         {
@@ -443,6 +470,10 @@
               "description": "Centre.",
               "$ref": "#/$defs/Point"
             },
+            "fill": {
+              "description": "Fill.",
+              "$ref": "#/$defs/MarkerFill"
+            },
             "kind": {
               "type": "string",
               "const": "circle"
@@ -455,7 +486,8 @@
           "required": [
             "kind",
             "centre",
-            "radius"
+            "radius",
+            "fill"
           ]
         }
       ]

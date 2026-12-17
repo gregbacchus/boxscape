@@ -55,7 +55,7 @@ Hop: `{ segment, at, size, shape, merged }`; `at` is the span start and end alon
 
 LabelBox: `{ text, box, position }`.
 
-MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in diagram space (points or centre and radius) and `base` is the point where a renderer ends the visible line.
+MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in diagram space (points or centre and radius) and `base` is the point where a renderer ends the visible line. A `polygon` and a `circle` carry `fill` (`line`: filled with the stroke colour, `none`: outline only); a `polygon` of the `soft` marker also carries `join: round`.
 
 Rect `{ x, y, w, h }`, Point `{ x, y }`.
 

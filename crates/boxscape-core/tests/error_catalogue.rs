@@ -21,7 +21,6 @@ const NOT_YET: &[&str] = &[
     "value.axis",
     "anchor.empty_slot",
     "anchor.name_collision",
-    "route.marker_clearance",
     "layout.callout_no_space",
     "erd.duplicate_column",
     "erd.unknown_column",

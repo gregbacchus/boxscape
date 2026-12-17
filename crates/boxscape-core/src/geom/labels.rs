@@ -20,7 +20,8 @@ fn rdiv(a: i128, d: i128) -> i64 {
 
 /// The length of one segment: exact for horizontal and vertical ones, a rounded square root
 /// (P-sqrt) for diagonals.
-fn length(a: [i64; 2], b: [i64; 2]) -> i64 {
+#[must_use]
+pub fn length(a: [i64; 2], b: [i64; 2]) -> i64 {
     let (dx, dy) = (i128::from(b[0] - a[0]), i128::from(b[1] - a[1]));
     if dx == 0 || dy == 0 {
         return i64::try_from(dx.abs() + dy.abs()).unwrap_or(i64::MAX);

@@ -136,9 +136,9 @@ description: "Task list for 002-geometry-resolution"
 
 **Independent Test**: Each marker at several sizes and four directions matches the published geometry.
 
-- [ ] T051 [P] [US6] Write failing marker tests in `crates/boxscape-core/tests/geom_markers.rs`: all 13 catalogue markers at `s` of 4000, 8000, 12000 and in the four arrival directions (exact rotation, P-scale rounding), base points, curve end direction, `route.marker_clearance` when the final segment is shorter than the marker, path never shortened (contracts/markers.md M1 to M3)
-- [ ] T052 [P] [US6] Hand-derive and write fixture `examples/geometry/markers-all.boxscape.yaml` (every marker, four directions) with its expected file and derivation
-- [ ] T053 [US6] Implement `crates/boxscape-core/src/geom/markers.rs` (marker table as data, scaling, rotation, base) until T051 and T052 pass; fill `data-model.md ConnectorGeometry.markers`, `MarkerOutline.parts` and `.base`; hook into `geom/mod.rs`
+- [X] T051 [P] [US6] Write failing marker tests in `crates/boxscape-core/tests/geom_markers.rs`: all 13 catalogue markers at `s` of 4000, 8000, 12000 and in the four arrival directions (exact rotation, P-scale rounding), base points, curve end direction, `route.marker_clearance` when the final segment is shorter than the marker, path never shortened (contracts/markers.md M1 to M3)
+- [ ] T052 (deferred to T058/T059 with the fixture harness) [P] [US6] Hand-derive and write fixture `examples/geometry/markers-all.boxscape.yaml` (every marker, four directions) with its expected file and derivation
+- [X] T053 [US6] Implement `crates/boxscape-core/src/geom/markers.rs` (marker table as data, scaling, rotation, base) until T051 and T052 pass; fill `data-model.md ConnectorGeometry.markers`, `MarkerOutline.parts` and `.base`; hook into `geom/mod.rs`
 
 ---
 

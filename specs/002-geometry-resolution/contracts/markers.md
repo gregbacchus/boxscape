@@ -36,4 +36,8 @@ The path is never shortened. If the final segment is shorter than the marker's e
 
 ## M4. Output
 
-`MarkerOutline { marker, parts, base }` in canvas coordinates, ordered as in the table.
+`MarkerOutline { marker, parts, base }` in canvas coordinates, ordered as in the table. Each polygon and circle carries the `fill` of its row, and the polygon of `soft` carries `join: round`, so a renderer needs nothing else.
+
+## M5. Arrival direction
+
+The direction in M1 is the direction of travel at the tip: for the end marker, from the previous path point to the end point; for the start marker, from the second path point back to the start point. It is one of right, down, left or up (exact rotations). A diagonal `straight` route uses its dominant axis (ties right, bottom, left, top), because only the four axis rotations are exact; a `curve` uses the reverse of the end's outward direction.
