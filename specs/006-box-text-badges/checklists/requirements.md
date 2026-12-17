@@ -32,4 +32,4 @@
 ## Notes
 
 - The format's own vocabulary (property names such as `badge`, position names, `badge.*` theme properties, diagnostic behavior) appears in the requirements because this project's specs describe the file format itself, as 001 to 005 do; no language, crate or code structure is named.
-- Open design points are recorded as Assumptions for `$speckit-clarify` to confirm: the gap theme property, and the exact outline point used for a badge on a rounded corner.
+- Clarify sessions 1 and 2 (2026-12-18) resolved the open design points: badge look syntax, corner point, paint order, `text.gap`, zone wrapping and alignment, canonical order, published `texts`, crossing a badge, one-line badges. All checklist items still pass.

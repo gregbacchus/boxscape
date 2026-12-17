@@ -42,6 +42,13 @@ The feature is **additive**: a plain `text: Foo` and every existing diagram reso
 - Q: Which property sets the gap between texts that share a row or column? → A: A new box style property `text.gap` (a length of at least 0), default `$space.2` (8) in the built-in themes and the `compact` token set tighter, named for what it does so it is not confused with a container's layout `gap`.
 - Q: How wide may each text in a shared row be, and how is it aligned? → A: By column: left-column texts are left-aligned, center texts centered, right-column texts right-aligned (the box's `text.align` no longer applies to the placement of a zone, only to the lines inside a wrapped zone). Each text keeps its natural width, but never wider than the row's content width minus the other texts of that row and the gaps between them; a text that still does not fit wraps at that width, and the existing text-overflow warning fires if it cannot. A row's height is its tallest text.
 
+### Session 2026-12-18 (second pass)
+
+- Q: In what order are positions written in the canonical form of a `text` or `badge` map? → A: Reading order: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`, regardless of the order the author wrote them, so two equal boxes have one canonical text.
+- Q: Does the published `texts` map include the `center` entry? → A: Yes. When the map form is used, `texts` lists every position that has text, `center` included, and `text` keeps the center text as well, so readers of either field are served; a plain string produces `text` only.
+- Q: Does a connector passing through another box's badge warn? → A: Yes, like a box: a badge is part of its element, so a connector whose route crosses a badge's pill (other than the one ending at it, and other than connectors attached to that element) raises the existing `route.crosses_element` naming the element; the message says it is the badge at that position.
+- Q: May badge text contain a line break? → A: No: a badge is always one line; a line break in its text is a validation error with a hint to shorten it, which keeps the pill a true pill.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A badge on a box (Priority: P1)
@@ -137,7 +144,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - **FR-001**: A `box`'s `text` MUST accept either a string or a map from position to string. A string means the `center` position; a map holds one or more positions, each given at most once.
 - **FR-002**: A position key MUST be one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Any other key, including `start`/`end` forms, MUST be a validation error that lists the nine names.
 - **FR-003**: Which positions a shape accepts for `text` MUST be: all nine for `rectangle`, `rounded`, `cylinder` and `cylinder-horizontal` (the zones lie inside the body, per the cylinder text rule); `center` only for `diamond` and `ellipse`. A position the shape does not accept MUST be a validation error with the valid list in its hint.
-- **FR-004**: A map whose only entry is `center` MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form.
+- **FR-004**: A map whose only entry is `center` MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form. In the canonical form the entries of a map are written in reading order: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`.
 - **FR-005**: An empty map, or an empty string value, MUST be a validation error with a hint.
 
 **Badges (Phase 1, map form Phase 2)**
@@ -147,7 +154,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - **FR-008**: A badge MUST be centered on the outline point of its position, so it straddles the box's edge: a side position is the midpoint of that side, and a corner position is the point on the drawn outline at 45 degrees (the box's corner itself when the radius is 0; for a corner radius `r` it is the point `r x (1 - cos 45 degrees)` in from each side, about `0.293 r`). The box's own rectangle and size are unchanged by a badge.
 - **FR-009**: Each badge MUST be able to carry its own look. A badge value is a string, or a mapping `{text, class, style}`: `text` (required) is the badge text, `class` is the list of hue classes an element already accepts (`blue`, `rose`, …), and `style` is a mapping of badge style properties (the `badge.*` properties of FR-010 and the common `fill`, `stroke` and text properties) applied to that badge only. With no `class` or `style` the badge takes the theme's badge look. A badge's class and style never change the box's own.
 - **FR-010**: A badge MUST have its own themed look: a pill (fully rounded) with a fill, text color, padding, radius and text size taken from theme properties (`badge.*`), defined for the built-in themes so a badge with no styling is readable. A diagram's `styles` and `tokens` MAY override them like any other style.
-- **FR-011**: A badge's text MUST NOT wrap; the pill is as wide as the text plus its padding.
+- **FR-011**: A badge's text MUST be a single line and MUST NOT wrap; a line break in it is a validation error with a hint to shorten the text. The pill is as wide as the text plus its padding.
 - **FR-012**: A badge MUST NOT take part in fit sizing: two boxes that differ only by a badge resolve to equal sizes and positions, and layout (flow, stack, grid) ignores it.
 - **FR-013**: The canvas bounds (`canvas.size: auto`) MUST include every badge so none is cropped.
 - **FR-014**: A warning MUST be raised, naming the box and the badge position, when a badge's rectangle overlaps the box's own text block.
@@ -157,6 +164,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 - **FR-015**: A connector attached to an anchor on which the box has a badge MUST end at the badge's outline (on the side the connector approaches from) instead of at the anchor point under it. The same applies when a spaced or fractional attachment on a side lands inside a badge's rectangle.
 - **FR-016**: The anchor name, the spacing of ends along a side, and the box's published anchors MUST be unchanged by a badge; only the drawn end of the connector and its published route end move.
+- **FR-016a**: A connector route that crosses a badge's pill, where the connector is not attached to the badge's element, MUST raise the existing `route.crosses_element` warning naming the element and the badge position; ends attached to the element (FR-015) and the element's ancestors are exempt, as for boxes.
 
 **Text zone placement and fit (Phase 3)**
 
@@ -167,7 +175,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 **Geometry output and documentation**
 
-- **FR-021**: Resolved geometry MUST publish, additively and only when used, a `texts` map keyed by position (each entry the text block) when the map form of `text` is used, and a `badges` map keyed by position (each entry the pill rectangle and its text block) for every badge. The existing `text` field keeps the center text, so documents that do not use the new forms produce byte-identical output.
+- **FR-021**: Resolved geometry MUST publish, additively and only when used, a `texts` map keyed by position (each entry the text block) when the map form of `text` is used, and a `badges` map keyed by position (each entry the pill rectangle and its text block) for every badge. The existing `text` field keeps the center text, so documents that do not use the new forms produce byte-identical output. When used, `texts` lists every position that has text, `center` included.
 - **FR-022**: Every new property, position, theme property, token and diagnostic code MUST have a reference entry and an executed example, and the format skill (`boxscape-format`) and the guide MUST describe both forms of `text` and `badge`, the defaults, which positions each shape accepts, and how connectors meet badges (Constitution Principle VIII).
 - **FR-023**: New diagnostic codes MUST be stable, documented with hints, and each MUST appear in the generated error reference with an executed example.
 - **FR-024**: The resolved geometry and rendering MUST remain deterministic and bounded for untrusted input: badge and text counts per box are bounded by the number of positions, and text lengths by the existing limits (INV-D1, Principle VI).
