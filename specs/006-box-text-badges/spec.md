@@ -1,0 +1,196 @@
+# Feature Specification: Box Text Zones and Badges
+
+**Feature Branch**: `006-box-text-badges`
+
+**Created**: 2026-12-18
+
+**Status**: Draft
+
+**Input**: User description: "Box text zones and badges. A box's `text` accepts either a string (unchanged: it means center) or a map from position to string, so one box can carry text in several places. Position keys are the nine anchor names a rectangle already has, never start/end. A new box property `badge` works the same way but is a decoration: default position top-right, centered on the outline so it straddles the edge, not part of fit sizing, its own themed look, a color per badge, included in the canvas bounds, a warning when it covers the box's text. A connector attached to an anchor that has a badge takes the badge into account. Phase it: badge with a string first, then the map form for both, then text zone fit sizing."
+
+## Overview
+
+A box today carries exactly one piece of text, centered. Real diagrams want more on one box: a title in a corner and a caption underneath, a status in one corner and a name in the middle, a count on the edge of a service. Authors currently fake this with extra `text` elements placed by hand, which breaks when the box moves or resizes.
+
+This feature adds two related things to the `box` element:
+
+1. **Text zones.** `text` may be a plain string (as today: centered) or a map from a **position** to a string, so one box shows text in several places at once. Positions are the nine names a rectangle already uses for its anchors: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. `size: fit` makes room for every text.
+2. **Badges.** A new property `badge` is a small decoration (a count, a status, a label) that sits **on the box's outline**, centered on an anchor point, so it straddles the edge like a notification dot. It has its own themed look, can be given its own color, does not take part in fit sizing, and a connector that attaches at a badged anchor ends at the badge instead of running under it.
+
+Terminology: a **position** names a place in or on a box and is one of the nine anchor names (the same names connectors use for attachment points; not the `start`/`end` pair vocabulary of the element `anchor`). A **text zone** is the text at one inside position. A **badge** is a decoration at one outline position.
+
+It continues from 005 (element anchors, themes, geometry resolution). It relates to the numbered markers and table-cell badges planned in 001 (FR-030d, FR-031a): those are **not built**, and the badge defined here is the primitive they can reuse. Nothing in this feature builds them.
+
+Out of scope: badges on containers, `text` elements or tables; per-text styling (each zone inherits the box's text style); icons; lead-lines and numbered legends (001 FR-030d, FR-030g); rich or wrapped badge text.
+
+The feature is **additive**: a plain `text: Foo` and every existing diagram resolve and render exactly as before. It is delivered in three phases, each shippable on its own: (1) a badge with a string value, (2) the map form for `badge` and `text`, (3) fit sizing for text zones.
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which vocabulary names a position? → A: The nine anchor names (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`), because agents already know them from connector attachment. The `start`/`end` words stay with the element `anchor` pair only. (Owner's first idea was start-start / center-end; the owner agreed to the anchor names after the trade-off was explained.)
+- Q: Are `text` and `badge` the same mechanism? → A: They share the string-or-map value and the position names, and differ in meaning (owner): `text` is inside content and defaults to `center`; `badge` is a decoration and defaults to the top-right (end of the horizontal axis, start of the vertical).
+- Q: Where does a badge sit? → A: Centered on the outline point of its position, so it straddles the box edge (owner: "collapse into (or maybe over) the sides"). Straddling is the only placement in this version.
+- Q: What do the badge positions of a non-rectangular shape look like? → A: Exactly the anchors the shape has on its outline (a rectangle: eight outline points; a diamond or ellipse: its four tips; cylinders: their own). A position the shape does not have is an error with the valid list in the hint, the same style as an unknown connector anchor.
+- Q: Does a connector attach to the box or the badge? → A: The attachment point stays on the box's anchor; if a badge covers it, the connector ends at the badge's outline instead of running under it (owner: "its anchor should probably take the badge into account").
+- Q: Colors? → A: Each badge can carry its own color (owner). The default is the theme's badge color; a badge in the map form may also be written as a mapping with its text and a hue class, see FR-009.
+- Q: Existing "badge" concepts? → A: 001 plans numbered markers (FR-030d) and a table-cell badge (FR-031a) but builds neither; they do not conflict, and they may later be defined in terms of this badge. The word "marker" is already taken by connector end markers, so this feature does not use it.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A badge on a box (Priority: P1)
+
+An author puts a short label on the edge of a box: `badge: "3"` on a service box shows a small pill straddling the top-right corner. It reads at a glance, looks right with no styling, and moves with the box.
+
+**Why this priority**: It is the smallest slice that delivers value on its own, and the properties, theme look, geometry output and connector behavior it introduces are reused by every later story.
+
+**Independent Test**: Resolve and render a box with `badge: "3"` and check the pill's position (centered on the top-right corner of the box), that the box's size and neighbors are unchanged, that the canvas grows to include the badge, and that the published geometry lists the badge.
+
+**Acceptance Scenarios**:
+
+1. **Given** a box 160 x 40 at the origin with `badge: "3"`, **When** resolved, **Then** the badge's rectangle is centered on the box's top-right corner and the box's own rectangle is unchanged.
+2. **Given** a badge on the box at the canvas edge, **When** the canvas is `auto`, **Then** it includes the whole badge, so nothing is cropped.
+3. **Given** a connector attached to `box.top-right` where that box has a badge, **When** resolved, **Then** the connector ends at the badge's outline, on the side it approaches from, and not under it.
+4. **Given** two boxes that differ only by one having a badge, **When** each is `size: fit`, **Then** their sizes are equal.
+5. **Given** a badge whose text overlaps the box's own text block, **When** resolved, **Then** a warning names the box and the badge.
+6. **Given** a badge on a diamond at a position the diamond does not have (`top-left`), **When** validated, **Then** an error names the position, lists the diamond's valid positions, and says how to fix it.
+
+---
+
+### User Story 2 - Several texts and several badges per box (Priority: P1)
+
+An author writes `text: {top-left: Title, bottom: Caption}` and `badge: {top-right: "3", bottom-left: NEW}`, and gets text in each place and each badge on its own point. A plain `text: Foo` still means a centered text, and a map with only `center` is the same document as the plain string.
+
+**Why this priority**: It is the owner's headline request (text in multiple places at once) and makes badges able to mark more than one point.
+
+**Independent Test**: Resolve a box whose `text` is a map and check each text block's position; round-trip a map with only `center` and confirm it serializes to the plain string.
+
+**Acceptance Scenarios**:
+
+1. **Given** `text: {top-left: Title, bottom: Caption}` on a 200 x 100 box, **When** resolved, **Then** `Title` sits in the top-left of the content area and `Caption` is centered at the bottom, each inside the padding.
+2. **Given** `text: {center: Foo}`, **When** canonicalized, **Then** the result is `text: Foo`; and `text: Foo` resolves identically to `text: {center: Foo}`.
+3. **Given** a diamond with `text: {top-left: x}`, **When** validated, **Then** an error says a diamond takes only `center`, with the valid list in the hint.
+4. **Given** a key that is not one of the nine position names (for example `start-start`), **When** validated, **Then** the error lists the nine names and notes that `start`/`end` belong to the element `anchor`.
+5. **Given** `badge: {top-right: "3", bottom-left: NEW}`, **When** resolved, **Then** two badges are published, each centered on its own outline point.
+
+---
+
+### User Story 3 - Fit sizing makes room for every text (Priority: P2)
+
+An author leaves a box `size: fit` and puts a title in one corner and a caption below. The box is as wide and tall as needed for every text plus padding and a gap, a centered text stays centered, and nothing overlaps.
+
+**Why this priority**: Without it a fit box with several texts overlaps or clips them and the author must size it by hand, which defeats the feature. It is last because it builds on the zones of Story 2.
+
+**Independent Test**: Resolve fit boxes with different zone combinations against hand-derived sizes: a lone corner text, a corner text plus a bottom caption, left and right texts in one row, and a center text beside a side text.
+
+**Acceptance Scenarios**:
+
+1. **Given** `text: {top-left: Title, bottom: Caption}` and `size: fit`, **When** resolved, **Then** the width is at least the widest of the two texts plus padding and the height is the two lines plus padding plus the gap between them.
+2. **Given** a left text and a right text in the same row, **When** fit, **Then** the width holds both plus a gap between them.
+3. **Given** a center text and a left text in the same row, **When** fit, **Then** the center text is still centered in the box, and the width is large enough that it does not touch the left text.
+4. **Given** a fixed-size box too small for its texts, **When** resolved, **Then** the existing text-overflow warning names the box.
+
+---
+
+### User Story 4 - Agents discover and understand it (Priority: P2)
+
+An agent reading the format reference, the guide and the `boxscape-format` skill can write both forms of `text` and `badge` correctly the first time, with an executed example of each.
+
+**Why this priority**: The format is read by agents; undocumented positions or defaults cause wrong diagrams (Constitution Principle VIII).
+
+**Independent Test**: The documentation-coverage test fails while any new property, position, diagnostic code, theme property or token lacks a reference entry and an executed example.
+
+**Acceptance Scenarios**:
+
+1. **Given** the generated reference, **When** read, **Then** every position name, both defaults (`text` center, `badge` top-right), every new diagnostic code and every new style property has an entry.
+2. **Given** the guide, **When** read, **Then** it shows a box with several texts, a box with badges of different colors, and a connector ending at a badge, each as an executed example.
+
+---
+
+### Edge Cases
+
+- A badge and a text at the same position: both are shown; the badge sits on the outline and the text inside, and the overlap warning applies only when the badge covers the text block.
+- `center` as a badge position: not an outline point, so it is rejected with the valid outline positions listed.
+- A badge at a corner of a box with rounded corners: it is centered on the corner anchor point the shape publishes (the rounded outline passes inside the sharp corner); the contract states exactly which point is used.
+- A badge or text with an empty string: rejected like any empty text, with a hint.
+- Very long badge text: a badge does not wrap; it grows. The existing text and size limits bound it.
+- A badge hanging outside a container that clips: it is clipped with the box, like any other drawn part of the box.
+- Several connectors on the same side of a badged corner: each ends at the badge's outline; the spacing rules for ends on one side are unchanged.
+- A box with a map `text` and `size: fit` on one axis only: only that axis grows to fit.
+- `text` given as a map with zero entries: rejected; at least one position is required.
+- A badge in a theme with `compact` or custom sizes: it follows the theme's badge properties.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Text value forms (Phase 2)**
+
+- **FR-001**: A `box`'s `text` MUST accept either a string or a map from position to string. A string means the `center` position; a map holds one or more positions, each given at most once.
+- **FR-002**: A position key MUST be one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Any other key, including `start`/`end` forms, MUST be a validation error that lists the nine names.
+- **FR-003**: Which positions a shape accepts for `text` MUST be: all nine for `rectangle`, `rounded`, `cylinder` and `cylinder-horizontal` (the zones lie inside the body, per the cylinder text rule); `center` only for `diamond` and `ellipse`. A position the shape does not accept MUST be a validation error with the valid list in its hint.
+- **FR-004**: A map whose only entry is `center` MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form.
+- **FR-005**: An empty map, or an empty string value, MUST be a validation error with a hint.
+
+**Badges (Phase 1, map form Phase 2)**
+
+- **FR-006**: A `box` MUST accept an optional `badge`: a string (a badge at the default position, top-right) or, in Phase 2, a map from position to string. The same position names as FR-002 apply.
+- **FR-007**: The positions a shape accepts for `badge` MUST be the anchor points the shape has on its outline: for `rectangle` and `rounded`, the eight outline positions (not `center`); for `diamond` and `ellipse`, `top`, `right`, `bottom` and `left`; for the cylinders, their outline anchors. Any other position (including `center`) MUST be a validation error with the valid list in its hint, in the same style as an unknown connector anchor.
+- **FR-008**: A badge MUST be centered on the outline point of its position, so it straddles the box's edge. The box's own rectangle and size are unchanged by a badge.
+- **FR-009**: Each badge MUST be able to carry its own color. A badge value is a string, or a mapping `{text, class}` where `class` is the list of hue classes an element already accepts (`blue`, `rose`, …); with neither, the badge takes the theme's badge color. A badge's color never changes the box's.
+- **FR-010**: A badge MUST have its own themed look: a pill (fully rounded) with a fill, text color, padding, radius and text size taken from theme properties (`badge.*`), defined for the built-in themes so a badge with no styling is readable. A diagram's `styles` and `tokens` MAY override them like any other style.
+- **FR-011**: A badge's text MUST NOT wrap; the pill is as wide as the text plus its padding.
+- **FR-012**: A badge MUST NOT take part in fit sizing: two boxes that differ only by a badge resolve to equal sizes and positions, and layout (flow, stack, grid) ignores it.
+- **FR-013**: The canvas bounds (`canvas.size: auto`) MUST include every badge so none is cropped.
+- **FR-014**: A warning MUST be raised, naming the box and the badge position, when a badge's rectangle overlaps the box's own text block.
+
+**Connectors and badges**
+
+- **FR-015**: A connector attached to an anchor on which the box has a badge MUST end at the badge's outline (on the side the connector approaches from) instead of at the anchor point under it. The same applies when a spaced or fractional attachment on a side lands inside a badge's rectangle.
+- **FR-016**: The anchor name, the spacing of ends along a side, and the box's published anchors MUST be unchanged by a badge; only the drawn end of the connector and its published route end move.
+
+**Text zone placement and fit (Phase 3)**
+
+- **FR-017**: Each text zone MUST be placed at its position inside the box's content area (inside the padding): left, center and right horizontally, top, middle and bottom vertically, using the box's text alignment for any wrapping within the zone.
+- **FR-018**: `size: fit` MUST size the box to hold every zone plus the box padding and a gap between texts that share a row or a column. The gap MUST come from a theme property so it can be changed.
+- **FR-019**: A `center` text MUST stay centered in the box even when a left or right text shares its row; the width MUST then be at least `2 x max(left, right) + center + 2 x gap`.
+- **FR-020**: On a fixed-size axis the existing text-overflow warning MUST apply to any zone that does not fit.
+
+**Geometry output and documentation**
+
+- **FR-021**: Resolved geometry MUST publish, additively and only when used, a `texts` map keyed by position (each entry the text block) when the map form of `text` is used, and a `badges` map keyed by position (each entry the pill rectangle and its text block) for every badge. The existing `text` field keeps the center text, so documents that do not use the new forms produce byte-identical output.
+- **FR-022**: Every new property, position, theme property, token and diagnostic code MUST have a reference entry and an executed example, and the format skill (`boxscape-format`) and the guide MUST describe both forms of `text` and `badge`, the defaults, which positions each shape accepts, and how connectors meet badges (Constitution Principle VIII).
+- **FR-023**: New diagnostic codes MUST be stable, documented with hints, and each MUST appear in the generated error reference with an executed example.
+- **FR-024**: The resolved geometry and rendering MUST remain deterministic and bounded for untrusted input: badge and text counts per box are bounded by the number of positions, and text lengths by the existing limits (INV-D1, Principle VI).
+
+### Key Entities
+
+- **Position**: one of the nine anchor names; the key of a text zone or a badge.
+- **Text zone**: the text shown at one inside position of a box.
+- **Badge**: a decoration at one outline position of a box: its text, its position, an optional color, the pill rectangle it resolves to.
+- **Badge style**: the theme properties (`badge.*`) that give a badge its look.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For every box shape, a badge at every position the shape accepts is centered on that position's outline point exactly (zero mismatches across a documented set of boxes, including odd and fractional sizes), and every other position yields an error.
+- **SC-002**: A box with a badge and the same box without it resolve to identical size and position in 100% of a documented layout set (flow, stack, grid, none).
+- **SC-003**: A connector to a badged anchor never has its published end inside the badge's rectangle, for every side the connector can approach from.
+- **SC-004**: A fit box with any combination of the nine zones holds every text without overlap, for a documented set of combinations, with every size matching its hand derivation.
+- **SC-005**: Every document that does not use the new forms resolves to byte-identical geometry and an identical image before and after this feature.
+- **SC-006**: An agent given only the format skill writes a valid box with a multi-position text and a colored badge on its first attempt in the documented examples (zero validation errors).
+
+## Assumptions
+
+- Badges apply to `box` only in this version; containers, text elements and tables are later work.
+- A box's `text` stays a plain string in the common case; the map form is only for several places at once.
+- Per-text styling is not part of this feature: every zone inherits the box's text style, and the map values are strings so a later version can accept a mapping per entry without breaking documents.
+- The badge's color is expressed with the existing hue classes (`blue`, `rose`, …) in the `{text, class}` form; a separate color shorthand is not added (owner can revise in clarify).
+- The default badge position is the top-right corner; straddling the outline is the only placement; an inside-the-box placement is possible later through a theme property and is not built.
+- The gap between texts that share a row or column is a theme property with a small default; no new unit is introduced.
+- A connector that ends at a badge keeps its attachment's anchor name and spacing; only the drawn end moves (FR-016).
+- Pre-1.0: the feature is additive, so no migration note is needed; the existing `text` string form is unchanged.
+- CLI and MCP surfaces gain no new flags or tools; they pick the change up through the core (INV-C5).
+- The numbered markers and table-cell badges planned in 001 stay unbuilt; this feature neither builds nor blocks them.
