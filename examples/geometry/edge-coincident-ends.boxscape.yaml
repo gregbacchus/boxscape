@@ -1,0 +1,26 @@
+# Hand derivation (anchors-and-spacing.md A5): a is 100 x 40 at the origin. c1 attaches at a.top@0.5 = (50, 0) and c2 at a.top@0.501 = (50.1, 0).
+# The points are 0.1 apart (within 0.5) and the fractions differ, so anchor.coincident warns once.
+boxscape: "0.1"
+title: edge-coincident-ends
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [0, 200]
+    size: [100, 40]
+  c:
+    type: box
+    at: [200, 200]
+    size: [100, 40]
+
+connectors:
+  c1:
+    from: a.top@0.5
+    to: b
+  c2:
+    from: a.top@0.501
+    to: c

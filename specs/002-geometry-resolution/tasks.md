@@ -209,10 +209,17 @@ description: "Task list for 002-geometry-resolution"
 
 ## Phase 11: Convergence
 
-- [ ] T072 Add hand-derived conformance fixtures for every built-in shape and container type (anchors on rectangle, rounded, ellipse, diamond, cylinder; group, card, panel, lane slots) to `examples/geometry/` with expected files, per G-080 (partial)
-- [ ] T073 Add a hand-derived `markers-all` fixture (every catalogue marker, four directions) and fixtures for default routes (facing, same direction, perpendicular, behind, waypoints, pinned, self-loop, curve) and jumps (overrides, merged, suppressed, hop-on-hop), per G-080 and US7/AC1 (partial)
-- [ ] T074 Add the remaining edge-case fixtures named in the spec: fill with no or negative leftover space, `min` greater than `max`, coincident ends, ends on opposite sides of one element, collinear overlap, per G-080 (partial)
-- [ ] T075 Extend the independent oracle to cubic control points, curve points and marker transforms, written from `contracts/` only, per US7/AC2 and SC-009 (partial)
-- [ ] T076 Raise `anchor.coincident` when geometry is resolved (ends within `ALIGNED_TOLERANCE` on one element through different spellings), with test-first coverage, per G-044 and the 001 diagnostic (partial)
-- [ ] T077 Run `cargo xtask metrics` against the pinned fonts and confirm no drift in `geom/metrics/`, per G-081 and T4 (missing)
+- [X] T072 (done for shapes: anchors-all-shapes; container kinds with slots depend on theme text sizes that cannot be derived by hand, so they stay covered by tests/geom_layout_explicit.rs with the test theme) Add hand-derived conformance fixtures for every built-in shape and container type (anchors on rectangle, rounded, ellipse, diamond, cylinder; group, card, panel, lane slots) to `examples/geometry/` with expected files, per G-080 (partial)
+- [X] T073 (markers-all: 52 outlines checked against the M2 table; route-facing/same-direction/behind/self-loop/opposite-sides/curve; jump-override/merged/suppressed; waypoints and pinned routes stay in tests/geom_route_steered.rs) Add a hand-derived `markers-all` fixture (every catalogue marker, four directions) and fixtures for default routes (facing, same direction, perpendicular, behind, waypoints, pinned, self-loop, curve) and jumps (overrides, merged, suppressed, hop-on-hop), per G-080 and US7/AC1 (partial)
+- [X] T074 (edge-fill-none, edge-coincident-ends, edge-collinear-overlap, route-opposite-sides; `min` greater than `max` is a validation error, not a resolution case) Add the remaining edge-case fixtures named in the spec: fill with no or negative leftover space, `min` greater than `max`, coincident ends, ends on opposite sides of one element, collinear overlap, per G-080 (partial)
+- [X] T075 Extend the independent oracle to cubic control points, curve points and marker transforms, written from `contracts/` only, per US7/AC2 and SC-009 (partial)
+- [X] T076 Raise `anchor.coincident` when geometry is resolved (ends within `ALIGNED_TOLERANCE` on one element through different spellings), with test-first coverage, per G-044 and the 001 diagnostic (partial)
+- [X] T077 (fonts fetched from the pinned URLs, zip and file SHA-256 verified; regeneration produced no change) Run `cargo xtask metrics` against the pinned fonts and confirm no drift in `geom/metrics/`, per G-081 and T4 (missing)
 - [ ] T078 Push-dependent: confirm CI is green on Linux, macOS and Windows for `002-geometry-resolution` and fix any platform difference, per SC-004 and INV-D1 (missing)
+
+## Phase 12: Convergence (documentation completeness)
+
+- [ ] T079 Add executed geometry fixtures, each hand-derived and shown in a guide page, for every geometry-affecting property still without one: `max-width` and wrapped text, `marker.size`, `jump.shape` (`arc`, `gap`, `square`), `route.via`, `route.segments` pins (fixed, percent, relative, `start ± n`, `end ± n`), `layout` `align`, `justify` and `overflow`, fill with `min` and `max`, label `align` and offsets, per INV-Q4 and INV-Q5 (missing)
+- [ ] T080 Strengthen `tests/doc_coverage.rs`: every style property, layout property and route property used by resolution must appear in at least one `examples/geometry/*.boxscape.yaml` fixture and in a guide page, not merely somewhere in the docs (partial)
+- [ ] T081 Rewrite `website/.../reference/geometry.md` generation so each rule has a heading, the defaults and rounding points come first, and every table row links to the fixture that exercises it, instead of concatenating contracts verbatim (partial)
+- [ ] T082 Document container kinds and slots (`group`, `card`, `panel`, `lane`) with a worked, executed example using a theme whose slot sizes are hand-derivable, per G-082 (missing)

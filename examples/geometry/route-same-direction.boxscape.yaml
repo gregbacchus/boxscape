@@ -1,0 +1,20 @@
+# Hand derivation (routes-and-jumps.md R1 rule 2): same boxes as route-facing, but both ends use the right side.
+# S = (40, 20); E = b.right@0.5 = (240, 120). Both directions are right: a U. X is the larger x, 240, plus route.stub 16 = 256.
+# Path (40,20) -> (256,20) -> (256,120) -> (240,120).
+boxscape: "0.1"
+title: route-same-direction
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.right

@@ -45,4 +45,4 @@ Quickstart steps run on the `002-geometry-resolution` branch:
 5. Worked scenarios: stack, jump, cycle and connector spacing are covered by the named tests and fixtures.
 6. Gates: fmt, clippy `-D warnings`, `cargo test --workspace --all-features`, `cargo doc -D warnings`, schema and docs drift, `cargo deny`, website build pass; release perf: 5,000 elements with 4,999 connectors resolve in about 0.5 s (limit 5 s).
 
-Not run: `cargo xtask metrics` drift check (needs the pinned font files). Known gaps: the oracle does not cover cubic control points or marker transforms; `anchor.coincident` is not raised at resolve level; arbitrary `ellipse@degrees` is deferred to feature 005; pins on the first and last route segments are ignored.
+Known gaps: arbitrary `ellipse@degrees` is deferred to feature 005; pins on the first and last route segments are ignored.

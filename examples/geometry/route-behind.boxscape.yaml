@@ -1,0 +1,20 @@
+# Hand derivation (routes-and-jumps.md R1 rule 5): b is 40 x 40 at (-200, 100), so E = b.left@0.5 = (-200, 120) lies behind S = a.right@0.5 = (40, 20).
+# A = S + stub along right = (56, 20); B = E + stub along left = (-216, 120). The lane is the midpoint of the perpendicular coordinates: round((20 + 120) / 2) = 70.
+# Path (40,20) -> (56,20) -> (56,70) -> (-216,70) -> (-216,120) -> (-200,120).
+boxscape: "0.1"
+title: route-behind
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [-200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left

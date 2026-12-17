@@ -3,6 +3,7 @@ title: Layout in depth
 description: "Stack, flow and grid layout, fill sizing, overflow and canvas."
 ---
 import { Code } from '@astrojs/starlight/components';
+import fn from '../../../../../examples/geometry/edge-fill-none.boxscape.yaml?raw';
 import col from '../../../../../examples/geometry/stack-column.boxscape.yaml?raw';
 import fill from '../../../../../examples/geometry/fill-remainder.boxscape.yaml?raw';
 import fillOut from '../../../../../examples/geometry/fill-remainder.geometry.json?raw';
@@ -36,3 +37,9 @@ A `fit` container with no children and no padding is 0 × 0:
 ## Failures
 
 `layout.cycle` reports `fit` and `fill` sizes that depend on each other; `layout.overflow` reports a child that lies outside the content box of a parent that does not clip; resolution then returns every problem and no geometry. See the [geometry reference](/format/reference/geometry/) for the exact order of resolution.
+
+## No space left
+
+When fixed siblings use all the space, a `fill` child is 0 wide and sits at the end:
+
+<Code code={fn} lang="yaml" title="examples/geometry/edge-fill-none.boxscape.yaml" />

@@ -1,0 +1,132 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 88,
+      "h": 72
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 40
+          },
+          "centre": {
+            "x": 20,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 40,
+            "y": 20
+          },
+          "top": {
+            "x": 20,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 40,
+            "y": 0
+          }
+        }
+      }
+    },
+    "connectors": {
+      "loop": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 13.32
+          },
+          "side": "right",
+          "fraction": 0.333,
+          "spaced": true
+        },
+        "end": {
+          "point": {
+            "x": 40,
+            "y": 26.68
+          },
+          "side": "right",
+          "fraction": 0.667,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 13.32
+            },
+            "to": {
+              "x": 56,
+              "y": 13.32
+            }
+          },
+          {
+            "from": {
+              "x": 56,
+              "y": 13.32
+            },
+            "to": {
+              "x": 56,
+              "y": 26.68
+            }
+          },
+          {
+            "from": {
+              "x": 56,
+              "y": 26.68
+            },
+            "to": {
+              "x": 40,
+              "y": 26.68
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {},
+        "labels": []
+      }
+    }
+  },
+  "diagnostics": []
+}

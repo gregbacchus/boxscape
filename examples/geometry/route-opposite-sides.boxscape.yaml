@@ -1,0 +1,17 @@
+# Hand derivation (routes-and-jumps.md R1 rule 5, self-loop with named sides): a is 40 x 40 at (100, 100).
+# S = a.right@0.5 = (140, 120) leaving right; E = a.left@0.5 = (100, 120) entered from the left, so E is behind S.
+# A = (156, 120), B = (84, 120). A and B share the perpendicular coordinate, so the lane is S.y + stub = 136.
+# Path (140,120) -> (156,120) -> (156,136) -> (84,136) -> (84,120) -> (100,120).
+boxscape: "0.1"
+title: route-opposite-sides
+
+elements:
+  a:
+    type: box
+    at: [100, 100]
+    size: [40, 40]
+
+connectors:
+  loop:
+    from: a.right
+    to: a.left

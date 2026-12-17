@@ -511,6 +511,47 @@ elements:
             at: [t1.right + 8, t1.top]
 ```
 
+## `examples/geometry/anchors-all-shapes.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/anchors-and-spacing.md A1): five 100 x 60 boxes at x = 0, 200, 400, 600, 800 (diagram space); half-axes a = 50, b = 30.
+# rect: top (50, 0), right (100, 30), bottom (50, 60), left (0, 30), centre (50, 30), corners at the box corners.
+# round (r = 10): corners are arc midpoints, 10 - round(10 x 0.707107) = 10 - 7.071 = 2.929 in from each side: top-left (200 + 2.929, 2.929).
+# oval: dx = round(50 x 0.707107) = 35.355, dy = round(30 x 0.707107) = 21.213: ne = (400 + 50 + 35.355, 30 - 21.213) = (485.355, 8.787).
+# dia: ne is the midpoint of top (650, 0) and right (700, 30) = (675, 15).
+# cyl: cap half-height ry = round(60 / 6) = 10: top-centre (850, 10), bottom-centre (850, 50).
+boxscape: "0.1"
+title: anchors-all-shapes
+
+elements:
+  cyl:
+    type: box
+    shape: cylinder
+    at: [800, 0]
+    size: [100, 60]
+  dia:
+    type: box
+    shape: diamond
+    at: [600, 0]
+    size: [100, 60]
+  oval:
+    type: box
+    shape: ellipse
+    at: [400, 0]
+    size: [100, 60]
+  rect:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  round:
+    type: box
+    shape: rounded
+    at: [200, 0]
+    size: [100, 60]
+    style:
+      radius: 10
+```
+
 ## `examples/geometry/connector-arrow.boxscape.yaml`
 
 ```yaml
@@ -616,6 +657,69 @@ connectors:
     to: b
 ```
 
+## `examples/geometry/edge-coincident-ends.boxscape.yaml`
+
+```yaml
+# Hand derivation (anchors-and-spacing.md A5): a is 100 x 40 at the origin. c1 attaches at a.top@0.5 = (50, 0) and c2 at a.top@0.501 = (50.1, 0).
+# The points are 0.1 apart (within 0.5) and the fractions differ, so anchor.coincident warns once.
+boxscape: "0.1"
+title: edge-coincident-ends
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [0, 200]
+    size: [100, 40]
+  c:
+    type: box
+    at: [200, 200]
+    size: [100, 40]
+
+connectors:
+  c1:
+    from: a.top@0.5
+    to: b
+  c2:
+    from: a.top@0.501
+    to: c
+```
+
+## `examples/geometry/edge-collinear-overlap.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md J1): a, b and c are 40 x 40 at x = 0, 100, 200 on one row. Both connectors leave a.right@0.5 = (40, 20).
+# c1 ends at b.left (100, 20); c2 ends at c.left (200, 20) and so also runs along y = 20 from 40 to 100: collinear overlap, route.overlap warns once.
+# c2 also passes through the interior of b, so route.crosses_element warns for c2 and b.
+boxscape: "0.1"
+title: edge-collinear-overlap
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+  c:
+    type: box
+    at: [200, 0]
+    size: [40, 40]
+
+connectors:
+  c1:
+    from: a.right@0.5
+    to: b.left
+  c2:
+    from: a.right@0.5
+    to: c.left
+```
+
 ## `examples/geometry/edge-cross-container.boxscape.yaml`
 
 ```yaml
@@ -666,6 +770,32 @@ elements:
     type: box
     at: [50, 10]
     size: [0, 0]
+```
+
+## `examples/geometry/edge-fill-none.boxscape.yaml`
+
+```yaml
+# Hand derivation (layout.md L5): container c is 100 x 20 with a stack row. a is 60 wide and b is 40 wide: no space is left for the fill child f.
+# f is 0 wide and sits at x = 60 + 40 = 100.
+boxscape: "0.1"
+title: edge-fill-none
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+    size: [100, 20]
+    children:
+      a:
+        type: box
+        size: [60, 10]
+      b:
+        type: box
+        size: [40, 10]
+      f:
+        type: box
+        size: [fill, 10]
 ```
 
 ## `examples/geometry/edge-short-final-segment.boxscape.yaml`
@@ -786,6 +916,960 @@ connectors:
   v:
     from: t.bottom@0.5
     to: m.top@0.5
+```
+
+## `examples/geometry/jump-merged.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md J1): h runs (20, 50) -> (180, 50). Two verticals cross it at x = 98 and x = 102 (boxes 2 wide centred there).
+# Each span is +- 3: [95, 101] and [99, 105]. They overlap, so they merge into one hop [95, 105] with merged = true.
+boxscape: "0.1"
+title: jump-merged
+
+elements:
+  l:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  m1:
+    type: box
+    at: [97, 100]
+    size: [2, 20]
+  m2:
+    type: box
+    at: [101, 100]
+    size: [2, 20]
+  r:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  t1:
+    type: box
+    at: [97, 0]
+    size: [2, 20]
+  t2:
+    type: box
+    at: [101, 0]
+    size: [2, 20]
+
+connectors:
+  h:
+    from: l.right@0.5
+    to: r.left@0.5
+  v1:
+    from: t1.bottom@0.5
+    to: m1.top@0.5
+  v2:
+    from: t2.bottom@0.5
+    to: m2.top@0.5
+```
+
+## `examples/geometry/jump-override.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md J1): as jump-crossing (crossing at (100, 50)), but v asks to hop with `jumps: over`.
+# A request wins over the default (the horizontal one hops), so v hops: the span on v is 50 +- 3 = [47, 53] along y, and h has no hop.
+boxscape: "0.1"
+title: jump-override
+
+elements:
+  l:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  m:
+    type: box
+    at: [90, 100]
+    size: [20, 20]
+  r:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  t:
+    type: box
+    at: [90, 0]
+    size: [20, 20]
+
+connectors:
+  h:
+    from: l.right@0.5
+    to: r.left@0.5
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5
+    jumps: over
+```
+
+## `examples/geometry/jump-suppressed.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md J1): h ends in an arrow (size 8) at r.left = (180, 50), so its marker base is (172, 50).
+# v crosses h at x = 170, which is 2 from the base: less than jump.size 6, so the hop is omitted. No connector hops.
+boxscape: "0.1"
+title: jump-suppressed
+
+elements:
+  l:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  m:
+    type: box
+    at: [160, 100]
+    size: [20, 20]
+  r:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  t:
+    type: box
+    at: [160, 0]
+    size: [20, 20]
+
+connectors:
+  h:
+    from: l.right@0.5
+    to: r.left@0.5
+    ends:
+      to: arrow
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5
+```
+
+## `examples/geometry/markers-all.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/markers.md M1, M2, M5): every catalogue marker on a straight 80 long connector pointing right, down, left and up,
+# at the default size s = 8, so a marker coordinate c becomes round(c x 8 / 1000) and the unit lengths 1000 and 500 become 8 and 4.
+# Rotations are exact: down (x, y) -> (-y, x), left -> (-x, -y), up -> (y, -x). The tip is the connector's end point; the base is the table's base point.
+# Example: arrow to the right ends at (100, 110) with points (100,110), (92,106), (92,114) and base (92,110).
+boxscape: "0.1"
+title: Markers, all, four directions
+
+elements:
+  arrow-down-a:
+    type: box
+    at: [400, 100]
+    size: [20, 20]
+  arrow-down-b:
+    type: box
+    at: [400, 200]
+    size: [20, 20]
+  arrow-left-a:
+    type: box
+    at: [800, 100]
+    size: [20, 20]
+  arrow-left-b:
+    type: box
+    at: [700, 100]
+    size: [20, 20]
+  arrow-open-down-a:
+    type: box
+    at: [400, 400]
+    size: [20, 20]
+  arrow-open-down-b:
+    type: box
+    at: [400, 500]
+    size: [20, 20]
+  arrow-open-left-a:
+    type: box
+    at: [800, 400]
+    size: [20, 20]
+  arrow-open-left-b:
+    type: box
+    at: [700, 400]
+    size: [20, 20]
+  arrow-open-right-a:
+    type: box
+    at: [0, 400]
+    size: [20, 20]
+  arrow-open-right-b:
+    type: box
+    at: [100, 400]
+    size: [20, 20]
+  arrow-open-up-a:
+    type: box
+    at: [1200, 400]
+    size: [20, 20]
+  arrow-open-up-b:
+    type: box
+    at: [1200, 300]
+    size: [20, 20]
+  arrow-right-a:
+    type: box
+    at: [0, 100]
+    size: [20, 20]
+  arrow-right-b:
+    type: box
+    at: [100, 100]
+    size: [20, 20]
+  arrow-up-a:
+    type: box
+    at: [1200, 100]
+    size: [20, 20]
+  arrow-up-b:
+    type: box
+    at: [1200, 0]
+    size: [20, 20]
+  bar-down-a:
+    type: box
+    at: [400, 3100]
+    size: [20, 20]
+  bar-down-b:
+    type: box
+    at: [400, 3200]
+    size: [20, 20]
+  bar-left-a:
+    type: box
+    at: [800, 3100]
+    size: [20, 20]
+  bar-left-b:
+    type: box
+    at: [700, 3100]
+    size: [20, 20]
+  bar-right-a:
+    type: box
+    at: [0, 3100]
+    size: [20, 20]
+  bar-right-b:
+    type: box
+    at: [100, 3100]
+    size: [20, 20]
+  bar-up-a:
+    type: box
+    at: [1200, 3100]
+    size: [20, 20]
+  bar-up-b:
+    type: box
+    at: [1200, 3000]
+    size: [20, 20]
+  chevron-down-a:
+    type: box
+    at: [400, 1600]
+    size: [20, 20]
+  chevron-down-b:
+    type: box
+    at: [400, 1700]
+    size: [20, 20]
+  chevron-left-a:
+    type: box
+    at: [800, 1600]
+    size: [20, 20]
+  chevron-left-b:
+    type: box
+    at: [700, 1600]
+    size: [20, 20]
+  chevron-right-a:
+    type: box
+    at: [0, 1600]
+    size: [20, 20]
+  chevron-right-b:
+    type: box
+    at: [100, 1600]
+    size: [20, 20]
+  chevron-up-a:
+    type: box
+    at: [1200, 1600]
+    size: [20, 20]
+  chevron-up-b:
+    type: box
+    at: [1200, 1500]
+    size: [20, 20]
+  circle-down-a:
+    type: box
+    at: [400, 2500]
+    size: [20, 20]
+  circle-down-b:
+    type: box
+    at: [400, 2600]
+    size: [20, 20]
+  circle-left-a:
+    type: box
+    at: [800, 2500]
+    size: [20, 20]
+  circle-left-b:
+    type: box
+    at: [700, 2500]
+    size: [20, 20]
+  circle-right-a:
+    type: box
+    at: [0, 2500]
+    size: [20, 20]
+  circle-right-b:
+    type: box
+    at: [100, 2500]
+    size: [20, 20]
+  circle-up-a:
+    type: box
+    at: [1200, 2500]
+    size: [20, 20]
+  circle-up-b:
+    type: box
+    at: [1200, 2400]
+    size: [20, 20]
+  diamond-down-a:
+    type: box
+    at: [400, 3400]
+    size: [20, 20]
+  diamond-down-b:
+    type: box
+    at: [400, 3500]
+    size: [20, 20]
+  diamond-left-a:
+    type: box
+    at: [800, 3400]
+    size: [20, 20]
+  diamond-left-b:
+    type: box
+    at: [700, 3400]
+    size: [20, 20]
+  diamond-open-down-a:
+    type: box
+    at: [400, 3700]
+    size: [20, 20]
+  diamond-open-down-b:
+    type: box
+    at: [400, 3800]
+    size: [20, 20]
+  diamond-open-left-a:
+    type: box
+    at: [800, 3700]
+    size: [20, 20]
+  diamond-open-left-b:
+    type: box
+    at: [700, 3700]
+    size: [20, 20]
+  diamond-open-right-a:
+    type: box
+    at: [0, 3700]
+    size: [20, 20]
+  diamond-open-right-b:
+    type: box
+    at: [100, 3700]
+    size: [20, 20]
+  diamond-open-up-a:
+    type: box
+    at: [1200, 3700]
+    size: [20, 20]
+  diamond-open-up-b:
+    type: box
+    at: [1200, 3600]
+    size: [20, 20]
+  diamond-right-a:
+    type: box
+    at: [0, 3400]
+    size: [20, 20]
+  diamond-right-b:
+    type: box
+    at: [100, 3400]
+    size: [20, 20]
+  diamond-up-a:
+    type: box
+    at: [1200, 3400]
+    size: [20, 20]
+  diamond-up-b:
+    type: box
+    at: [1200, 3300]
+    size: [20, 20]
+  dot-down-a:
+    type: box
+    at: [400, 2200]
+    size: [20, 20]
+  dot-down-b:
+    type: box
+    at: [400, 2300]
+    size: [20, 20]
+  dot-left-a:
+    type: box
+    at: [800, 2200]
+    size: [20, 20]
+  dot-left-b:
+    type: box
+    at: [700, 2200]
+    size: [20, 20]
+  dot-right-a:
+    type: box
+    at: [0, 2200]
+    size: [20, 20]
+  dot-right-b:
+    type: box
+    at: [100, 2200]
+    size: [20, 20]
+  dot-up-a:
+    type: box
+    at: [1200, 2200]
+    size: [20, 20]
+  dot-up-b:
+    type: box
+    at: [1200, 2100]
+    size: [20, 20]
+  double-chevron-down-a:
+    type: box
+    at: [400, 1900]
+    size: [20, 20]
+  double-chevron-down-b:
+    type: box
+    at: [400, 2000]
+    size: [20, 20]
+  double-chevron-left-a:
+    type: box
+    at: [800, 1900]
+    size: [20, 20]
+  double-chevron-left-b:
+    type: box
+    at: [700, 1900]
+    size: [20, 20]
+  double-chevron-right-a:
+    type: box
+    at: [0, 1900]
+    size: [20, 20]
+  double-chevron-right-b:
+    type: box
+    at: [100, 1900]
+    size: [20, 20]
+  double-chevron-up-a:
+    type: box
+    at: [1200, 1900]
+    size: [20, 20]
+  double-chevron-up-b:
+    type: box
+    at: [1200, 1800]
+    size: [20, 20]
+  soft-down-a:
+    type: box
+    at: [400, 1300]
+    size: [20, 20]
+  soft-down-b:
+    type: box
+    at: [400, 1400]
+    size: [20, 20]
+  soft-left-a:
+    type: box
+    at: [800, 1300]
+    size: [20, 20]
+  soft-left-b:
+    type: box
+    at: [700, 1300]
+    size: [20, 20]
+  soft-right-a:
+    type: box
+    at: [0, 1300]
+    size: [20, 20]
+  soft-right-b:
+    type: box
+    at: [100, 1300]
+    size: [20, 20]
+  soft-up-a:
+    type: box
+    at: [1200, 1300]
+    size: [20, 20]
+  soft-up-b:
+    type: box
+    at: [1200, 1200]
+    size: [20, 20]
+  square-down-a:
+    type: box
+    at: [400, 2800]
+    size: [20, 20]
+  square-down-b:
+    type: box
+    at: [400, 2900]
+    size: [20, 20]
+  square-left-a:
+    type: box
+    at: [800, 2800]
+    size: [20, 20]
+  square-left-b:
+    type: box
+    at: [700, 2800]
+    size: [20, 20]
+  square-right-a:
+    type: box
+    at: [0, 2800]
+    size: [20, 20]
+  square-right-b:
+    type: box
+    at: [100, 2800]
+    size: [20, 20]
+  square-up-a:
+    type: box
+    at: [1200, 2800]
+    size: [20, 20]
+  square-up-b:
+    type: box
+    at: [1200, 2700]
+    size: [20, 20]
+  stealth-down-a:
+    type: box
+    at: [400, 1000]
+    size: [20, 20]
+  stealth-down-b:
+    type: box
+    at: [400, 1100]
+    size: [20, 20]
+  stealth-left-a:
+    type: box
+    at: [800, 1000]
+    size: [20, 20]
+  stealth-left-b:
+    type: box
+    at: [700, 1000]
+    size: [20, 20]
+  stealth-right-a:
+    type: box
+    at: [0, 1000]
+    size: [20, 20]
+  stealth-right-b:
+    type: box
+    at: [100, 1000]
+    size: [20, 20]
+  stealth-up-a:
+    type: box
+    at: [1200, 1000]
+    size: [20, 20]
+  stealth-up-b:
+    type: box
+    at: [1200, 900]
+    size: [20, 20]
+  vee-down-a:
+    type: box
+    at: [400, 700]
+    size: [20, 20]
+  vee-down-b:
+    type: box
+    at: [400, 800]
+    size: [20, 20]
+  vee-left-a:
+    type: box
+    at: [800, 700]
+    size: [20, 20]
+  vee-left-b:
+    type: box
+    at: [700, 700]
+    size: [20, 20]
+  vee-right-a:
+    type: box
+    at: [0, 700]
+    size: [20, 20]
+  vee-right-b:
+    type: box
+    at: [100, 700]
+    size: [20, 20]
+  vee-up-a:
+    type: box
+    at: [1200, 700]
+    size: [20, 20]
+  vee-up-b:
+    type: box
+    at: [1200, 600]
+    size: [20, 20]
+
+connectors:
+  arrow-down:
+    from: arrow-down-a.bottom@0.5
+    to: arrow-down-b.top@0.5
+    ends:
+      to: arrow
+  arrow-left:
+    from: arrow-left-a.left@0.5
+    to: arrow-left-b.right@0.5
+    ends:
+      to: arrow
+  arrow-open-down:
+    from: arrow-open-down-a.bottom@0.5
+    to: arrow-open-down-b.top@0.5
+    ends:
+      to: arrow-open
+  arrow-open-left:
+    from: arrow-open-left-a.left@0.5
+    to: arrow-open-left-b.right@0.5
+    ends:
+      to: arrow-open
+  arrow-open-right:
+    from: arrow-open-right-a.right@0.5
+    to: arrow-open-right-b.left@0.5
+    ends:
+      to: arrow-open
+  arrow-open-up:
+    from: arrow-open-up-a.top@0.5
+    to: arrow-open-up-b.bottom@0.5
+    ends:
+      to: arrow-open
+  arrow-right:
+    from: arrow-right-a.right@0.5
+    to: arrow-right-b.left@0.5
+    ends:
+      to: arrow
+  arrow-up:
+    from: arrow-up-a.top@0.5
+    to: arrow-up-b.bottom@0.5
+    ends:
+      to: arrow
+  bar-down:
+    from: bar-down-a.bottom@0.5
+    to: bar-down-b.top@0.5
+    ends:
+      to: bar
+  bar-left:
+    from: bar-left-a.left@0.5
+    to: bar-left-b.right@0.5
+    ends:
+      to: bar
+  bar-right:
+    from: bar-right-a.right@0.5
+    to: bar-right-b.left@0.5
+    ends:
+      to: bar
+  bar-up:
+    from: bar-up-a.top@0.5
+    to: bar-up-b.bottom@0.5
+    ends:
+      to: bar
+  chevron-down:
+    from: chevron-down-a.bottom@0.5
+    to: chevron-down-b.top@0.5
+    ends:
+      to: chevron
+  chevron-left:
+    from: chevron-left-a.left@0.5
+    to: chevron-left-b.right@0.5
+    ends:
+      to: chevron
+  chevron-right:
+    from: chevron-right-a.right@0.5
+    to: chevron-right-b.left@0.5
+    ends:
+      to: chevron
+  chevron-up:
+    from: chevron-up-a.top@0.5
+    to: chevron-up-b.bottom@0.5
+    ends:
+      to: chevron
+  circle-down:
+    from: circle-down-a.bottom@0.5
+    to: circle-down-b.top@0.5
+    ends:
+      to: circle
+  circle-left:
+    from: circle-left-a.left@0.5
+    to: circle-left-b.right@0.5
+    ends:
+      to: circle
+  circle-right:
+    from: circle-right-a.right@0.5
+    to: circle-right-b.left@0.5
+    ends:
+      to: circle
+  circle-up:
+    from: circle-up-a.top@0.5
+    to: circle-up-b.bottom@0.5
+    ends:
+      to: circle
+  diamond-down:
+    from: diamond-down-a.bottom@0.5
+    to: diamond-down-b.top@0.5
+    ends:
+      to: diamond
+  diamond-left:
+    from: diamond-left-a.left@0.5
+    to: diamond-left-b.right@0.5
+    ends:
+      to: diamond
+  diamond-open-down:
+    from: diamond-open-down-a.bottom@0.5
+    to: diamond-open-down-b.top@0.5
+    ends:
+      to: diamond-open
+  diamond-open-left:
+    from: diamond-open-left-a.left@0.5
+    to: diamond-open-left-b.right@0.5
+    ends:
+      to: diamond-open
+  diamond-open-right:
+    from: diamond-open-right-a.right@0.5
+    to: diamond-open-right-b.left@0.5
+    ends:
+      to: diamond-open
+  diamond-open-up:
+    from: diamond-open-up-a.top@0.5
+    to: diamond-open-up-b.bottom@0.5
+    ends:
+      to: diamond-open
+  diamond-right:
+    from: diamond-right-a.right@0.5
+    to: diamond-right-b.left@0.5
+    ends:
+      to: diamond
+  diamond-up:
+    from: diamond-up-a.top@0.5
+    to: diamond-up-b.bottom@0.5
+    ends:
+      to: diamond
+  dot-down:
+    from: dot-down-a.bottom@0.5
+    to: dot-down-b.top@0.5
+    ends:
+      to: dot
+  dot-left:
+    from: dot-left-a.left@0.5
+    to: dot-left-b.right@0.5
+    ends:
+      to: dot
+  dot-right:
+    from: dot-right-a.right@0.5
+    to: dot-right-b.left@0.5
+    ends:
+      to: dot
+  dot-up:
+    from: dot-up-a.top@0.5
+    to: dot-up-b.bottom@0.5
+    ends:
+      to: dot
+  double-chevron-down:
+    from: double-chevron-down-a.bottom@0.5
+    to: double-chevron-down-b.top@0.5
+    ends:
+      to: double-chevron
+  double-chevron-left:
+    from: double-chevron-left-a.left@0.5
+    to: double-chevron-left-b.right@0.5
+    ends:
+      to: double-chevron
+  double-chevron-right:
+    from: double-chevron-right-a.right@0.5
+    to: double-chevron-right-b.left@0.5
+    ends:
+      to: double-chevron
+  double-chevron-up:
+    from: double-chevron-up-a.top@0.5
+    to: double-chevron-up-b.bottom@0.5
+    ends:
+      to: double-chevron
+  soft-down:
+    from: soft-down-a.bottom@0.5
+    to: soft-down-b.top@0.5
+    ends:
+      to: soft
+  soft-left:
+    from: soft-left-a.left@0.5
+    to: soft-left-b.right@0.5
+    ends:
+      to: soft
+  soft-right:
+    from: soft-right-a.right@0.5
+    to: soft-right-b.left@0.5
+    ends:
+      to: soft
+  soft-up:
+    from: soft-up-a.top@0.5
+    to: soft-up-b.bottom@0.5
+    ends:
+      to: soft
+  square-down:
+    from: square-down-a.bottom@0.5
+    to: square-down-b.top@0.5
+    ends:
+      to: square
+  square-left:
+    from: square-left-a.left@0.5
+    to: square-left-b.right@0.5
+    ends:
+      to: square
+  square-right:
+    from: square-right-a.right@0.5
+    to: square-right-b.left@0.5
+    ends:
+      to: square
+  square-up:
+    from: square-up-a.top@0.5
+    to: square-up-b.bottom@0.5
+    ends:
+      to: square
+  stealth-down:
+    from: stealth-down-a.bottom@0.5
+    to: stealth-down-b.top@0.5
+    ends:
+      to: stealth
+  stealth-left:
+    from: stealth-left-a.left@0.5
+    to: stealth-left-b.right@0.5
+    ends:
+      to: stealth
+  stealth-right:
+    from: stealth-right-a.right@0.5
+    to: stealth-right-b.left@0.5
+    ends:
+      to: stealth
+  stealth-up:
+    from: stealth-up-a.top@0.5
+    to: stealth-up-b.bottom@0.5
+    ends:
+      to: stealth
+  vee-down:
+    from: vee-down-a.bottom@0.5
+    to: vee-down-b.top@0.5
+    ends:
+      to: vee
+  vee-left:
+    from: vee-left-a.left@0.5
+    to: vee-left-b.right@0.5
+    ends:
+      to: vee
+  vee-right:
+    from: vee-right-a.right@0.5
+    to: vee-right-b.left@0.5
+    ends:
+      to: vee
+  vee-up:
+    from: vee-up-a.top@0.5
+    to: vee-up-b.bottom@0.5
+    ends:
+      to: vee
+```
+
+## `examples/geometry/route-behind.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md R1 rule 5): b is 40 x 40 at (-200, 100), so E = b.left@0.5 = (-200, 120) lies behind S = a.right@0.5 = (40, 20).
+# A = S + stub along right = (56, 20); B = E + stub along left = (-216, 120). The lane is the midpoint of the perpendicular coordinates: round((20 + 120) / 2) = 70.
+# Path (40,20) -> (56,20) -> (56,70) -> (-216,70) -> (-216,120) -> (-200,120).
+boxscape: "0.1"
+title: route-behind
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [-200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+```
+
+## `examples/geometry/route-curve.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md R5): b is 40 x 40 at (200, 100); S = (40, 20) leaving right, E = (200, 120) entered from the left.
+# d = round((|200 - 40| + |120 - 20|) / 4) = round(260 / 4) = 65. P0 = (40,20), P1 = S + right x d = (105,20), P2 = E + left x d = (135,120), P3 = (200,120).
+boxscape: "0.1"
+title: route-curve
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+    route:
+      style: curve
+```
+
+## `examples/geometry/route-facing.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md R1 rule 1): a is 40 x 40 at the origin, b is 40 x 40 at (200, 100).
+# S = a.right@0.5 = (40, 20) leaving right; E = b.left@0.5 = (200, 120) entered from the left. Opposite directions, E ahead: a Z.
+# m is the midpoint along the main axis: round((40 + 200) / 2) = 120. Path (40,20) -> (120,20) -> (120,120) -> (200,120).
+boxscape: "0.1"
+title: route-facing
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+```
+
+## `examples/geometry/route-opposite-sides.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md R1 rule 5, self-loop with named sides): a is 40 x 40 at (100, 100).
+# S = a.right@0.5 = (140, 120) leaving right; E = a.left@0.5 = (100, 120) entered from the left, so E is behind S.
+# A = (156, 120), B = (84, 120). A and B share the perpendicular coordinate, so the lane is S.y + stub = 136.
+# Path (140,120) -> (156,120) -> (156,136) -> (84,136) -> (84,120) -> (100,120).
+boxscape: "0.1"
+title: route-opposite-sides
+
+elements:
+  a:
+    type: box
+    at: [100, 100]
+    size: [40, 40]
+
+connectors:
+  loop:
+    from: a.right
+    to: a.left
+```
+
+## `examples/geometry/route-same-direction.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md R1 rule 2): same boxes as route-facing, but both ends use the right side.
+# S = (40, 20); E = b.right@0.5 = (240, 120). Both directions are right: a U. X is the larger x, 240, plus route.stub 16 = 256.
+# Path (40,20) -> (256,20) -> (256,120) -> (240,120).
+boxscape: "0.1"
+title: route-same-direction
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.right
+```
+
+## `examples/geometry/route-self-loop.boxscape.yaml`
+
+```yaml
+# Hand derivation (routes-and-jumps.md R1 rule 6, anchors-and-spacing.md A4): a is 40 x 40 at the origin and both ends use its right side.
+# Two spaced ends: fractions round(1000 x 1 / 3) = 333 and round(1000 x 2 / 3) = 667, so y = 13.32 and 26.68 (start first).
+# Same direction: X = 40 + stub 16 = 56. Path (40,13.32) -> (56,13.32) -> (56,26.68) -> (40,26.68). The owner is the root.
+boxscape: "0.1"
+title: route-self-loop
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+
+connectors:
+  loop:
+    from: a.right
+    to: a.right
 ```
 
 ## `examples/geometry/stack-column.boxscape.yaml`

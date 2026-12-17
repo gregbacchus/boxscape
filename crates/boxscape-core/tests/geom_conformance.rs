@@ -61,7 +61,7 @@ fn render(input: &Path) -> String {
 
 #[test]
 fn there_are_geometry_fixtures() {
-    assert!(inputs().len() >= 10, "fixtures went missing");
+    assert!(inputs().len() >= 24, "fixtures went missing");
 }
 
 #[test]

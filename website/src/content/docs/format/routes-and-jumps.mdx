@@ -3,6 +3,16 @@ title: Routes, jumps and labels
 description: "Default routes, waypoints, curves, hops and label placement."
 ---
 import { Code } from '@astrojs/starlight/components';
+import rf from '../../../../../examples/geometry/route-facing.boxscape.yaml?raw';
+import rs from '../../../../../examples/geometry/route-same-direction.boxscape.yaml?raw';
+import rb from '../../../../../examples/geometry/route-behind.boxscape.yaml?raw';
+import rl from '../../../../../examples/geometry/route-self-loop.boxscape.yaml?raw';
+import ro from '../../../../../examples/geometry/route-opposite-sides.boxscape.yaml?raw';
+import rc from '../../../../../examples/geometry/route-curve.boxscape.yaml?raw';
+import jo from '../../../../../examples/geometry/jump-override.boxscape.yaml?raw';
+import jm from '../../../../../examples/geometry/jump-merged.boxscape.yaml?raw';
+import js from '../../../../../examples/geometry/jump-suppressed.boxscape.yaml?raw';
+import ec from '../../../../../examples/geometry/edge-collinear-overlap.boxscape.yaml?raw';
 import elbow from '../../../../../examples/geometry/connector-elbow.boxscape.yaml?raw';
 import elbowOut from '../../../../../examples/geometry/connector-elbow.geometry.json?raw';
 import jump from '../../../../../examples/geometry/jump-crossing.boxscape.yaml?raw';
@@ -37,3 +47,28 @@ Where two orthogonal segments cross strictly inside both, one of them hops. `jum
 A label at fraction `f` sits `f` of the way along the path length (for a curve, at parameter `t = f`); its box is the measured text, centred on that point plus the offset.
 
 <Code code={label} lang="yaml" title="examples/geometry/connector-label.boxscape.yaml" />
+
+## More routes
+
+Facing sides make a Z, the same side makes a U, an end behind the start makes a five-segment detour, a self-loop uses two spaced ends on one side, and opposite sides of one element detour around it:
+
+<Code code={rf} lang="yaml" title="examples/geometry/route-facing.boxscape.yaml" />
+<Code code={rs} lang="yaml" title="examples/geometry/route-same-direction.boxscape.yaml" />
+<Code code={rb} lang="yaml" title="examples/geometry/route-behind.boxscape.yaml" />
+<Code code={rl} lang="yaml" title="examples/geometry/route-self-loop.boxscape.yaml" />
+<Code code={ro} lang="yaml" title="examples/geometry/route-opposite-sides.boxscape.yaml" />
+<Code code={rc} lang="yaml" title="examples/geometry/route-curve.boxscape.yaml" />
+
+## More jump cases
+
+A request overrides the default (here the vertical connector hops), hops that touch merge, and a hop within `jump.size` of a marker base is omitted:
+
+<Code code={jo} lang="yaml" title="examples/geometry/jump-override.boxscape.yaml" />
+<Code code={jm} lang="yaml" title="examples/geometry/jump-merged.boxscape.yaml" />
+<Code code={js} lang="yaml" title="examples/geometry/jump-suppressed.boxscape.yaml" />
+
+## Overlap warnings
+
+Two connectors on the same line raise `route.overlap`; one passing through an unrelated element raises `route.crosses_element`:
+
+<Code code={ec} lang="yaml" title="examples/geometry/edge-collinear-overlap.boxscape.yaml" />

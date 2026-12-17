@@ -1,0 +1,686 @@
+# Hand derivation (contracts/markers.md M1, M2, M5): every catalogue marker on a straight 80 long connector pointing right, down, left and up,
+# at the default size s = 8, so a marker coordinate c becomes round(c x 8 / 1000) and the unit lengths 1000 and 500 become 8 and 4.
+# Rotations are exact: down (x, y) -> (-y, x), left -> (-x, -y), up -> (y, -x). The tip is the connector's end point; the base is the table's base point.
+# Example: arrow to the right ends at (100, 110) with points (100,110), (92,106), (92,114) and base (92,110).
+boxscape: "0.1"
+title: Markers, all, four directions
+
+elements:
+  arrow-down-a:
+    type: box
+    at: [400, 100]
+    size: [20, 20]
+  arrow-down-b:
+    type: box
+    at: [400, 200]
+    size: [20, 20]
+  arrow-left-a:
+    type: box
+    at: [800, 100]
+    size: [20, 20]
+  arrow-left-b:
+    type: box
+    at: [700, 100]
+    size: [20, 20]
+  arrow-open-down-a:
+    type: box
+    at: [400, 400]
+    size: [20, 20]
+  arrow-open-down-b:
+    type: box
+    at: [400, 500]
+    size: [20, 20]
+  arrow-open-left-a:
+    type: box
+    at: [800, 400]
+    size: [20, 20]
+  arrow-open-left-b:
+    type: box
+    at: [700, 400]
+    size: [20, 20]
+  arrow-open-right-a:
+    type: box
+    at: [0, 400]
+    size: [20, 20]
+  arrow-open-right-b:
+    type: box
+    at: [100, 400]
+    size: [20, 20]
+  arrow-open-up-a:
+    type: box
+    at: [1200, 400]
+    size: [20, 20]
+  arrow-open-up-b:
+    type: box
+    at: [1200, 300]
+    size: [20, 20]
+  arrow-right-a:
+    type: box
+    at: [0, 100]
+    size: [20, 20]
+  arrow-right-b:
+    type: box
+    at: [100, 100]
+    size: [20, 20]
+  arrow-up-a:
+    type: box
+    at: [1200, 100]
+    size: [20, 20]
+  arrow-up-b:
+    type: box
+    at: [1200, 0]
+    size: [20, 20]
+  bar-down-a:
+    type: box
+    at: [400, 3100]
+    size: [20, 20]
+  bar-down-b:
+    type: box
+    at: [400, 3200]
+    size: [20, 20]
+  bar-left-a:
+    type: box
+    at: [800, 3100]
+    size: [20, 20]
+  bar-left-b:
+    type: box
+    at: [700, 3100]
+    size: [20, 20]
+  bar-right-a:
+    type: box
+    at: [0, 3100]
+    size: [20, 20]
+  bar-right-b:
+    type: box
+    at: [100, 3100]
+    size: [20, 20]
+  bar-up-a:
+    type: box
+    at: [1200, 3100]
+    size: [20, 20]
+  bar-up-b:
+    type: box
+    at: [1200, 3000]
+    size: [20, 20]
+  chevron-down-a:
+    type: box
+    at: [400, 1600]
+    size: [20, 20]
+  chevron-down-b:
+    type: box
+    at: [400, 1700]
+    size: [20, 20]
+  chevron-left-a:
+    type: box
+    at: [800, 1600]
+    size: [20, 20]
+  chevron-left-b:
+    type: box
+    at: [700, 1600]
+    size: [20, 20]
+  chevron-right-a:
+    type: box
+    at: [0, 1600]
+    size: [20, 20]
+  chevron-right-b:
+    type: box
+    at: [100, 1600]
+    size: [20, 20]
+  chevron-up-a:
+    type: box
+    at: [1200, 1600]
+    size: [20, 20]
+  chevron-up-b:
+    type: box
+    at: [1200, 1500]
+    size: [20, 20]
+  circle-down-a:
+    type: box
+    at: [400, 2500]
+    size: [20, 20]
+  circle-down-b:
+    type: box
+    at: [400, 2600]
+    size: [20, 20]
+  circle-left-a:
+    type: box
+    at: [800, 2500]
+    size: [20, 20]
+  circle-left-b:
+    type: box
+    at: [700, 2500]
+    size: [20, 20]
+  circle-right-a:
+    type: box
+    at: [0, 2500]
+    size: [20, 20]
+  circle-right-b:
+    type: box
+    at: [100, 2500]
+    size: [20, 20]
+  circle-up-a:
+    type: box
+    at: [1200, 2500]
+    size: [20, 20]
+  circle-up-b:
+    type: box
+    at: [1200, 2400]
+    size: [20, 20]
+  diamond-down-a:
+    type: box
+    at: [400, 3400]
+    size: [20, 20]
+  diamond-down-b:
+    type: box
+    at: [400, 3500]
+    size: [20, 20]
+  diamond-left-a:
+    type: box
+    at: [800, 3400]
+    size: [20, 20]
+  diamond-left-b:
+    type: box
+    at: [700, 3400]
+    size: [20, 20]
+  diamond-open-down-a:
+    type: box
+    at: [400, 3700]
+    size: [20, 20]
+  diamond-open-down-b:
+    type: box
+    at: [400, 3800]
+    size: [20, 20]
+  diamond-open-left-a:
+    type: box
+    at: [800, 3700]
+    size: [20, 20]
+  diamond-open-left-b:
+    type: box
+    at: [700, 3700]
+    size: [20, 20]
+  diamond-open-right-a:
+    type: box
+    at: [0, 3700]
+    size: [20, 20]
+  diamond-open-right-b:
+    type: box
+    at: [100, 3700]
+    size: [20, 20]
+  diamond-open-up-a:
+    type: box
+    at: [1200, 3700]
+    size: [20, 20]
+  diamond-open-up-b:
+    type: box
+    at: [1200, 3600]
+    size: [20, 20]
+  diamond-right-a:
+    type: box
+    at: [0, 3400]
+    size: [20, 20]
+  diamond-right-b:
+    type: box
+    at: [100, 3400]
+    size: [20, 20]
+  diamond-up-a:
+    type: box
+    at: [1200, 3400]
+    size: [20, 20]
+  diamond-up-b:
+    type: box
+    at: [1200, 3300]
+    size: [20, 20]
+  dot-down-a:
+    type: box
+    at: [400, 2200]
+    size: [20, 20]
+  dot-down-b:
+    type: box
+    at: [400, 2300]
+    size: [20, 20]
+  dot-left-a:
+    type: box
+    at: [800, 2200]
+    size: [20, 20]
+  dot-left-b:
+    type: box
+    at: [700, 2200]
+    size: [20, 20]
+  dot-right-a:
+    type: box
+    at: [0, 2200]
+    size: [20, 20]
+  dot-right-b:
+    type: box
+    at: [100, 2200]
+    size: [20, 20]
+  dot-up-a:
+    type: box
+    at: [1200, 2200]
+    size: [20, 20]
+  dot-up-b:
+    type: box
+    at: [1200, 2100]
+    size: [20, 20]
+  double-chevron-down-a:
+    type: box
+    at: [400, 1900]
+    size: [20, 20]
+  double-chevron-down-b:
+    type: box
+    at: [400, 2000]
+    size: [20, 20]
+  double-chevron-left-a:
+    type: box
+    at: [800, 1900]
+    size: [20, 20]
+  double-chevron-left-b:
+    type: box
+    at: [700, 1900]
+    size: [20, 20]
+  double-chevron-right-a:
+    type: box
+    at: [0, 1900]
+    size: [20, 20]
+  double-chevron-right-b:
+    type: box
+    at: [100, 1900]
+    size: [20, 20]
+  double-chevron-up-a:
+    type: box
+    at: [1200, 1900]
+    size: [20, 20]
+  double-chevron-up-b:
+    type: box
+    at: [1200, 1800]
+    size: [20, 20]
+  soft-down-a:
+    type: box
+    at: [400, 1300]
+    size: [20, 20]
+  soft-down-b:
+    type: box
+    at: [400, 1400]
+    size: [20, 20]
+  soft-left-a:
+    type: box
+    at: [800, 1300]
+    size: [20, 20]
+  soft-left-b:
+    type: box
+    at: [700, 1300]
+    size: [20, 20]
+  soft-right-a:
+    type: box
+    at: [0, 1300]
+    size: [20, 20]
+  soft-right-b:
+    type: box
+    at: [100, 1300]
+    size: [20, 20]
+  soft-up-a:
+    type: box
+    at: [1200, 1300]
+    size: [20, 20]
+  soft-up-b:
+    type: box
+    at: [1200, 1200]
+    size: [20, 20]
+  square-down-a:
+    type: box
+    at: [400, 2800]
+    size: [20, 20]
+  square-down-b:
+    type: box
+    at: [400, 2900]
+    size: [20, 20]
+  square-left-a:
+    type: box
+    at: [800, 2800]
+    size: [20, 20]
+  square-left-b:
+    type: box
+    at: [700, 2800]
+    size: [20, 20]
+  square-right-a:
+    type: box
+    at: [0, 2800]
+    size: [20, 20]
+  square-right-b:
+    type: box
+    at: [100, 2800]
+    size: [20, 20]
+  square-up-a:
+    type: box
+    at: [1200, 2800]
+    size: [20, 20]
+  square-up-b:
+    type: box
+    at: [1200, 2700]
+    size: [20, 20]
+  stealth-down-a:
+    type: box
+    at: [400, 1000]
+    size: [20, 20]
+  stealth-down-b:
+    type: box
+    at: [400, 1100]
+    size: [20, 20]
+  stealth-left-a:
+    type: box
+    at: [800, 1000]
+    size: [20, 20]
+  stealth-left-b:
+    type: box
+    at: [700, 1000]
+    size: [20, 20]
+  stealth-right-a:
+    type: box
+    at: [0, 1000]
+    size: [20, 20]
+  stealth-right-b:
+    type: box
+    at: [100, 1000]
+    size: [20, 20]
+  stealth-up-a:
+    type: box
+    at: [1200, 1000]
+    size: [20, 20]
+  stealth-up-b:
+    type: box
+    at: [1200, 900]
+    size: [20, 20]
+  vee-down-a:
+    type: box
+    at: [400, 700]
+    size: [20, 20]
+  vee-down-b:
+    type: box
+    at: [400, 800]
+    size: [20, 20]
+  vee-left-a:
+    type: box
+    at: [800, 700]
+    size: [20, 20]
+  vee-left-b:
+    type: box
+    at: [700, 700]
+    size: [20, 20]
+  vee-right-a:
+    type: box
+    at: [0, 700]
+    size: [20, 20]
+  vee-right-b:
+    type: box
+    at: [100, 700]
+    size: [20, 20]
+  vee-up-a:
+    type: box
+    at: [1200, 700]
+    size: [20, 20]
+  vee-up-b:
+    type: box
+    at: [1200, 600]
+    size: [20, 20]
+
+connectors:
+  arrow-down:
+    from: arrow-down-a.bottom@0.5
+    to: arrow-down-b.top@0.5
+    ends:
+      to: arrow
+  arrow-left:
+    from: arrow-left-a.left@0.5
+    to: arrow-left-b.right@0.5
+    ends:
+      to: arrow
+  arrow-open-down:
+    from: arrow-open-down-a.bottom@0.5
+    to: arrow-open-down-b.top@0.5
+    ends:
+      to: arrow-open
+  arrow-open-left:
+    from: arrow-open-left-a.left@0.5
+    to: arrow-open-left-b.right@0.5
+    ends:
+      to: arrow-open
+  arrow-open-right:
+    from: arrow-open-right-a.right@0.5
+    to: arrow-open-right-b.left@0.5
+    ends:
+      to: arrow-open
+  arrow-open-up:
+    from: arrow-open-up-a.top@0.5
+    to: arrow-open-up-b.bottom@0.5
+    ends:
+      to: arrow-open
+  arrow-right:
+    from: arrow-right-a.right@0.5
+    to: arrow-right-b.left@0.5
+    ends:
+      to: arrow
+  arrow-up:
+    from: arrow-up-a.top@0.5
+    to: arrow-up-b.bottom@0.5
+    ends:
+      to: arrow
+  bar-down:
+    from: bar-down-a.bottom@0.5
+    to: bar-down-b.top@0.5
+    ends:
+      to: bar
+  bar-left:
+    from: bar-left-a.left@0.5
+    to: bar-left-b.right@0.5
+    ends:
+      to: bar
+  bar-right:
+    from: bar-right-a.right@0.5
+    to: bar-right-b.left@0.5
+    ends:
+      to: bar
+  bar-up:
+    from: bar-up-a.top@0.5
+    to: bar-up-b.bottom@0.5
+    ends:
+      to: bar
+  chevron-down:
+    from: chevron-down-a.bottom@0.5
+    to: chevron-down-b.top@0.5
+    ends:
+      to: chevron
+  chevron-left:
+    from: chevron-left-a.left@0.5
+    to: chevron-left-b.right@0.5
+    ends:
+      to: chevron
+  chevron-right:
+    from: chevron-right-a.right@0.5
+    to: chevron-right-b.left@0.5
+    ends:
+      to: chevron
+  chevron-up:
+    from: chevron-up-a.top@0.5
+    to: chevron-up-b.bottom@0.5
+    ends:
+      to: chevron
+  circle-down:
+    from: circle-down-a.bottom@0.5
+    to: circle-down-b.top@0.5
+    ends:
+      to: circle
+  circle-left:
+    from: circle-left-a.left@0.5
+    to: circle-left-b.right@0.5
+    ends:
+      to: circle
+  circle-right:
+    from: circle-right-a.right@0.5
+    to: circle-right-b.left@0.5
+    ends:
+      to: circle
+  circle-up:
+    from: circle-up-a.top@0.5
+    to: circle-up-b.bottom@0.5
+    ends:
+      to: circle
+  diamond-down:
+    from: diamond-down-a.bottom@0.5
+    to: diamond-down-b.top@0.5
+    ends:
+      to: diamond
+  diamond-left:
+    from: diamond-left-a.left@0.5
+    to: diamond-left-b.right@0.5
+    ends:
+      to: diamond
+  diamond-open-down:
+    from: diamond-open-down-a.bottom@0.5
+    to: diamond-open-down-b.top@0.5
+    ends:
+      to: diamond-open
+  diamond-open-left:
+    from: diamond-open-left-a.left@0.5
+    to: diamond-open-left-b.right@0.5
+    ends:
+      to: diamond-open
+  diamond-open-right:
+    from: diamond-open-right-a.right@0.5
+    to: diamond-open-right-b.left@0.5
+    ends:
+      to: diamond-open
+  diamond-open-up:
+    from: diamond-open-up-a.top@0.5
+    to: diamond-open-up-b.bottom@0.5
+    ends:
+      to: diamond-open
+  diamond-right:
+    from: diamond-right-a.right@0.5
+    to: diamond-right-b.left@0.5
+    ends:
+      to: diamond
+  diamond-up:
+    from: diamond-up-a.top@0.5
+    to: diamond-up-b.bottom@0.5
+    ends:
+      to: diamond
+  dot-down:
+    from: dot-down-a.bottom@0.5
+    to: dot-down-b.top@0.5
+    ends:
+      to: dot
+  dot-left:
+    from: dot-left-a.left@0.5
+    to: dot-left-b.right@0.5
+    ends:
+      to: dot
+  dot-right:
+    from: dot-right-a.right@0.5
+    to: dot-right-b.left@0.5
+    ends:
+      to: dot
+  dot-up:
+    from: dot-up-a.top@0.5
+    to: dot-up-b.bottom@0.5
+    ends:
+      to: dot
+  double-chevron-down:
+    from: double-chevron-down-a.bottom@0.5
+    to: double-chevron-down-b.top@0.5
+    ends:
+      to: double-chevron
+  double-chevron-left:
+    from: double-chevron-left-a.left@0.5
+    to: double-chevron-left-b.right@0.5
+    ends:
+      to: double-chevron
+  double-chevron-right:
+    from: double-chevron-right-a.right@0.5
+    to: double-chevron-right-b.left@0.5
+    ends:
+      to: double-chevron
+  double-chevron-up:
+    from: double-chevron-up-a.top@0.5
+    to: double-chevron-up-b.bottom@0.5
+    ends:
+      to: double-chevron
+  soft-down:
+    from: soft-down-a.bottom@0.5
+    to: soft-down-b.top@0.5
+    ends:
+      to: soft
+  soft-left:
+    from: soft-left-a.left@0.5
+    to: soft-left-b.right@0.5
+    ends:
+      to: soft
+  soft-right:
+    from: soft-right-a.right@0.5
+    to: soft-right-b.left@0.5
+    ends:
+      to: soft
+  soft-up:
+    from: soft-up-a.top@0.5
+    to: soft-up-b.bottom@0.5
+    ends:
+      to: soft
+  square-down:
+    from: square-down-a.bottom@0.5
+    to: square-down-b.top@0.5
+    ends:
+      to: square
+  square-left:
+    from: square-left-a.left@0.5
+    to: square-left-b.right@0.5
+    ends:
+      to: square
+  square-right:
+    from: square-right-a.right@0.5
+    to: square-right-b.left@0.5
+    ends:
+      to: square
+  square-up:
+    from: square-up-a.top@0.5
+    to: square-up-b.bottom@0.5
+    ends:
+      to: square
+  stealth-down:
+    from: stealth-down-a.bottom@0.5
+    to: stealth-down-b.top@0.5
+    ends:
+      to: stealth
+  stealth-left:
+    from: stealth-left-a.left@0.5
+    to: stealth-left-b.right@0.5
+    ends:
+      to: stealth
+  stealth-right:
+    from: stealth-right-a.right@0.5
+    to: stealth-right-b.left@0.5
+    ends:
+      to: stealth
+  stealth-up:
+    from: stealth-up-a.top@0.5
+    to: stealth-up-b.bottom@0.5
+    ends:
+      to: stealth
+  vee-down:
+    from: vee-down-a.bottom@0.5
+    to: vee-down-b.top@0.5
+    ends:
+      to: vee
+  vee-left:
+    from: vee-left-a.left@0.5
+    to: vee-left-b.right@0.5
+    ends:
+      to: vee
+  vee-right:
+    from: vee-right-a.right@0.5
+    to: vee-right-b.left@0.5
+    ends:
+      to: vee
+  vee-up:
+    from: vee-up-a.top@0.5
+    to: vee-up-b.bottom@0.5
+    ends:
+      to: vee
