@@ -1,0 +1,204 @@
+# Feature Specification: Element Anchors and Default Sizing
+
+**Feature Branch**: `005-element-anchors`
+
+**Created**: 2026-12-18
+
+**Status**: Draft
+
+**Input**: User description: "Add an `anchor` property to elements saying which point of the element sits at its `at` position, written as a pair like `at` and `size`, defaulting to centre/centre. Boxes default to size [160, fit] (compact [120, fit]) and default colour blue; the default box width (and likely height) is a theme token. Containers default to centre/centre and size [fit, fit]." This was part of the original request for the modern themes and was missed. It amends 001 (meaning of `at`), 002 (layout contract L6, L10), 003 (unstyled box fill) and 004 (pinned theme versions).
+
+## Overview
+
+Today an element's `at` is always its **top-left corner**, and a box with no `size` is exactly as big as its text. That makes diagrams awkward to author: an agent that thinks "put the database in the middle of the canvas" must first compute the box size and subtract half of it, and unstyled boxes come out as ragged, differently-wide pills.
+
+This feature adds two things:
+
+1. **An element anchor**: a per-element setting for which point of the element (a corner, an edge midpoint, or the centre) is placed exactly at `at`. Anchoring is about *placement of one element*, not about connector attachment points.
+2. **Sensible default sizes and colour**: an unstyled box is a uniform, readable card (blue, fixed width, height fitted to its text), and a container fits its content. The default box size is a theme value, so a theme such as `compact` changes it.
+
+Terminology: this document calls the new property the **element anchor** (property name `anchor`; see Clarifications). The existing *connector anchors* (named points on a shape where connectors attach, 002 `anchors-and-spacing.md`) are unrelated and keep their meaning.
+
+This is a **breaking change** pre-1.0 (Constitution, Governance): the meaning of `at` changes for every element that has one and no `anchor`. A migration note records what moves and how to keep old placement.
+
+Out of scope: any change to connector attachment, new element types, new layout modes, and anchoring of auto-laid-out children (see Clarifications).
+
+## Clarifications
+
+### Session 2026-12-18
+
+- Q: Which spelling for the middle value, `centre` or `center`? → A: [NEEDS CLARIFICATION: the user wrote `center`; the whole format spells it `centre` (`align`, `justify`, anchor names).]
+- Q: What shape and vocabulary does the property take? → A: [NEEDS CLARIFICATION: an `[h, v]` pair using `start|centre|end` (like `align`), or `left|centre|right` / `top|centre|bottom`, or a single named point such as `top-left`?]
+- Q: Does the anchor affect only explicitly placed elements, or also children of stack/flow/grid containers? And what does an element with no `at` do? → A: [NEEDS CLARIFICATION]
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Place an element by its centre (Priority: P1)
+
+An author writes `at: [400, 300]` for a box and no `anchor`. The box is centred on that point. To pin the box by another point, the author adds `anchor` (for example its top-left corner, or its bottom edge midpoint) and the element is placed so that exact point sits at `at`.
+
+**Why this priority**: This is the headline capability the owner asked for, and it changes the meaning of every positioned element.
+
+**Independent Test**: Resolve one box of known size with `at: [100, 100]` under each of the nine anchor values and check the resolved box origin against a table.
+
+**Acceptance Scenarios**:
+
+1. **Given** a box 160 wide and 40 tall with `at: [100, 100]` and no `anchor`, **When** resolved, **Then** its box is x 20 to 180, y 80 to 120 (centre at 100, 100).
+2. **Given** the same box with the anchor at its top-left, **When** resolved, **Then** its box starts at (100, 100), which is what `at` meant before this feature.
+3. **Given** each of the nine anchor values, **When** resolved, **Then** the anchor point of the resolved box equals `at` exactly, in every case.
+4. **Given** a box whose size is odd (for example 161 wide), **When** centred, **Then** the offset follows one documented rounding rule and the result is identical on every run and platform.
+5. **Given** an `at` written relative to another element (the `web.right` value form plus an offset), **When** the element has an anchor, **Then** the relative value still yields the position of the anchor point.
+
+---
+
+### User Story 2 - Uniform default boxes (Priority: P1)
+
+An author writes a box with only text. It is blue (the default palette colour), 160 wide and as tall as its text needs. Under the `compact` theme the same box is 120 wide. The author can still write any `size` explicitly, including `fit`, to override either axis.
+
+**Why this priority**: Without this, centre anchoring would be fragile (box sizes vary with text) and the default look is not the one the owner described.
+
+**Independent Test**: Resolve a diagram of three boxes with different text lengths and no styling; check equal widths, fitted heights, and the blue fill, then repeat under `compact`.
+
+**Acceptance Scenarios**:
+
+1. **Given** a box with no `size` and no styling, **When** resolved with the default theme, **Then** width is 160 and height fits the text, and the fill is the blue pastel and the text the matching blue ink (contrast at least 4.5:1).
+2. **Given** the `compact` override, **When** the same box is resolved, **Then** its width is 120.
+3. **Given** `size: [fit, fit]` on a box, **When** resolved, **Then** the theme default is ignored and both axes fit the text.
+4. **Given** `size: [200, auto]` on a box, **When** resolved, **Then** width is 200 and the height is fitted, not taken from the theme.
+5. **Given** a long label in a default box, **When** resolved, **Then** the text wraps inside the 160 width and the height grows to fit; the text is never clipped.
+6. **Given** a theme that sets a different default box width or height token, **When** resolved, **Then** the box uses that value, with no change to the diagram.
+
+---
+
+### User Story 3 - Containers fit their content and centre by default (Priority: P2)
+
+A container with no `size` fits its content in both directions, as today, and when placed with `at` is centred on that point unless an anchor says otherwise.
+
+**Why this priority**: Consistency with boxes; the size half is already today's behaviour and only needs to be stated and kept.
+
+**Independent Test**: Resolve a container holding two boxes with `at`, with and without `anchor`, and check its box and its children's absolute positions.
+
+**Acceptance Scenarios**:
+
+1. **Given** a container with no `size`, **When** resolved, **Then** both axes fit its content, padding and slots.
+2. **Given** a container with `at: [300, 200]` and no `anchor`, **When** resolved, **Then** the container is centred on (300, 200) and its children move with it.
+3. **Given** a container with a fixed size and an anchor, **When** resolved, **Then** the anchor point of that fixed box is at `at`.
+
+---
+
+### User Story 4 - Agents discover and understand the anchor (Priority: P1)
+
+An agent reads the generated schema, the reference page and the validator output, and learns the property, its values, defaults and which elements it affects. A wrong value produces a diagnostic that lists the valid values.
+
+**Why this priority**: The audience is AI agents (Principle I) and documentation is part of done (Principle VIII, INV-Q5).
+
+**Independent Test**: Write `anchor: [middle, top]`; the diagnostic names the bad value, its location, and the valid values. The documentation-coverage test fails if the property or any value lacks a reference entry and an executed example.
+
+**Acceptance Scenarios**:
+
+1. **Given** an unknown anchor value, **When** validated, **Then** one diagnostic gives the property path, the value, and the full list of valid values, and all other problems in the document are reported in the same pass (INV-I4).
+2. **Given** an anchor of the wrong shape (not a pair), **When** validated, **Then** a diagnostic shows the correct form.
+3. **Given** the published schema, **When** inspected, **Then** `anchor` appears on every element type with its allowed values and default.
+4. **Given** a document, **When** parsed, serialised and parsed again, **Then** it is unchanged, and a default anchor or default size is not written out by canonical serialisation (INV-M1).
+
+---
+
+### User Story 5 - Migration (Priority: P2)
+
+An owner of existing diagrams reads a migration note that says exactly what changes (positioned elements move, unstyled boxes change colour and width, new theme versions) and how to restore the old result (anchor at the top-left, explicit sizes, or pin the old theme version).
+
+**Why this priority**: The change is breaking; existing examples, fixtures and snapshots must be re-derived and reviewed deliberately.
+
+**Independent Test**: Every shipped example and geometry fixture either passes under the new rules or states the old behaviour explicitly; the migration note lists each category of change.
+
+**Acceptance Scenarios**:
+
+1. **Given** a diagram pinned to the previous default theme version, **When** resolved after this feature, **Then** its box fill and sizes are unchanged from before, apart from the new meaning of `at`.
+2. **Given** the migration note, **When** an author adds the top-left anchor to every positioned element of an old diagram, **Then** geometry equals the old geometry.
+
+---
+
+### Edge Cases
+
+- An element with no `at`: it has no position to anchor, so it keeps today's placement (see Clarifications).
+- A centred element near the origin lands at negative coordinates: allowed, reported by the existing overflow warning only when it leaves a parent's content box; the canvas already grows to include negative coordinates.
+- Odd sizes: the half-size offset needs one documented rounding rule.
+- A relative `size` (distance from the element's own position to a reference) when the anchor is not the start side of that axis: the position depends on the size and the size on the position; the behaviour must be defined (a documented rule or a diagnostic), never an undefined cycle.
+- `fill` and percent sizes with a centre anchor: the size is resolved first, then the anchor offset is applied.
+- Nested containers: the anchor is applied inside the parent's content box; the absolute position follows.
+- Anchor on connector, slot elements, or elements placed by a stack, flow or grid parent: see Clarifications.
+- A diagram pinned to an old theme version, or an inline `tokens` override of the new size tokens.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Element anchor**
+
+- **FR-001**: Every placeable element type (box, text, container) MUST accept an optional `anchor`, a pair of two values, horizontal then vertical, naming the point of the element that is placed at `at`. The value set is fixed in Clarifications and enumerated in the reference.
+- **FR-002**: When `anchor` is absent it MUST behave as centre horizontally and centre vertically for every element type.
+- **FR-003**: For an element with `at`, resolution MUST place the element so that its anchor point (after its size is known) coincides with the resolved `at`, for all nine combinations.
+- **FR-004**: The centre offset on an axis is half the element's size; rounding MUST be exact, deterministic and documented, and result in the same box on every platform (INV-D1).
+- **FR-005**: `at` values written in any existing value form (fixed, percent, relative to a reference plus offset) MUST keep their meaning as a coordinate; only what that coordinate refers to (the anchor point) changes.
+- **FR-006**: An element with no `at` MUST be placed as today (see Clarifications); the anchor MUST have no effect on elements whose position comes from a stack, flow or grid parent, and validation MUST NOT reject an `anchor` there but MUST explain in the reference that it is ignored [subject to Clarifications].
+- **FR-007**: Anchoring MUST NOT change an element's size, its content layout, or connector attachment anchors, and MUST NOT introduce a layout cycle; every size/position combination MUST resolve or report a defined diagnostic (INV-M2).
+- **FR-008**: `anchor` MUST NOT be a style property; it is element placement data, like `at` and `size`. Selectors, classes and themes cannot set it.
+
+**Default sizes and colour**
+
+- **FR-009**: A box with no `size` MUST get its default width and default height from the active theme stack. The default theme's width is 160 and its height is `fit`; the `compact` override's width is 120 and its height remains `fit`.
+- **FR-010**: Defaults apply per axis only when the element's own `size` is absent. An explicit `size` (including `fit`, `auto` and `fill`) MUST override the theme on the axis it names; the other axis keeps its own rule.
+- **FR-011**: A container with no `size` MUST be `fit` on both axes, in every theme. The container default is not a theme value in this version.
+- **FR-012**: A `text` element's default size is unchanged (it fits its measured text).
+- **FR-013**: The default and override themes MUST publish the default box width and height as named tokens in the token listing, with kind, value and purpose, so agents can discover and override them with `tokens:` in a diagram.
+- **FR-014**: An unstyled box MUST use the blue palette: the blue fill and its matching ink as text colour, replacing the neutral grey default of 003. The grey palette entry remains available by name. Text/fill contrast MUST be at least 4.5:1, and `vivid` and `night` MUST still produce legible, consistent boxes.
+- **FR-015**: A box whose text does not fit its width MUST wrap (using the existing wrapping rules), never be clipped, and its fitted height MUST include the wrapped lines.
+- **FR-016**: A box with no text and no `size` MUST still resolve to the default width and the padding-only height; it MUST NOT collapse to zero width.
+
+**Themes and compatibility**
+
+- **FR-017**: The new defaults MUST ship as new pinned versions of the built-in default and override themes. Documents pinned to the earlier versions MUST keep their earlier fills and sizes (004 FR-004: old pins remain available). The migration note MUST state which version unpinned documents resolve to. [Subject to Clarifications: new versions vs. editing the current one.]
+- **FR-018**: The new theme versions MUST keep every other value of the current versions unchanged unless this spec says otherwise.
+
+**Validation, schema, canonical form**
+
+- **FR-019**: Validation MUST reject an `anchor` that is not a pair or contains an unknown value, with a stable error code, the property path, the offending value and the valid values as hint, and MUST report all problems of the document in one pass (INV-C2, INV-I4).
+- **FR-020**: The published JSON Schema MUST describe `anchor` on every placeable element type, regenerated from code (INV-C1).
+- **FR-021**: Canonical serialisation MUST preserve a written `anchor` and MUST be lossless on round trip (INV-M1). Whether a written value equal to the default is kept or dropped MUST be decided once and documented, and the decision MUST hold for `size` as well.
+- **FR-022**: The proptest generators MUST produce anchors so the round-trip property covers them.
+
+**Documentation and examples (Principle VIII, INV-Q4, INV-Q5)**
+
+- **FR-023**: The file-format reference MUST document: the `anchor` property, each value and the default, the interaction with `at` value forms, sizes, nested containers and auto-layout parents, the rounding rule, the diagnostics, and the new tokens. Each has a working example in `examples/`, executed by tests and published with a rendered image.
+- **FR-024**: A documentation-coverage test MUST fail while the property, any of its values, any new token, or any new diagnostic code lacks a reference entry or example.
+- **FR-025**: README, the website pages, the quickstart, the format skill (`boxscape-format`) and every existing mention of `at` meaning "top-left" MUST be updated in the same change; a grep for the old meaning MUST find nothing stale.
+- **FR-026**: A migration note MUST list: every behavioural change, which examples/fixtures/snapshots changed and why, and how to get the old result.
+- **FR-027**: Existing geometry fixtures, examples and snapshots that change MUST be re-derived by hand from the rules (not regenerated from the implementation) and each image change MUST be reviewed individually.
+
+### Key Entities
+
+- **Element anchor**: a pair (horizontal, vertical) held by an element; it selects which point of the element's own box sits at `at`. It is a property of the element, never of a theme.
+- **Anchor point**: the point of the resolved box the element anchor selects (a corner, an edge midpoint, or the centre).
+- **Default box size**: a pair of theme-supplied values (width, height) used for a box on each axis where it has no `size`.
+- **Theme version pin**: the versioned name by which a diagram selects a built-in theme.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For every one of the nine anchor values, the resolved anchor point equals `at` exactly across a documented set of boxes (even, odd and fractional sizes), with zero mismatches.
+- **SC-002**: A diagram of unstyled boxes with differing text lengths resolves to boxes of identical width (160, or 120 under `compact`) and blue fills, with no `size` or class written.
+- **SC-003**: Existing diagrams pinned to the earlier theme versions keep their previous fills and box sizes; every changed example and fixture is listed in the migration note and individually reviewed.
+- **SC-004**: An author can place an element by its centre with a single `at`, using one fewer calculation than before (no size arithmetic), shown by a published example.
+- **SC-005**: 100% of the new property's values, tokens and diagnostic codes have a reference entry and an executed example, enforced by the coverage test (INV-Q5).
+- **SC-006**: Resolving the same document twice, on different platforms, gives byte-identical geometry and images (INV-D1).
+- **SC-007**: All quality gates, schema-drift check and the website build pass.
+
+## Assumptions
+
+- The property name is `anchor` (the owner's word); the clash with connector anchors is handled by terminology in the documentation (Clarifications).
+- Anchor is placement data for elements with an explicit `at`; auto-layout decides positions of flow children and the anchor does not change that.
+- Container default size stays `[fit, fit]` with no theme token in this version (the owner said "probably").
+- Only the box width and height become theme values. Other defaults stay as they are.
+- Pre-1.0: a breaking change is acceptable when versioned and noted (Constitution, Governance).
+- The `compact` override changes only the box width among the sizes (to 120); its other values are unchanged.
