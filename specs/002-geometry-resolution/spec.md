@@ -31,6 +31,10 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: Is the resolved connector path shortened by its end markers? → A: No. The path runs to the attachment point; each marker outline is separate and publishes a base point where a renderer should end the visible line.
 - Q: Where do requirements for this feature come from? → A: The 001 spec's feature table assigns FR-011 to FR-014a (resolution halves), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry), SC-007, SC-009 and SC-011 to this feature. Their wording in 001 is the source of truth and is not restated here except where this feature adds detail.
 
+### Session 2026-12-17 (second pass)
+
+- Q: When does text wrap? → A: Only when it has a definite width (a fixed width on the text or its box, or an author-set `max-width`); explicit newlines always break; otherwise the label stays on one line and grows its box.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Resolve container layout to exact geometry (Priority: P1)
@@ -188,6 +192,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 - **G-010**: The format MUST publish a reference metrics set: for each reference font, per-character advance widths, ascent and descent, for the sizes and weights themes can request, in fixed-precision units.
 - **G-011**: Line height, wrapping, line breaking (including explicit newlines and over-long words), alignment, and the rounding of the final text box size MUST be fully specified.
+- **G-011a**: Text MUST wrap only when it has a definite width: a fixed width on the text or its box, or an author-set `max-width`. Explicit newlines always break. Otherwise the label stays on one line and a content-fit box grows to fit it.
 - **G-012**: A requested font outside the reference set MUST map to a reference font by a documented rule, and resolution MUST report which mapping was used.
 - **G-013**: Characters outside the reference coverage (CJK, emoji, right-to-left, combining marks, control characters) MUST have documented fallback metrics.
 - **G-014**: Measurement MUST be a pure function of text, resolved font properties and maximum width.
