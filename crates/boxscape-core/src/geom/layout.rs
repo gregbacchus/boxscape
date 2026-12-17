@@ -30,6 +30,8 @@ use crate::model::theme::Scalar;
 use crate::theme::{effective_style_of_chain, tokens};
 use crate::value::{Keyword, Length, Num, Value};
 
+mod connect;
+
 use super::anchors;
 use super::num::{CANVAS_MARGIN_DEFAULT, LINE_HEIGHT_DEFAULT, RANGE_LIMIT};
 use super::result::{ElementGeometry, Point, Rect, SlotGeometry, TextBox};
@@ -167,6 +169,7 @@ pub struct Engine<'a> {
     pub diags: Vec<Diagnostic>,
     budget: Budget,
     aborted: bool,
+    conn_bounds: Option<[i64; 4]>,
 }
 
 fn rdiv(a: i128, d: i128) -> i64 {
@@ -220,6 +223,7 @@ impl<'a> Engine<'a> {
             diags: Vec::new(),
             budget,
             aborted: false,
+            conn_bounds: None,
         };
         let root = Element::new(Body::Container(
             crate::model::container::Container::default(),

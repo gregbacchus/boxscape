@@ -47,9 +47,15 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
     if diags.iter().any(|d| d.severity == Severity::Error) {
         return Resolution::failed(diags);
     }
+    let connectors = if engine.aborted() {
+        std::collections::BTreeMap::new()
+    } else {
+        engine.connectors()
+    };
     let canvas = canvas(&engine, &elements);
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;
+    geometry.connectors = connectors;
     Resolution::succeeded(geometry, diags)
 }
 
@@ -75,6 +81,11 @@ fn canvas(
         let (r, b) = (x + e.abs.w.thousandths(), y + e.abs.h.thousandths());
         bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
             (l.min(x), t.min(y), rr.max(r), bb.max(b))
+        }));
+    }
+    if let Some([l, t, r, b]) = engine.connector_bounds() {
+        bounds = Some(bounds.map_or((l, t, r, b), |(bl, bt, br, bb)| {
+            (bl.min(l), bt.min(t), br.max(r), bb.max(b))
         }));
     }
     match bounds {

@@ -1,0 +1,401 @@
+//! Connector resolution: attachments, end spacing, routes and the owning container's space
+//! (contracts/anchors-and-spacing.md A3 to A5, contracts/routes-and-jumps.md R1 to R5).
+
+// INVARIANT: ends come in pairs (`[End; 2]`) and `k` is 0 or 1, so those indexings cannot panic.
+#![allow(clippy::indexing_slicing)]
+
+use std::collections::BTreeMap;
+
+use crate::geom::anchors;
+use crate::geom::num::ROUTE_STUB_DEFAULT;
+use crate::geom::result::{Attachment as Att, ConnectorGeometry, Curve, Markers, Point, Segment};
+use crate::geom::route;
+use crate::geom::spacing::{self, EndRole, SpacedEnd};
+use crate::model::attachment::{Anchor, Attachment, Target};
+use crate::model::connector::{Connector, RouteStyle, Side};
+use crate::model::element::Shape;
+use crate::model::id::Id;
+use crate::model::theme::Scalar;
+use crate::theme::effective_style;
+use crate::value::Num;
+
+use super::{Axis, Engine, rdiv};
+
+/// How an end is placed on its target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Placement {
+    /// On a side, at the authored fraction or (when `None`) at a spaced one.
+    Side(Option<i64>),
+    /// A fixed anchor point; the direction comes from the other end.
+    Fixed,
+}
+
+/// One end of a connector while it is being resolved.
+struct End {
+    node: usize,
+    slot: Option<String>,
+    rect: [i64; 4],
+    shape: Shape,
+    radius: i64,
+    centre: [i64; 2],
+    place: Placement,
+    anchor: Option<Anchor>,
+    side: Side,
+    fraction: i64,
+    point: [i64; 2],
+}
+
+/// Ends grouped by target node, slot and side: `(connector index, end index)` members.
+type Groups = BTreeMap<(usize, Option<String>, usize), Vec<(usize, usize)>>;
+
+const fn side_index(s: Side) -> usize {
+    match s {
+        Side::Top => 0,
+        Side::Right => 1,
+        Side::Bottom => 2,
+        Side::Left => 3,
+    }
+}
+
+fn pt(p: [i64; 2]) -> Point {
+    Point {
+        x: Num::from_thousandths(p[0]),
+        y: Num::from_thousandths(p[1]),
+    }
+}
+
+impl Engine<'_> {
+    /// The nearest common proper ancestor of two nodes (0 for the diagram root).
+    fn common_ancestor(&self, a: usize, b: usize) -> usize {
+        let chain = |mut n: usize| {
+            let mut v = Vec::new();
+            while n != 0 {
+                n = self.parent_of(n);
+                v.push(n);
+            }
+            v
+        };
+        let ca = chain(a);
+        chain(b).into_iter().find(|n| ca.contains(n)).unwrap_or(0)
+    }
+
+    /// The box of an element, or of one of its slots, in diagram space.
+    fn target_rect(&mut self, node: usize, slot: Option<&str>) -> [i64; 4] {
+        let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
+        let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
+        if let Some(name) = slot {
+            for (i, band) in self.bands(node) {
+                if self
+                    .nodes
+                    .get(node)
+                    .and_then(|n| n.slots.get(i))
+                    .map(|s| s.name.as_str())
+                    == Some(name)
+                {
+                    return [ax + band[0], ay + band[1], band[2], band[3]];
+                }
+            }
+        }
+        [ax, ay, w, h]
+    }
+
+    fn build_end(&mut self, att: &Attachment) -> Option<End> {
+        let node = self.nodes.iter().position(|n| n.id == Some(&att.id))?;
+        let slot = match &att.target {
+            Target::Element => None,
+            Target::Slot(s) => Some(s.clone()),
+            Target::Row(_) | Target::Cell(..) => return None,
+        };
+        let rect = self.target_rect(node, slot.as_deref());
+        let (shape, radius) = if slot.is_some() {
+            (Shape::Rectangle, 0)
+        } else {
+            self.shape_of(node)
+        };
+        let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
+        let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
+        let centre = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
+        let (place, side) = match att.anchor {
+            None => (Placement::Side(None), Side::Right),
+            Some(a) if a.is_side() => {
+                let side = match a {
+                    Anchor::Top => Side::Top,
+                    Anchor::Right => Side::Right,
+                    Anchor::Bottom => Side::Bottom,
+                    _ => Side::Left,
+                };
+                (Placement::Side(att.fraction.map(Num::thousandths)), side)
+            }
+            Some(_) => (Placement::Fixed, Side::Right),
+        };
+        Some(End {
+            node,
+            slot,
+            rect,
+            shape,
+            radius,
+            centre,
+            place,
+            anchor: att.anchor,
+            side,
+            fraction: 0,
+            point: centre,
+        })
+    }
+
+    fn stub_of(&self, id: &Id) -> i64 {
+        match effective_style(self.loaded, id).0.get("route.stub") {
+            Some(Scalar::Number(n)) => n.thousandths(),
+            _ => ROUTE_STUB_DEFAULT,
+        }
+    }
+
+    /// Resolves every connector (in id order).
+    pub fn connectors(&mut self) -> BTreeMap<String, ConnectorGeometry> {
+        let loaded = self.loaded;
+        let Some(diagram) = &loaded.diagram else {
+            return BTreeMap::new();
+        };
+        let list: Vec<(&Id, &Connector)> = diagram.connectors.iter().collect();
+        let ids: Vec<String> = list.iter().map(|(id, _)| id.to_string()).collect();
+
+        // 1. Build both ends of every connector.
+        let mut ends: Vec<Option<[End; 2]>> = Vec::with_capacity(list.len());
+        for (_, c) in &list {
+            let pair = Attachment::from_ref(&c.from)
+                .ok()
+                .zip(Attachment::from_ref(&c.to).ok())
+                .and_then(|(f, t)| self.build_end(&f).zip(self.build_end(&t)))
+                .map(|(f, t)| [f, t]);
+            ends.push(pair);
+        }
+
+        // 2. Sides of unnamed ends (forced by the route, else the dominant axis).
+        for (i, (_, c)) in list.iter().enumerate() {
+            let Some(pair) = ends.get_mut(i).and_then(Option::as_mut) else {
+                continue;
+            };
+            let centres = [pair[0].centre, pair[1].centre];
+            for (k, forced) in [
+                c.route.as_ref().and_then(|r| r.exit),
+                c.route.as_ref().and_then(|r| r.enter),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let (this, other) = (centres[k], centres[1 - k]);
+                if let Some(e) = pair.get_mut(k) {
+                    if e.place == Placement::Side(None) && e.anchor.is_none() {
+                        e.side = forced.unwrap_or_else(|| {
+                            spacing::default_side(other[0] - this[0], other[1] - this[1])
+                        });
+                    }
+                }
+            }
+        }
+
+        // 3. Fixed anchor points (they never move).
+        for pair in ends.iter_mut().flatten() {
+            for e in pair.iter_mut() {
+                if e.place == Placement::Fixed {
+                    let name = e.anchor.map_or("centre", |a| match a {
+                        Anchor::Ellipse => "right",
+                        a => a.as_str(),
+                    });
+                    e.point = anchors::anchor(e.shape, e.rect, e.radius, name).unwrap_or(e.centre);
+                }
+            }
+        }
+
+        // 4. Directions of fixed ends: the dominant axis toward the other end's point.
+        // Side-placed ends need their points first, so place those, then come back.
+        let mut groups: Groups = BTreeMap::new();
+        for (i, pair) in ends.iter().enumerate() {
+            let Some(pair) = pair else { continue };
+            for (k, e) in pair.iter().enumerate() {
+                if matches!(e.place, Placement::Side(_)) {
+                    groups
+                        .entry((e.node, e.slot.clone(), side_index(e.side)))
+                        .or_default()
+                        .push((i, k));
+                }
+            }
+        }
+        for members in groups.values() {
+            let mut explicit: Vec<i64> = Vec::new();
+            let mut spaced: Vec<(usize, usize)> = Vec::new();
+            for &(i, k) in members {
+                match ends.get(i).and_then(|p| p.as_ref()).map(|p| &p[k]) {
+                    Some(End {
+                        place: Placement::Side(Some(f)),
+                        ..
+                    }) => explicit.push(*f),
+                    Some(_) => spaced.push((i, k)),
+                    None => {}
+                }
+            }
+            let keys: Vec<SpacedEnd<'_>> = spaced
+                .iter()
+                .filter_map(|&(i, k)| {
+                    let pair = ends.get(i)?.as_ref()?;
+                    let (this, other) = (pair.get(k)?, pair.get(1 - k)?);
+                    let along = if matches!(this.side, Side::Top | Side::Bottom) {
+                        other.centre[0]
+                    } else {
+                        other.centre[1]
+                    };
+                    Some(SpacedEnd {
+                        along,
+                        connector: ids.get(i)?.as_str(),
+                        role: if k == 0 { EndRole::Start } else { EndRole::End },
+                    })
+                })
+                .collect();
+            let fractions = spacing::assign(&explicit, &keys);
+            for (&(i, k), f) in spaced.iter().zip(fractions) {
+                if let Some(e) = ends
+                    .get_mut(i)
+                    .and_then(Option::as_mut)
+                    .and_then(|p| p.get_mut(k))
+                {
+                    e.fraction = f;
+                }
+            }
+        }
+        for pair in ends.iter_mut().flatten() {
+            for e in pair.iter_mut() {
+                if let Placement::Side(explicit) = e.place {
+                    if let Some(f) = explicit {
+                        e.fraction = f;
+                    }
+                    let v = anchors::side_point(e.shape, e.rect, e.radius, e.side, e.fraction);
+                    e.point = v;
+                }
+            }
+        }
+        for pair in ends.iter_mut().flatten() {
+            let points = [pair[0].point, pair[1].point];
+            for (k, e) in pair.iter_mut().enumerate() {
+                if e.place == Placement::Fixed {
+                    let (this, other) = (points[k], points[1 - k]);
+                    e.side = spacing::default_side(other[0] - this[0], other[1] - this[1]);
+                    e.fraction = along_fraction(e.rect, e.side, this);
+                }
+            }
+        }
+
+        // 5. Routes, in the owning container's space.
+        let mut out = BTreeMap::new();
+        let mut bounds: Option<[i64; 4]> = None;
+        for (i, (id, c)) in list.iter().enumerate() {
+            if self.spend(1) {
+                break;
+            }
+            let Some(pair) = ends.get(i).and_then(Option::as_ref) else {
+                continue;
+            };
+            let (s, e) = (&pair[0], &pair[1]);
+            let stub = self.stub_of(id);
+            let style = c.route.as_ref().map_or(RouteStyle::Elbow, |r| r.style);
+            let (poly, curve) = match style {
+                RouteStyle::Straight => (vec![s.point, e.point], None),
+                RouteStyle::Curve => (
+                    Vec::new(),
+                    Some(route::curve(s.point, s.side, e.point, e.side)),
+                ),
+                RouteStyle::Elbow => (route::elbow(s.point, s.side, e.point, e.side, stub), None),
+            };
+            let owner = self.common_ancestor(s.node, e.node);
+            let origin = if owner == 0 {
+                [0, 0]
+            } else {
+                [
+                    self.abs(owner, Axis::X) + self.content_offset(owner, Axis::X),
+                    self.abs(owner, Axis::Y) + self.content_offset(owner, Axis::Y),
+                ]
+            };
+            let local = |p: [i64; 2]| [p[0] - origin[0], p[1] - origin[1]];
+            let mut grow = |p: [i64; 2]| {
+                bounds = Some(bounds.map_or([p[0], p[1], p[0], p[1]], |b| {
+                    [
+                        b[0].min(p[0]),
+                        b[1].min(p[1]),
+                        b[2].max(p[0]),
+                        b[3].max(p[1]),
+                    ]
+                }));
+            };
+            let mut path: Vec<Segment> = Vec::new();
+            for w in poly.windows(2) {
+                if let [a, b] = w {
+                    path.push(Segment {
+                        from: pt(local(*a)),
+                        to: pt(local(*b)),
+                    });
+                }
+                for p in w {
+                    grow(*p);
+                }
+            }
+            if let (true, Some(p)) = (path.is_empty() && curve.is_none(), poly.first()) {
+                path.push(Segment {
+                    from: pt(local(*p)),
+                    to: pt(local(*p)),
+                });
+                grow(*p);
+            }
+            let curve = curve.map(|k| {
+                for p in k {
+                    grow(p);
+                }
+                Curve {
+                    p0: pt(local(k[0])),
+                    p1: pt(local(k[1])),
+                    p2: pt(local(k[2])),
+                    p3: pt(local(k[3])),
+                }
+            });
+            let att = |e: &End| Att {
+                point: pt(local(e.point)),
+                side: e.side,
+                fraction: Num::from_thousandths(e.fraction),
+                spaced: e.place == Placement::Side(None),
+            };
+            out.insert(
+                id.to_string(),
+                ConnectorGeometry {
+                    owner: self
+                        .nodes
+                        .get(owner)
+                        .and_then(|n| n.id)
+                        .map_or_else(|| "root".to_string(), ToString::to_string),
+                    start: att(s),
+                    end: att(e),
+                    path,
+                    curve,
+                    hops: Vec::new(),
+                    markers: Markers::default(),
+                    labels: Vec::new(),
+                },
+            );
+        }
+        self.conn_bounds = bounds;
+        out
+    }
+
+    /// The bounds of every resolved connector point in diagram space: `[x0, y0, x1, y1]`.
+    #[must_use]
+    pub fn connector_bounds(&self) -> Option<[i64; 4]> {
+        self.conn_bounds
+    }
+}
+
+/// The fraction along `side` of the point `p` projected on it, clamped to 0..=1000.
+fn along_fraction(rect: [i64; 4], side: Side, p: [i64; 2]) -> i64 {
+    let (start, len, v) = if matches!(side, Side::Top | Side::Bottom) {
+        (rect[0], rect[2], p[0])
+    } else {
+        (rect[1], rect[3], p[1])
+    };
+    rdiv(i128::from(v - start) * 1000, i128::from(len)).clamp(0, 1000)
+}
