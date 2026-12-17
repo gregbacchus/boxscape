@@ -90,6 +90,23 @@ An author wants stronger colour or a dark background. `vivid` replaces the paste
 
 ---
 
+### User Story 7 - Agents discover the palette and tokens (Priority: P1)
+
+An agent about to write a diagram asks which tokens the active theme stack defines, and gets every token with its name, kind (colour, length, font, etc.), resolved value and a short purpose. It then refers to named palette and fill tokens (for example a set of pastel fills) instead of inventing hex values, so its diagrams stay on-theme and change correctly when an override swaps the palette.
+
+**Why this priority**: The audience is AI agents. A palette they cannot enumerate is a palette they will not use.
+
+**Independent Test**: Query the tokens of `[default]`, then `[default, vivid]`; compare against the documented tables and check that values changed only where the override says.
+
+**Acceptance Scenarios**:
+
+1. **Given** a theme stack, **When** its tokens are queried, **Then** every token is returned with name, kind, resolved value, purpose, and the built-in that last set it, in a deterministic order.
+2. **Given** the default theme, **When** the palette tokens are queried, **Then** a named set of fill tokens (several distinct pastel hues) and matching text and line tokens are present.
+3. **Given** an element whose fill is a palette token, **When** `vivid` is stacked, **Then** the element's resolved fill changes with no edit to the diagram.
+4. **Given** a diagram that uses an unknown token, **When** loaded, **Then** the existing unknown-token diagnostic lists the valid token names as its hint.
+
+---
+
 ### User Story 5 - Old built-ins retired cleanly (Priority: P1)
 
 The `light`, `dark` and `mono` built-ins no longer exist. Every example, fixture, test, schema, guide and generated reference that used them now uses the new family. Naming a retired theme gives a clear diagnostic that names the replacement.
@@ -142,6 +159,8 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-003**: The default theme MUST give boxes a muted pastel fill, rounded corners and no outline; give containers rounded corners larger than boxes and a 1-unit low-contrast outline; and give connectors rounded elbows.
 - **FR-004**: The default theme MUST use larger spacing than the retired themes: container padding, sibling gap and margins each at least 1.5 times the retired values.
 - **FR-005**: `compact` MUST override only spacing, margin, padding, gap, radius and font-size properties. `vivid` MUST override only colour properties. `dark` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test).
+- **FR-005a**: Themes MUST define named palette tokens: a set of distinct fill hues (at least six) each with a paired readable text colour, plus neutral, line and container tokens, so authors reference named colours rather than literal values. The set is the same names in every palette-bearing built-in; overrides change values, not names.
+- **FR-005b**: The tokens of any theme stack MUST be queryable from the core library as a deterministic, versioned listing: name, kind, resolved value, purpose and defining theme. The listing is also published in the generated reference. (CLI and MCP exposure follows in a later frontend feature; the listing is shaped so they can serve it unchanged.)
 - **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win; no new composition mechanism is added.
 - **FR-007**: Every text/fill and text/container pairing produced by a built-in theme or documented combination MUST have a contrast ratio of at least 4.5:1, verified by a test.
 - **FR-008**: A new connector corner-radius style property MUST exist. It is a length; 0 (the default when unset) means sharp corners and preserves all current output byte for byte. It MAY be set in a theme, rule, container-scoped rule or on a single connector.
@@ -157,6 +176,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 
 ### Key Entities
 
+- **Token listing**: The enumerable set of tokens of a theme stack with kind, value, purpose and origin.
 - **Built-in theme**: A named, versioned, pinned theme document shipped with the tool.
 - **Override theme**: A built-in intended to be listed after a base; changes one aspect only (spacing, palette, fill style).
 - **Connector corner radius**: A length style property on connectors controlling bend rounding.
@@ -173,6 +193,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **SC-004**: For every bend in the fixture set, the rounded-bend data reproduces byte for byte in two independent implementations (the resolver and the test oracle).
 - **SC-005**: A text search of the repository for the retired theme names finds only the retirement diagnostic, its documentation, and the migration note.
 - **SC-006**: The built-in theme reference documents 100% of tokens, rules and containers of each built-in, and a coverage test fails if any is missing.
+- **SC-006a**: An agent can obtain the complete palette of any theme stack from one query and every palette token has a documented purpose.
 - **SC-007**: All built-in text/fill pairs meet a 4.5:1 contrast ratio.
 - **SC-008**: Full quality gates, generated-artifact drift checks and the website build pass.
 
