@@ -257,7 +257,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 **Fixtures and documentation (SC-009, SC-011, Constitution VIII)**
 
 - **G-080**: A conformance fixture set MUST pair documents with exact expected resolved geometry, covering every algorithm, every built-in shape and container type, every marker, and every edge case above.
-- **G-081**: Every algorithm in `contracts/algorithms.md` and `contracts/anchors.md` MUST be finalised: every `[provisional]` value MUST be decided and recorded, and no value left provisional at release.
+- **G-081**: Every algorithm this feature delivers (text measurement, container layout, anchors and spacing, default route, jumps, labels, markers, rounding points) MUST be finalised in this feature's contracts: every `[provisional]` value in them MUST be decided and recorded, and no value left provisional at release. The mind map (A5) and callout auto-placement (A6) algorithms stay in 001's contracts and are finalised by features 005 and 004.
 - **G-082**: Documentation MUST describe every algorithm, rounding point, anchor, marker, token and diagnostic with a worked, executed example (INV-Q4, INV-Q5), and the website MUST build.
 - **G-083**: Specification defects found while building fixtures MUST be fixed in the specification artifacts before the code (project workflow).
 
@@ -287,7 +287,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **SC-006**: For randomly generated valid documents, resolution never panics, never yields non-finite or overflowing values, never overlaps auto-laid-out siblings, and never exceeds its resource limits without a structured error.
 - **SC-007**: Reordering elements or connectors in a document (without changing meaning) changes no resolved coordinate.
 - **SC-008**: 100% of diagnostics raised by resolution have a reference entry with an executed example, and 100% of algorithms and rounding points have a documented, executed worked example.
-- **SC-009**: No `[provisional]` marker remains in the algorithm contracts at release.
+- **SC-009**: No `[provisional]` marker remains in this feature's contracts at release.
 
 ## Assumptions
 
