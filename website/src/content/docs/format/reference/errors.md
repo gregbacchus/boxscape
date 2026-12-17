@@ -57,7 +57,7 @@ Warning syntax.bom at line 1, column 1: A byte-order mark was found at the start
 
 ### Example: `syntax.crlf`
 
-Setup: the file uses CRLF line endings.
+Setup: every line ends with CRLF.
 
 ```yaml
 boxscape: "0.1"

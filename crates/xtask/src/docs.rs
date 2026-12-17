@@ -144,9 +144,6 @@ fn flush_examples(root: &Path, codes: &mut Vec<&str>, out: &mut String) -> std::
         if text.starts_with('\u{feff}') {
             notes.push("the file starts with a byte-order mark".to_string());
         }
-        if text.contains('\r') {
-            notes.push("the file uses CRLF line endings".to_string());
-        }
         if text.contains('\t') {
             notes.push("the indentation is a tab character".to_string());
         }

@@ -3,7 +3,7 @@
 //!
 //! Used by the tests and by `cargo xtask docs`, so the errors reference page shows real, executed output.
 //! The setup is a JSON object: `{"limits": {"elements": 2}, "themes": {"./t.theme.yaml": "..."},
-//! "append_hex": "fffe"}`. All keys are optional.
+//! "append_hex": "fffe", "crlf": true}`. All keys are optional.
 
 use serde_json::Value;
 
@@ -20,6 +20,8 @@ pub struct Setup {
     pub themes: Vec<(String, String)>,
     /// Raw bytes appended to the document (to build invalid UTF-8).
     pub append: Vec<u8>,
+    /// Convert every `\n` in the text to `\r\n` before loading (git normalises line endings in files).
+    pub crlf: bool,
     /// Human-readable notes describing the setup, for documentation.
     pub notes: Vec<String>,
 }
@@ -49,6 +51,10 @@ impl Setup {
                 s.themes
                     .push((k.clone(), t.as_str().unwrap_or_default().to_string()));
             }
+        }
+        if v.get("crlf").and_then(Value::as_bool) == Some(true) {
+            s.crlf = true;
+            s.notes.push("every line ends with CRLF".to_string());
         }
         if let Some(h) = v.get("append_hex").and_then(Value::as_str) {
             s.append = (0..h.len())
@@ -86,7 +92,11 @@ impl Setup {
 /// Loads `text` (plus any appended bytes) under `setup`.
 #[must_use]
 pub fn run(text: &str, setup: &Setup) -> Loaded {
-    let mut bytes = text.as_bytes().to_vec();
+    let mut bytes = if setup.crlf {
+        text.replace('\n', "\r\n").into_bytes()
+    } else {
+        text.as_bytes().to_vec()
+    };
     bytes.extend_from_slice(&setup.append);
     let mut r = InMemoryResolver::new();
     for (k, t) in &setup.themes {
