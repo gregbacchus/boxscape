@@ -37,7 +37,7 @@
 
 | Step | Result |
 |---|---|
-| 1 Default look | `theme_builtin_look` passes (4 tests). Quickstart names `examples/themes/default-look.boxscape.yaml`; the test builds the document inline instead and no such file exists. |
+| 1 Default look | `theme_builtin_look` passes (4 tests). The assertions load `examples/themes/default-look.boxscape.yaml` (T045). |
 | 2 Stack | `theme_stack` passes (7). Compact area is 0.376 of default (research R10). |
 | 3 Palette | `theme_palette` passes (blue `#dbeafe`, vivid `#2563eb`, night `#1e3a5f`). |
 | 4 Rounding | `geom_conformance` and `geom_rounding_oracle` pass; radius 0 fixtures unchanged. |

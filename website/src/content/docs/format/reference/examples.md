@@ -3858,6 +3858,31 @@ connectors:
       to: arrow
 ```
 
+## `examples/themes/default-look.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Default look
+
+elements:
+  b:
+    type: box
+    text: Request
+    at: [0, 0]
+  g:
+    type: container
+    at: [160, 80]
+    children:
+      inner:
+        type: box
+        text: Service
+
+connectors:
+  c:
+    from: b.right
+    to: g.top
+```
+
 ## `examples/themes/night.boxscape.yaml`
 
 ```yaml

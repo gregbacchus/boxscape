@@ -102,3 +102,67 @@ fn radius_zero_gives_no_corners() {
     let poly = build([0, 0], &[100_000, 50_000, 100_000], true);
     assert!(corners_for(&poly, &[], 0, 0, 0).is_empty());
 }
+
+/// SC-004: independently derived radii and end clearances from the seven hand-worked diagrams.
+#[test]
+fn resolved_fixtures_match_oracle() {
+    use boxscape_core::{
+        geom::{resolve, result::Point},
+        limits::Limits,
+        resolver::InMemoryResolver,
+    };
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/geometry");
+    let resolver = InMemoryResolver::new().with_theme(
+        "./plain.theme.yaml",
+        include_str!("../../../examples/geometry/plain.theme.yaml"),
+    );
+    let point = |p: Point| [p.x, p.y].map(|x| i128::from(x.thousandths()));
+    for (name, radius, end) in [
+        ("adjacent", 40, 0),
+        ("beside-hop", 16, 0),
+        ("clamped", 100, 0),
+        ("curve", 16, 0),
+        ("elbow", 16, 0),
+        ("marker", 30, 30),
+        ("zero", 0, 0),
+    ] {
+        let input = std::fs::read(dir.join(format!("round-{name}.boxscape.yaml"))).unwrap();
+        let limits = Limits::default();
+        let loaded = boxscape_core::load(&input, &limits, &resolver);
+        let geometry = resolve(&loaded, &limits).geometry.unwrap();
+        let c = &geometry.connectors["c"];
+        let poly = c
+            .path
+            .first()
+            .map(|s| point(s.from))
+            .into_iter()
+            .chain(c.path.iter().map(|s| point(s.to)))
+            .collect::<Vec<_>>();
+        let hops = c
+            .hops
+            .iter()
+            .map(|h| {
+                let a = i128::from(h.from.thousandths());
+                let b = i128::from(h.to.thousandths());
+                (h.segment, a.min(b), a.max(b))
+            })
+            .collect::<Vec<_>>();
+        let expected = oracle_corners(&poly, &hops, radius * 1000, 0, end * 1000);
+        assert_eq!(c.corners.len(), expected.len(), "{name}");
+        for (actual, want) in c.corners.iter().zip(expected) {
+            let (a, b, d) = (point(actual.from), point(actual.control), point(actual.to));
+            assert_eq!(
+                (actual.bend, a, b, d),
+                (want.bend, want.from, want.control, want.to),
+                "{name}"
+            );
+            // Twice the sum of the two edge midpoints = four times B(1/2).
+            for axis in 0..2 {
+                assert_eq!(
+                    (a[axis] + b[axis]) + (b[axis] + d[axis]),
+                    want.midpoint_times_four(axis)
+                );
+            }
+        }
+    }
+}

@@ -232,3 +232,10 @@ pub fn oracle_corners(
     }
     out
 }
+
+impl OracleCorner {
+    /// Bernstein polynomial at t=1/2, scaled by four to retain exact integer coordinates.
+    pub fn midpoint_times_four(&self, axis: usize) -> i128 {
+        self.from[axis] + 2 * self.control[axis] + self.to[axis]
+    }
+}

@@ -14,10 +14,13 @@ use boxscape_core::theme::effective_style;
 use boxscape_core::value::Num;
 use boxscape_core::{Loaded, load};
 
-const BODY: &str = "title: Look\nelements:\n  b:\n    type: box\n    text: A\n  g:\n    type: container\n    kind: group\n    children:\n      inner:\n        type: box\n        text: B\nconnectors:\n  c:\n    from: b\n    to: g\n";
-
 fn run(theme: &str) -> Loaded {
-    let doc = format!("boxscape: \"0.1\"\n{theme}{BODY}");
+    let doc = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../examples/themes/default-look.boxscape.yaml"),
+    )
+    .unwrap()
+    .replacen("elements:", &format!("{theme}elements:"), 1);
     let l = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
     assert!(l.is_valid(), "{:?}", l.diagnostics);
     l
@@ -32,7 +35,9 @@ fn t(s: &str) -> Scalar {
 }
 
 fn get(l: &Loaded, id: &str, prop: &str) -> Option<Scalar> {
-    effective_style(l, &Id::parse(id).unwrap())
+    let id = Id::parse(id).unwrap();
+    boxscape_core::theme::effective_connector_style(l, &id)
+        .unwrap_or_else(|| effective_style(l, &id))
         .0
         .get(prop)
         .cloned()

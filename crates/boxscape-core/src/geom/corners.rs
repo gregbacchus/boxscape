@@ -40,21 +40,19 @@ fn len(a: [i64; 2], b: [i64; 2]) -> i64 {
     (b[0] - a[0]).abs() + (b[1] - a[1]).abs()
 }
 
-/// The distance from the vertex `q` to the nearest hop edge on `segment`, or `whole` when it has none.
-fn free(hops: &[HopSpan], segment: usize, axis: usize, q: [i64; 2], whole: i64) -> i64 {
-    let c = q[axis];
-    hops.iter()
-        .filter(|h| h.segment == segment)
-        .map(|h| {
-            if c >= h.hi {
-                c - h.hi
-            } else if c <= h.lo {
-                h.lo - c
-            } else {
-                0
-            }
-        })
-        .fold(whole, i64::min)
+/// Each bend approaches a segment from an endpoint, so only the outer hop edges matter.
+fn hop_limits<'a>(
+    segments: usize,
+    hops: impl Iterator<Item = &'a HopSpan>,
+) -> Vec<Option<(i64, i64)>> {
+    let mut limits = vec![None; segments];
+    for h in hops {
+        if let Some(slot) = limits.get_mut(h.segment) {
+            let (lo, hi) = slot.unwrap_or((h.lo, h.hi));
+            *slot = Some((lo.min(h.lo), hi.max(h.hi)));
+        }
+    }
+    limits
 }
 
 /// The rounded bends of `poly` for `radius`.
@@ -75,6 +73,18 @@ pub fn corners_for(
         return out;
     }
     let last_segment = poly.len() - 2;
+    let limits = if hops.is_empty() {
+        Vec::new()
+    } else {
+        hop_limits(poly.len() - 1, hops.iter())
+    };
+    let free = |segment: usize, axis: usize, q: [i64; 2], whole: i64| {
+        let Some(Some((lo, hi))) = limits.get(segment) else {
+            return whole;
+        };
+        let c = q[axis];
+        (c - hi).max(lo - c).max(0)
+    };
     for v in 1..poly.len() - 1 {
         let (p, q, r) = (poly[v - 1], poly[v], poly[v + 1]);
         if !aligned(p, q) || !aligned(q, r) {
@@ -92,8 +102,8 @@ pub fn corners_for(
         let d = radius
             .min(half_in)
             .min(half_out)
-            .min(free(hops, v - 1, usize::from(p[0] == q[0]), q, lin))
-            .min(free(hops, v, usize::from(q[0] == r[0]), q, lout));
+            .min(free(v - 1, usize::from(p[0] == q[0]), q, lin))
+            .min(free(v, usize::from(q[0] == r[0]), q, lout));
         if d <= 0 {
             continue;
         }
@@ -107,4 +117,28 @@ pub fn corners_for(
         });
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn unsorted_hops_bound_both_ends_in_one_pass() {
+        let hops = [
+            HopSpan {
+                segment: 0,
+                lo: 70,
+                hi: 85,
+            },
+            HopSpan {
+                segment: 0,
+                lo: 5,
+                hi: 10,
+            },
+        ];
+        let mut visits = 0;
+        let limits = hop_limits(2, hops.iter().inspect(|_| visits += 1));
+        assert_eq!(visits, hops.len());
+        assert_eq!(limits, vec![Some((5, 85)), None]);
+    }
 }
