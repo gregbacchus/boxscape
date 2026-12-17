@@ -24,6 +24,7 @@ Out of scope: rendering to images (a later feature consumes the result), new ele
 
 - Q: What curve shape should a rounded bend use? → A: Author-facing setting is just one radius; the curve is a quadratic Bézier from start trim point to end trim point with the original bend corner as control point (integer arithmetic only). No extra author-visible options.
 - Q: What happens when an override theme is listed alone? → A: Valid. Unset properties fall back to the engine defaults, and the engine defaults are the same values as the default theme, so `[compact]` alone equals `[default, compact]`. No warning or error.
+- Q: Do the engine defaults equal the default theme for every stack, custom themes included? → A: Yes, for every stack. No custom themes exist yet, so nothing is lost; existing fixtures that relied on the old bare values are re-derived.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -196,7 +197,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 
 - **SC-001**: A diagram with no theme or styling resolves to the pastel, rounded, outline-free default; every property in FR-003 is checked by an executed example.
 - **SC-002**: Resolving the same diagram with `[default, compact]` yields a bounding area at most 70% of the default's for a diagram of three nested containers with at least ten boxes.
-- **SC-003**: With radius 0 or unset, all existing geometry fixtures from features 001 and 002 pass unchanged.
+- **SC-003**: With radius 0 or unset, route geometry for a given set of resolved style values is identical to features 001 and 002. Fixtures whose numbers change only because the baseline spacing, padding or fonts now come from the default theme are re-derived and re-verified, and each such change is listed in the migration note.
 - **SC-004**: For every bend in the fixture set, the rounded-bend data reproduces byte for byte in two independent implementations (the resolver and the test oracle).
 - **SC-005**: A text search of the repository for the retired theme names finds only the retirement diagnostic, its documentation, and the migration note.
 - **SC-006**: The built-in theme reference documents 100% of tokens, rules and containers of each built-in, and a coverage test fails if any is missing.
