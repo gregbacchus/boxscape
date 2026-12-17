@@ -7,7 +7,7 @@ use crate::theme::tokens;
 /// What kind of value a property takes.
 #[derive(Debug, Clone, Copy)]
 enum Kind {
-    Colour,
+    Color,
     /// A length (number of diagram units) that must be at least zero.
     Length,
     /// A length that must be greater than zero.
@@ -21,30 +21,32 @@ enum Kind {
 }
 
 const PROPERTIES: &[(&str, Kind)] = &[
-    ("align", Kind::Enum(&["start", "centre", "end", "stretch"])),
-    ("fill", Kind::Colour),
+    ("align", Kind::Enum(&["start", "center", "end", "stretch"])),
+    ("fill", Kind::Color),
     ("font.family", Kind::Family),
     ("font.size", Kind::PositiveLength),
     ("font.weight", Kind::Weight),
     ("gap", Kind::Length),
     (
         "justify",
-        Kind::Enum(&["start", "centre", "end", "space-between", "space-around"]),
+        Kind::Enum(&["start", "center", "end", "space-between", "space-around"]),
     ),
     ("jump.shape", Kind::Enum(&["arc", "gap", "square"])),
     ("jump.size", Kind::PositiveLength),
+    ("label.padding", Kind::Length),
     ("line.height", Kind::Positive),
     ("margin", Kind::Edges),
     ("marker.size", Kind::PositiveLength),
     ("opacity", Kind::Unit),
     ("padding", Kind::Edges),
     ("radius", Kind::Length),
+    ("route.radius", Kind::Length),
     ("route.stub", Kind::PositiveLength),
-    ("stroke", Kind::Colour),
+    ("stroke", Kind::Color),
     ("stroke.style", Kind::Enum(&["solid", "dashed", "dotted"])),
     ("stroke.width", Kind::Length),
-    ("text.align", Kind::Enum(&["start", "centre", "end"])),
-    ("text.colour", Kind::Colour),
+    ("text.align", Kind::Enum(&["start", "center", "end"])),
+    ("text.color", Kind::Color),
     ("text.valign", Kind::Enum(&["top", "middle", "bottom"])),
 ];
 
@@ -55,7 +57,7 @@ pub const INHERITED: &[&str] = &[
     "font.weight",
     "line.height",
     "text.align",
-    "text.colour",
+    "text.color",
 ];
 
 /// Every known property name, sorted.
@@ -83,7 +85,7 @@ fn show(v: &Scalar) -> String {
 
 /// True for `#rgb`, `#rrggbb`, and `#rrggbbaa` (either case).
 #[must_use]
-pub fn is_hex_colour(s: &str) -> bool {
+pub fn is_hex_color(s: &str) -> bool {
     s.strip_prefix('#')
         .is_some_and(|h| matches!(h.len(), 3 | 6 | 8) && h.chars().all(|c| c.is_ascii_hexdigit()))
 }
@@ -132,9 +134,9 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
         .with_hint(hint));
     };
     let ok = match kind {
-        Kind::Colour => match value {
+        Kind::Color => match value {
             Scalar::Text(t) => {
-                is_hex_colour(t) || t == "none" || t == "transparent" || token_in(t, &["colour"])
+                is_hex_color(t) || t == "none" || t == "transparent" || token_in(t, &["color"])
             }
             _ => false,
         },
@@ -167,9 +169,8 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
 
 fn expected_form(kind: Kind) -> String {
     match kind {
-        Kind::Colour => {
-            "a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token"
-                .to_string()
+        Kind::Color => {
+            "a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token".to_string()
         }
         Kind::Length => {
             "a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token)"
@@ -248,7 +249,7 @@ pub fn check_slot_property(name: &str, value: &Scalar) -> Result<(), Diagnostic>
     let kind = match name {
         "placement" => Kind::Enum(PLACEMENTS),
         "size" | "gap" => Kind::Length,
-        "align" => Kind::Enum(&["start", "centre", "end", "stretch"]),
+        "align" => Kind::Enum(&["start", "center", "end", "stretch"]),
         "padding" => Kind::Edges,
         "direction" => Kind::Enum(&["row", "column"]),
         _ => {

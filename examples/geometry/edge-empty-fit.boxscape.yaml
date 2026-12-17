@@ -3,11 +3,16 @@
 boxscape: "0.1"
 title: Empty fit container
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
     at: [10, 10]
+    anchor: [start, start]
   z:
     type: box
     at: [50, 10]
+    anchor: [start, start]
     size: [0, 0]

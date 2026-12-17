@@ -28,7 +28,7 @@ One reference plus one offset at most; **no arithmetic** beyond that (FR-011b). 
 
 ## Meaning of each form
 
-| Form | Reference space | Behaviour |
+| Form | Reference space | Behavior |
 |---|---|---|
 | fixed | The property's documented space: element `at` → parent content box; connector coordinates/waypoints → connector's owning container space | Never moves. |
 | percent | Element positions/sizes: parent content box span on that axis. Connector segment: the span between the connector's two **resolved attachment points** along the axis perpendicular to the segment. | Scales with the span. |
@@ -44,3 +44,5 @@ Values form a dependency graph (a relative value depends on the referenced eleme
 ## Tokens
 
 Offsets and lengths may use `$name` (e.g. `"web.right + $space.4"`), resolved from the effective token set after theme layering. Unknown token → `ref.unknown_token` with closest-name hint.
+
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** Element `at` is where the element's anchor point goes (`anchor`, default center), measured from the parent's local origin, not the top-left corner of its box.

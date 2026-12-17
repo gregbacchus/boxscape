@@ -217,6 +217,58 @@ fn builtin_theme_tokens_are_documented_and_exemplified() {
     assert!(ex.is_empty(), "tokens no example uses: {ex:?}");
 }
 
+/// INV-Q5 (feature 003): every built-in theme has a reference entry and an executed example, the
+/// retirement diagnostic is documented, and `corners` is documented.
+#[test]
+fn builtin_themes_and_feature_003_additions_are_documented_and_exemplified() {
+    let (r, e) = (reference(), examples());
+    for (name, _) in theme::BUILTIN {
+        assert!(r.contains(name), "{name} has no reference entry");
+        if *name != "boxscape/default@1" {
+            assert!(e.contains(name), "no example uses {name}");
+        }
+    }
+    for retired in theme::RETIRED {
+        assert!(r.contains(retired.0), "retired {} undocumented", retired.0);
+    }
+    for (name, _) in theme::BUILTIN {
+        let doc = format!("boxscape: \"0.1\"\ntitle: x\ntheme:\n  - {name}\n");
+        let l = boxscape_core::load(
+            doc.as_bytes(),
+            &Default::default(),
+            &boxscape_core::resolver::InMemoryResolver::new(),
+        );
+        let t = l
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *name)
+            .unwrap();
+        for rule in &t.doc.rules {
+            assert!(
+                r.contains(&format!("| `{}` |", rule.select)),
+                "{name}: rule {} undocumented",
+                rule.select
+            );
+        }
+        for (kind, slots) in &t.doc.containers {
+            for slot in slots.keys() {
+                assert!(
+                    r.contains(&format!("| `{kind}` | `{slot}` |")),
+                    "{name}: slot {kind}.{slot} undocumented"
+                );
+            }
+        }
+    }
+    assert!(r.contains("ref.retired_theme"));
+    assert!(r.contains("route.radius"));
+    let geometry = std::fs::read_to_string(
+        root().join("website/src/content/docs/format/reference/geometry.md"),
+    )
+    .unwrap();
+    assert!(geometry.contains("corners"));
+}
+
 #[test]
 fn the_generated_reference_is_up_to_date() {
     // `cargo xtask docs` output is committed; this fails when the committed pages lag the code.
@@ -323,6 +375,8 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         ("jump.size", "jump.size"),
         ("jump.shape", "jump.shape"),
         ("route.stub", "route.stub"),
+        ("route.radius", "route.radius"),
+        ("route.radius:", "corners"),
         ("via:", "route.via"),
         ("segments:", "route.segments"),
         ("exit:", "route.exit"),
@@ -339,6 +393,7 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         ("direction:", "direction"),
         ("columns:", "columns"),
         ("padding:", "padding"),
+        ("anchor: [", "anchor"),
         ("min-size", "min-size"),
         ("max-size", "max-size"),
         ("order:", "order"),
@@ -360,4 +415,44 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
             "no guide page mentions `{in_guide}`"
         );
     }
+}
+
+/// FR-024 (feature 005): the default box size tokens and the `origin` of resolved geometry are in the
+/// generated reference and exercised by an executed example or fixture.
+#[test]
+fn default_box_size_tokens_and_origin_are_documented_and_exemplified() {
+    let reference = reference();
+    let defaults = boxscape_core::load(
+        b"boxscape: \"0.1\"\ntitle: x\n",
+        &Default::default(),
+        &boxscape_core::resolver::InMemoryResolver::new(),
+    );
+    for token in ["size.box.width", "size.box.height"] {
+        assert!(
+            defaults.themes.tokens.contains_key(token),
+            "the default theme lacks `{token}`"
+        );
+        assert!(
+            reference.contains(&format!("`${token}`")) || reference.contains(&format!("`{token}`")),
+            "token `{token}` has no reference entry"
+        );
+        assert!(
+            examples().contains(token),
+            "no example sets or uses `{token}`"
+        );
+    }
+    assert!(
+        reference.contains("`origin`"),
+        "the geometry reference does not document `origin`"
+    );
+    let mut origins = 0;
+    for e in std::fs::read_dir(root().join("examples/geometry")).unwrap() {
+        let p = e.unwrap().path();
+        if p.to_string_lossy().ends_with(".geometry.json")
+            && std::fs::read_to_string(p).unwrap().contains("\"origin\"")
+        {
+            origins += 1;
+        }
+    }
+    assert!(origins > 0, "no executed fixture shows an `origin`");
 }

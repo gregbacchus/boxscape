@@ -4,13 +4,13 @@ Implements G-040 to G-052 and G-045 (FR-027a to FR-028b, FR-030). Space: the con
 
 ## R1. Directions
 
-Each attachment has an outward direction `d` (unit axis vector): top = up, right = right, bottom = down, left = left, taken from the side of the resolved attachment (A2/A4). For corner, centre, and interior anchors, `d` is the dominant axis toward the other end's attachment point; ties right, bottom, left, top. Two directions are **same**, **opposite**, or **perpendicular**.
+Each attachment has an outward direction `d` (unit axis vector): top = up, right = right, bottom = down, left = left, taken from the side of the resolved attachment (A2/A4). For corner, center, and interior anchors, `d` is the dominant axis toward the other end's attachment point; ties right, bottom, left, top. Two directions are **same**, **opposite**, or **perpendicular**.
 
 `stub = route.stub` token, default `16000`. Aligned tolerance: `500`.
 
 ## R2. Default elbow route (`route: elbow`)
 
-There is **no limit on the number of segments**. The default route always leaves S along `dS` and arrives at E travelling opposite to `dE` (so it enters through the attached side), is orthogonal, and does not depend on any other element. Its length follows from the geometry; the rules below need at most five segments.
+There is **no limit on the number of segments**. The default route always leaves S along `dS` and arrives at E traveling opposite to `dE` (so it enters through the attached side), is orthogonal, and does not depend on any other element. Its length follows from the geometry; the rules below need at most five segments.
 
 Let `S`, `E` be the resolved points and `dS`, `dE` their directions. "Ahead" means `(p − anchor) · d ≥ 0` for the relevant anchor. `A = S + dS × stub` and `B = E + dE × stub` are the **stub points**.
 
@@ -27,11 +27,11 @@ There is no diagnostic for the number of segments: a route that is long is the r
 ## R4. Waypoints (`via`) and segments
 
 - Each waypoint is passed through exactly. Between consecutive points `P → Q` the route is: one segment if they share a coordinate; otherwise an L whose first segment is **perpendicular to the previous segment** (for the first leg: along `dS`). The final leg ends at E arriving along the axis of its last segment.
-- `segments` entries pin or align a segment coordinate using the 001 value forms; a pin applies to the matching segment index of the route (after waypoints and simplification) and keeps orthogonality: the segment's perpendicular coordinate is replaced and its neighbours lengthen or shorten. The **first and last** segments stay on their attachments, so a pin on them (or on a segment index that does not exist or is diagonal) has no effect. `start + n` and `end - n` measure from the start or end point on the pinned axis; fixed and percent values are in the owning container's space.
+- `segments` entries pin or align a segment coordinate using the 001 value forms; a pin applies to the matching segment index of the route (after waypoints and simplification) and keeps orthogonality: the segment's perpendicular coordinate is replaced and its neighbors lengthen or shorten. The **first and last** segments stay on their attachments, so a pin on them (or on a segment index that does not exist or is diagonal) has no effect. `start + n` and `end - n` measure from the start or end point on the pinned axis; fixed and percent values are in the owning container's space.
 - The **owning container** is the nearest common *proper* ancestor of the two attached elements (the diagram root if none); a self-loop's owner is the element's parent.
-- `route.crosses_element` considers every element except the two endpoints and their ancestors; curves are not checked; a segment that only touches an element's edge does not cross it.
+- `route.crosses_element` considers every element except the two endpoints, their ancestors and (amended by 005 FR-057) containers, which a connector may cross freely; curves are not checked; a segment that only touches an element's edge does not cross it.
 - `route.overlap` is raised once per pair of connectors with orthogonal segments on the same line that share a positive length.
-- A resolved route that crosses the interior of an element that is neither an endpoint nor an ancestor raises `route.crosses_element` (warning).
+- A resolved route that crosses the interior of a non-container element that is neither an endpoint nor an ancestor raises `route.crosses_element` (warning).
 
 ## R5. `straight` and `curve`
 
@@ -58,4 +58,4 @@ Only segments of orthogonal connectors (elbow, and straight lines that are exact
 
 ## L1. Connector labels
 
-Each label has `position` (`start`, `middle`, `end`, or a fraction), offset `(dx, dy)` and `align`. The anchor point is the point at that fraction of the **path length** (sum of segment lengths, jumps ignored; P-frac; for curves, the point at parameter `t = f`). The label box is the text box (numerics-and-text T3) placed so that its centre (`align: centre`), left edge midpoint (`start`) or right edge midpoint (`end`) sits on the anchor point plus the offset (P-mid for halves). Label boxes appear in the resolved geometry and act as obstacles for hop omission (J1.5); overlap with other label boxes is not an error.
+Each label has `position` (`start`, `middle`, `end`, or a fraction), offset `(dx, dy)` and `align`. The anchor point is the point at that fraction of the **path length** (sum of segment lengths, jumps ignored; P-frac; for curves, the point at parameter `t = f`). The label box is the text box (numerics-and-text T3) placed so that its center (`align: center`), left edge midpoint (`start`) or right edge midpoint (`end`) sits on the anchor point plus the offset (P-mid for halves). Label boxes appear in the resolved geometry and act as obstacles for hop omission (J1.5); overlap with other label boxes is not an error.

@@ -1,0 +1,26 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): the route of round-elbow with route.radius 0.
+# Zero means sharp corners, so d = 0 at every bend and the connector has no `corners` key (identical to feature 002 output).
+boxscape: "0.1"
+title: Round zero
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    anchor: [start, start]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 0

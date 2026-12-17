@@ -55,14 +55,14 @@ pub fn point_along(points: &[[i64; 2]], f: i64) -> [i64; 2] {
 }
 
 /// The label box `[x, y, w, h]` for a text block of `size` placed on `at` plus `offset`:
-/// centred on the point, or with its left (`start`) or right (`end`) edge midpoint on it.
+/// centered on the point, or with its left (`start`) or right (`end`) edge midpoint on it.
 #[must_use]
 pub fn place(at: [i64; 2], offset: [i64; 2], size: [i64; 2], align: LabelAlign) -> [i64; 4] {
     let (px, py) = (at[0] + offset[0], at[1] + offset[1]);
     let y = py - rdiv(i128::from(size[1]), 2);
     let x = match align {
         LabelAlign::Start => px,
-        LabelAlign::Centre => px - rdiv(i128::from(size[0]), 2),
+        LabelAlign::Center => px - rdiv(i128::from(size[0]), 2),
         LabelAlign::End => px - size[0],
     };
     [x, y, size[0], size[1]]

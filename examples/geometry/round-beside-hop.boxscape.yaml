@@ -1,0 +1,41 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): c is the route of round-elbow, (100, 20) -> (250, 20) -> (250, 100), route.radius 16.
+# v runs t.bottom@0.5 = (240, -30) to m.top@0.5 = (240, 40) and crosses c's horizontal segment at (240, 20). jump.size is 6, so c hops over v across [237, 243].
+# Bend at (250, 20): the free distance back to the hop edge is 250 - 243 = 7. d = min(16, 75, 40, 7) = 7.
+# Corner: from = (250 - 7, 20) = (243, 20), control = (250, 20), to = (250, 20 + 7) = (250, 27). The rounding never touches the hop.
+boxscape: "0.1"
+title: Round beside hop
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    anchor: [start, start]
+    size: [100, 40]
+  m:
+    type: box
+    at: [232, 40]
+    anchor: [start, start]
+    size: [16, 30]
+  t:
+    type: box
+    at: [232, -60]
+    anchor: [start, start]
+    size: [16, 30]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 16
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5

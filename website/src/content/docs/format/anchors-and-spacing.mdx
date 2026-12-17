@@ -12,10 +12,10 @@ A connector end that names an element with no anchor, or only a **side** (`a.rig
 
 - With no explicit ends on the side, `n` ends sit at `round(length × i / (n + 1))` for i = 1…n. One end lands at 0.5.
 - Explicit fractions (`a.right@0.25`) are fixed. Spaced ends share out the remaining intervals between them, by largest remainder.
-- The order along the side follows where the other end is (its centre projected onto the side's axis), then the connector id, then start before end. **Declaration order never matters.**
+- The order along the side follows where the other end is (its center projected onto the side's axis), then the connector id, then start before end. **Declaration order never matters.**
 - With no side named, the side faces the other element (ties go right, bottom, left, top), or `route.exit` / `route.enter` decides.
 
-**To share one point on purpose**, give the ends the same explicit fraction: `a.right@0.5` on both. Corner, centre and compass anchors are fixed points too. Two connectors that attach to the same point of one element through different spellings raise the warning `anchor.coincident`.
+**To share one point on purpose**, give the ends the same explicit fraction: `a.right@0.5` on both. Corner, center and compass anchors are fixed points too. Two connectors that attach to the same point of one element through different spellings raise the warning `anchor.coincident`.
 
 <Code code={straight} lang="yaml" title="examples/geometry/connector-straight.boxscape.yaml" />
 <Code code={straightOut} lang="json" title="examples/geometry/connector-straight.geometry.json" />
@@ -24,7 +24,7 @@ The anchors each shape publishes, and the formulae for ellipse, diamond and cyli
 
 ## Every shape
 
-The five shapes publish different anchor sets (rounded corners are arc midpoints; ellipse `ne` and friends sit at 0.707107 of the half-axes; diamond `ne` is an edge midpoint; cylinders add cap centres):
+The shapes publish different anchor sets (rounded corners are arc midpoints; ellipse `ne` and friends sit at 0.707107 of the half-axes; diamond `ne` is an edge midpoint; cylinders add cap centers: `top-center` and `bottom-center`, or `left-center` and `right-center` for `cylinder-horizontal`):
 
 <Code code={shapes} lang="yaml" title="examples/geometry/anchors-all-shapes.boxscape.yaml" />
 

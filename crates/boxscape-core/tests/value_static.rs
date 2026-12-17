@@ -12,8 +12,9 @@ use boxscape_core::resolver::InMemoryResolver;
 use boxscape_core::{Loaded, load};
 
 fn run(elements: &str, limits: &Limits) -> Loaded {
-    let doc =
-        format!("boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/light@1\nelements:\n{elements}");
+    let doc = format!(
+        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\nelements:\n{elements}"
+    );
     load(doc.as_bytes(), limits, &InMemoryResolver::new())
 }
 

@@ -1,4 +1,4 @@
-//! Comments survive canonicalisation, attached to their node; comments of deleted nodes are dropped (FR-001b).
+//! Comments survive canonicalization, attached to their node; comments of deleted nodes are dropped (FR-001b).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,
@@ -42,14 +42,14 @@ boxscape: \"0.1\"
 title: T # trailing on title
 
 elements:
-  # About api
-  api:
-    type: box
-    z: 2 # on top
   # Second by id, first in the file
   web:
     type: box
     text: Web # the web tier
+  # About api
+  api:
+    type: box
+    z: 2 # on top
 ";
     assert_eq!(out, want);
 }

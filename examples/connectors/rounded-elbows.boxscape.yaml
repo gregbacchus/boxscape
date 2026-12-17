@@ -1,0 +1,39 @@
+boxscape: "0.1"
+title: Rounded elbows
+description: route.radius turns each bend of an orthogonal route into a smooth corner. Sharp is the default of the engine; the default theme rounds connectors by 10.
+
+elements:
+  a:
+    type: box
+    text: Source
+    at: [0, 0]
+    anchor: [start, start]
+    size: [120, 48]
+  b:
+    type: box
+    text: Target
+    at: [260, 140]
+    anchor: [start, start]
+    size: [120, 48]
+  c:
+    type: box
+    text: Sharp
+    at: [0, 140]
+    anchor: [start, start]
+    size: [120, 48]
+
+connectors:
+  rounded:
+    from: a.right
+    to: b.top
+    ends:
+      to: arrow
+    style:
+      route.radius: 16
+  sharp:
+    from: c.right
+    to: b.left
+    ends:
+      to: arrow
+    style:
+      route.radius: 0

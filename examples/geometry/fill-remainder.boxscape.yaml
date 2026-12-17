@@ -4,19 +4,26 @@
 boxscape: "0.1"
 title: Fill remainder
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
     layout:
       mode: stack
+    anchor: [start, start]
     size: [100, 40]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       b:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       d:
         type: box
+        anchor: [start, start]
         size: [fill, 10]

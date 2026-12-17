@@ -3,6 +3,7 @@ title: Connectors and anchors
 description: "Where lines attach and how they route."
 ---
 import { Code } from '@astrojs/starlight/components';
+import labelGaps from '../../../../../examples/connectors/label-gaps.boxscape.yaml?raw';
 import fan from '../../../../../examples/connectors/fan-out.boxscape.yaml?raw';
 import anch from '../../../../../examples/shapes/anchors.boxscape.yaml?raw';
 import marks from '../../../../../examples/connectors/markers-routes-jumps.boxscape.yaml?raw';
@@ -19,9 +20,15 @@ Each shape has its own anchors; a name the shape lacks is `ref.unknown_anchor` w
 
 <Code code={anch} lang="yaml" title="examples/shapes/anchors.boxscape.yaml" />
 
+## Label gaps
+
+A label cuts a gap in its own connector line and paints nothing behind it, so it never covers a box or the tint of a container. `label.padding` (default `$space.1`) is the clear space around the text; `0` cuts exactly the text box. Markers and other connectors are not cut.
+
+<Code code={labelGaps} lang="yaml" title="examples/connectors/label-gaps.boxscape.yaml" />
+
 ## Routes
 
-`route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an interior segment of an elbow route by index (segment 0 leaves the start and the last segment reaches the end, so those two cannot be pinned). A route may have as many segments as the anchors require; there is no fixed limit.
+`route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an interior segment of an elbow route by index (segment 0 leaves the start and the last segment reaches the end, so those two cannot be pinned). A route may have as many segments as the anchors require; there is no fixed limit. The style property `route.radius` rounds the bends of an elbow route; see [Rounded corners](/format/rounded-corners/).
 
 <Code code={fan} lang="yaml" title="examples/connectors/fan-out.boxscape.yaml" />
 

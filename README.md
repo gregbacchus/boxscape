@@ -2,7 +2,17 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Status: the **diagram file format** (feature 001) is implemented in `boxscape-core`: parsing, canonical writing, validation with located diagnostics, themes and the style cascade, containers and connector data. **Geometry resolution** (feature 002) is implemented too: `boxscape_core::geom::resolve` turns a valid document into exact element boxes, connector paths, hops, label boxes and marker outlines, using integer arithmetic only (thousandths of a unit, no floating point), so the result is byte-identical on every platform. The CLI and MCP frontends and rendering are not built yet. See `.specify/memory/constitution.md` and `.specify/memory/invariants.md`.
+Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@1`. The `compact@1`, `vivid@1` and `night@1` overrides adjust spacing or color. The format is in development, so built-in themes change in place at `@1`. Gradient fills are planned.
+
+## Render a PNG
+
+```sh
+cargo run -p boxscape-cli -- render examples/themes/services.boxscape.yaml -o services.png
+```
+
+Use `--default-theme` to replace the authored theme list while retaining explicit styles and document tokens. Input can be a path or `-` for stdin. Relative theme paths resolve inside the input file’s directory. Omit `-o` to stream PNG bytes, or use `--format json` for versioned dimensions and either the output path or base64 PNG. Warnings and diagnostics go to stderr. Exit codes are 0 for success, 2 for usage, 3 for invalid diagrams, 4 for I/O (`io.file`) and 5 for limits (`limit.work` or the relevant input limit). PNGs are limited to 16,384 pixels per axis and 16,777,216 pixels overall.
+
+The MCP server exposes the same renderer as `render_png` for inline YAML. See the [snapshot review instructions](examples/README.md#visual-snapshots) and the [default-theme PNGs](crates/boxscape-cli/tests/snapshots/default/).
 
 ## The file format
 
@@ -15,19 +25,21 @@ elements:
   web:
     type: box
     text: Web server
-    at: [40, 40]
+    at: [100, 70]
     size: [120, 60]
   api:
     type: box
     shape: rounded
     text: API
-    at: [240, 40]
+    at: [300, 70]
     size: [120, 60]
 connectors:
   c1:
     from: web.right
     to: api.left
 ```
+
+`at` is where the element's **anchor** goes; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
 
@@ -59,7 +71,7 @@ cd website && npm ci && npm run build
 
 ## Notices
 
-The text measurement tables in `crates/boxscape-core/src/geom/metrics/` are derived from the advance widths of two open-licensed fonts. The fonts themselves are not distributed with boxscape; only the numbers are. Both fonts are licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>).
+The text measurement tables in `crates/boxscape-core/src/geom/metrics/` are derived from the advance widths of two open-licensed fonts. The PNG renderer embeds the same font files, with license notices in `crates/boxscape-core/fonts/`. Both fonts are licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>).
 
 - Inter 4.0, Copyright (c) 2016 The Inter Project Authors (<https://github.com/rsms/inter>).
 - JetBrains Mono 2.304, Copyright 2020 The JetBrains Mono Project Authors (<https://github.com/JetBrains/JetBrainsMono>).

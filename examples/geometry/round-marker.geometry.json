@@ -1,0 +1,227 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 332,
+      "h": 132
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 100,
+            "y": 40
+          },
+          "center": {
+            "x": 50,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 100,
+            "y": 20
+          },
+          "top": {
+            "x": 50,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 100,
+            "y": 0
+          }
+        }
+      },
+      "b": {
+        "box": {
+          "x": 200,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "abs": {
+          "x": 200,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "content": {
+          "x": 200,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 250,
+            "y": 100
+          },
+          "bottom-left": {
+            "x": 200,
+            "y": 100
+          },
+          "bottom-right": {
+            "x": 300,
+            "y": 100
+          },
+          "center": {
+            "x": 250,
+            "y": 80
+          },
+          "left": {
+            "x": 200,
+            "y": 80
+          },
+          "right": {
+            "x": 300,
+            "y": 80
+          },
+          "top": {
+            "x": 250,
+            "y": 60
+          },
+          "top-left": {
+            "x": 200,
+            "y": 60
+          },
+          "top-right": {
+            "x": 300,
+            "y": 60
+          }
+        }
+      }
+    },
+    "connectors": {
+      "c": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 100,
+            "y": 20
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": false
+        },
+        "end": {
+          "point": {
+            "x": 250,
+            "y": 60
+          },
+          "side": "top",
+          "fraction": 0.5,
+          "spaced": false
+        },
+        "path": [
+          {
+            "from": {
+              "x": 100,
+              "y": 20
+            },
+            "to": {
+              "x": 250,
+              "y": 20
+            }
+          },
+          {
+            "from": {
+              "x": 250,
+              "y": 20
+            },
+            "to": {
+              "x": 250,
+              "y": 60
+            }
+          }
+        ],
+        "hops": [],
+        "corners": [
+          {
+            "bend": 1,
+            "from": {
+              "x": 240,
+              "y": 20
+            },
+            "control": {
+              "x": 250,
+              "y": 20
+            },
+            "to": {
+              "x": 250,
+              "y": 30
+            }
+          }
+        ],
+        "markers": {
+          "end": {
+            "marker": "arrow",
+            "parts": [
+              {
+                "kind": "polygon",
+                "points": [
+                  {
+                    "x": 250,
+                    "y": 60
+                  },
+                  {
+                    "x": 265,
+                    "y": 30
+                  },
+                  {
+                    "x": 235,
+                    "y": 30
+                  }
+                ],
+                "fill": "line"
+              }
+            ],
+            "base": {
+              "x": 250,
+              "y": 30
+            }
+          }
+        },
+        "labels": []
+      }
+    }
+  },
+  "diagnostics": []
+}

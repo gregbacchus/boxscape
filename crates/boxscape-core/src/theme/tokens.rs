@@ -4,14 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, code};
 use crate::model::theme::Scalar;
-use crate::theme::style::is_hex_colour;
+use crate::theme::style::is_hex_color;
 
 /// The token namespaces.
 pub const NAMESPACES: &[&str] = &[
-    "colour", "font", "space", "stroke", "radius", "marker", "jump", "slot",
+    "color", "font", "space", "stroke", "radius", "marker", "jump", "size", "slot",
 ];
 
-/// True for names matching `^(colour|font|space|stroke|radius|marker|jump|slot)\.[a-z0-9.-]+$`.
+/// True for names matching `^(color|font|space|stroke|radius|marker|jump|size|slot)\.[a-z0-9.-]+$`.
 #[must_use]
 pub fn valid_name(name: &str) -> bool {
     name.split_once('.').is_some_and(|(ns, rest)| {
@@ -41,6 +41,29 @@ pub fn references(v: &Scalar) -> Vec<&str> {
     }
 }
 
+/// The hint for a `$name` that no theme or diagram defines: the nearest defined name, and the defined
+/// names of the same namespace so an agent can pick one (feature 003, US7).
+#[must_use]
+pub fn unknown_hint<'a>(defined: impl Iterator<Item = &'a str> + Clone, name: &str) -> String {
+    let mut parts = Vec::new();
+    if let Some(n) = crate::diag::nearest(defined.clone(), name) {
+        parts.push(format!("Did you mean '${n}'?"));
+    }
+    if let Some((ns, _)) = name.split_once('.') {
+        let same: Vec<&str> = defined
+            .filter(|d| d.split_once('.').is_some_and(|(n, _)| n == ns))
+            .take(40)
+            .collect();
+        if !same.is_empty() {
+            parts.push(format!("Defined {ns} tokens: {}.", same.join(", ")));
+        }
+    }
+    if parts.is_empty() {
+        parts.push("Define the token under 'tokens:', or use one from the theme.".to_string());
+    }
+    parts.join(" ")
+}
+
 /// Checks a token definition's name and value type against its namespace.
 ///
 /// # Errors
@@ -52,7 +75,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             format!("'{name}' is not a valid token name."),
         )
         .with_hint(format!(
-            "Token names look like 'colour.surface': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
+            "Token names look like 'color.fill.gray': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
             NAMESPACES.join(", ")
         )));
     }
@@ -61,10 +84,12 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
     }
     let ns = name.split_once('.').map_or("", |(n, _)| n);
     let ok = match (ns, value) {
-        ("colour", Scalar::Text(t)) => is_hex_colour(t) || t == "none" || t == "transparent",
+        ("color", Scalar::Text(t)) => is_hex_color(t) || t == "none" || t == "transparent",
         ("space" | "stroke" | "radius" | "marker" | "jump", Scalar::Number(n)) => {
             n.thousandths() >= 0
         }
+        ("size", Scalar::Number(n)) => n.thousandths() >= 0,
+        ("size", Scalar::Text(t)) => t == "fit",
         ("font" | "slot", Scalar::Number(_) | Scalar::Text(_)) => true,
         _ => false,
     };
@@ -72,8 +97,9 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
         return Ok(());
     }
     let expected = match ns {
-        "colour" => "a colour (#rgb, #rrggbb, #rrggbbaa, none, or transparent)",
+        "color" => "a color (#rgb, #rrggbb, #rrggbbaa, none, or transparent)",
         "space" | "stroke" | "radius" | "marker" | "jump" => "a length of at least 0",
+        "size" => "a length of at least 0, or the word fit",
         _ => "a number or text",
     };
     Err(Diagnostic::coded(

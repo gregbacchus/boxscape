@@ -197,7 +197,7 @@ fn shape_and_size_come_from_the_hopping_connectors_style() {
 }
 
 fn two_verticals(second_x: i64) -> String {
-    // v2 crosses h at x = second_x (its element is centred there).
+    // v2 crosses h at x = second_x (its element is centered there).
     format!(
         "{BASE}  r2:\n    type: box\n    at: [{rx}, -80]\n    size: [40, 20]\n  t2:\n    type: box\n    at: [{rx}, 120]\n    size: [40, 20]\nconnectors:\n  h:\n    from: p.right\n    to: q.left\n  v:\n    from: r.bottom\n    to: t.top\n  v2:\n    from: r2.bottom\n    to: t2.top\n",
         rx = second_x - 20

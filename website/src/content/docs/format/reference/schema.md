@@ -16,7 +16,7 @@ A whole diagram document.
 | `canvas` | `Canvas` | no | Canvas settings. |
 | `connectors` | object | no | Connectors, keyed by id. |
 | `description` | string | no | Accessible description of the whole diagram. |
-| `elements` | object | no | Root-space elements, keyed by id. |
+| `elements` | object | no | Root-space elements, keyed by id, in authored order (the order of an auto-layout). |
 | `source` | string | no | Absolute http(s) URL of the source. |
 | `styles` | list of `Rule` | no | Diagram-level stylesheet (cascade layer 2), in source order. |
 | `theme` | list of string | no | Ordered theme `extends` list (later overrides earlier). |
@@ -30,7 +30,7 @@ Cross-axis alignment.
 | Value | Meaning |
 |---|---|
 | `start` | At the start. |
-| `centre` | Centred. |
+| `center` | Centered. |
 | `end` | At the end. |
 | `stretch` | Stretched to fill. |
 
@@ -40,7 +40,7 @@ Canvas settings.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `background` | string | no | Background colour, or `transparent`. |
+| `background` | string | no | Background color, or `transparent`. |
 | `size` | `CanvasSize` | no | Canvas size (default `auto`). |
 
 ### `CanvasSize` values
@@ -61,7 +61,7 @@ A connector between two attachments.
 | `description` | string | no | Accessible description. |
 | `ends` | `Ends` | no | End markers. |
 | `from` | string | yes | Start attachment, `id[.target-path][.anchor][@fraction]`. |
-| `jumps` | `Jumps` | no | Line-jump behaviour; the theme decides when absent. |
+| `jumps` | `Jumps` | no | Line-jump behavior; the theme decides when absent. |
 | `labels` | list of `Label` | no | Text labels, sorted by (`at`, `text`) in canonical form. |
 | `meta` | object | no | Free-form metadata. |
 | `name` | string | no | Human-readable name. |
@@ -109,6 +109,7 @@ A diagram element.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
+| `anchor` | list of `Place` | no | The point of the element placed at `at`: horizontal then vertical (default `[center, center]`). |
 | `at` | list of `Value` | no | Position in the parent content box. |
 | `class` | list of string | no | Style classes, sorted and de-duplicated in canonical form. |
 | `description` | string | no | Accessible description; never affects geometry. |
@@ -161,7 +162,7 @@ The markers at each end of a connector.
 
 ### `Jumps` values
 
-Line-jump behaviour at crossings (FR-028).
+Line-jump behavior at crossings (FR-028).
 
 | Value | Meaning |
 |---|---|
@@ -176,7 +177,7 @@ Main-axis distribution.
 | Value | Meaning |
 |---|---|
 | `start` | At the start. |
-| `centre` | Centred. |
+| `center` | Centered. |
 | `end` | At the end. |
 | `space-between` | Spread with equal space between. |
 
@@ -186,7 +187,7 @@ A text label on a connector (FR-030).
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `align` | `LabelAlign` | no | Text alignment (default `centre`). |
+| `align` | `LabelAlign` | no | Text alignment (default `center`). |
 | `at` | `LabelPos` | no | Position along the path (default `mid`). |
 | `offset` | list of `Length` | no | Displacement `[dx, dy]` of the label anchor point, in the connector's space. |
 | `text` | string | yes | The text. |
@@ -198,7 +199,7 @@ Horizontal alignment of label text.
 | Value | Meaning |
 |---|---|
 | `start` | Start-aligned. |
-| `centre` | Centred (default). |
+| `center` | Centered (default). |
 | `end` | End-aligned. |
 
 ### `Layout`
@@ -228,7 +229,7 @@ The layout mode of a container's children.
 
 ### `Marker` values
 
-The end-marker catalogue (FR-029a).
+The end-marker catalog (FR-029a).
 
 | Value | Meaning |
 |---|---|
@@ -246,6 +247,18 @@ The end-marker catalogue (FR-029a).
 | `bar` | Bar. |
 | `diamond` | Filled diamond. |
 | `diamond-open` | Open diamond. |
+
+### `Place` values
+
+Which point of an element is placed at its `at` position, on one axis (feature 005).
+
+`start` is left (x) or top (y), `end` is right or bottom.
+
+| Value | Meaning |
+|---|---|
+| `start` | Left or top edge. |
+| `center` | The middle (the default). |
+| `end` | Right or bottom edge. |
 
 ### `Route`
 
@@ -288,7 +301,8 @@ The built-in box shapes (FR-008a).
 | `rounded` | Rectangle with rounded corners. |
 | `ellipse` | Ellipse. |
 | `diamond` | Diamond. |
-| `cylinder` | Cylinder (database). |
+| `cylinder` | Cylinder (database), caps on top and bottom. |
+| `cylinder-horizontal` | Cylinder lying on its side, caps left and right (queue, pipe). |
 
 ### `Side` values
 
@@ -325,5 +339,5 @@ One stylesheet rule: a selector and the properties it sets.
 
 ## Validation report
 
-Every validation result serialises as `{ "schema_version": "1", "diagnostics": [ ... ] }`; see `schemas/diagnostic.schema.json`.
+Every validation result serializes as `{ "schema_version": "1", "diagnostics": [ ... ] }`; see `schemas/diagnostic.schema.json`.
 

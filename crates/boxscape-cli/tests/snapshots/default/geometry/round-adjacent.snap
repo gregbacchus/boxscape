@@ -1,0 +1,7 @@
+---
+source: crates/boxscape-cli/tests/visual.rs
+expression: boxscape render
+input_file: examples/geometry/round-adjacent.boxscape.yaml
+extension: png
+snapshot_kind: binary
+---

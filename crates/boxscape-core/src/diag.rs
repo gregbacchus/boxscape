@@ -115,7 +115,7 @@ impl Diagnostic {
         Self::new(code, Severity::Warning, message)
     }
 
-    /// A diagnostic using the catalogue's default severity for `code`.
+    /// A diagnostic using the catalog's default severity for `code`.
     #[must_use]
     pub fn coded(code: &str, message: impl Into<String>) -> Self {
         Self::new(code, code::default_severity(code), message)
@@ -167,7 +167,7 @@ pub fn sort_diagnostics(diags: &mut [Diagnostic]) {
     });
 }
 
-/// The serialised validation result (INV-C3).
+/// The serialized validation result (INV-C3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ValidationReport {
     /// Report schema version; only minor additions are allowed within `"1"`.
@@ -295,6 +295,8 @@ pub mod code {
     pub const REF_UNKNOWN_CLASS: &str = "ref.unknown_class";
     /// `ref.unknown_token`
     pub const REF_UNKNOWN_TOKEN: &str = "ref.unknown_token";
+    /// `ref.retired_theme`
+    pub const REF_RETIRED_THEME: &str = "ref.retired_theme";
     /// `ref.unknown_theme`
     pub const REF_UNKNOWN_THEME: &str = "ref.unknown_theme";
     /// `ref.unknown_icon`
@@ -410,7 +412,7 @@ pub mod code {
         ),
         (
             "syntax.crlf",
-            "The file uses CRLF line endings. They are accepted and normalised to LF.",
+            "The file uses CRLF line endings. They are accepted and normalized to LF.",
         ),
         (
             "syntax.indent",
@@ -534,6 +536,10 @@ pub mod code {
         (
             "ref.unknown_token",
             "A `$token` reference names a token that no theme or diagram defines.",
+        ),
+        (
+            "ref.retired_theme",
+            "A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement.",
         ),
         (
             "ref.unknown_theme",
@@ -752,6 +758,7 @@ pub mod code {
         (REF_UNKNOWN_ANCHOR, Severity::Error),
         (REF_UNKNOWN_CLASS, Severity::Warning),
         (REF_UNKNOWN_TOKEN, Severity::Error),
+        (REF_RETIRED_THEME, Severity::Error),
         (REF_UNKNOWN_THEME, Severity::Error),
         (REF_UNKNOWN_ICON, Severity::Error),
         (REF_UNRESOLVED_EXTERNAL, Severity::Error),
@@ -903,7 +910,7 @@ mod tests {
     }
 
     #[test]
-    fn catalogue_codes_are_unique_and_warnings_flagged() {
+    fn catalog_codes_are_unique_and_warnings_flagged() {
         let mut seen = std::collections::BTreeSet::new();
         for (c, _) in code::ALL {
             assert!(seen.insert(*c), "duplicate code {c}");

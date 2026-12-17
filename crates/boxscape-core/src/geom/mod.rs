@@ -3,6 +3,7 @@
 //! See `specs/002-geometry-resolution/contracts` for the normative rules.
 
 pub mod anchors;
+pub mod corners;
 pub mod jumps;
 pub mod labels;
 pub mod layout;

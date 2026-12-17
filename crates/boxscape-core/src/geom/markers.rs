@@ -1,15 +1,15 @@
 //! End marker outlines (specs/002-geometry-resolution/contracts/markers.md).
 //!
-//! The catalogue is data in marker space (tip at the origin, travelling toward +x, thousandths
+//! The catalog is data in marker space (tip at the origin, traveling toward +x, thousandths
 //! of the marker size `s`). [`outline`] scales it (P-scale), rotates it exactly into one of the
 //! four axis directions and translates it to the tip.
 
 use crate::model::connector::{Marker, Side};
 
-/// Whether a closed primitive is filled with the stroke colour.
+/// Whether a closed primitive is filled with the stroke color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Fill {
-    /// Filled with the stroke colour.
+    /// Filled with the stroke color.
     Line,
     /// Outline only.
     None,
@@ -34,8 +34,8 @@ pub enum Part {
     },
     /// A circle.
     Circle {
-        /// Centre.
-        centre: [i64; 2],
+        /// Center.
+        center: [i64; 2],
         /// Radius.
         radius: i64,
         /// Fill.
@@ -46,7 +46,7 @@ pub enum Part {
 /// A marker outline and the point where a renderer ends the visible line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Outline {
-    /// Primitives, in catalogue order.
+    /// Primitives, in catalog order.
     pub parts: Vec<Part>,
     /// The base point.
     pub base: [i64; 2],
@@ -69,10 +69,10 @@ fn polyline(points: &[[i64; 2]]) -> Part {
 const ARROW: [[i64; 2]; 3] = [[0, 0], [-1000, -500], [-1000, 500]];
 const DIAMOND: [[i64; 2]; 4] = [[0, 0], [-500, -500], [-1000, 0], [-500, 500]];
 
-/// The catalogue entry in marker space: parts and base. `None` for `none`.
+/// The catalog entry in marker space: parts and base. `None` for `none`.
 fn spec(marker: Marker) -> Option<(Vec<Part>, [i64; 2])> {
     let circle = |fill| Part::Circle {
-        centre: [-500, 0],
+        center: [-500, 0],
         radius: 500,
         fill,
     };
@@ -139,7 +139,7 @@ const fn rotate(p: [i64; 2], dir: Side) -> [i64; 2] {
     }
 }
 
-/// The marker's outline at `tip`, travelling toward `dir`, at size `s` (thousandths). `None`
+/// The marker's outline at `tip`, traveling toward `dir`, at size `s` (thousandths). `None`
 /// for the `none` marker.
 #[must_use]
 pub fn outline(marker: Marker, tip: [i64; 2], dir: Side, s: i64) -> Option<Outline> {
@@ -160,11 +160,11 @@ pub fn outline(marker: Marker, tip: [i64; 2], dir: Side, s: i64) -> Option<Outli
                 points: points.into_iter().map(map).collect(),
             },
             Part::Circle {
-                centre,
+                center,
                 radius,
                 fill,
             } => Part::Circle {
-                centre: map(centre),
+                center: map(center),
                 radius: scale(radius, s),
                 fill,
             },
@@ -188,7 +188,7 @@ pub fn extent(marker: Marker, s: i64) -> i64 {
             Part::Polygon { points, .. } | Part::Polyline { points } => {
                 points.iter().map(|q| -q[0]).collect::<Vec<_>>()
             }
-            Part::Circle { centre, radius, .. } => vec![-(centre[0] - radius)],
+            Part::Circle { center, radius, .. } => vec![-(center[0] - radius)],
         })
         .max()
         .unwrap_or(0);

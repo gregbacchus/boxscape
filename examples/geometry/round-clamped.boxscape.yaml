@@ -1,0 +1,27 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): the route of round-elbow, (100, 20) -> (250, 20) -> (250, 100).
+# route.radius 100 is larger than half of either segment: half of 150 is 75, half of 80 is 40, so d = min(100, 75, 40) = 40.
+# Corner: from = (250 - 40, 20) = (210, 20), control = (250, 20), to = (250, 20 + 40) = (250, 60).
+boxscape: "0.1"
+title: Round clamped
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    anchor: [start, start]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 100

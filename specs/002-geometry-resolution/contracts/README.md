@@ -1,6 +1,6 @@
 # Contracts: Geometry Resolution
 
-Normative prose for feature 002. Together these replace 001's `contracts/algorithms.md` A1 to A4 and A7 and amend `contracts/anchors.md`. A5 (mind map) and A6 (callout placement) stay in 001's contracts and are finalised by features 005 and 004.
+Normative prose for feature 002. Together these replace 001's `contracts/algorithms.md` A1 to A4 and A7 and amend `contracts/anchors.md`. A5 (mind map) and A6 (callout placement) stay in 001's contracts and are finalized by features 005 and 004.
 
 | File | Covers | Requirements |
 |---|---|---|

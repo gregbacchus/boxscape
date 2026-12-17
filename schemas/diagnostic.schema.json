@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ValidationReport",
-  "description": "The serialised validation result (INV-C3).",
+  "description": "The serialized validation result (INV-C3).",
   "type": "object",
   "properties": {
     "diagnostics": {

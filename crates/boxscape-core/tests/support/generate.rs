@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use boxscape_core::model::{
     Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
-    LabelPos, Layout, LayoutMode, Scalar, Shape, Slot, Style,
+    LabelPos, Layout, LayoutMode, Place, Scalar, Shape, Slot, Style,
 };
 use boxscape_core::model::{Ends, Jumps, Marker, Route, RouteStyle, Side};
 use boxscape_core::value::{Amount, End, Keyword, Length, Num, Offset, Ref, Value};
@@ -55,7 +55,7 @@ fn hex() -> impl Strategy<Value = String> {
     prop_oneof!["#[0-9a-f]{3}", "#[0-9a-f]{6}", "#[0-9a-f]{8}"]
 }
 
-fn colour_value() -> impl Strategy<Value = Scalar> {
+fn color_value() -> impl Strategy<Value = Scalar> {
     prop_oneof![
         4 => hex().prop_map(Scalar::Text),
         1 => prop::sample::select(vec!["none", "transparent"]).prop_map(|s| Scalar::Text(s.to_string())),
@@ -73,9 +73,9 @@ fn style_entry() -> impl Strategy<Value = (String, Scalar)> {
             .prop_map(move |o| (name.to_string(), Scalar::Text(o.to_string())))
     };
     prop_oneof![
-        colour_value().prop_map(|v| ("fill".to_string(), v)),
-        colour_value().prop_map(|v| ("stroke".to_string(), v)),
-        colour_value().prop_map(|v| ("text.colour".to_string(), v)),
+        color_value().prop_map(|v| ("fill".to_string(), v)),
+        color_value().prop_map(|v| ("stroke".to_string(), v)),
+        color_value().prop_map(|v| ("text.color".to_string(), v)),
         non_neg().prop_map(|n| ("stroke.width".to_string(), Scalar::Number(n))),
         non_neg().prop_map(|n| ("radius".to_string(), Scalar::Number(n))),
         non_neg().prop_map(|n| ("gap".to_string(), Scalar::Number(n))),
@@ -93,7 +93,7 @@ fn style_entry() -> impl Strategy<Value = (String, Scalar)> {
         prop::collection::vec(non_neg().prop_map(Scalar::Number), 4..=4)
             .prop_map(|v| ("padding".to_string(), Scalar::List(v))),
         enumeration("stroke.style", &["solid", "dashed", "dotted"]),
-        enumeration("text.align", &["start", "centre", "end"]),
+        enumeration("text.align", &["start", "center", "end"]),
         enumeration("jump.shape", &["arc", "gap", "square"]),
     ]
 }
@@ -106,7 +106,7 @@ fn style() -> impl Strategy<Value = Option<Style>> {
 
 fn token_map() -> impl Strategy<Value = BTreeMap<String, Scalar>> {
     let entry = prop_oneof![
-        ("colour\\.[a-z][a-z0-9-]{0,5}", hex().prop_map(Scalar::Text)),
+        ("color\\.[a-z][a-z0-9-]{0,5}", hex().prop_map(Scalar::Text)),
         (
             "space\\.[a-z][a-z0-9-]{0,5}",
             non_neg().prop_map(Scalar::Number)
@@ -140,12 +140,12 @@ fn rules() -> impl Strategy<Value = Vec<boxscape_core::model::Rule>> {
     )
 }
 
-/// A reference every shape accepts: the element, a side (optionally with a fraction), or its centre.
+/// A reference every shape accepts: the element, a side (optionally with a fraction), or its center.
 fn reference(ids: Vec<Id>) -> impl Strategy<Value = Ref> {
     let anchor = prop_oneof![
         1 => Just((Vec::<&str>::new(), false)),
         4 => prop::sample::select(vec!["right", "left", "top", "bottom"]).prop_map(|s| (vec![s], true)),
-        1 => Just((vec!["centre"], false)),
+        1 => Just((vec!["center"], false)),
     ];
     (
         prop::sample::select(ids),
@@ -212,6 +212,8 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
     ];
     let pair = |s: BoxedStrategy<Value>| (s.clone(), s).prop_map(|(a, b)| [a, b]);
     let at = prop::option::of(pair(value(ids.clone()).boxed()));
+    let place = prop::sample::select(Place::ALL.to_vec());
+    let anchor = prop::option::of((place.clone(), place).prop_map(|(h, v)| [h, v]));
     let size = prop::option::of(pair(size_value(ids.clone()).boxed()));
     let minmax = prop::option::of((non_neg(), non_neg(), non_neg(), non_neg())).prop_map(|o| {
         o.map(|(a, b, c, d)| {
@@ -226,7 +228,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
         body,
         prop::collection::vec(class_name(), 0..4),
         (prop::option::of(text()), prop::option::of(text())),
-        (at, size, minmax),
+        (at, anchor, size, minmax),
         (
             prop::option::of(edges()),
             -3i64..4,
@@ -240,7 +242,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
                 body,
                 class,
                 (name, description),
-                (at, size, minmax),
+                (at, anchor, size, minmax),
                 (margin, order, z, meta, style),
             )| {
                 let mut e = Element::new(body);
@@ -248,6 +250,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
                 e.name = name;
                 e.description = description;
                 e.at = at;
+                e.anchor = anchor;
                 e.size = size;
                 if let Some((lo, hi)) = minmax {
                     e.min_size = Some(lo);
@@ -270,7 +273,7 @@ fn label() -> impl Strategy<Value = Label> {
         Just(LabelPos::End),
         (0i64..=1000).prop_map(|t| LabelPos::Fraction(Num::from_thousandths(t))),
     ];
-    let align = prop::sample::select(vec![LabelAlign::Start, LabelAlign::Centre, LabelAlign::End]);
+    let align = prop::sample::select(vec![LabelAlign::Start, LabelAlign::Center, LabelAlign::End]);
     (text(), pos, prop::option::of((length(), length())), align).prop_map(
         |(text, at, off, align)| Label {
             text,
@@ -347,7 +350,7 @@ fn connector(ids: Vec<Id>) -> impl Strategy<Value = Connector> {
         )
 }
 
-/// A random valid diagram (already normalised).
+/// A random valid diagram (already normalized).
 pub fn diagram() -> impl Strategy<Value = Diagram> {
     prop::collection::btree_set("[a-z][a-z0-9_-]{0,5}", 1..7)
         .prop_flat_map(|names| {
@@ -362,14 +365,7 @@ pub fn diagram() -> impl Strategy<Value = Diagram> {
                 (
                     prop::option::of(text()),
                     prop::option::of(text()),
-                    prop::collection::vec(
-                        prop::sample::select(vec![
-                            "boxscape/light@1",
-                            "boxscape/dark@1",
-                            "boxscape/mono@1",
-                        ]),
-                        0..3,
-                    ),
+                    prop::collection::vec(prop::sample::select(vec!["boxscape/default@1"]), 0..3),
                 ),
                 token_map(),
                 rules(),
@@ -423,21 +419,29 @@ impl Rng {
     }
 }
 
-/// Randomly reorders every mapping's entries (order-significant lists are left alone).
+/// Randomly reorders every mapping's entries, except the `elements` and `children` maps, whose order is the
+/// authored order of an auto-layout and is preserved (order-significant lists are left alone too).
 pub fn shuffle(node: &mut Node, rng: &mut Rng) {
+    shuffle_in(node, rng, false);
+}
+
+fn shuffle_in(node: &mut Node, rng: &mut Rng, ordered: bool) {
     match &mut node.kind {
         Kind::Map(entries) => {
-            for i in (1..entries.len()).rev() {
-                let j = rng.below(i + 1);
-                entries.swap(i, j);
+            if !ordered {
+                for i in (1..entries.len()).rev() {
+                    let j = rng.below(i + 1);
+                    entries.swap(i, j);
+                }
             }
             for e in entries {
-                shuffle(&mut e.value, rng);
+                let keep = matches!(e.key.as_str(), "elements" | "children");
+                shuffle_in(&mut e.value, rng, keep);
             }
         }
         Kind::Seq { items, .. } => {
             for i in items {
-                shuffle(i, rng);
+                shuffle_in(i, rng, false);
             }
         }
         _ => {}
@@ -480,7 +484,7 @@ fn nest(d: &mut Diagram) {
             continue;
         };
         let child_id = ids.get(i + 1).cloned();
-        let child = child_id.as_ref().and_then(|c| d.elements.remove(c));
+        let child = child_id.as_ref().and_then(|c| d.elements.shift_remove(c));
         if let Some(el) = d.elements.get_mut(id) {
             let kind = ContainerKind::ALL[i / 3 % 4];
             let mut c = Container {

@@ -49,7 +49,7 @@ pub struct FontSelection {
 pub enum Align {
     /// Lines start at the left edge.
     Start,
-    /// Lines are centred.
+    /// Lines are centered.
     Center,
     /// Lines end at the right edge.
     End,
@@ -179,6 +179,7 @@ impl TextLayout {
                 if font.bold { "-bold" } else { "" }
             ),
             substituted,
+            rotate: 0,
         }
     }
 }

@@ -7,30 +7,39 @@
 boxscape: "0.1"
 title: route-stub-exit-straight
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a1:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   a2:
     type: box
     at: [0, 300]
+    anchor: [start, start]
     size: [40, 40]
   a3:
     type: box
     at: [0, 600]
+    anchor: [start, start]
     size: [40, 40]
   b1:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
   b2:
     type: box
     at: [200, 400]
+    anchor: [start, start]
     size: [40, 40]
   b3:
     type: box
     at: [200, 700]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:

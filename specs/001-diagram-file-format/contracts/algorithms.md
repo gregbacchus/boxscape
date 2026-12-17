@@ -22,7 +22,7 @@ Inputs: kind, layout mode, padding, gap, align, justify, children (non-excluded)
 1. **Sizing pass (bottom-up)**: content-fit (`fit`) size = children extent + padding (+ slot sizes); `fill` takes the remaining parent main-axis space shared **equally** among `fill` siblings after fixed/fit sizes and gaps; percent sizes use the parent's content box; min/max clamp last.
 2. **Flow children**: ordered by (`order`, id); callouts, explicitly positioned children (`at` present), and `place: auto` callouts are **excluded** from flow.
 3. **Modes**: `stack` (main axis from `direction: row|column`), `flow` (wrap on main-axis overflow, rows aligned by `align`), `grid` (`columns` N, row-major in flow order, column width = max cell width in that column, row height = max cell height in that row, `gap` between). `none` places no children automatically.
-4. **Align** (cross axis: `start|centre|end|stretch`) and **justify** (main axis: `start|centre|end|space-between`).
+4. **Align** (cross axis: `start|center|end|stretch`) and **justify** (main axis: `start|center|end|space-between`).
 5. **Explicit children** are positioned at `at` relative to the container **content box** (inside padding). A `fit` container includes explicit children's extents (FR-014a); a fixed container keeps its size and emits `layout.overflow` unless `clip: true`.
 6. **Slots** are laid out per kind and theme (theme-rules.md): they reserve space on their placement edge, reducing the content box before step 3, unless placement is `border` (overlaps the border, reserves nothing).
 7. **Cycles**: a size depending (transitively) on itself → `layout.cycle`; the elements involved are listed.
@@ -31,7 +31,7 @@ Inputs: kind, layout mode, padding, gap, align, justify, children (non-excluded)
 
 > **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/routes-and-jumps.md`): the 3-segment limit is removed and the rules below are replaced.
 
-Given resolved start point S with exit direction dS and end point E with entry direction dE (direction = outward normal of the anchor's side; for corners/centre/interior anchors, the dominant axis toward the other end; ties right > bottom > left > top):
+Given resolved start point S with exit direction dS and end point E with entry direction dE (direction = outward normal of the anchor's side; for corners/center/interior anchors, the dominant axis toward the other end; ties right > bottom > left > top):
 
 1. **Facing, aligned** (dS opposite dE and ranges overlap on the perpendicular axis): straight segment if both anchors share the coordinate on that axis (within 0.5 du); otherwise **3 segments**: out from S along dS to `m`, across, then to E, where `m` is the midpoint between S and E along the main axis. `segments` may pin `m` (fixed/percent/relative/end-relative).
 2. **Facing, offset** is case 1 (the Z shape).
@@ -50,14 +50,14 @@ For each pair of connector segments that cross at a point strictly inside both s
 - horizontal-over-vertical by default: the horizontal segment hops;
 - if both connectors set `jumps: over` (or both `under`) at that crossing, or one is `none`: `none` on either side → that connector's segment does not hop and (if the other is `over`) the other hops; conflicting overrides resolved by the lexicographically smaller connector id hopping;
 - T-junctions, shared endpoints, and collinear overlap produce no hop (collinear overlap emits `route.overlap` warning).
-Hop geometry: arc diameter `jump.size` token (**[provisional]** 8 du) centred on the crossing, shape from `jump.shape` (`arc|gap|square`); hops closer than `jump.size` to a bend or end marker are omitted. Lead-lines default `jumps: none`.
+Hop geometry: arc diameter `jump.size` token (**[provisional]** 8 du) centered on the crossing, shape from `jump.shape` (`arc|gap|square`); hops closer than `jump.size` to a bend or end marker are omitted. Lead-lines default `jumps: none`.
 
 ## A5. Mind map layout (FR-034a)
 
-Two-sided tree centred on the root topic:
+Two-sided tree centered on the root topic:
 - Level spacing = `mindmap.level-gap` token **[provisional]** 48 du; sibling spacing = `mindmap.sibling-gap` **[provisional]** 12 du.
 - First-level topics go to their `side`; topics without `side` alternate right, left, right… in (`order`, id) order.
-- Each topic's subtree height = max(its own height, Σ children subtree heights + gaps). Children are stacked in (`order`, id) order and centred on the parent's centre line; the whole side is centred vertically on the root.
+- Each topic's subtree height = max(its own height, Σ children subtree heights + gaps). Children are stacked in (`order`, id) order and centered on the parent's center line; the whole side is centered vertically on the root.
 - A topic with `at` is positioned there (value forms) and its descendants are laid out relative to it; siblings' layout ignores its subtree.
 - Branches are connectors from the parent's facing side midpoint to the child's facing side midpoint using the A3 default elbow route, styled by `branch` selectors with `depth-N` classes.
 

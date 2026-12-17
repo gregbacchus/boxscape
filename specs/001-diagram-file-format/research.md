@@ -12,10 +12,10 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R2. Model ↔ file mapping (single source of truth for the schema)
 
-- **Decision**: The typed model (`serde` + `schemars` derives) is the source of truth. The hand-written parser yields a generic `Node` tree (value + span + attached comments). The model is built by deserialising from `Node` through serde (with `serde_path_to_error`-style path tracking), and paths map back to spans for diagnostics. The canonical writer serialises model → ordered `Node` → YAML text, re-attaching comments by path.
-- **Rationale**: Principle V requires schemas generated from code, not hand-maintained. Deriving the schema from the same types that deserialise the file keeps them from drifting (INV-C1). Canonical key order is declared once per type (field declaration order).
+- **Decision**: The typed model (`serde` + `schemars` derives) is the source of truth. The hand-written parser yields a generic `Node` tree (value + span + attached comments). The model is built by deserializing from `Node` through serde (with `serde_path_to_error`-style path tracking), and paths map back to spans for diagnostics. The canonical writer serializes model → ordered `Node` → YAML text, re-attaching comments by path.
+- **Rationale**: Principle V requires schemas generated from code, not hand-maintained. Deriving the schema from the same types that deserialize the file keeps them from drifting (INV-C1). Canonical key order is declared once per type (field declaration order).
 - **Alternatives**: hand-written model builder per element type (more code, drift risk); schema-first codegen (violates "schemas generated from code").
-- **Amendment (implementation, feature 001)**: serde's `Deserializer` cannot satisfy FR-038 (all problems in one pass, located): serde stops at the first error in a struct and loses the node span. The model is therefore read by a **hand-written, error-accumulating reader** (`model/from_node.rs`) and written by a **hand-written canonical writer** (`canon.rs`); the model types still derive `Serialize` and `JsonSchema`, so the schema stays generated from code. Drift between the reader and the schema is closed by tests: the reader's accepted-property tables (`FIELDS` constants) must equal the generated schema's property names, and every fixture's model, serialised through serde, must equal the JSON form of its canonical `Node` tree.
+- **Amendment (implementation, feature 001)**: serde's `Deserializer` cannot satisfy FR-038 (all problems in one pass, located): serde stops at the first error in a struct and loses the node span. The model is therefore read by a **hand-written, error-accumulating reader** (`model/from_node.rs`) and written by a **hand-written canonical writer** (`canon.rs`); the model types still derive `Serialize` and `JsonSchema`, so the schema stays generated from code. Drift between the reader and the schema is closed by tests: the reader's accepted-property tables (`FIELDS` constants) must equal the generated schema's property names, and every fixture's model, serialized through serde, must equal the JSON form of its canonical `Node` tree.
 
 ## R3. Numeric determinism (applies from feature 002)
 
@@ -31,16 +31,16 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 - **Decision**: Three reference families — `sans`, `serif`, `mono` — each with embedded **advance-width tables** (regular and bold) in 1/1000 em, generated once by an `xtask` from open-licensed fonts and checked into the repo as Rust data. Measurement = sum of advances × font size; no kerning, shaping, or hinting. Fallbacks: CJK, Hangul, full-width forms and emoji = 1.0 em; combining marks = 0; other unlisted code points = 0.6 em; right-to-left text measured identically (visual order is a renderer concern; width is order-independent). Theme font family names map to a reference family by generic keyword (`serif`, `monospace`, `sans-serif`) or by a built-in alias table; unknown names → `sans`.
 - **Line breaking**: break opportunities only at ASCII space, after hyphen-minus, and at explicit newlines; no UAX #14. Words longer than the available width are placed on their own line and may overflow (reported as a warning). Ellipsis/truncation is not performed by the format.
-- **Candidate fonts (licences unverified except Inter)**: sans: Inter (OFL-1.1, **verified** via GitHub); serif and mono: choose among Noto Serif / Source Serif and JetBrains Mono / DejaVu Sans Mono, all believed OFL or equivalent; **verify before bundling** (task). Only numeric metrics are embedded, not glyph outlines, which keeps redistribution simple, but the OFL attribution must still be retained.
+- **Candidate fonts (licenses unverified except Inter)**: sans: Inter (OFL-1.1, **verified** via GitHub); serif and mono: choose among Noto Serif / Source Serif and JetBrains Mono / DejaVu Sans Mono, all believed OFL or equivalent; **verify before bundling** (task). Only numeric metrics are embedded, not glyph outlines, which keeps redistribution simple, but the OFL attribution must still be retained.
 - **Rationale**: Determinism without a text shaper dependency (INV-D2, INV-D1). Renderers using other fonts may look slightly different from the reference geometry; that is accepted and documented (spec Assumption).
 - **Alternatives**: `rustybuzz`/`cosmic-text` (heavy, platform font discovery, non-deterministic); monospace-only (rejected, poor look).
 
 ## R5. Icons (FR-035, FR-035a; feature 005)
 
 - **Decision**: Icons are namespaced `library:name`. Bundled libraries in a separate data crate `boxscape-icons` behind Cargo features: `lucide` (default), `simple-icons`, `devicon`. Cloud-provider architecture sets (AWS/Azure/GCP) are **not bundled in v1**; authors supply them as custom SVG. Library versions are pinned and recorded (`lucide@<ver>`) and an unknown-version reference is an error.
-- **Facts (verified)**: Lucide: ISC licence (LICENSE file) with active development (pushed 2026-12-16). Simple Icons: CC0-1.0 for the artwork, but ships a **disclaimer that brand logos remain trademarks of their owners**; single-colour glyphs. Devicon: MIT, multi-colour technology logos, same trademark caveat. Cloud-provider icon terms: **unverified**, hence excluded.
-- **Rationale**: Gives a UI set plus two product/technology sets with clear redistribution licences; keeps core small (INV-D2: core receives icon data through a trait; the icons crate is one provider).
-- **Docs obligation**: licence notices and trademark disclaimer ship with the crate and appear on the website.
+- **Facts (verified)**: Lucide: ISC license (LICENSE file) with active development (pushed 2026-12-16). Simple Icons: CC0-1.0 for the artwork, but ships a **disclaimer that brand logos remain trademarks of their owners**; single-color glyphs. Devicon: MIT, multi-color technology logos, same trademark caveat. Cloud-provider icon terms: **unverified**, hence excluded.
+- **Rationale**: Gives a UI set plus two product/technology sets with clear redistribution licenses; keeps core small (INV-D2: core receives icon data through a trait; the icons crate is one provider).
+- **Docs obligation**: license notices and trademark disclaimer ship with the crate and appear on the website.
 
 ## R6. Core purity and I/O (INV-D2)
 
@@ -77,17 +77,17 @@ Phase 0 output. Every decision resolves a question the spec deferred to planning
 
 ## R11. Test tooling
 
-- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `diffy` (three-way text merge via `diffy::merge` for merge-cleanliness tests, dev-only; avoids depending on a `git` binary). **Verified** 2026-12-17: version 0.5.2 (2026-08-31), licence `MIT OR Apache-2.0`, MSRV 1.85 (equal to the workspace MSRV), not yanked, one required dependency (`hashbrown`) plus optional `anstyle`/`zlib-rs`; `cargo deny check` in T001 still confirms the transitive tree, `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
+- **Decision**: `insta` (snapshots of diagnostics, canonical output, resolved geometry), `proptest` (round-trip, fuzz-clean parser, resolution invariants), `saphyr-parser` (oracle, dev-only), `diffy` (three-way text merge via `diffy::merge` for merge-cleanliness tests, dev-only; avoids depending on a `git` binary). **Verified** 2026-12-17: version 0.5.2 (2026-08-31), license `MIT OR Apache-2.0`, MSRV 1.85 (equal to the workspace MSRV), not yanked, one required dependency (`hashbrown`) plus optional `anstyle`/`zlib-rs`; `cargo deny check` in T001 still confirms the transitive tree, `schemars` + `serde_json` (schema generation, tests). All **verified** current on crates.io: schemars 1.2.3, insta 1.49.0, proptest 1.12.0.
 - **Rationale**: Matches `AGENTS.md` testing policy.
 
 ## R12. Diagnostics
 
-- **Decision**: Core defines a `Diagnostic { code, severity, message, hint, location }` type (serde-serialisable, stable codes catalogued in `contracts/errors.md`). Human-friendly rendering (e.g. `annotate-snippets`, **verified** 0.12.18) is an edge concern for the CLI feature and not a dependency of core.
+- **Decision**: Core defines a `Diagnostic { code, severity, message, hint, location }` type (serde-serialisable, stable codes cataloged in `contracts/errors.md`). Human-friendly rendering (e.g. `annotate-snippets`, **verified** 0.12.18) is an edge concern for the CLI feature and not a dependency of core.
 - **Rationale**: Principle I, INV-C2, INV-I4.
 
 ## R13. Open items carried to tasks (spikes, not blockers)
 
-1. Verify licences of the chosen serif and mono reference fonts; record in `NOTICE`.
+1. Verify licenses of the chosen serif and mono reference fonts; record in `NOTICE`.
 2. Cross-platform `libm` golden-value CI test.
 3. Decide the algorithms' numeric constants (auto-place step, candidate order, mind-map spacing defaults) during contracts review; defaults proposed in `contracts/algorithms.md`.
 4. Confirm that `serde_path_to_error` (or an in-house equivalent) gives paths precise enough to map to spans.

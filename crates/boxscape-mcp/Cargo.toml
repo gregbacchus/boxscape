@@ -5,9 +5,15 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-rust-version.workspace = true
+rust-version = "1.88"
 
 [dependencies]
+rmcp = { version = "3.9", default-features = false, features = ["server", "macros", "transport-io"] }
+tokio = { version = "1", features = ["macros", "rt"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+base64 = "0.22"
 boxscape-core.workspace = true
 
 [lints]

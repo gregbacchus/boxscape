@@ -2,9 +2,14 @@ boxscape: "0.1"
 title: Fan-out
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 elements:
+  hub:
+    type: box
+    text: Hub
+    at: [200, 200]
+    size: [160, 60]
   a:
     type: box
     text: A
@@ -21,11 +26,6 @@ elements:
     type: box
     text: D
     at: [360, 0]
-  hub:
-    type: box
-    text: Hub
-    at: [200, 200]
-    size: [160, 60]
 
 connectors:
   c1:

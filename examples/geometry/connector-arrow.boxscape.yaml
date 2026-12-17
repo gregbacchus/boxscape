@@ -3,14 +3,19 @@
 boxscape: "0.1"
 title: Connector arrow
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:

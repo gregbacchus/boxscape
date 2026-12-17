@@ -4,10 +4,14 @@
 boxscape: "0.1"
 title: route-self-loop
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:

@@ -32,7 +32,7 @@ CI runs the suite on Linux, macOS and Windows; the fixture comparison is exact, 
 
 ## 5. Worked scenarios
 
-- **Stack with gap and centre alignment**: `examples/geometry/stack-row.boxscape.yaml`; change `direction` to `column` and confirm only positions change.
+- **Stack with gap and center alignment**: `examples/geometry/stack-row.boxscape.yaml`; change `direction` to `column` and confirm only positions change.
 - **Connectors on one side**: `tests/geom_oracle.rs` spaces one to eight ends on a side and checks each point; `tests/geom_spacing.rs` covers explicit fractions and sharing a point with equal `right@0.5`.
 - **Crossing connectors**: `examples/geometry/jump-crossing.boxscape.yaml`; `declaration_order_changes_nothing` in `tests/geom_oracle.rs` confirms declaration order is irrelevant.
 - **Cycle**: `examples/errors/layout.cycle.invalid.yaml` yields errors and no geometry.

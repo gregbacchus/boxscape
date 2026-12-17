@@ -1,0 +1,26 @@
+# Hand derivation (contracts/element-anchor.md A5): a relative size is the reference coordinate minus the
+# element's own `at` coordinate, whatever the anchor. w is 10 x 10 at (300, 200), so w.left = 300 and w.top = 200.
+# b is at (100, 50): width 300 - 100 = 200, height 200 - 50 = 150. Centered, its box starts at
+# x = 100 - 100 = 0 and y = 50 - 75 = -25.
+# c is at (400, 0): width max(0, 300 - 400) = 0 (a reference behind `at` clamps), height 10.
+boxscape: "0.1"
+title: Anchor relative size
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  w:
+    type: box
+    at: [300, 200]
+    anchor: [start, start]
+    size: [10, 10]
+  b:
+    type: box
+    at: [100, 50]
+    size: [w.left, w.top]
+  c:
+    type: box
+    at: [400, 0]
+    anchor: [start, start]
+    size: [w.left, 10]

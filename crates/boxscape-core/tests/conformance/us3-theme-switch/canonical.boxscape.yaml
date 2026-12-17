@@ -2,28 +2,28 @@ boxscape: "0.1"
 title: Themed architecture
 
 theme:
-  - boxscape/dark@1
+  - boxscape/default@1
 
 tokens:
-  colour.accent: "#ff8800"
+  color.ink.blue: "#ff8800"
 
 styles:
   - select: box.hot
     set:
-      stroke: $colour.accent
-      stroke.width: $stroke.thick
+      stroke: $color.ink.blue
+      stroke.width: $stroke.line
 
 elements:
-  api:
-    type: box
-    text: API
-    style:
-      fill: "#223344"
   web:
     type: box
     class:
       - hot
     text: Web
+  api:
+    type: box
+    text: API
+    style:
+      fill: "#223344"
 
 connectors:
   c1:

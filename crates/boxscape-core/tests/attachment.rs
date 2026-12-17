@@ -63,11 +63,11 @@ fn valid_attachments_are_clean() {
         &conns(&[
             ("rect", "ell"),
             ("rect.right", "ell.w"),
-            ("rect.top@0.3", "cyl.top-centre"),
+            ("rect.top@0.3", "cyl.top-center"),
             ("dia.ne", "dia.bottom@1"),
             ("ell.ellipse@45", "card.header.bottom"),
-            ("txt.top-left", "card.centre"),
-            ("card.header", "rect.centre"),
+            ("txt.top-left", "card.center"),
+            ("card.header", "rect.center"),
         ]),
     );
     assert!(l.diagnostics.is_empty(), "{:#?}", l.diagnostics);
@@ -82,7 +82,7 @@ fn anchors_are_checked_against_the_shape_with_choices_listed() {
             ("ell.top-left", "ell"),
             ("rect.ellipse@45", "rect"),
             ("dia.top-left", "dia"),
-            ("rect.top-centre", "rect"),
+            ("rect.top-center", "rect"),
         ]),
     );
     let c = codes(&l);
@@ -154,7 +154,7 @@ fn fractions_need_a_side_or_ellipse_anchor() {
     let l = run(
         "",
         &conns(&[
-            ("rect.centre@0.5", "rect"),
+            ("rect.center@0.5", "rect"),
             ("rect@0.5", "rect"),
             ("ell.n@0.2", "ell"),
         ]),

@@ -121,10 +121,8 @@ pub fn check(cx: &mut Cx<'_>) {
             if cx.tokens.contains_key(name) {
                 continue;
             }
-            let hint = nearest(cx.tokens.keys().map(String::as_str), name).map_or_else(
-                || "Define the token under 'tokens:', or use one from the theme.".to_string(),
-                |n| format!("Did you mean '${n}'?"),
-            );
+            let hint =
+                crate::theme::tokens::unknown_hint(cx.tokens.keys().map(String::as_str), name);
             let d = Diagnostic::coded(code::REF_UNKNOWN_TOKEN, format!("Unknown token '${name}'."))
                 .with_hint(hint)
                 .at(cx.spans.location(&path, false));
@@ -157,7 +155,10 @@ fn connector_values(cx: &mut Cx<'_>, by_id: &BTreeMap<&Id, &Found<'_>>) {
                         code::REF_UNKNOWN_TOKEN,
                         format!("Unknown token '${name}'."),
                     )
-                    .with_hint("Define the token under 'tokens:', or use one from the theme.")
+                    .with_hint(crate::theme::tokens::unknown_hint(
+                        cx.tokens.keys().map(String::as_str),
+                        name,
+                    ))
                     .at(cx.spans.location(&path, false));
                     cx.diags.push(d);
                 }

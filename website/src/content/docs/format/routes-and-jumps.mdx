@@ -25,6 +25,8 @@ import jumpOut from '../../../../../examples/geometry/jump-crossing.geometry.jso
 import label from '../../../../../examples/geometry/connector-label.boxscape.yaml?raw';
 import cross from '../../../../../examples/geometry/edge-cross-container.boxscape.yaml?raw';
 
+Bends can be rounded with `route.radius`; see [Rounded corners](/format/rounded-corners/).
+
 A connector is resolved in its **owner's** content space: the nearest container that holds both attached elements (for a self-loop, the element's parent; the root if there is none). Marker outlines and label boxes are published in diagram space.
 
 ## Default routes
@@ -49,7 +51,7 @@ Where two orthogonal segments cross strictly inside both, one of them hops. `jum
 
 ## Labels
 
-A label at fraction `f` sits `f` of the way along the path length (for a curve, at parameter `t = f`); its box is the measured text, centred on that point plus the offset.
+A label at fraction `f` sits `f` of the way along the path length (for a curve, at parameter `t = f`); its box is the measured text, centered on that point plus the offset.
 
 <Code code={label} lang="yaml" title="examples/geometry/connector-label.boxscape.yaml" />
 
@@ -98,7 +100,7 @@ Two connectors on the same line raise `route.overlap`; one passing through an un
 
 ## Label alignment and offset
 
-`align` puts the label's centre (default), left edge midpoint (`start`) or right edge midpoint (`end`) on the point; `offset` moves it:
+`align` puts the label's center (default), left edge midpoint (`start`) or right edge midpoint (`end`) on the point; `offset` moves it:
 
 <Code code={la} lang="yaml" title="examples/geometry/label-align.boxscape.yaml" />
 

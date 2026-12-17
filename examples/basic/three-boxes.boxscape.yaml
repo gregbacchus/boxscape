@@ -12,18 +12,21 @@ elements:
     shape: rounded
     text: API
     at: [240, 40]
+    anchor: [start, start]
     size: [120, 60]
   db:
     type: box
     shape: cylinder
     text: Database
     at: [440, 40]
+    anchor: [start, start]
     size: [120, 60]
   # The entry point; try moving it with `at`.
   web:
     type: box
     text: Web server
     at: [40, 40]
+    anchor: [start, start]
     size: [120, 60]
 
 connectors:

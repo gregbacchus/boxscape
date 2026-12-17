@@ -20,7 +20,7 @@ pub enum EndRole {
 /// An unpositioned end on a side, with its ordering key (A4 rule 6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpacedEnd<'a> {
-    /// The other end's box centre projected on the side axis.
+    /// The other end's box center projected on the side axis.
     pub along: i64,
     /// The connector id.
     pub connector: &'a str,
@@ -103,9 +103,9 @@ pub fn assign(explicit: &[i64], ends: &[SpacedEnd<'_>]) -> Vec<i64> {
 }
 
 /// The side an end attaches to when none is named: the dominant axis from this element's box
-/// centre toward the other end's, with ties resolved right, bottom, left, top (A3).
+/// center toward the other end's, with ties resolved right, bottom, left, top (A3).
 ///
-/// `dx` and `dy` are the vector between the two box centres.
+/// `dx` and `dy` are the vector between the two box centers.
 #[must_use]
 pub fn default_side(dx: i64, dy: i64) -> Side {
     let (ax, ay) = (dx.abs(), dy.abs());

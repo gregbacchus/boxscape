@@ -1,0 +1,31 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0), b is 100 x 40 at (200, 60).
+# The route is (100, 20) -> (250, 20) -> (250, 60), one bend at (250, 20); segments 150 and 40. The end marker is an arrow of size 30, which reaches 30 back from the tip.
+# route.radius 30: half of 150 is 75, half of 40 is 20, and the last segment keeps the marker clear: 40 - 30 = 10. d = min(30, 75, 20, 10) = 10.
+# Corner: from = (250 - 10, 20) = (240, 20), control = (250, 20), to = (250, 30). The arrow keeps 30 straight units to its tip at (250, 60).
+boxscape: "0.1"
+title: Round marker
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 60]
+    anchor: [start, start]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    ends:
+      to: arrow
+    style:
+      marker.size: 30
+      route.radius: 30

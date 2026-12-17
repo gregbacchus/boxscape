@@ -3,6 +3,7 @@
 //! Reading never stops at the first problem: every diagnostic is collected, the offending value is
 //! skipped, and reading continues, so one pass reports everything (FR-038, SC-006).
 
+use indexmap::IndexMap;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, code, nearest};
@@ -14,7 +15,7 @@ use crate::model::container::{
     Align, Container, ContainerKind, Direction, Justify, Layout, LayoutMode, Slot,
 };
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
-use crate::model::element::{Body, Edges, Element, Shape};
+use crate::model::element::{Body, Edges, Element, Place, Shape};
 use crate::model::id::Id;
 use crate::model::theme::{Rule, Scalar, SlotLayout, Style, ThemeDoc};
 use crate::value::{Length, Num, Ref, Value, ValueCtx};
@@ -114,6 +115,7 @@ const COMMON_FIELDS: &[&str] = &[
     "name",
     "description",
     "at",
+    "anchor",
     "size",
     "min-size",
     "max-size",
@@ -213,6 +215,8 @@ struct Rd<'a> {
     limits: &'a Limits,
     skipped: BTreeSet<Id>,
     element_total: usize,
+    /// The next element read is a slot element (it has no placement, so no `anchor`).
+    in_slot: bool,
 }
 
 /// Reads a parsed document into the model.
@@ -226,6 +230,7 @@ pub fn read(root: &Node, limits: &Limits) -> Read {
         limits,
         skipped: BTreeSet::new(),
         element_total: 0,
+        in_slot: false,
     };
     let mut diagram = rd.diagram(root);
     if let Some(d) = &mut diagram {
@@ -255,6 +260,7 @@ pub fn read_theme(
         limits,
         skipped: BTreeSet::new(),
         element_total: 0,
+        in_slot: false,
     };
     let doc = rd.theme_doc(root);
     (doc, rd.diags, SpanTable(rd.spans))
@@ -395,13 +401,23 @@ impl Rd<'_> {
     }
 
     fn unknown_fields(&mut self, entries: &[Entry], allowed: &[&str]) {
+        self.unknown_fields_with(entries, allowed, &[]);
+    }
+
+    /// Like [`Self::unknown_fields`], with a fixed hint for some keys.
+    fn unknown_fields_with(&mut self, entries: &[Entry], allowed: &[&str], hints: &[(&str, &str)]) {
         for e in entries {
             if allowed.contains(&e.key.as_str()) {
                 continue;
             }
-            let hint = nearest(allowed.iter().copied(), &e.key).map_or_else(
-                || format!("Valid properties here: {}.", allowed.join(", ")),
-                |n| format!("Did you mean '{n}'?"),
+            let hint = hints.iter().find(|(k, _)| *k == e.key).map_or_else(
+                || {
+                    nearest(allowed.iter().copied(), &e.key).map_or_else(
+                        || format!("Valid properties here: {}.", allowed.join(", ")),
+                        |n| format!("Did you mean '{n}'?"),
+                    )
+                },
+                |(_, h)| (*h).to_string(),
             );
             let (c, msg) = if self.newer_minor {
                 (
@@ -598,6 +614,35 @@ impl Rd<'_> {
                 None
             }
         }
+    }
+
+    /// Reads `anchor: [h, v]`: two of `start`, `center`, `end`.
+    fn anchor(&mut self, node: &Node) -> Option<[Place; 2]> {
+        self.pair(node, |rd, n| {
+            let text = rd.text(n)?;
+            if let Some(p) = Place::ALL.iter().find(|p| p.as_str() == text) {
+                return Some(*p);
+            }
+            let words = match text {
+                "left" | "top" => Some("start"),
+                "right" | "bottom" => Some("end"),
+                "middle" => Some("center"),
+                _ => None,
+            };
+            let mut hint = String::from("Valid values: start, center, end.");
+            if let Some(w) = words {
+                hint = format!(
+                    "'{text}' is '{w}' here (start is left or top, end is right or bottom). {hint}"
+                );
+            }
+            rd.err(
+                code::SCHEMA_BAD_ENUM,
+                n.span,
+                format!("'{text}' is not a valid anchor value."),
+                hint,
+            );
+            None
+        })
     }
 
     fn value_pair(&mut self, node: &Node, ctx: ValueCtx) -> Option<[Value; 2]> {
@@ -871,8 +916,8 @@ impl Rd<'_> {
         Some(CanvasSize::Fixed(nums[0], nums[1]))
     }
 
-    fn elements(&mut self, node: &Node) -> BTreeMap<Id, Element> {
-        let mut out = BTreeMap::new();
+    fn elements(&mut self, node: &Node) -> IndexMap<Id, Element> {
+        let mut out = IndexMap::new();
         let Some(entries) = self.entries(node, "a mapping of id to element") else {
             return out;
         };
@@ -903,6 +948,7 @@ impl Rd<'_> {
     }
 
     fn element(&mut self, node: &Node) -> Option<Element> {
+        let in_slot = std::mem::take(&mut self.in_slot);
         let entries = self.entries(node, "an element mapping")?;
         let ty_entry = entries.iter().find(|e| e.key == "type");
         let Some(ty_entry) = ty_entry else {
@@ -946,8 +992,21 @@ impl Rd<'_> {
                 return None;
             }
         };
-        let allowed: Vec<&str> = COMMON_FIELDS.iter().chain(extra).copied().collect();
-        self.unknown_fields(entries, &allowed);
+        let allowed: Vec<&str> = COMMON_FIELDS
+            .iter()
+            .chain(extra)
+            .copied()
+            .filter(|f| !(in_slot && *f == "anchor"))
+            .collect();
+        if in_slot {
+            let hints = [(
+                "anchor",
+                "A slot element is placed by its container's slot layout, so it has no placement properties. Place the container instead.",
+            )];
+            self.unknown_fields_with(entries, &allowed, &hints);
+        } else {
+            self.unknown_fields(entries, &allowed);
+        }
         self.element_fields(entries, node.span, kind)
     }
 
@@ -976,6 +1035,7 @@ impl Rd<'_> {
                     }
                     "text" => text = rd.string(v),
                     "at" => el.at = rd.value_pair(v, ValueCtx::element_position()),
+                    "anchor" => el.anchor = rd.anchor(v),
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
                     "min-size" => el.min_size = rd.value_pair(v, ValueCtx::element_position()),
                     "max-size" => el.max_size = rd.value_pair(v, ValueCtx::element_position()),
@@ -1056,7 +1116,10 @@ impl Rd<'_> {
                             rd.diags.push(d.at(loc));
                             return None;
                         }
-                        rd.element(&e.value).map(|el| Slot::Element(Box::new(el)))
+                        rd.in_slot = true;
+                        let el = rd.element(&e.value);
+                        rd.in_slot = false;
+                        el.map(|el| Slot::Element(Box::new(el)))
                     }
                     _ => {
                         rd.wrong_type(&e.value, "text or an element mapping");
@@ -1366,7 +1429,7 @@ impl Rd<'_> {
             text,
             at: LabelPos::Mid,
             offset: None,
-            align: LabelAlign::Centre,
+            align: LabelAlign::Center,
         };
         for e in entries {
             let v = &e.value;
@@ -1381,7 +1444,7 @@ impl Rd<'_> {
                     "align" => {
                         let table = [
                             ("start", LabelAlign::Start),
-                            ("centre", LabelAlign::Centre),
+                            ("center", LabelAlign::Center),
                             ("end", LabelAlign::End),
                         ];
                         l.align = rd.enumeration(v, &table).unwrap_or(l.align);

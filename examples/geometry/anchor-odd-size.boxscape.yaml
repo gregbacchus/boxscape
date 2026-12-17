@@ -1,0 +1,19 @@
+# Hand derivation (contracts/element-anchor.md A2): the center of an odd size rounds half away from zero on thousandths.
+# a is 41 x 21 centered on (100, 100): x = 100 - 20.5 = 79.5, y = 100 - 10.5 = 89.5.
+# b is 0.001 x 0.003 centered on (10, 10): rdiv(1, 2) = 1 thousandth and rdiv(3, 2) = 2 thousandths,
+# so x = 10 - 0.001 = 9.999 and y = 10 - 0.002 = 9.998.
+boxscape: "0.1"
+title: Anchor odd size
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [100, 100]
+    size: [41, 21]
+  b:
+    type: box
+    at: [10, 10]
+    size: [0.001, 0.003]

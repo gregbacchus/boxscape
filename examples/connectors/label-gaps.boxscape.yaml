@@ -1,0 +1,66 @@
+boxscape: "0.1"
+title: Connector label gaps
+description: A label cuts a gap in its line and paints nothing behind it, so it reads on a tinted container too; label.padding sets the gap.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  group:
+    type: container
+    class:
+      - blue
+    slots:
+      title: Group
+    children:
+      a:
+        type: box
+        text: A
+        at: [0, 0]
+        anchor: [start, start]
+        size: [100, 50]
+      b:
+        type: box
+        text: B
+        at: [a.right + 180, a.top]
+        anchor: [start, start]
+        size: [100, 50]
+      c:
+        type: box
+        text: C
+        at: [a.left, a.bottom + 70]
+        anchor: [start, start]
+        size: [100, 50]
+      d:
+        type: box
+        text: D
+        at: [b.left, c.top]
+        anchor: [start, start]
+        size: [100, 50]
+
+connectors:
+  default:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+    labels:
+      - text: default gap
+  tight:
+    from: c.right
+    to: d.left
+    ends:
+      to: arrow
+    labels:
+      - text: no gap
+    style:
+      label.padding: 0
+  wide:
+    from: a.bottom
+    to: c.top
+    ends:
+      to: arrow
+    labels:
+      - text: wide gap
+    style:
+      label.padding: 12

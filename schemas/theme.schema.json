@@ -80,7 +80,7 @@
       "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
       "anyOf": [
         {
-          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "description": "Text (colors, tokens such as `$space-2`, names).",
           "type": "string"
         },
         {

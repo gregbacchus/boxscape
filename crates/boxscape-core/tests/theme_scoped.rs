@@ -128,12 +128,12 @@ title: T
 styles:
   - select: container
     set:
-      text.colour: \"#ff0000\"
+      text.align: end
       fill: \"#00ff00\"
-      font.size: 20
+      line.height: 2
   - select: box.small
     set:
-      font.size: 10
+      line.height: 3
 elements:
   c:
     type: container
@@ -146,18 +146,22 @@ elements:
           - small
 ";
     let l = run(doc, &InMemoryResolver::new());
-    assert_eq!(prop(&l, "a", "text.colour"), text("#ff0000"));
-    assert!(prop(&l, "a", "fill").is_none(), "fill is not inherited");
+    assert_eq!(prop(&l, "a", "text.align"), text("end"));
     assert_eq!(
-        prop(&l, "b", "font.size"),
+        prop(&l, "a", "fill"),
+        text("#dbeafe"),
+        "the container fill is not inherited; the box takes the default theme's fill"
+    );
+    assert_eq!(
+        prop(&l, "b", "line.height"),
         Some(Scalar::Number(boxscape_core::value::Num::from_thousandths(
-            10_000
+            3_000
         )))
     );
     assert_eq!(
-        prop(&l, "a", "font.size"),
+        prop(&l, "a", "line.height"),
         Some(Scalar::Number(boxscape_core::value::Num::from_thousandths(
-            20_000
+            2_000
         )))
     );
 }
@@ -190,7 +194,7 @@ elements:
 ";
     let l = run(doc, &InMemoryResolver::new());
     assert_eq!(prop(&l, "a", "fill"), text("#010101"));
-    assert!(prop(&l, "deep", "fill").is_none());
+    assert_eq!(prop(&l, "deep", "fill"), text("#dbeafe"));
     assert_eq!(prop(&l, "deep", "stroke"), text("#020202"));
 }
 

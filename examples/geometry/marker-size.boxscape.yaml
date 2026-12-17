@@ -1,25 +1,32 @@
 # Hand derivation (contracts/markers.md M1, M2): marker.size 12 on an arrow: a is 40 x 40 at the origin, b at (200, 0). The tip is b.left = (200, 20).
 # Coordinates are scaled by 12: (0,0) -> (200,20); (-1000,-500) -> (-12,-6) -> (188,14); (-1000,500) -> (188,26); base (188,20).
-# Second pair at y = 100 with a circle marker of size 20: the tip is (200, 120); the centre is (-500) x 20 / 1000 = -10 from it: (190, 120), radius 500 x 20 / 1000 = 10, base (180, 120).
+# Second pair at y = 100 with a circle marker of size 20: the tip is (200, 120); the center is (-500) x 20 / 1000 = -10 from it: (190, 120), radius 500 x 20 / 1000 = 10, base (180, 120).
 boxscape: "0.1"
 title: marker-size
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 0]
+    anchor: [start, start]
     size: [40, 40]
   c:
     type: box
     at: [0, 100]
+    anchor: [start, start]
     size: [40, 40]
   d:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:

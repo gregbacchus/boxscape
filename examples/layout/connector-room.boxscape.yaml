@@ -1,0 +1,43 @@
+boxscape: "0.1"
+title: Room for connector labels
+description: In an auto-layout container the gap between neighbors grows to fit the label of a connector joining their facing sides. Only the gap that needs it grows.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 24
+    children:
+      api:
+        type: box
+        text: API
+        order: 2
+      db:
+        type: box
+        text: Database
+        order: 3
+      web:
+        type: box
+        text: Web
+        order: 1
+
+connectors:
+  query:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+    labels:
+      - text: SQL over TLS
+  request:
+    from: web.right
+    to: api.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTPS

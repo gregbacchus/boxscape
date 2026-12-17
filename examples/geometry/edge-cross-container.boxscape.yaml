@@ -3,24 +3,31 @@
 boxscape: "0.1"
 title: Connector between containers
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   p:
     type: container
     padding: 10
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 100]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   q:
     type: container
     padding: 10
     at: [200, 0]
+    anchor: [start, start]
     size: [100, 100]
     children:
       b:
         type: box
+        anchor: [start, start]
         size: [20, 20]
 
 connectors:

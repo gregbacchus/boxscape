@@ -1,0 +1,67 @@
+---
+title: Themes and palette
+description: "The built-in themes, how to stack them, and how an agent discovers every token."
+---
+import { Code } from '@astrojs/starlight/components';
+import classes from '../../../../../examples/themes/palette-classes.boxscape.yaml?raw';
+import tokensExample from '../../../../../examples/themes/palette-tokens.boxscape.yaml?raw';
+import compact from '../../../../../examples/themes/compact.boxscape.yaml?raw';
+import vivid from '../../../../../examples/themes/vivid.boxscape.yaml?raw';
+import night from '../../../../../examples/themes/night.boxscape.yaml?raw';
+import stacked from '../../../../../examples/themes/stacked.boxscape.yaml?raw';
+import architectureNight from '../../../../../examples/themed/architecture-night.boxscape.yaml?raw';
+
+A diagram that names no theme still looks finished. `boxscape/default@1` is applied first unless you pin an earlier base: spacious padding, pastel fills, rounded corners, no outline on boxes, a faint outline on containers and rounded connector elbows. Pin `boxscape/default@1` to retain the original theme. The current base uses Inter, 28-unit container spacing, 14- and 20-unit radii, and 1.6-unit connector strokes.
+
+## Color by name, not by hex
+
+The default theme defines seven hues: `gray`, `blue` (the fill every unstyled box gets, except on a tinted container: see [Placing elements](/format/placing-elements/#boxes-on-a-tinted-container)), `indigo`, `violet`, `green`, `amber` and `rose`. Each hue has a fill token and a readable ink token (`color.fill.blue`, `color.ink.blue`). Apply one with a class:
+
+<Code code={classes} lang="yaml" title="examples/themes/palette-classes.boxscape.yaml" />
+
+or with tokens, anywhere a color is accepted:
+
+<Code code={tokensExample} lang="yaml" title="examples/themes/palette-tokens.boxscape.yaml" />
+
+Because the diagram refers to names, stacking a palette override recolors it with no edit.
+
+## The built-in themes
+
+| Theme | Changes | Touches |
+|---|---|---|
+| `boxscape/default@1` | The base look. Always applied first. | everything |
+| `boxscape/compact@1` | Tighter spacing, smaller radii, smaller type and markers. About a third of the default's area on a nested diagram. | `space`, `radius`, `stroke`, `font` (not `font.base`), `marker`, `jump` |
+| `boxscape/vivid@1` | Saturated fills with white ink (amber keeps dark ink). | `color` |
+| `boxscape/night@1` | Dark canvas and deep fills with light ink. | `color` |
+
+`compact`, `vivid` and `night` are **overrides**: they contain tokens only, so each changes one aspect and cannot restyle anything else. Compact:
+
+<Code code={compact} lang="yaml" title="examples/themes/compact.boxscape.yaml" />
+
+Vivid:
+
+<Code code={vivid} lang="yaml" title="examples/themes/vivid.boxscape.yaml" />
+
+Night:
+
+<Code code={night} lang="yaml" title="examples/themes/night.boxscape.yaml" />
+
+## Stacking themes
+
+List several themes and they apply left to right, later entries winning. Because the default is always first, `[boxscape/compact@1]` equals `[boxscape/default@1, boxscape/compact@1]`, and naming the default after an override changes nothing. Overrides of different aspects (size and color) therefore combine in any order.
+
+<Code code={stacked} lang="yaml" title="examples/themes/stacked.boxscape.yaml" />
+
+Existing diagrams pick up a new palette by adding one entry:
+
+<Code code={architectureNight} lang="yaml" title="examples/themed/architecture-night.boxscape.yaml" />
+
+## Discover the tokens
+
+`boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name, with its kind, final value, purpose and origin (the theme that defined it). An agent should ask for the listing, then use the names it returns instead of hex values. The JSON shape is `schemas/token-listing.schema.json`. A reference to an undefined token is `ref.unknown_token`, and its hint lists the defined tokens of that namespace.
+
+## Retired themes
+
+`boxscape/light@1`, `boxscape/dark@1` and `boxscape/mono@1` were removed before any release used them. Naming one is the error `ref.retired_theme`; its hint names the replacement.
+
+The tokens, rules and palette tables of every built-in are in the [generated themes reference](/format/reference/themes/).

@@ -1,4 +1,4 @@
-//! Result types serialise in the documented shape (data-model.md; INV-C3, INV-D1).
+//! Result types serialize in the documented shape (data-model.md; INV-C3, INV-D1).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -51,6 +51,7 @@ fn geometry_comes_after_the_version_and_maps_are_ordered_by_id() {
                 }],
                 curve: None,
                 hops: vec![Hop::new(0, n(1), n(2), n(6), "arc", false)],
+                corners: Vec::new(),
                 markers: Default::default(),
                 labels: Vec::new(),
             },
@@ -61,4 +62,8 @@ fn geometry_comes_after_the_version_and_maps_are_ordered_by_id() {
     assert!(j.find(r#""a":"#) < j.find(r#""b":"#));
     assert!(j.contains(r#""fraction":0.5,"spaced":false"#), "{j}");
     assert!(j.contains(r#""merged":false"#), "{j}");
+    assert!(
+        !j.contains("corners"),
+        "an empty corners list is omitted: {j}"
+    );
 }

@@ -1,0 +1,26 @@
+boxscape: "0.1"
+title: Diamonds size to their text
+description: A diamond's text area is its inscribed half-size rectangle, so `fit` makes it twice the text.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  decision:
+    type: box
+    class:
+      - amber
+    shape: diamond
+    text: Is the issue accepted?
+    at: [0, 0]
+    anchor: [start, start]
+    size: [fit, fit]
+  wrapped:
+    type: box
+    class:
+      - amber
+    shape: diamond
+    text: Having a problem or a business reason?
+    at: [decision.right + 40, decision.top]
+    anchor: [start, start]
+    size: [220, fit]

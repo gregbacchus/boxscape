@@ -9,10 +9,11 @@ use crate::diag::ValidationReport;
 use crate::geom::result::Resolution;
 use crate::model::diagram::Diagram;
 use crate::model::theme::ThemeDoc;
+use crate::theme::TokenListing;
 
 fn render<T: JsonSchema>() -> String {
     let schema = schema_for!(T);
-    // INVARIANT: a schema built from derived types is plain JSON and always serialises.
+    // INVARIANT: a schema built from derived types is plain JSON and always serializes.
     let mut text = serde_json::to_string_pretty(&schema).unwrap_or_default();
     text.push('\n');
     text
@@ -26,5 +27,6 @@ pub fn all() -> Vec<(&'static str, String)> {
         ("theme.schema.json", render::<ThemeDoc>()),
         ("diagnostic.schema.json", render::<ValidationReport>()),
         ("geometry.schema.json", render::<Resolution>()),
+        ("token-listing.schema.json", render::<TokenListing>()),
     ]
 }

@@ -10,7 +10,7 @@ import short from '../../../../../examples/geometry/edge-short-final-segment.box
 
 `ends.from` and `ends.to` choose one of fourteen markers. Resolution publishes each marker as exact primitives (polygons, polylines and circles) in diagram space, plus the **base point** where a renderer should end the visible line.
 
-- The catalogue is stored once, in marker space (tip at the origin, pointing along +x), and scaled by `marker.size` (default 8) with `round(coordinate × s / 1000)`.
+- The catalog is stored once, in marker space (tip at the origin, pointing along +x), and scaled by `marker.size` (default 8) with `round(coordinate × s / 1000)`.
 - A marker points along the last segment (the first, reversed, for a start marker). Rotation is exact: only right, down, left and up occur. A curve ends in the direction of its end side.
 - If the final segment is shorter than the marker, the marker is still drawn and `route.marker_clearance` warns.
 
@@ -25,10 +25,10 @@ The table of every marker's coordinates is in the [geometry reference](/format/r
 
 ## Every marker, every direction
 
-`examples/geometry/markers-all.boxscape.yaml` has all 13 markers pointing right, down, left and up (52 connectors); `examples/geometry/markers-all.geometry.json` holds each outline. Each of the 52 outlines was checked against the catalogue table in the contract.
+`examples/geometry/markers-all.boxscape.yaml` has all 13 markers pointing right, down, left and up (52 connectors); `examples/geometry/markers-all.geometry.json` holds each outline. Each of the 52 outlines was checked against the catalog table in the contract.
 
 ## Marker size
 
-`marker.size` (default 8) scales every coordinate of the catalogue:
+`marker.size` (default 8) scales every coordinate of the catalog:
 
 <Code code={ms} lang="yaml" title="examples/geometry/marker-size.boxscape.yaml" />

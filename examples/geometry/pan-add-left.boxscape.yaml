@@ -1,0 +1,31 @@
+# Hand derivation (contracts/panning.md P2, P3): container c at (0, 0), top-left anchored, fits its children.
+# Local x: p -50..-40, q 10..40, r (at q.right + 10 = 50) 50..70, so lo -50, hi 70: width 120, pan 50.
+# Local y: p 0..10, q 20..30, r (q.top) 20..30, so lo 0, hi 30: height 30, pan 0.
+# Boxes in c's content box: p (0, 0), q (60, 20), r (100, 20). c is (0, 0, 120, 30) and its local origin is (50, 0).
+boxscape: "0.1"
+title: Pan add left
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  c:
+    type: container
+    at: [0, 0]
+    anchor: [start, start]
+    children:
+      p:
+        type: box
+        at: [-50, 0]
+        anchor: [start, start]
+        size: [10, 10]
+      q:
+        type: box
+        at: [10, 20]
+        anchor: [start, start]
+        size: [30, 10]
+      r:
+        type: box
+        at: [q.right + 10, q.top]
+        anchor: [start, start]
+        size: [20, 10]

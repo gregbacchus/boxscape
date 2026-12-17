@@ -64,6 +64,13 @@
       "description": "One connector's resolved geometry.",
       "type": "object",
       "properties": {
+        "corners": {
+          "description": "Rounded bends (`route.radius`); absent when no bend is rounded.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Corner"
+          }
+        },
         "curve": {
           "description": "The curve, for curve connectors.",
           "anyOf": [
@@ -121,6 +128,36 @@
         "hops",
         "markers",
         "labels"
+      ]
+    },
+    "Corner": {
+      "description": "One rounded bend: a quadratic Bézier from `from` to `to` with `control` as its control point.",
+      "type": "object",
+      "properties": {
+        "bend": {
+          "description": "Index of the vertex in the polyline of `path` points (the first bend is 1).",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "control": {
+          "description": "The control point: the original vertex.",
+          "$ref": "#/$defs/Point"
+        },
+        "from": {
+          "description": "Where the curve starts, on the incoming segment.",
+          "$ref": "#/$defs/Point"
+        },
+        "to": {
+          "description": "Where the curve ends, on the outgoing segment.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "bend",
+        "from",
+        "control",
+        "to"
       ]
     },
     "Curve": {
@@ -225,6 +262,17 @@
         "content": {
           "description": "Content box (inside padding and reserved slots).",
           "$ref": "#/$defs/Rect"
+        },
+        "origin": {
+          "description": "For containers: the local origin, in diagram space. Children's `at` coordinates are measured from\nit; it differs from the content box's corner when the container pans (a `fit` axis).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "slots": {
           "description": "Non-empty or reserved slots, by name.",
@@ -368,7 +416,7 @@
       "description": "Whether a closed marker primitive is filled.",
       "oneOf": [
         {
-          "description": "Filled with the stroke colour.",
+          "description": "Filled with the stroke color.",
           "type": "string",
           "const": "line"
         },
@@ -466,8 +514,8 @@
           "description": "A circle.",
           "type": "object",
           "properties": {
-            "centre": {
-              "description": "Centre.",
+            "center": {
+              "description": "Center.",
               "$ref": "#/$defs/Point"
             },
             "fill": {
@@ -485,7 +533,7 @@
           },
           "required": [
             "kind",
-            "centre",
+            "center",
             "radius",
             "fill"
           ]
@@ -711,6 +759,13 @@
             "$ref": "#/$defs/TextLine"
           }
         },
+        "rotate": {
+          "description": "Degrees the block is turned counterclockwise, `270` for vertical slot text (omitted when 0).\nTurned, `at` is the top-left of the rectangle the turned block covers, `width` and `height` stay the\nunturned block's, and a line's offsets are inside the unturned block.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
         "substituted": {
           "description": "True when the requested family was mapped to a reference family.",
           "type": "boolean"
@@ -726,7 +781,8 @@
         "width",
         "height",
         "font",
-        "substituted"
+        "substituted",
+        "rotate"
       ]
     },
     "TextLine": {

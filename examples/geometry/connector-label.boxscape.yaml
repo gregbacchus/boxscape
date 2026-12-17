@@ -1,16 +1,21 @@
 # Hand derivation: Straight path (40,20) -> (100,20), length 60. A label at fraction 0.5 sits at (70, 20). Text "Hi" in mono 10 is 2 x 6 = 12 wide, 12.5 high.
-# Centred on the point: x = 70 - 6 = 64, y = 20 - 6.25 = 13.75.
+# Centered on the point: x = 70 - 6 = 64, y = 20 - 6.25 = 13.75.
 boxscape: "0.1"
 title: Connector label
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:

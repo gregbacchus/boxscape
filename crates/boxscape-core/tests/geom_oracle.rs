@@ -18,10 +18,10 @@ use proptest::prelude::*;
 use support::geom_oracle::{even_fractions, frac};
 
 /// A tall box `t` with `n` connectors leaving its right side towards boxes far to the right. Ends are
-/// unpositioned, so A4 spaces them in ascending order of the other end's centre (ties by connector id).
+/// unpositioned, so A4 spaces them in ascending order of the other end's center (ties by connector id).
 fn spaced_right_side(height: i64, ys: &[i64], reversed: bool) -> Vec<(i64, i64)> {
     let mut doc = format!(
-        "boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: box\n    at: [0, 0]\n    size: [100, {height}]\n"
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [100, {height}]\n"
     );
     let mut idx: Vec<usize> = (0..ys.len()).collect();
     if reversed {
@@ -30,7 +30,7 @@ fn spaced_right_side(height: i64, ys: &[i64], reversed: bool) -> Vec<(i64, i64)>
     for &i in &idx {
         let y = ys[i];
         doc.push_str(&format!(
-            "  x{i}:\n    type: box\n    at: [3000, {y}]\n    size: [20, 20]\n"
+            "  x{i}:\n    type: box\n    at: [3000, {y}]\n    anchor: [start, start]\n    size: [20, 20]\n"
         ));
     }
     doc.push_str("connectors:\n");
@@ -58,7 +58,7 @@ proptest! {
         ys in prop::collection::vec(0_i64..400, 1..9),
     ) {
         let got = spaced_right_side(height, &ys, false);
-        // Rank connectors by the other end's centre (then id): the oracle's order.
+        // Rank connectors by the other end's center (then id): the oracle's order.
         let mut order: Vec<usize> = (0..ys.len()).collect();
         order.sort_by_key(|&i| (ys[i], i));
         let fractions = even_fractions(ys.len() as i128);
@@ -120,7 +120,7 @@ proptest! {
         f in prop::sample::select(vec![250_i128, 500, 750]),
     ) {
         let doc = format!(
-            "elements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.right\n    to: b.left\n    route:\n      style: curve\n    style:\n      font.family: mono\n      font.size: 10\n    labels:\n      - text: Hi\n        at: \"0.{f}\"\n"
+            "elements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    anchor: [start, start]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.right\n    to: b.left\n    route:\n      style: curve\n    style:\n      font.family: mono\n      font.size: 10\n    labels:\n      - text: Hi\n        at: \"0.{f}\"\n"
         );
         let doc = format!("boxscape: \"0.1\"\ntitle: T\n{doc}");
         let v = resolved(&doc);
@@ -133,7 +133,7 @@ proptest! {
         prop_assert_eq!(pt(&c["curve"]["p3"]), e);
         let mid = curve_point([s, p1, p2, e], f);
         let b = &c["labels"][0]["box"];
-        // The 2-glyph mono label is 12 x 12.5: its centre is the curve point.
+        // The 2-glyph mono label is 12 x 12.5: its center is the curve point.
         prop_assert_eq!([th(&b["x"]) + 6000, th(&b["y"]) + 6250], mid);
     }
 
@@ -151,7 +151,7 @@ proptest! {
             _ => (0, -500, "top", "bottom", [20_000, -460_000]),
         };
         let doc = format!(
-            "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.{fs}\n    to: b.{ts}\n    style:\n      marker.size: {size}\n    ends:\n      to: {m}\n"
+            "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    anchor: [start, start]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.{fs}\n    to: b.{ts}\n    style:\n      marker.size: {size}\n    ends:\n      to: {m}\n"
         );
         let v = resolved(&doc);
         let out = &v["geometry"]["connectors"]["c"]["markers"]["end"];
@@ -160,7 +160,7 @@ proptest! {
         for (got, w) in out["parts"].as_array().unwrap().iter().zip(&want) {
             match w {
                 Prim::Circle(c, r, _) => {
-                    prop_assert_eq!(pt(&got["centre"]), *c);
+                    prop_assert_eq!(pt(&got["center"]), *c);
                     prop_assert_eq!(th(&got["radius"]), *r);
                 }
                 Prim::Polygon(p, _) | Prim::Polyline(p) => {

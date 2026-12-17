@@ -7,6 +7,8 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'boxscape',
+			customCss: ['./src/styles/boxscape.css'],
+			components: { Hero: './src/components/HomeHero.astro' },
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/gregbacchus/boxscape' }],
 			sidebar: [
 				{
@@ -16,7 +18,9 @@ export default defineConfig({
 						{ label: 'Your first diagram', slug: 'format/first-diagram' },
 						{ label: 'Canonical form', slug: 'format/canonical-form' },
 						{ label: 'Layout and containers', slug: 'format/layout-and-containers' },
+						{ label: 'Placing elements', slug: 'format/placing-elements' },
 						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
+						{ label: 'Themes and palette', slug: 'format/themes-and-palette' },
 						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },
 						{ label: 'Versioning', slug: 'format/versioning' },
 					],
@@ -29,6 +33,7 @@ export default defineConfig({
 						{ label: 'Layout in depth', slug: 'format/layout-in-depth' },
 						{ label: 'Anchors and spacing', slug: 'format/anchors-and-spacing' },
 						{ label: 'Routes, jumps and labels', slug: 'format/routes-and-jumps' },
+						{ label: 'Rounded corners', slug: 'format/rounded-corners' },
 						{ label: 'Markers', slug: 'format/markers' },
 						{ label: 'Geometry reference (generated)', slug: 'format/reference/geometry' },
 					],

@@ -35,7 +35,7 @@ proptest! {
     }
 
     #[test]
-    fn canonicalisation_is_idempotent(d in support::generate::diagram()) {
+    fn canonicalization_is_idempotent(d in support::generate::diagram()) {
         let once = canonical_text(&d);
         let l = run(&once);
         let twice = boxscape_core::canon::canonicalize(&l).unwrap();

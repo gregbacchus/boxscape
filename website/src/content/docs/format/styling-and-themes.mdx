@@ -3,8 +3,7 @@ title: Styling and themes
 description: "Classes, rules, tokens and the cascade."
 ---
 import { Code } from '@astrojs/starlight/components';
-import light from '../../../../../examples/themed/architecture-light.boxscape.yaml?raw';
-import dark from '../../../../../examples/themed/architecture-dark.boxscape.yaml?raw';
+import themed from '../../../../../examples/themed/architecture-default.boxscape.yaml?raw';
 import styleProps from '../../../../../examples/styling/properties-and-tokens.boxscape.yaml?raw';
 import scoped from '../../../../../examples/styling/container-scoped.boxscape.yaml?raw';
 import acme from '../../../../../examples/themes/acme.theme.yaml?raw';
@@ -28,14 +27,17 @@ Within a layer, higher specificity wins, then source order. `font.*`, `line.heig
 
 ## Tokens
 
-Tokens are named values written `$namespace.name`: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](/format/reference/themes/)) or under the diagram's own `tokens:`. Using `$colour.brand` without defining it is `ref.unknown_token`.
+Tokens are named values written `$namespace.name`: `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](/format/reference/themes/)) or under the diagram's own `tokens:`. Using `$color.brand` without defining it is `ref.unknown_token`.
 
-## Switching theme
+## Built-in themes
 
-The same diagram in two built-in themes differs by one line:
+`boxscape/default@1` is applied to documents without an explicit base first, so a diagram that names no theme still looks finished: pastel fills, rounded corners, no outline on boxes, a faint outline on containers, rounded connector elbows. Anything in a later layer overrides it.
 
-<Code code={light} lang="yaml" title="examples/themed/architecture-light.boxscape.yaml" />
-<Code code={dark} lang="yaml" title="examples/themed/architecture-dark.boxscape.yaml" />
+<Code code={themed} lang="yaml" title="examples/themed/architecture-default.boxscape.yaml" />
+
+`boxscape/compact@1`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](/format/themes-and-palette/).
+
+The three built-ins that shipped with the first release (`light`, `dark`, `mono`) are retired. Naming one is the error `ref.retired_theme`, whose hint names the replacement.
 
 ## Container-scoped styles
 
@@ -51,7 +53,7 @@ A container-scoped rule that matches nothing inside that container gets the warn
 
 ## A custom theme
 
-A theme file extends other themes, sets tokens and rules, and positions container slots. Paths starting `./` are resolved by the caller; `..` is not allowed.
+A theme file overrides tokens of the default theme, adds rules, and positions container slots. It may also `extends` other themes. Paths starting `./` are resolved by the caller; `..` is not allowed.
 
 <Code code={acme} lang="yaml" title="examples/themes/acme.theme.yaml" />
 

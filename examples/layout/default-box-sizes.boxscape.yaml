@@ -1,0 +1,30 @@
+boxscape: "0.1"
+title: Default box sizes
+description: A box with no size is 160 wide (the token size.box.width) and as tall as its text (size.box.height is fit). A written size wins on its own axis, and the tokens can be written out where a size is wanted.
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: $space.3
+    children:
+      a:
+        type: box
+        text: Default size
+      b:
+        type: box
+        text: A longer label wraps inside the default width and the box grows taller to fit it
+      c:
+        type: box
+        text: Fits its text
+        size: [fit, fit]
+      d:
+        type: box
+        text: Tokens spelled out
+        size: [$size.box.width, $size.box.height]
+      e:
+        type: box
+        text: Fixed 120 by 80
+        size: [120, 80]

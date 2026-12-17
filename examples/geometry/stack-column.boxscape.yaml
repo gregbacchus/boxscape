@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Stack column
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -11,11 +14,14 @@ elements:
       direction: column
       gap: 5
     padding: 10
+    anchor: [start, start]
     size: [220, 120]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
+        anchor: [start, start]
         size: [40, 10]

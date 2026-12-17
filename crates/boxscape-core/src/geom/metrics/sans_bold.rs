@@ -2,7 +2,7 @@
 //!
 //! - Font: `Inter Bold`
 //! - Version: Version 4.000;git-a52131595
-//! - Licence: SIL Open Font License 1.1 (see NOTICE in README.md)
+//! - License: SIL Open Font License 1.1 (see NOTICE in README.md)
 //! - Source file: Inter-Bold.ttf
 //! - SHA-256: 0cb1bc1335372d9e3a0cf6f5311c7cce87af90d2a777fdeec18be605a2a70bc1
 //! - Units per em: 2048

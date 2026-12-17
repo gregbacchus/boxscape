@@ -167,13 +167,13 @@ pub fn resolve(inputs: &[Input<'_>], labels: &[[i64; 4]]) -> Vec<HopOut> {
             let Some(horizontal) = horizontal_hops((a.id, a.setting), (b.id, b.setting)) else {
                 continue;
             };
-            let (hopper, seg, centre, along_horizontal) = if horizontal {
+            let (hopper, seg, center, along_horizontal) = if horizontal {
                 (a, h, v.at, true)
             } else {
                 (b, v, h.at, false)
             };
             let half = rdiv2(hopper.size);
-            let (lo, hi) = (centre - half, centre + half);
+            let (lo, hi) = (center - half, center + half);
             let near = |p: [i64; 2]| {
                 dist2(p, along_horizontal, seg.at, lo, hi)
                     < i128::from(hopper.size) * i128::from(hopper.size)

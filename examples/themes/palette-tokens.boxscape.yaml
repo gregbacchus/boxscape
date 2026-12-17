@@ -1,0 +1,84 @@
+boxscape: "0.1"
+title: Palette tokens
+description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolors all of it with no edit here.
+
+elements:
+  note:
+    type: text
+    text: Muted caption in the small size
+    at: [200, 200]
+    anchor: [start, start]
+    style:
+      font.size: $font.sm
+      text.color: $color.text-muted
+  swatches:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.3
+    padding: $space.4
+    at: [0, 0]
+    anchor: [start, start]
+    style:
+      fill: $color.canvas
+      radius: $radius.container
+      stroke: $color.container.line
+    slots:
+      title: Palette
+    children:
+      amber:
+        type: box
+        text: Amber
+        size: [fit, fit]
+        style:
+          fill: $color.fill.amber
+          text.color: $color.ink.amber
+      blue:
+        type: box
+        text: Blue
+        size: [fit, fit]
+        style:
+          fill: $color.fill.blue
+          text.color: $color.ink.blue
+      gray:
+        type: box
+        text: Gray
+        size: [fit, fit]
+        style:
+          fill: $color.fill.gray
+          text.color: $color.ink.gray
+      green:
+        type: box
+        text: Green
+        size: [fit, fit]
+        style:
+          fill: $color.fill.green
+          text.color: $color.ink.green
+      indigo:
+        type: box
+        text: Indigo
+        size: [fit, fit]
+        style:
+          fill: $color.fill.indigo
+          text.color: $color.ink.indigo
+      rose:
+        type: box
+        text: Rose
+        size: [fit, fit]
+        style:
+          fill: $color.fill.rose
+          text.color: $color.ink.rose
+      violet:
+        type: box
+        text: Violet
+        size: [fit, fit]
+        style:
+          fill: $color.fill.violet
+          text.color: $color.ink.violet
+
+connectors:
+  link:
+    from: swatches
+    to: note
+    style:
+      route.radius: $radius.connector

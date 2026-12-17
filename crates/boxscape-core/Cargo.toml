@@ -11,9 +11,12 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std", "png-format"] }
+skrifa = { version = "0.40", default-features = false, features = ["std"] }
 serde.workspace = true
 serde_json.workspace = true
 schemars.workspace = true
+indexmap.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]

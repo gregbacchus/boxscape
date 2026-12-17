@@ -32,7 +32,7 @@
 ## Notes
 
 - This is a format specification, so some terms (JSON Schema, SVG) are inherent to the request, not implementation leakage. The concrete syntax is deliberately deferred (see Assumptions).
-- Several edge-case questions are intentionally open and are targets for `/speckit-clarify`: concrete syntax family, child-outside-container behaviour, jump rules, coordinate units/origin, anchor model on irregular outlines, theme extension semantics, text measurement determinism (FR-016).
+- Several edge-case questions are intentionally open and are targets for `/speckit-clarify`: concrete syntax family, child-outside-container behavior, jump rules, coordinate units/origin, anchor model on irregular outlines, theme extension semantics, text measurement determinism (FR-016).
 
 ## Quickstart validation record (T091)
 

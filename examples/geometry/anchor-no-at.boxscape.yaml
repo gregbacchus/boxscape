@@ -1,0 +1,28 @@
+# Hand derivation (contracts/element-anchor.md A4): in a `mode: none` container an element with no `at` has its anchor point at the local origin (0, 0).
+# Local boxes: a (40 x 20, centered) from (-20, -10); b (10 x 10, end/end) from (-10, -10); c (30 x 30, start/start) from (0, 0).
+# x bounds -20..30, y bounds -10..30: container k is 50 x 40 and pans by (20, 10). Boxes in k's content box: a (0, 0), b (10, 0), c (20, 10).
+boxscape: "0.1"
+title: Anchor with no at
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  k:
+    type: container
+    layout:
+      mode: none
+    at: [0, 0]
+    anchor: [start, start]
+    children:
+      a:
+        type: box
+        size: [40, 20]
+      b:
+        type: box
+        anchor: [end, end]
+        size: [10, 10]
+      c:
+        type: box
+        anchor: [start, start]
+        size: [30, 30]

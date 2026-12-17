@@ -34,17 +34,17 @@ Documentation (Constitution Principle VIII) is delivered by **every** feature fo
 
 - Q: What kind of text syntax should a boxscape diagram file use? → A: YAML, restricted to a strict subset with a canonical writer (fixed key order, one property per line), not a custom grammar or JSON.
 - Q: When a container lays out children automatically and text size affects the result, should the file store only layout rules or also computed positions? → A: Rules only; computed geometry is never stored, and the format defines a deterministic text-measurement model so all conforming tools compute identical geometry.
-- Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction; the 3-segment limit was later removed by feature 002, so the route uses as many segments as honouring both directions needs; no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
+- Q: When a connector only names its two ends, should the format define how the elbow route is computed, and how smart should it be? → A: Yes. The format specifies a simple deterministic elbow route (exit direction to entry direction; the 3-segment limit was later removed by feature 002, so the route uses as many segments as honoring both directions needs; no obstacle avoidance). Authors steer routes with segment positions, alignment, and waypoints; tools may warn when a route crosses an element but do not reroute.
 - Q: How much of CSS should the theme language borrow for selectors and expressions? → A: Constrained CSS-like: selectors by type, class, slot name, and direct-child/descendant context; named tokens; fixed documented specificity; no expressions, attribute/pseudo selectors, or `!important`.
 - Q: In what space and units are positions measured? → A: Elements are positioned in their parent container's content box; connector fixed coordinates are in the connector's owning-container space (nearest common ancestor of its two ends). Units are abstract diagram units (1 unit = 1 px at 100% scale), Y axis down, origin top-left, fixed-precision decimals.
 - Q (user-raised): Should the format support callouts and comments with lead-lines? → A: Yes: callouts and notes with lead-lines to elements, anchors, rows, connector points, or free points; numbered markers; callouts excluded from auto-layout flow. Details such as legends are left for planning.
 - Q: Can a lead-line attach to a whole container or its slots? → A: Yes. Containers use box anchors, and each slot is a named sub-target with its own box anchors; applies to connectors and markers as well.
 - Q: Should the format ever move a callout automatically to avoid overlaps? → A: Per-callout opt-in (`place: auto`) with a fully specified deterministic algorithm; callouts without it are never moved, and a validator warns on overlaps for explicitly placed callouts. (User chose this over explicit-only.)
-- Q: Should the format generate a legend for numbered markers? → A: Yes, an optional `legend` element listing marker numbers with their note text in marker order; legends for styles, colours, or icons are out of scope.
+- Q: Should the format generate a legend for numbered markers? → A: Yes, an optional `legend` element listing marker numbers with their note text in marker order; legends for styles, colors, or icons are out of scope.
 - Q: Should diagrams carry descriptive text for non-visual readers? → A: Yes, optional: diagram title, description, and a source URL, plus an optional description on any element, used for accessible output; a warning (not an error) if the diagram has no title. Header metadata is embedded in output images where the format allows.
 - Q: How does a custom SVG object say where connectors attach, and how does it scale? → A: Box anchors by default, plus ellipse anchors (compass names and angles), plus anchors declared in the document in viewBox coordinates; aspect ratio preserved by default.
 - Q: What can a table cell hold, and how are widths and heights decided? → A: Text plus an optional icon or badge; column widths fixed, content-fit, or fill-remaining; row height is the tallest cell; no merged cells or arbitrary nested elements.
-- Q: Which relationship notations should ERDs support? → A: Crow's-foot and UML multiplicity labels (selectable per connector and by theme), plus a catalogue of non-UML arrowheads. Chen is out of scope.
+- Q: Which relationship notations should ERDs support? → A: Crow's-foot and UML multiplicity labels (selectable per connector and by theme), plus a catalog of non-UML arrowheads. Chen is out of scope.
 - Q (user-raised): Should containers support an icon? → A: Yes, an optional `icon` slot on every container type, from namespaced built-in libraries (Lucide plus at least one product/technology icon set) or custom SVG.
 - Q: Which container types should the format provide, and how are slots defined? → A: A small built-in set with fixed slots per type: `group` (title, body), `card` (header, body, footer), `panel` (title, subtitle, body), `lane` (header, body). Themes style and adjust slot layout but cannot add or remove slots.
 - Q: How should mind maps place their branches? → A: The author gives the topic hierarchy and a side per first-level branch; the format defines a deterministic two-sided tree layout driven by theme spacing, and any topic can override its position.
@@ -68,7 +68,7 @@ An authoring agent writes a diagram containing boxes, text and connectors placed
 
 1. **Given** a file with boxes, text, and connectors, **When** it is validated, **Then** it is accepted and every element's position, size, and style are fully determined by the file plus its theme.
 2. **Given** a connector that references a nonexistent element, **When** validated, **Then** the problem is reported with the element's identity and location, along with any other problems found in the same pass.
-3. **Given** the same diagram expressed twice with elements declared in different orders, **When** normalised, **Then** both produce byte-identical files.
+3. **Given** the same diagram expressed twice with elements declared in different orders, **When** normalized, **Then** both produce byte-identical files.
 
 ---
 
@@ -99,7 +99,7 @@ An agent assigns elements to classes/roles (for example "service", "database", "
 **Acceptance Scenarios**:
 
 1. **Given** elements referencing style classes, **When** the theme changes, **Then** all appearance changes come from the theme and no element needs editing.
-2. **Given** a theme defining tokens (colours, fonts, spacing scale), **When** a rule references a token, **Then** changing the token value changes every use.
+2. **Given** a theme defining tokens (colors, fonts, spacing scale), **When** a rule references a token, **Then** changing the token value changes every use.
 3. **Given** a style rule matching an element by type, class, or container context, **When** several rules match, **Then** a documented precedence decides the outcome deterministically, and an inline override has the highest precedence.
 4. **Given** a diagram that references an unknown class or token, **When** validated, **Then** it is reported with a suggestion for the closest known name.
 
@@ -113,7 +113,7 @@ An agent builds a container (for example a "VPC" or "Service" group) with paddin
 
 **Why this priority**: Real diagrams are nested groups; a drawing-program layout vocabulary is what makes the format layout-focused.
 
-**Independent Test**: Define a container with a title slot and three children in a horizontal stack with gap and centre alignment; confirm the geometry is fully computable from the file and theme, and that changing the stack direction changes child placement without altering the children's own definitions.
+**Independent Test**: Define a container with a title slot and three children in a horizontal stack with gap and center alignment; confirm the geometry is fully computable from the file and theme, and that changing the stack direction changes child placement without altering the children's own definitions.
 
 **Acceptance Scenarios**:
 
@@ -138,7 +138,7 @@ An agent draws connectors between objects, choosing exactly where each attaches 
 
 1. **Given** a built-in object, **When** a connector names an anchor on it, **Then** the anchor resolves to one well-defined point on that object's outline or inside it.
 2. **Given** a connector using an edge position such as "top at 0.3", **When** resolved, **Then** the point lies 30% of the way along that edge; values outside the valid range are rejected.
-3. **Given** a connector with an elbow route, **When** the agent pins a segment's coordinate or aligns it with another connector's segment, **Then** the route honours that constraint while staying orthogonal.
+3. **Given** a connector with an elbow route, **When** the agent pins a segment's coordinate or aligns it with another connector's segment, **Then** the route honors that constraint while staying orthogonal.
 4. **Given** two connectors that cross, **When** line jumps are enabled, **Then** the format states which connector hops and in what style; the choice is deterministic.
 5. **Given** an elbow connector whose middle segment is positioned by percent or relative to an element edge, **When** one of the connected elements is moved, **Then** the segment follows (scaling with the span or tracking its reference), while a segment with a fixed coordinate stays where it is.
 6. **Given** a connector whose end style is specified (arrowhead, open/filled, diamond, crow's-foot, none), **When** resolved, **Then** each end can have an independent style, plus optional text labels at defined positions along the connector.
@@ -210,7 +210,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 1. **Given** any file, **When** validated against the published schema plus semantic rules, **Then** every problem is reported in one pass with a stable error code, location, and a hint.
 2. **Given** a file declaring an unsupported major version, **When** validated, **Then** it is rejected with a version error rather than partially interpreted.
-3. **Given** a file that is valid but not in canonical form, **When** normalised, **Then** the result is canonical and semantically identical.
+3. **Given** a file that is valid but not in canonical form, **When** normalized, **Then** the result is canonical and semantically identical.
 
 ---
 
@@ -220,7 +220,7 @@ A tool (or CI job) validates any file against a published, machine-readable sche
 
 An agent labels a busy diagram by adding callouts: text notes placed in free space, each tied to the thing it explains by a lead-line (leader). A callout can point at a whole element, a specific anchor, a table row, a spot on a connector, or an arbitrary point. A plain note without a lead-line is also possible, and numbered markers can tag spots on the diagram so longer explanations can sit elsewhere.
 
-**Why this priority**: Labelling complex diagrams cleanly is a stated need, and callouts keep labels out of crowded areas without losing the link to what they describe.
+**Why this priority**: Labeling complex diagrams cleanly is a stated need, and callouts keep labels out of crowded areas without losing the link to what they describe.
 
 **Independent Test**: Add a callout to a box and another to a connector's midpoint, each with a lead-line; move the target and confirm the lead-line follows while the callout stays put; delete the target and confirm the dangling reference is reported.
 
@@ -251,7 +251,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - Two connectors requesting the same anchor or overlapping segments; jumps over jumps.
 - Custom SVG with scripts, external resources, or no usable bounds.
 - Text in scripts or fonts outside the reference metrics set (CJK, emoji, right-to-left): defined fallback metrics must still give identical results across tools.
-- Very large diagrams (thousands of elements): format and canonicalisation must remain practical.
+- Very large diagrams (thousands of elements): format and canonicalization must remain practical.
 - Unknown properties/elements in a newer minor version (forward compatibility).
 - A `source` URL with a non-http(s) scheme, embedded credentials, or unescaped characters; descriptions containing markup-like text (must be escaped, never interpreted) in embedded image metadata.
 - Mixed line endings, byte-order marks, tabs, and non-canonical whitespace.
@@ -263,7 +263,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 
 **Document and diff-friendliness**
 
-- **FR-001**: The format MUST be a plain-text document with a defined canonical form, such that normalising any valid document yields exactly one byte sequence.
+- **FR-001**: The format MUST be a plain-text document with a defined canonical form, such that normalizing any valid document yields exactly one byte sequence.
 - **FR-001a**: The document syntax MUST be a restricted subset of YAML: block style only; UTF-8 with LF line endings; fixed indentation width; no anchors, aliases, merge keys, custom tags, or multi-document streams; no reliance on implicit type coercion (ambiguous scalars such as `no`, `on`, `1e3`, or `0777` are always written quoted or typed explicitly by the schema). Any document outside the subset MUST be rejected with a located error.
 - **FR-001b**: Comments MAY appear in documents; the canonical writer MUST preserve comments attached to their element or property, and MUST NOT let them affect meaning.
 - **FR-002**: Canonical form MUST be line-oriented: each element and each of its properties appears so that a change to one property alters only the lines for that property.
@@ -281,7 +281,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-008a**: The built-in box shapes for this version MUST be exactly: rectangle, rounded rectangle, ellipse, diamond, and cylinder. Adding a shape in a later version MUST NOT change the meaning of existing documents.
 - **FR-009**: Every element MUST have a unique identifier, a type, and optional class names, a human-readable name, and free-form metadata that does not affect rendering.
 - **FR-009a**: Any element MAY carry an optional `description` intended for non-visual readers (AI agents, screen readers). Descriptions are used for accessible text in rendered output, are never required, and never affect geometry or style.
-- **FR-010**: Text MUST be attachable to elements (as labels and slot content) and to connectors (as labels at defined positions); text supports multi-line content and defined alignment and wrapping behaviours.
+- **FR-010**: Text MUST be attachable to elements (as labels and slot content) and to connectors (as labels at defined positions); text supports multi-line content and defined alignment and wrapping behaviors.
 
 **Geometry and layout**
 
@@ -295,7 +295,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-011b**: The value forms MUST be limited to one reference plus one offset; the format MUST NOT include arithmetic expressions (consistent with FR-018a). Offsets MAY reference theme tokens (for example a spacing token).
 - **FR-011c**: Validation MUST report relative references that cannot be resolved (missing target, reference cycles, or contradictory constraints on the same value) with the involved ids.
 - **FR-012** `[→ 002]`: Containers MUST support padding, per-child margin, alignment (both axes), gap/spacing, and a layout mode of at least: none/explicit, stack (horizontal/vertical), flow/wrap, and grid. (Layout properties as data and validation: 001; layout resolution: 002.)
-- **FR-013** `[→ 002]`: Size rules MUST support fixed, content-fit (hug), and fill-available (stretch) behaviours, with optional min/max constraints. (Size-rule properties as data and validation: 001; resolution: 002.)
+- **FR-013** `[→ 002]`: Size rules MUST support fixed, content-fit (hug), and fill-available (stretch) behaviors, with optional min/max constraints. (Size-rule properties as data and validation: 001; resolution: 002.)
 - **FR-014** `[→ 002]`: A container MAY mix auto-laid-out and explicitly positioned children; the format MUST define precisely how each is treated and how conflicts are resolved. (Properties and validation: 001; resolution: 002.)
 - **FR-014a** `[→ 002]`: A container whose size is content-fit MUST include all of its children, including explicitly positioned ones that extend past its content box, in its computed size. A container with a fixed size MUST keep that size; any child extending outside its bounds MUST be reported as a warning (not an error). A container MAY opt in to clipping (`clip`), in which case overflow is hidden and no warning is raised. (Overflow warning and `clip` property: 001 data; geometry: 002.)
 - **FR-015**: Containers MUST expose named slots whose set is fixed by the container type (FR-015a); slot content MUST be declared by slot name in the document, and each slot lays out its content according to the slot's layout, which has a default defined by the container type and which the theme MAY adjust (placement, size, alignment, padding, gap, direction) but MUST NOT add to or remove from the slot set.
@@ -307,11 +307,11 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 **Styling and themes**
 
 - **FR-017**: Elements MUST be styleable by reference to classes and types, not by repeating full style on each element.
-- **FR-018**: Themes MUST define named tokens (for example colour, typography, spacing, stroke) and rules that select elements by type, class, and structural context and assign style properties and slot layouts, in a CSS-like manner.
+- **FR-018**: Themes MUST define named tokens (for example color, typography, spacing, stroke) and rules that select elements by type, class, and structural context and assign style properties and slot layouts, in a CSS-like manner.
 - **FR-018a**: The theme language MUST be a constrained CSS-like language: selectors match by element type, class, slot name, and structural context (direct-child and descendant); values may reference named tokens. It MUST NOT include expressions (`calc()`-style arithmetic), attribute or pseudo-class selectors, or an `!important` mechanism.
-- **FR-019**: The format MUST define a deterministic cascade. Between layers (FR-020b), the more local layer always wins regardless of selector specificity; between nested container-scoped stylesheets, the nearer ancestor wins. Within one layer, higher selector specificity wins, and for equal specificity the later rule (in extends order, then document order) wins. Inline per-element overrides have the highest precedence. Inheritance of properties from parent to child MUST be defined per property (for example text colour inherits; borders do not).
+- **FR-019**: The format MUST define a deterministic cascade. Between layers (FR-020b), the more local layer always wins regardless of selector specificity; between nested container-scoped stylesheets, the nearer ancestor wins. Within one layer, higher selector specificity wins, and for equal specificity the later rule (in extends order, then document order) wins. Inline per-element overrides have the highest precedence. Inheritance of properties from parent to child MUST be defined per property (for example text color inherits; borders do not).
 - **FR-020**: Themes MUST be usable as separate files and as built-in themes shipped with the format, and a theme MAY extend an ordered list of other themes: later entries override earlier ones, the theme's own tokens and rules override everything it extends, tokens merge by name, and rules follow the cascade in FR-019. A cycle in the extends list MUST be a validation error.
-- **FR-020a**: The format MUST ship a small set of versioned built-in base themes (at least a default light theme, a dark theme, and a minimal monochrome theme) that every document can reference by name and then customise. Built-in themes are immutable per version: a change to one is a new versioned name, so existing documents never change appearance silently.
+- **FR-020a**: The format MUST ship a small set of versioned built-in base themes (at least a default light theme, a dark theme, and a minimal monochrome theme) that every document can reference by name and then customize. Built-in themes are immutable per version: a change to one is a new versioned name, so existing documents never change appearance silently.
 - **FR-020b**: Styling MUST be layerable at four levels, from least to most specific: (1) extended and built-in themes, (2) a diagram-level stylesheet embedded in the document, (3) container-scoped stylesheets that apply only to that container's descendants, and (4) per-element inline overrides. Each level uses the same constrained rule language (FR-018a).
 - **FR-020c** (connector selectors: 001; entity and table selectors: 003): Entity-, table-, and connector-specific styling (for example ERD key markers or connector line styles) MUST be targetable by the same selectors, so a stylesheet at any level can style them without per-element repetition.
 - **FR-021**: Referencing an unknown theme, class, or token MUST be a validation error with close-match suggestions.
@@ -319,12 +319,12 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 **Connectors**
 
 - **FR-022**: A connector MUST reference a start and an end, each being an element plus an attachment spec; connectors MAY also attach to table rows/cells and to other documented sub-parts.
-- **FR-023** `[→ 002]`: Every built-in object type MUST publish a set of named anchors (not limited to four side midpoints), including at least edge midpoints, corners, centre, and, where meaningful for the type, type-specific points. (Anchor names validated in 001; geometry: 002.)
-- **FR-024** `[→ 002]`: Attachments MUST support fractional positions along an edge or range (for example top at 0.3), with defined valid ranges and defined behaviour on rounded or irregular outlines. (Fraction syntax and range validated in 001; geometry: 002.)
-- **FR-024a** `[→ 002]`: For every built-in shape, a fractional edge position `side@f` MUST be defined as the point on the shape's outline reached by moving along the shape's bounding-box side by fraction f (0 to 1, from the start of the side in a documented direction) and then projecting perpendicular to that side onto the outline, taking the outline point nearest the side. Each shape's documented anchors (midpoints, corners or extremal points, centre) MUST be listed per shape, and the cylinder MUST additionally expose its top and bottom ellipse centres.
+- **FR-023** `[→ 002]`: Every built-in object type MUST publish a set of named anchors (not limited to four side midpoints), including at least edge midpoints, corners, center, and, where meaningful for the type, type-specific points. (Anchor names validated in 001; geometry: 002.)
+- **FR-024** `[→ 002]`: Attachments MUST support fractional positions along an edge or range (for example top at 0.3), with defined valid ranges and defined behavior on rounded or irregular outlines. (Fraction syntax and range validated in 001; geometry: 002.)
+- **FR-024a** `[→ 002]`: For every built-in shape, a fractional edge position `side@f` MUST be defined as the point on the shape's outline reached by moving along the shape's bounding-box side by fraction f (0 to 1, from the start of the side in a documented direction) and then projecting perpendicular to that side onto the outline, taking the outline point nearest the side. Each shape's documented anchors (midpoints, corners or extremal points, center) MUST be listed per shape, and the cylinder MUST additionally expose its top and bottom ellipse centers.
 - **FR-025** `[→ 005]`: Custom objects MUST be able to declare additional named anchors and anchor ranges, expressed in the object's own coordinate space (for SVG, its `viewBox`) so that they scale with the object, in the same terms as built-ins.
-- **FR-025a** `[→ 005]`: Every custom object MUST also receive two default anchor families without declaring them: (1) **box anchors** (edge midpoints, corners, centre, and fractional edge positions on its bounding box, as for a rectangle), and (2) **ellipse anchors** (points on the ellipse inscribed in its bounding box, by compass name N/NE/E/SE/S/SW/W/NW and by angle in degrees, 0 at east and increasing clockwise in the Y-down space). The built-in ellipse shape MUST expose the same ellipse anchor family.
-- **FR-025b** `[→ 005]`: A custom SVG object MUST scale to its box preserving aspect ratio by default (fit inside and centre), with an option to stretch, so that declared anchors land at identical positions in every conforming tool.
+- **FR-025a** `[→ 005]`: Every custom object MUST also receive two default anchor families without declaring them: (1) **box anchors** (edge midpoints, corners, center, and fractional edge positions on its bounding box, as for a rectangle), and (2) **ellipse anchors** (points on the ellipse inscribed in its bounding box, by compass name N/NE/E/SE/S/SW/W/NW and by angle in degrees, 0 at east and increasing clockwise in the Y-down space). The built-in ellipse shape MUST expose the same ellipse anchor family.
+- **FR-025b** `[→ 005]`: A custom SVG object MUST scale to its box preserving aspect ratio by default (fit inside and center), with an option to stretch, so that declared anchors land at identical positions in every conforming tool.
 - **FR-026**: Connectors MUST support routing styles including at least elbow (orthogonal; the default), straight, and curved.
 - **FR-027**: Elbow connectors MUST allow controlling the route: the exit/entry direction, the coordinate of individual segments, alignment of a segment with another connector's segment or an element edge, and explicit waypoints.
 - **FR-027a** `[→ 002]`: When a connector gives only its two attachments, the format MUST define one deterministic default elbow route, derived from the exit and entry directions of the attachments and with no limit on its number of segments: it MUST leave along the start attachment's direction and arrive through the end attachment's side. The default route MUST NOT depend on other elements (no obstacle avoidance), so that all conforming tools produce the same path. (`route` properties validated in 001; default route algorithm: 002.)
@@ -334,8 +334,8 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-028**: The format MUST support line jumps (hops) at connector crossings, controllable globally, per connector, and by theme.
 - **FR-028a** `[→ 002]`: By default, where a horizontal segment crosses a vertical segment of a different connector, the horizontal segment hops over the vertical one. This rule depends only on geometry, never on declaration order. A connector MAY set its jumps to `none` (it neither hops nor is hopped, as far as its own segments are concerned) or to `over` / `under` to override the default at its crossings; where two overrides conflict, the outcome is defined by a documented tiebreak that does not depend on declaration order.
 - **FR-028b** `[→ 002]`: Hop appearance (shape such as arc, gap, or square; size) MUST come from the theme and be overridable per connector. Segments that merely touch (T-junctions) or overlap collinearly MUST NOT hop; collinear overlap of two connectors MUST be reported as a warning.
-- **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and colour via classes.
-- **FR-029a** (marker names and catalogue: 001; marker geometry: 002): The format MUST provide a catalogue of visually consistent, non-UML end markers (each with one defined geometry that scales with line weight) in addition to the cardinality markers, including at least: `arrow` (filled), `arrow-open`, `vee`, `stealth` (concave), `soft` (rounded tip), `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, and `diamond-open`. Marker size and stroke scale from the line weight via theme tokens, and markers MUST orient correctly on the final segment's direction.
+- **FR-029**: Each connector end MUST independently support an end style (including arrowheads of several shapes, open/filled, diamond, circle, and ERD cardinality markers, or none), and the connector MUST support line style (solid/dashed/dotted), weight, and color via classes.
+- **FR-029a** (marker names and catalog: 001; marker geometry: 002): The format MUST provide a catalog of visually consistent, non-UML end markers (each with one defined geometry that scales with line weight) in addition to the cardinality markers, including at least: `arrow` (filled), `arrow-open`, `vee`, `stealth` (concave), `soft` (rounded tip), `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, and `diamond-open`. Marker size and stroke scale from the line weight via theme tokens, and markers MUST orient correctly on the final segment's direction.
 - **FR-030**: Connectors MUST support text labels at defined positions (start, middle, end, or fractional along the path) with an offset and alignment.
 
 **Callouts and annotations**
@@ -347,7 +347,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 - **FR-030e** `[→ 004]`: Callouts MAY be placed inside containers (positioned in the container's content box, taking part in or excluded from the container's auto-layout per FR-014) or at the diagram root; a callout's lead-line MAY cross container boundaries. A callout MUST be excludable from container auto-layout flow so that annotating a diagram does not move the things being annotated.
 - **FR-030f** `[→ 004]`: Callout shapes (for example plain box, rounded box, speech-bubble style, or text without a box) are chosen by theme class from a defined set, and a callout's text follows the same measurement and wrapping rules as other text (FR-016b).
 
-- **FR-030g** `[→ 004]`: The format MUST provide an optional `legend` element, placed like any other element, that lists numbered markers (FR-030d) with the text of their matching notes, ordered by marker and laid out as a simple stack (marker badge beside its text) styled by theme. A note referenced by a legend is drawn only in the legend, not separately, and the marker text is authored once, on the note. A legend MAY be restricted to a subset of markers by group. Legends for line styles, colours, or icons are out of scope for this version.
+- **FR-030g** `[→ 004]`: The format MUST provide an optional `legend` element, placed like any other element, that lists numbered markers (FR-030d) with the text of their matching notes, ordered by marker and laid out as a simple stack (marker badge beside its text) styled by theme. A note referenced by a legend is drawn only in the legend, not separately, and the marker text is authored once, on the note. A legend MAY be restricted to a subset of markers by group. Legends for line styles, colors, or icons are out of scope for this version.
 
 - **FR-030h** `[→ 004]`: A callout MUST be placeable explicitly (value forms of FR-011a) or by opting in to auto-placement (`place: auto`). Callouts without the opt-in are never moved by any tool; a conforming validator MUST warn when an explicitly placed callout overlaps an element, text, or another callout.
 - **FR-030i** `[→ 004]`: Auto-placement MUST be fully specified by the format as a deterministic algorithm so that all conforming tools place the callout identically. At minimum it MUST define: the preferred direction(s) from the target (author-settable, with a default); a minimum gap (theme token); a fixed candidate search order and step size; the obstacles considered (elements, text, and callouts already placed) and their bounds; the maximum search distance; and the fallback when no free position is found (the first candidate, plus a warning). Auto-placed callouts MUST be processed in canonical element order, not authoring order, and MUST NOT move any other element. The computed position is never stored in the file (FR-016a).
@@ -371,7 +371,7 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 **Icons and custom objects**
 
 - **FR-035** `[→ 005]`: The format MUST reference icons by namespaced, versioned name (`library:name`) from built-in icon libraries, and MUST support embedding or referencing custom SVG as an object or as an icon. Any box, container (via its `icon` slot), or table/entity header MAY carry an icon.
-- **FR-035a** `[→ 005]`: The built-in icon libraries for this version MUST include a general-purpose UI icon library (Lucide) and at least one library of common product/technology icons (for example cloud-provider or developer-tool icons). Single-colour icons take their colour from the theme; multi-colour product icons keep their native colours unless the theme requests a mono treatment. The exact additional libraries, and confirmation that their licences permit bundling and redistribution, are decided in planning.
+- **FR-035a** `[→ 005]`: The built-in icon libraries for this version MUST include a general-purpose UI icon library (Lucide) and at least one library of common product/technology icons (for example cloud-provider or developer-tool icons). Single-color icons take their color from the theme; multi-color product icons keep their native colors unless the theme requests a mono treatment. The exact additional libraries, and confirmation that their licenses permit bundling and redistribution, are decided in planning.
 - **FR-036** `[→ 005]`: Custom SVG MUST be validated: scripts, event handlers, and external resource references are rejected, and a usable bounding box is required.
 
 **Validation and schema**
@@ -385,11 +385,11 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 ### Key Entities
 
 - **Diagram**: The root document. Has a format version, theme reference, canvas settings, and a hierarchy of elements and connectors.
-- **Element**: Anything with an identity, type, class names, geometry rules, and optional text. Specialised as Box, Container, Text, Icon, Custom Object, Table, Entity, Topic.
+- **Element**: Anything with an identity, type, class names, geometry rules, and optional text. Specialized as Box, Container, Text, Icon, Custom Object, Table, Entity, Topic.
 - **Container**: An element holding children with a layout mode, padding, spacing, alignment and named slots.
 - **Slot**: A named region of a container, from the fixed set for its container type (for example title, subtitle, header, footer, body), with a defined default layout that the theme may adjust.
 - **Callout / Note / Marker**: A text annotation with an optional lead-line to a target (element, anchor, row, point on a connector, or free point), and numbered badges that tag targets and link to annotation text.
-- **Connector**: A link between two attachments with a route style, route controls, end styles, labels, and jump behaviour.
+- **Connector**: A link between two attachments with a route style, route controls, end styles, labels, and jump behavior.
 - **Attachment / Anchor**: A reference to a point or range on an element (named anchor, edge fraction, table row/cell).
 - **Theme**: A set of tokens and selector-based rules (plus slot layouts, container-type defaults, notation choices) that style a diagram; may extend an ordered list of other themes. Built-in themes ship with the format.
 - **Stylesheet**: A set of rules in the theme rule language embedded at diagram level or scoped to a container's subtree.
@@ -404,8 +404,8 @@ An agent labels a busy diagram by adding callouts: text notes placed in free spa
 ### Measurable Outcomes
 
 - **SC-001**: Moving one element or changing one element's class in a 100-element diagram changes no more than 3 lines of the canonical text.
-- **SC-002**: Two branches that edit different elements of the same diagram merge without conflict in at least 95% of 1,000 randomised edit-pair trials.
-- **SC-003**: Normalising any valid document twice yields byte-identical output, and parse → canonical write → parse yields an identical model for 100% of the conformance fixtures.
+- **SC-002**: Two branches that edit different elements of the same diagram merge without conflict in at least 95% of 1,000 randomized edit-pair trials.
+- **SC-003**: Normalizing any valid document twice yields byte-identical output, and parse → canonical write → parse yields an identical model for 100% of the conformance fixtures.
 - **SC-004**: Restyling a whole diagram by switching its theme requires editing exactly one reference in the diagram file (zero element edits).
 - **SC-005**: An authoring agent, given only the schema and format guide, produces a valid architecture diagram (about 20 elements, nested containers, 15 connectors) on the first attempt in at least 80% of trials, and on the second attempt (using validation feedback) in at least 95%.
 - **SC-006**: Every deliberately introduced error in the fixture suite is reported in a single validation pass with a code, location, and hint; no error masks another.

@@ -15,7 +15,7 @@ Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never
 |---|---|---|
 | `syntax.tab` | error | A tab character was used for indentation. Indentation is spaces only. |
 | `syntax.bom` | warning | The file starts with a byte-order mark. It is ignored; remove it to be canonical. |
-| `syntax.crlf` | warning | The file uses CRLF line endings. They are accepted and normalised to LF. |
+| `syntax.crlf` | warning | The file uses CRLF line endings. They are accepted and normalized to LF. |
 | `syntax.indent` | error | Indentation is inconsistent or unexpected for the structure. |
 | `syntax.unterminated_string` | error | A double-quoted string was not closed before the end of the line. |
 | `syntax.bad_escape` | error | A double-quoted string contains an escape sequence the format does not define. |
@@ -385,7 +385,7 @@ Reported:
 
 ```text
 Error schema.bad_enum at line 6, column 12: 'hexagon' is not a valid value here.
-  hint: Valid values: rectangle, rounded, ellipse, diamond, cylinder.
+  hint: Valid values: rectangle, rounded, ellipse, diamond, cylinder, cylinder-horizontal.
 ```
 
 ### Example: `schema.bad_value`
@@ -499,7 +499,7 @@ elements:
 Reported:
 
 ```text
-Error id.duplicate at line 7, column 7: The id 'a' is defined more than once.
+Error id.duplicate at line 9, column 3: The id 'a' is defined more than once.
   hint: Ids are unique across the whole diagram; rename one of them.
 ```
 
@@ -513,6 +513,7 @@ Error id.duplicate at line 7, column 7: The id 'a' is defined more than once.
 | `ref.unknown_anchor` | error | A reference names an anchor the target shape does not have. The hint lists the valid anchors. |
 | `ref.unknown_class` | warning | A class is applied to an element or connector but no rule in any layer selects it. |
 | `ref.unknown_token` | error | A `$token` reference names a token that no theme or diagram defines. |
+| `ref.retired_theme` | error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
 | `ref.unknown_icon` | error | An icon reference names an icon that does not exist. Icons arrive in a later feature. *(reserved)* |
 | `ref.unresolved_external` | error | A `./` theme path could not be loaded by the resolver. |
@@ -609,7 +610,7 @@ Reported:
 
 ```text
 Error ref.unknown_anchor at line 10, column 11: 'ellipse' is not an anchor of 'a' (rectangle).
-  hint: Valid anchors here: top, right, bottom, left, top-left, top-right, bottom-left, bottom-right, centre.
+  hint: Valid anchors here: top, right, bottom, left, top-left, top-right, bottom-left, bottom-right, center.
 ```
 
 ### Example: `ref.unknown_class`
@@ -639,7 +640,7 @@ title: T
 styles:
   - select: box
     set:
-      fill: $colour.nope
+      fill: $color.nope
 elements:
   a:
     type: box
@@ -648,8 +649,24 @@ elements:
 Reported:
 
 ```text
-Error ref.unknown_token at line 6, column 13: Unknown token '$colour.nope'.
-  hint: Define the token under 'tokens:', or use one from the theme.
+Error ref.unknown_token at line 6, column 13: Unknown token '$color.nope'.
+  hint: Defined color tokens: color.canvas, color.container.fill, color.container.line, color.fill.amber, color.fill.blue, color.fill.gray, color.fill.green, color.fill.indigo, color.fill.rose, color.fill.violet, color.ink.amber, color.ink.blue, color.ink.gray, color.ink.green, color.ink.indigo, color.ink.rose, color.ink.violet, color.line, color.text, color.text-muted.
+```
+
+### Example: `ref.retired_theme`
+
+```yaml
+boxscape: "0.1"
+title: T
+theme:
+  - boxscape/light@1
+```
+
+Reported:
+
+```text
+Error ref.retired_theme at line 4, column 5: Theme 'boxscape/light@1' was removed.
+  hint: Use 'boxscape/default@1' (it is applied automatically).
 ```
 
 ### Example: `ref.unknown_theme`
@@ -665,7 +682,7 @@ Reported:
 
 ```text
 Error ref.unknown_theme at line 4, column 5: Unknown theme 'boxscape/lght@1'.
-  hint: Did you mean 'boxscape/light@1'?
+  hint: Did you mean 'boxscape/night@1'?
 ```
 
 ### Example: `ref.unresolved_external`
@@ -681,7 +698,7 @@ Reported:
 
 ```text
 Error ref.unresolved_external at line 4, column 5: Theme file './missing.theme.yaml' could not be loaded.
-  hint: Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/light@1'.
+  hint: Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/default@1'.
 ```
 
 ## `value.*`
@@ -860,13 +877,32 @@ elements:
       a:
         type: box
         size: ["50%", 10]
+  # A container that fits its content pans to wrap it, so a child cannot be placed relative to an
+  # element outside the container: the container's position would depend on the child's.
+  anchor-point:
+    type: box
+    at: [300, 0]
+    anchor: [start, start]
+    size: [20, 20]
+  panned:
+    type: container
+    at: [0, 100]
+    anchor: [start, start]
+    children:
+      b:
+        type: box
+        at: ["anchor-point.left", 0]
+        anchor: [start, start]
+        size: [20, 20]
 ```
 
 Reported:
 
 ```text
-Error layout.cycle at line 4, column 3: The size or position of 'card', '', 'a' depends on itself.
-  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value.
+Error layout.cycle at line 4, column 3: The size or position of 'card', the diagram, 'a' depends on itself.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+Error layout.cycle at line 17, column 3: The size or position of 'panned', 'b' depends on itself.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
 ```
 
 ### Example: `layout.overflow`
@@ -890,7 +926,7 @@ elements:
 Reported:
 
 ```text
-Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel'.
+Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel': it spans x 25 to 55 and y -5 to 5, but the content box is 0 by 0.
   hint: Enlarge the container, move the child, or set 'clip: true' on the container.
 ```
 
@@ -1178,14 +1214,14 @@ Error theme.cycle at line 3, column 5: Theme './a.theme.yaml' extends itself (./
 boxscape: "0.1"
 title: T
 tokens:
-  colour.a: $colour.b
-  colour.b: $colour.a
+  color.a: $color.b
+  color.b: $color.a
 ```
 
 Reported:
 
 ```text
-Error theme.token_cycle at line 4, column 13: Tokens refer to each other in a loop: colour.a -> colour.b.
+Error theme.token_cycle at line 4, column 12: Tokens refer to each other in a loop: color.a -> color.b.
   hint: Give one of these tokens a literal value.
 ```
 
@@ -1465,6 +1501,66 @@ Reported:
 ```text
 Error limit.string at line 3, column 14: string length (bytes) 38 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 8, column 3: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 9, column 3: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 14, column 3: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 16, column 3: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 52, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 55, column 13: string length (bytes) 29 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 60, column 13: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 61, column 15: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 63, column 15: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 76, column 21: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 83, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 94, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 95, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 98, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 99, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 102, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 106, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 140, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 144, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 148, column 13: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 150, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 151, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 152, column 13: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 154, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 155, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 156, column 13: string length (bytes) 19 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 158, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 160, column 13: string length (bytes) 19 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 162, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 164, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
 ```
 
 ### Example: `limit.waypoints`
@@ -1520,6 +1616,8 @@ Reported:
 
 ```text
 Error limit.rules at line 4, column 1: rule count 3 exceeds the limit of 2.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.rules at line 43, column 1: rule count 27 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
 ```
 

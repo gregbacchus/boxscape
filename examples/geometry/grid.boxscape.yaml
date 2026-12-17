@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Grid
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -10,17 +13,22 @@ elements:
       mode: grid
       gap: 5
       columns: 2
+    anchor: [start, start]
     size: [100, 80]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       d:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       e:
         type: box
+        anchor: [start, start]
         size: [30, 20]

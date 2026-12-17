@@ -7,3 +7,20 @@ elements:
       a:
         type: box
         size: ["50%", 10]
+  # A container that fits its content pans to wrap it, so a child cannot be placed relative to an
+  # element outside the container: the container's position would depend on the child's.
+  anchor-point:
+    type: box
+    at: [300, 0]
+    anchor: [start, start]
+    size: [20, 20]
+  panned:
+    type: container
+    at: [0, 100]
+    anchor: [start, start]
+    children:
+      b:
+        type: box
+        at: ["anchor-point.left", 0]
+        anchor: [start, start]
+        size: [20, 20]

@@ -184,7 +184,7 @@ fn bad_class_names_and_sizes_are_flagged() {
 // ---- max-width (feature 002, G-011a, G-084) ----
 
 #[test]
-fn max_width_is_accepted_on_text_and_box_and_canonicalised_after_max_size() {
+fn max_width_is_accepted_on_text_and_box_and_canonicalized_after_max_size() {
     let l = run(
         "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    text: A\n    max-width: 120\n    max-size: [200, 50]\n  t:\n    type: text\n    text: T\n    max-width: 80.5\n",
     );
@@ -194,7 +194,7 @@ fn max_width_is_accepted_on_text_and_box_and_canonicalised_after_max_size() {
     let b = c.find("max-width: 120").unwrap();
     assert!(a < b, "{c}");
     assert!(c.contains("max-width: 80.5"), "{c}");
-    // parse -> serialise -> parse is stable
+    // parse -> serialize -> parse is stable
     let again = run(&c);
     assert_eq!(boxscape_core::canon::canonicalize(&again).unwrap(), c);
 }

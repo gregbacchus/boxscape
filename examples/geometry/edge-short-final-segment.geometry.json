@@ -42,7 +42,7 @@
             "x": 100,
             "y": 60
           },
-          "centre": {
+          "center": {
             "x": 50,
             "y": 30
           },
@@ -102,7 +102,7 @@
             "x": 205,
             "y": 60
           },
-          "centre": {
+          "center": {
             "x": 155,
             "y": 30
           },
@@ -205,7 +205,7 @@
       "location": {
         "path": "connectors.c.ends",
         "id": "c",
-        "line": 21,
+        "line": 26,
         "column": 1,
         "length": 1
       }

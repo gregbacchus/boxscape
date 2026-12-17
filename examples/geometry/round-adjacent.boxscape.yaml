@@ -1,0 +1,29 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0), b is 100 x 40 at (200, 30).
+# The route runs a.right@0.5 = (100, 20) to b.left@0.5 = (200, 50) through x = 150: (100, 20) -> (150, 20) -> (150, 50) -> (200, 50).
+# Segments 50, 30, 50. route.radius 40. Bend 1 at (150, 20): d = min(40, 25, 15) = 15. Bend 2 at (150, 50): d = min(40, 15, 25) = 15.
+# Corner 1: from (135, 20), control (150, 20), to (150, 35). Corner 2: from (150, 35), control (150, 50), to (165, 50).
+# The two corners meet at (150, 35) and never overlap, because each takes at most half of the middle segment.
+boxscape: "0.1"
+title: Round adjacent
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 30]
+    anchor: [start, start]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.left@0.5
+    style:
+      route.radius: 40

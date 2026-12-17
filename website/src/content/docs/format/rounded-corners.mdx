@@ -1,0 +1,57 @@
+---
+title: Rounded corners
+description: "route.radius, how bends are trimmed, and the corners the resolver publishes."
+---
+import { Code } from '@astrojs/starlight/components';
+import elbow from '../../../../../examples/geometry/round-elbow.boxscape.yaml?raw';
+import elbowOut from '../../../../../examples/geometry/round-elbow.geometry.json?raw';
+import clamped from '../../../../../examples/geometry/round-clamped.boxscape.yaml?raw';
+import adjacent from '../../../../../examples/geometry/round-adjacent.boxscape.yaml?raw';
+import hop from '../../../../../examples/geometry/round-beside-hop.boxscape.yaml?raw';
+import marker from '../../../../../examples/geometry/round-marker.boxscape.yaml?raw';
+import curve from '../../../../../examples/geometry/round-curve.boxscape.yaml?raw';
+import zero from '../../../../../examples/geometry/round-zero.boxscape.yaml?raw';
+import pretty from '../../../../../examples/connectors/rounded-elbows.boxscape.yaml?raw';
+
+`route.radius` makes the bends of an orthogonal connector smooth. It is a length (default 0, which means sharp corners). Write it in a theme rule, a diagram `styles:` rule, a container's styles or a connector's inline `style:`. The default theme sets it to `$radius.connector` (10).
+
+<Code code={pretty} lang="yaml" title="examples/connectors/rounded-elbows.boxscape.yaml" />
+
+## What the resolver publishes
+
+The route does not change: `path` stays the exact polyline. Each rounded bend adds an entry to the connector's `corners`: where the curve starts (`from`, on the incoming segment), where it ends (`to`, on the outgoing segment) and its control point (`control`, the original vertex). A renderer draws the quadratic Bézier from `from` to `to` through `control`. With radius 0 the `corners` key is absent, so the output is the same as before.
+
+<Code code={elbow} lang="yaml" title="examples/geometry/round-elbow.boxscape.yaml" />
+<Code code={elbowOut} lang="json" title="examples/geometry/round-elbow.geometry.json" />
+
+## How far a corner is trimmed
+
+The distance `d` taken on each side of a vertex is the smallest of the radius, half of the incoming segment, half of the outgoing segment, the distance to the nearest line jump on either segment, and (on the first and last segment) the length that keeps an end marker straight. Halves round down. When `d` is 0 the vertex stays sharp.
+
+**A radius larger than the segments allow is clamped**, never an error:
+
+<Code code={clamped} lang="yaml" title="examples/geometry/round-clamped.boxscape.yaml" />
+
+**Neighboring bends never overlap**, because each takes at most half of the segment between them:
+
+<Code code={adjacent} lang="yaml" title="examples/geometry/round-adjacent.boxscape.yaml" />
+
+**A corner never reaches into a jump**:
+
+<Code code={hop} lang="yaml" title="examples/geometry/round-beside-hop.boxscape.yaml" />
+
+**An end marker always sits on a straight stretch**:
+
+<Code code={marker} lang="yaml" title="examples/geometry/round-marker.boxscape.yaml" />
+
+## What is never rounded
+
+Curve routes and straight routes have no orthogonal bends, so `route.radius` has no effect on them:
+
+<Code code={curve} lang="yaml" title="examples/geometry/round-curve.boxscape.yaml" />
+
+A radius of 0 is the same as no radius:
+
+<Code code={zero} lang="yaml" title="examples/geometry/round-zero.boxscape.yaml" />
+
+See the full contract in the [geometry reference](/format/reference/geometry/).

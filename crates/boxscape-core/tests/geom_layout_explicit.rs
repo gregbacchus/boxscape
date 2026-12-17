@@ -173,7 +173,7 @@ fn a_card_reserves_header_and_footer_bands_from_the_theme() {
     // the body child fills the content box
     assert_eq!(bx(&g, "b"), (0, 0, 100_000, 63_000));
     assert_eq!(abs(&g, "b"), (0, 20_500, 100_000, 63_000));
-    // header text: 1 glyph = 6 wide, centred: x = (100 - 6) / 2 = 47; y = band top + 4
+    // header text: 1 glyph = 6 wide, centered: x = (100 - 6) / 2 = 47; y = band top + 4
     let t = c.slots["header"].text.as_ref().unwrap();
     assert_eq!(
         (t.at.x.thousandths(), t.at.y.thousandths()),

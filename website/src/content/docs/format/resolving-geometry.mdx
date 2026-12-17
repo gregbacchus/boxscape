@@ -23,7 +23,7 @@ Resolution is a library capability: `boxscape_core::geom::resolve(&loaded, &limi
 { "schema_version": "1", "geometry": { "canvas": {}, "elements": {}, "connectors": {} }, "diagnostics": [] }
 ```
 
-- `elements` and `connectors` are keyed by id and ordered by id, so the output never depends on declaration order.
+- The resolved `elements` and `connectors` maps are keyed by id and ordered by id. (The *layout* does depend on the authored order of siblings in an auto-layout.)
 - `box` is an element's rectangle in its parent's content space; `abs` is the same rectangle in diagram space; `content` is the area left for children after padding and slots.
 - `canvas` is the union of every box, path and label, grown by a 16 unit margin.
 - The JSON Schema is `schemas/geometry.schema.json`.

@@ -14,7 +14,7 @@ on its first attempt, or fix it in at most one repair round using the diagnostic
 
 ## Prompts (one trial each)
 
-1. "Draw a three-tier web architecture (client, API, database) with labelled connectors."
+1. "Draw a three-tier web architecture (client, API, database) with labeled connectors."
 2. "Draw a swim-lane board with three lanes and two cards per lane, styled with the dark theme."
 3. "Draw a service diagram where two connectors fan out from one box using different anchors, and a
    third uses an elbow route with one waypoint."
@@ -38,7 +38,7 @@ diagnostic or documentation gap; fix the docs or the hint text, then re-run that
 | 2026-12-17 | haiku | 1 three-tier | 1 | pass | Unclear whether a connector with no `ends` draws a marker; no worked connector with `ends` and `labels` together |
 | 2026-12-17 | haiku | 2 swim lanes (dark) | 1 | pass | Unclear how to arrange several lanes (stack vs `at`); where the dark theme puts the lane header |
 | 2026-12-17 | haiku | 3 fan-out + elbow waypoint | 1 | pass | `via` coordinate space not stated; `examples.md` too large to read in one go |
-| 2026-12-17 | haiku | 4 class + token + container-scoped style | 2 | pass | Round 1 used `$colour.brand` without defining it (`ref.unknown_token`); docs never said tokens must be defined |
+| 2026-12-17 | haiku | 4 class + token + container-scoped style | 2 | pass | Round 1 used `$color.brand` without defining it (`ref.unknown_token`); docs never said tokens must be defined |
 | 2026-12-17 | haiku | 5 e-commerce (19 elements, 4 containers, 15 connectors) | 1 | pass | Not stated that connectors reference nested elements by bare global id; whether `layout` is needed when children use `at` |
 | 2026-12-17 | sonnet | 1 three-tier | 1 | pass | none |
 | 2026-12-17 | sonnet | 2 swim lanes (dark) | 1 | pass | Unclear whether lanes need explicit sizes |

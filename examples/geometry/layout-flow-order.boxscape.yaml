@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: layout-flow-order
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c1:
     type: container
@@ -11,25 +14,31 @@ elements:
       mode: flow
       gap: 10
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 60]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [40, 20]
         order: 2
       b:
         type: box
+        anchor: [start, start]
         size: [40, 20]
       d:
         type: box
+        anchor: [start, start]
         size: [40, 20]
   c2:
     type: container
     clip: true
     at: [200, 0]
+    anchor: [start, start]
     size: [50, 50]
     children:
       e:
         type: box
         at: [40, 0]
+        anchor: [start, start]
         size: [30, 10]

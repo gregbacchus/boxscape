@@ -16,9 +16,10 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 const PINNED: &[(&str, u64)] = &[
-    ("boxscape/dark@1", 0x1958_324d_a7d6_b3fa),
-    ("boxscape/light@1", 0x2556_9df8_9017_4057),
-    ("boxscape/mono@1", 0x5c69_0aee_2ff8_ef46),
+    ("boxscape/default@1", 0x7e37_992d_48b4_41c0),
+    ("boxscape/compact@1", 0x07e7_90b8_8ca5_e17e),
+    ("boxscape/vivid@1", 0x7697_8cec_96eb_015f),
+    ("boxscape/night@1", 0xe54f_f6ed_94ee_a23b),
 ];
 
 #[test]
@@ -33,7 +34,7 @@ fn builtin_theme_text_never_changes() {
         assert_eq!(
             fnv1a(text.as_bytes()),
             pinned,
-            "{name} changed: publish a new @N instead of editing @1"
+            "{name} changed: edit the theme deliberately and refresh this hash (themes are edited in place while the product is in development)"
         );
     }
 }

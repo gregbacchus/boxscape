@@ -19,7 +19,7 @@ use boxscape_core::resolver::InMemoryResolver;
 #[ignore = "performance check; run in release mode"]
 fn five_thousand_elements_resolve_in_under_five_seconds() {
     let mut doc = String::from(
-        "boxscape: \"0.1\"\ntitle: Big\ntheme:\n  - boxscape/light@1\nelements:\n  grid:\n    type: container\n    size: [fit, fit]\n    layout:\n      mode: grid\n      columns: 70\n      gap: 12\n    children:\n",
+        "boxscape: \"0.1\"\ntitle: Big\ntheme:\n  - boxscape/default@1\nelements:\n  grid:\n    type: container\n    size: [fit, fit]\n    layout:\n      mode: grid\n      columns: 70\n      gap: 12\n    children:\n",
     );
     for i in 0..5000 {
         doc.push_str(&format!(

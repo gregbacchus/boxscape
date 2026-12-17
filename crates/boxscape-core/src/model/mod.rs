@@ -14,6 +14,6 @@ pub use connector::{
 };
 pub use container::{Container, ContainerKind, Layout, LayoutMode, Slot};
 pub use diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
-pub use element::{Body, Edges, Element, Shape};
+pub use element::{Body, Edges, Element, Place, Shape};
 pub use id::Id;
 pub use theme::{Rule, Scalar, Style};

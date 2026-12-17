@@ -1,4 +1,4 @@
-//! The attachment grammar `id[.target-path][.anchor][@fraction]` and the per-shape anchor catalogue
+//! The attachment grammar `id[.target-path][.anchor][@fraction]` and the per-shape anchor catalog
 //! (contracts/anchors.md). Geometry is feature 002; this is names and validity only.
 
 use std::fmt;
@@ -27,8 +27,8 @@ pub enum Anchor {
     BottomLeft,
     /// Bottom-right corner.
     BottomRight,
-    /// Centre.
-    Centre,
+    /// Center.
+    Center,
     /// North (ellipse and diamond family).
     N,
     /// North-east.
@@ -47,15 +47,19 @@ pub enum Anchor {
     Nw,
     /// A point at an angle: `ellipse@degrees`.
     Ellipse,
-    /// Centre of a cylinder's top ellipse.
-    TopCentre,
-    /// Centre of a cylinder's bottom ellipse.
-    BottomCentre,
+    /// Center of a cylinder's top ellipse.
+    Topcenter,
+    /// Center of a cylinder's bottom ellipse.
+    Bottomcenter,
+    /// Center of a horizontal cylinder's left end ellipse.
+    Leftcenter,
+    /// Center of a horizontal cylinder's right end ellipse.
+    Rightcenter,
 }
 
 impl Anchor {
     /// Every anchor name.
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 22] = [
         Self::Top,
         Self::Right,
         Self::Bottom,
@@ -64,7 +68,7 @@ impl Anchor {
         Self::TopRight,
         Self::BottomLeft,
         Self::BottomRight,
-        Self::Centre,
+        Self::Center,
         Self::N,
         Self::Ne,
         Self::E,
@@ -74,8 +78,10 @@ impl Anchor {
         Self::W,
         Self::Nw,
         Self::Ellipse,
-        Self::TopCentre,
-        Self::BottomCentre,
+        Self::Topcenter,
+        Self::Bottomcenter,
+        Self::Leftcenter,
+        Self::Rightcenter,
     ];
 
     /// The file-format name.
@@ -90,7 +96,7 @@ impl Anchor {
             Self::TopRight => "top-right",
             Self::BottomLeft => "bottom-left",
             Self::BottomRight => "bottom-right",
-            Self::Centre => "centre",
+            Self::Center => "center",
             Self::N => "n",
             Self::Ne => "ne",
             Self::E => "e",
@@ -100,8 +106,10 @@ impl Anchor {
             Self::W => "w",
             Self::Nw => "nw",
             Self::Ellipse => "ellipse",
-            Self::TopCentre => "top-centre",
-            Self::BottomCentre => "bottom-centre",
+            Self::Topcenter => "top-center",
+            Self::Bottomcenter => "bottom-center",
+            Self::Leftcenter => "left-center",
+            Self::Rightcenter => "right-center",
         }
     }
 
@@ -121,8 +129,8 @@ impl Anchor {
     #[must_use]
     pub fn for_shape(shape: Shape) -> Vec<Self> {
         use Anchor::{
-            BottomCentre, BottomLeft, BottomRight, Centre, E, Ellipse, N, Ne, Nw, S, Se, Sw,
-            TopCentre, TopLeft, TopRight, W,
+            BottomLeft, BottomRight, Bottomcenter, Center, E, Ellipse, Leftcenter, N, Ne, Nw,
+            Rightcenter, S, Se, Sw, TopLeft, TopRight, Topcenter, W,
         };
         let sides = [Self::Top, Self::Right, Self::Bottom, Self::Left];
         let corners = [TopLeft, TopRight, BottomLeft, BottomRight];
@@ -137,10 +145,14 @@ impl Anchor {
             Shape::Diamond => v.extend([Ne, Se, Sw, Nw]),
             Shape::Cylinder => {
                 v.extend(corners);
-                v.extend([TopCentre, BottomCentre]);
+                v.extend([Topcenter, Bottomcenter]);
+            }
+            Shape::CylinderHorizontal => {
+                v.extend(corners);
+                v.extend([Leftcenter, Rightcenter]);
             }
         }
-        v.push(Centre);
+        v.push(Center);
         v
     }
 
@@ -177,7 +189,7 @@ impl Anchor {
             Self::TopRight => Some((1000, 0)),
             Self::BottomLeft => Some((0, 1000)),
             Self::BottomRight => Some((1000, 1000)),
-            Self::Centre => Some((500, 500)),
+            Self::Center => Some((500, 500)),
             _ => None,
         }
     }

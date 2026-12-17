@@ -95,3 +95,39 @@ fn coordinates_beyond_the_range_are_resolve_overflow() {
         .expect("overflow");
     assert!(o.message.contains("'a'"), "{o:?}");
 }
+
+#[test]
+fn a_fixed_width_container_that_fits_its_height_is_not_a_cycle_in_flow() {
+    // Regression (feature 005 audit): the container's own fixed width must not be read from the
+    // parent's arrangement while that arrangement is asking for the container's fitted height.
+    let g = geo_raw(
+        "elements:\n  c:\n    type: container\n    size: [100, fit]\n    children:\n      a:\n        type: box\n        size: [40, 10]\n      b:\n        type: box\n        size: [40, 10]\n      d:\n        type: box\n        size: [40, 10]\n",
+    );
+    // Two 40-wide boxes fit in 100 (80), the third wraps: two lines of 10.
+    assert_eq!(bx(&g, "c").2, 100_000);
+    assert_eq!(bx(&g, "c").3, 20_000);
+}
+
+#[test]
+fn a_fill_container_that_fits_its_other_axis_is_not_a_cycle() {
+    // Column: the card fills the width set by the widest sibling (100); its height fits its child (10).
+    let g = geo_raw(
+        "elements:\n  col:\n    type: container\n    layout:\n      mode: stack\n      direction: column\n    children:\n      card:\n        type: container\n        size: [fill, fit]\n        children:\n          a:\n            type: box\n            size: [20, 10]\n      wide:\n        type: box\n        size: [100, 10]\n",
+    );
+    assert_eq!(bx(&g, "card").2, 100_000);
+    assert_eq!(bx(&g, "card").3, 10_000);
+    // Row in a 200-wide parent: the card fills what the 50-wide sibling leaves (150).
+    let g = geo_raw(
+        "elements:\n  row:\n    type: container\n    size: [200, fit]\n    layout:\n      mode: stack\n      direction: row\n    children:\n      card:\n        type: container\n        size: [fill, fit]\n        children:\n          a:\n            type: box\n            size: [20, 10]\n      side:\n        type: box\n        size: [50, 10]\n",
+    );
+    assert_eq!(bx(&g, "card").2, 150_000);
+    assert_eq!(bx(&g, "card").3, 10_000);
+}
+
+#[test]
+fn cycle_messages_never_show_an_empty_name_and_hint_the_canvas() {
+    let d = errors("elements:\n  a:\n    type: box\n    size: [\"50%\", 10]\n");
+    let c = d.iter().find(|d| d.code == "layout.cycle").expect("cycle");
+    assert!(!c.message.contains("''"), "{c:?}");
+    assert!(c.hint.as_deref().unwrap_or("").contains("canvas.size"));
+}

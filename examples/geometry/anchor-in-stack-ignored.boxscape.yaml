@@ -1,0 +1,39 @@
+# Hand derivation (contracts/element-anchor.md A4): in `flow` and `stack` containers `anchor` is ignored for in-flow children.
+# row is a flow row at the origin: p (40 x 20) and q (60 x 20), both with `anchor: [end, end]`, sit at (0, 0) and (40, 0) as
+# they would without it; row is 100 x 20.
+# pile is a 50 x 30 stack at (200, 0) holding one 50 x 30 child with `anchor: [end, end]`, which fills the content box at (0, 0).
+boxscape: "0.1"
+title: Anchor in a stack ignored
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: flow
+      direction: row
+    at: [0, 0]
+    anchor: [start, start]
+    children:
+      p:
+        type: box
+        anchor: [end, end]
+        size: [40, 20]
+      q:
+        type: box
+        anchor: [end, end]
+        size: [60, 20]
+  pile:
+    type: container
+    layout:
+      mode: stack
+    at: [200, 0]
+    anchor: [start, start]
+    size: [50, 30]
+    children:
+      top:
+        type: box
+        anchor: [end, end]
+        size: [50, 30]

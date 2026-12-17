@@ -23,18 +23,22 @@ pub enum Shape {
     Ellipse,
     /// Diamond.
     Diamond,
-    /// Cylinder (database).
+    /// Cylinder (database), caps on top and bottom.
     Cylinder,
+    /// Cylinder lying on its side, caps left and right (queue, pipe).
+    #[serde(rename = "cylinder-horizontal")]
+    CylinderHorizontal,
 }
 
 impl Shape {
     /// All shapes, in documentation order.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Rectangle,
         Self::Rounded,
         Self::Ellipse,
         Self::Diamond,
         Self::Cylinder,
+        Self::CylinderHorizontal,
     ];
 
     /// The file-format name.
@@ -46,6 +50,37 @@ impl Shape {
             Self::Ellipse => "ellipse",
             Self::Diamond => "diamond",
             Self::Cylinder => "cylinder",
+            Self::CylinderHorizontal => "cylinder-horizontal",
+        }
+    }
+}
+
+/// Which point of an element is placed at its `at` position, on one axis (feature 005).
+///
+/// `start` is left (x) or top (y), `end` is right or bottom.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[non_exhaustive]
+pub enum Place {
+    /// Left or top edge.
+    Start,
+    /// The middle (the default).
+    Center,
+    /// Right or bottom edge.
+    End,
+}
+
+impl Place {
+    /// All values, in documentation order.
+    pub const ALL: [Self; 3] = [Self::Start, Self::Center, Self::End];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Start => "start",
+            Self::Center => "center",
+            Self::End => "end",
         }
     }
 }
@@ -63,6 +98,7 @@ pub enum Edges {
 /// Properties of the element types this feature ships, selected by `type`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(tag = "type", rename_all = "lowercase")]
+#[allow(clippy::large_enum_variant)] // containers hold their ordered children inline; boxes are rare to copy
 pub enum Body {
     /// A shape with optional text.
     Box {
@@ -110,6 +146,9 @@ pub struct Element {
     /// Position in the parent content box.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<[Value; 2]>,
+    /// The point of the element placed at `at`: horizontal then vertical (default `[center, center]`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<[Place; 2]>,
     /// Width and height.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<[Value; 2]>,
@@ -149,6 +188,7 @@ impl Element {
             name: None,
             description: None,
             at: None,
+            anchor: None,
             size: None,
             min_size: None,
             max_size: None,

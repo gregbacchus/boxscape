@@ -79,7 +79,7 @@ fn scaling_rounds_half_away_from_zero() {
 }
 
 #[test]
-fn the_catalogue_shapes_and_bases() {
+fn the_catalog_shapes_and_bases() {
     let at = [100_000, 30_000];
     let get = |m| outline(m, at, Right, 8_000).unwrap();
     let pts = |m| poly(&get(m).parts[0]);
@@ -144,7 +144,7 @@ fn dot_and_circle_are_circles_with_different_fill() {
     assert_eq!(
         dot.parts,
         vec![Part::Circle {
-            centre: [96_000, 30_000],
+            center: [96_000, 30_000],
             radius: 4_000,
             fill: Fill::Line
         }]
@@ -154,7 +154,7 @@ fn dot_and_circle_are_circles_with_different_fill() {
     assert_eq!(
         ring.parts,
         vec![Part::Circle {
-            centre: [96_000, 30_000],
+            center: [96_000, 30_000],
             radius: 4_000,
             fill: Fill::None
         }]
@@ -162,7 +162,7 @@ fn dot_and_circle_are_circles_with_different_fill() {
 }
 
 #[test]
-fn fill_follows_the_catalogue() {
+fn fill_follows_the_catalog() {
     let fill = |m| match &outline(m, [0, 0], Right, 8_000).unwrap().parts[0] {
         Part::Polygon { fill, .. } | Part::Circle { fill, .. } => Some(*fill),
         Part::Polyline { .. } => None,
@@ -288,11 +288,11 @@ fn fill_and_join_are_published() {
     }
     match &c.markers.end.unwrap().parts[0] {
         MarkerPart::Circle {
-            centre,
+            center,
             radius,
             fill,
         } => {
-            assert_eq!(pt(centre), [196_000, 30_000]);
+            assert_eq!(pt(center), [196_000, 30_000]);
             assert_eq!(radius.thousandths(), 4_000);
             assert_eq!(*fill, MarkerFill::Line);
         }

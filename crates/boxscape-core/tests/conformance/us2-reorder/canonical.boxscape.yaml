@@ -2,15 +2,6 @@ boxscape: "0.1"
 title: Reordered
 
 elements:
-  api:
-    type: box
-    text: API
-    size: [120, 60]
-  db:
-    type: box
-    shape: cylinder
-    text: Database
-    size: [120, 60]
   web:
     type: box
     class:
@@ -18,6 +9,15 @@ elements:
       - tier
     text: Web server
     at: [40, 40]
+    size: [120, 60]
+  db:
+    type: box
+    shape: cylinder
+    text: Database
+    size: [120, 60]
+  api:
+    type: box
+    text: API
     size: [120, 60]
 
 connectors:

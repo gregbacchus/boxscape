@@ -14,7 +14,7 @@ use boxscape_core::{Loaded, load};
 
 fn run(conn: &str, limits: &Limits) -> Loaded {
     let doc = format!(
-        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/light@1\nelements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n  c:\n    from: a\n    to: b\n{conn}"
+        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\nelements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n  c:\n    from: a\n    to: b\n{conn}"
     );
     load(doc.as_bytes(), limits, &InMemoryResolver::new())
 }
@@ -69,7 +69,7 @@ fn a_full_route_round_trips_with_all_four_value_forms() {
 }
 
 #[test]
-fn every_catalogued_marker_is_accepted() {
+fn every_cataloged_marker_is_accepted() {
     for m in [
         "arrow",
         "arrow-open",

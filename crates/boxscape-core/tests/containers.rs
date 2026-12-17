@@ -112,7 +112,7 @@ fn layout_modes_and_properties_round_trip() {
       mode: stack
       direction: row
       gap: 8
-      align: centre
+      align: center
       justify: space-between
       wrap: true
     padding: [4, 8, 4, 8]

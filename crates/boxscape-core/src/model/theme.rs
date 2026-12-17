@@ -11,7 +11,7 @@ use crate::value::Num;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub enum Scalar {
-    /// Text (colours, tokens such as `$space-2`, names).
+    /// Text (colors, tokens such as `$space-2`, names).
     Text(String),
     /// A number.
     Number(Num),

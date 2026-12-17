@@ -1,0 +1,42 @@
+boxscape: "0.1"
+title: Three-tier architecture
+description: The same diagram as architecture-default on the night palette. The stack is the default theme plus boxscape/night@1.
+
+theme:
+  - boxscape/night@1
+
+styles:
+  - select: box.datastore
+    set:
+      stroke: $color.line
+      stroke.style: dashed
+
+elements:
+  api:
+    type: box
+    text: API
+    at: [145, 0]
+    anchor: [start, start]
+    size: [120, 50]
+  db:
+    type: box
+    class:
+      - datastore
+    text: Database
+    at: [290, 0]
+    anchor: [start, start]
+    size: [120, 50]
+  web:
+    type: box
+    text: Web
+    at: [0, 0]
+    anchor: [start, start]
+    size: [120, 50]
+
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+  c2:
+    from: api.right
+    to: db.left

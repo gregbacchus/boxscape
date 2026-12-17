@@ -1,4 +1,4 @@
-//! Format versioning: missing, unsupported, newer-minor and same-minor behaviour (FR-001, FR-034).
+//! Format versioning: missing, unsupported, newer-minor and same-minor behavior (FR-001, FR-034).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,

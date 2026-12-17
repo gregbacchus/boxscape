@@ -3,7 +3,7 @@ title: T
 styles:
   - select: box
     set:
-      fill: $colour.nope
+      fill: $color.nope
 elements:
   a:
     type: box

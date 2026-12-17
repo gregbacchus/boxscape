@@ -10,14 +10,14 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
 use crate::geom::result::{
-    Attachment as Att, ConnectorGeometry, Curve, Hop, LabelBox, MarkerFill, MarkerOutline,
+    Attachment as Att, ConnectorGeometry, Corner, Curve, Hop, LabelBox, MarkerFill, MarkerOutline,
     MarkerPart, Markers, Point, Rect, Segment,
 };
 use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
-use crate::geom::{jumps, labels, markers, text};
+use crate::geom::{corners, jumps, labels, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
-use crate::model::connector::{Connector, RouteStyle, Side};
+use crate::model::connector::{Connector, Marker, RouteStyle, Side};
 use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
@@ -42,7 +42,7 @@ struct End {
     rect: [i64; 4],
     shape: Shape,
     radius: i64,
-    centre: [i64; 2],
+    center: [i64; 2],
     place: Placement,
     anchor: Option<Anchor>,
     side: Side,
@@ -119,7 +119,7 @@ impl Engine<'_> {
         };
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
-        let centre = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
+        let center = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
         let (place, side) = match att.anchor {
             None => (Placement::Side(None), Side::Right),
             Some(a) if a.is_side() => {
@@ -139,13 +139,92 @@ impl Engine<'_> {
             rect,
             shape,
             radius,
-            centre,
+            center,
             place,
             anchor: att.anchor,
             side,
             fraction: 0,
-            point: centre,
+            point: center,
         })
+    }
+
+    /// The room two consecutive in-flow siblings `a` then `b` need between them on `main` for the
+    /// labels of the connectors that join their facing sides (contracts/connector-gap.md): the largest
+    /// label extent along the flow, plus both end markers, plus the marker size as clearance on each
+    /// side. 0 when no such connector has a label. Depends on text and style only, never on positions.
+    pub(super) fn connector_gap(&mut self, a: usize, b: usize, main: Axis) -> i64 {
+        let loaded = self.loaded;
+        let Some(diagram) = &loaded.diagram else {
+            return 0;
+        };
+        let (Some(ida), Some(idb)) = (
+            self.nodes.get(a).and_then(|n| n.id),
+            self.nodes.get(b).and_then(|n| n.id),
+        ) else {
+            return 0;
+        };
+        let (before, after) = if main == Axis::X {
+            (Anchor::Left, Anchor::Right)
+        } else {
+            (Anchor::Top, Anchor::Bottom)
+        };
+        let faces = |att: &Attachment, id: &Id, side: Anchor| {
+            att.id == *id
+                && att.target == Target::Element
+                && att.anchor.is_none_or(|x| x == side || x == Anchor::Center)
+        };
+        let mut need = 0;
+        for (id, c) in &diagram.connectors {
+            if self.spend(1) {
+                break;
+            }
+            if c.labels.is_empty() {
+                continue;
+            }
+            let (Ok(f), Ok(t)) = (Attachment::from_ref(&c.from), Attachment::from_ref(&c.to))
+            else {
+                continue;
+            };
+            let forward = faces(&f, ida, after) && faces(&t, idb, before);
+            let backward = faces(&f, idb, before) && faces(&t, ida, after);
+            if !forward && !backward {
+                continue;
+            }
+            let style = effective_connector_style(loaded, id).unwrap_or_default();
+            let marker_size = match style.0.get("marker.size") {
+                Some(Scalar::Number(n)) => n.thousandths(),
+                _ => 8000,
+            };
+            let mut extent = 0;
+            for (k, label) in c.labels.iter().enumerate() {
+                let spec = self.text_spec(
+                    &style,
+                    &label.text,
+                    false,
+                    &format!("connectors.{id}.labels.{k}"),
+                );
+                let l = text::layout(
+                    &spec.text,
+                    spec.font,
+                    Num::from_thousandths(spec.size),
+                    Num::from_thousandths(spec.line_height),
+                    None,
+                    spec.align,
+                );
+                let e = if main == Axis::X { l.width } else { l.height };
+                extent = extent.max(e.thousandths());
+            }
+            let ends = c.ends.as_ref();
+            let markers_len: i64 = ends.map_or(0, |e| {
+                [e.from, e.to]
+                    .into_iter()
+                    .flatten()
+                    .map(|m| markers::extent(m, marker_size))
+                    .sum()
+            });
+            need = need.max(extent + markers_len + 2 * marker_size);
+        }
+        need
     }
 
     fn stub_of(&self, id: &Id) -> i64 {
@@ -184,7 +263,7 @@ impl Engine<'_> {
             let Some(pair) = ends.get_mut(i).and_then(Option::as_mut) else {
                 continue;
             };
-            let centres = [pair[0].centre, pair[1].centre];
+            let centers = [pair[0].center, pair[1].center];
             for (k, forced) in [
                 c.route.as_ref().and_then(|r| r.exit),
                 c.route.as_ref().and_then(|r| r.enter),
@@ -192,7 +271,7 @@ impl Engine<'_> {
             .into_iter()
             .enumerate()
             {
-                let (this, other) = (centres[k], centres[1 - k]);
+                let (this, other) = (centers[k], centers[1 - k]);
                 if let Some(e) = pair.get_mut(k) {
                     if e.place == Placement::Side(None) && e.anchor.is_none() {
                         e.side = forced.unwrap_or_else(|| {
@@ -207,11 +286,23 @@ impl Engine<'_> {
         for pair in ends.iter_mut().flatten() {
             for e in pair.iter_mut() {
                 if e.place == Placement::Fixed {
-                    let name = e.anchor.map_or("centre", |a| match a {
+                    // The far cap's center is inside the plain body, so a line there ends where the cap
+                    // meets the outline instead (contracts/cylinders.md C4). The visible end face keeps
+                    // its cap center.
+                    let cap_side = e.anchor.and_then(|a| match a {
+                        Anchor::Bottomcenter => Some(Side::Bottom),
+                        Anchor::Rightcenter => Some(Side::Right),
+                        _ => None,
+                    });
+                    if let Some(side) = cap_side {
+                        e.point = anchors::side_point(e.shape, e.rect, e.radius, side, 500);
+                        continue;
+                    }
+                    let name = e.anchor.map_or("center", |a| match a {
                         Anchor::Ellipse => "right",
                         a => a.as_str(),
                     });
-                    e.point = anchors::anchor(e.shape, e.rect, e.radius, name).unwrap_or(e.centre);
+                    e.point = anchors::anchor(e.shape, e.rect, e.radius, name).unwrap_or(e.center);
                 }
             }
         }
@@ -249,9 +340,9 @@ impl Engine<'_> {
                     let pair = ends.get(i)?.as_ref()?;
                     let (this, other) = (pair.get(k)?, pair.get(1 - k)?);
                     let along = if matches!(this.side, Side::Top | Side::Bottom) {
-                        other.centre[0]
+                        other.center[0]
                     } else {
-                        other.centre[1]
+                        other.center[1]
                     };
                     Some(SpacedEnd {
                         along,
@@ -301,9 +392,16 @@ impl Engine<'_> {
         let mut lines: Vec<(usize, Vec<[i64; 2]>)> = Vec::new();
         let mut jump_inputs: Vec<jumps::Input<'_>> = Vec::new();
         let mut jump_owner: Vec<(String, [i64; 2])> = Vec::new();
+        let mut round_inputs: Vec<(i64, i64, i64)> = Vec::new();
         let mut all_labels: Vec<[i64; 4]> = Vec::new();
+        // A connector may cross a container (a swim lane); only other elements are obstacles
+        // (contracts/swim-lanes.md S3).
         let named: Vec<usize> = (1..self.nodes.len())
-            .filter(|n| self.nodes.get(*n).is_some_and(|nd| nd.id.is_some()))
+            .filter(|n| {
+                self.nodes
+                    .get(*n)
+                    .is_some_and(|nd| nd.id.is_some() && nd.kind.is_none())
+            })
             .collect();
         let obstacles: Vec<(usize, [i64; 4])> = named
             .into_iter()
@@ -324,8 +422,12 @@ impl Engine<'_> {
                 [0, 0]
             } else {
                 [
-                    self.abs(owner, Axis::X) + self.content_offset(owner, Axis::X),
-                    self.abs(owner, Axis::Y) + self.content_offset(owner, Axis::Y),
+                    self.abs(owner, Axis::X)
+                        + self.content_offset(owner, Axis::X)
+                        + self.pan(owner, Axis::X),
+                    self.abs(owner, Axis::Y)
+                        + self.content_offset(owner, Axis::Y)
+                        + self.pan(owner, Axis::Y),
                 ]
             };
             let (poly, curve) = match style {
@@ -550,9 +652,9 @@ impl Engine<'_> {
                                     grow(*p);
                                 }
                             }
-                            markers::Part::Circle { centre, radius, .. } => {
-                                grow([centre[0] - radius, centre[1] - radius]);
-                                grow([centre[0] + radius, centre[1] + radius]);
+                            markers::Part::Circle { center, radius, .. } => {
+                                grow([center[0] - radius, center[1] - radius]);
+                                grow([center[0] + radius, center[1] + radius]);
                             }
                         }
                     }
@@ -616,6 +718,24 @@ impl Engine<'_> {
                 bases,
             });
             jump_owner.push((id.to_string(), origin));
+            let radius = match cstyle.0.get("route.radius") {
+                Some(Scalar::Number(n)) => n.thousandths(),
+                _ => 0,
+            };
+            let clear = |marker: Option<Marker>| {
+                marker.map_or(0, |m| {
+                    let size = match cstyle.0.get("marker.size") {
+                        Some(Scalar::Number(n)) => n.thousandths(),
+                        _ => 8000,
+                    };
+                    markers::extent(m, size)
+                })
+            };
+            let (start_clear, end_clear) = c
+                .ends
+                .as_ref()
+                .map_or((0, 0), |e| (clear(e.from), clear(e.to)));
+            round_inputs.push((radius, start_clear, end_clear));
             out.insert(
                 id.to_string(),
                 ConnectorGeometry {
@@ -629,6 +749,7 @@ impl Engine<'_> {
                     path,
                     curve,
                     hops: Vec::new(),
+                    corners: Vec::new(),
                     markers: marker_outlines,
                     labels: label_boxes,
                 },
@@ -651,6 +772,41 @@ impl Engine<'_> {
                     ));
                 }
             }
+        }
+        for ((id, _), (radius, start_clear, end_clear)) in jump_owner.iter().zip(&round_inputs) {
+            let Some(g) = out.get_mut(id) else { continue };
+            if g.curve.is_some() || *radius <= 0 {
+                continue;
+            }
+            let mut poly: Vec<[i64; 2]> = g
+                .path
+                .first()
+                .map(|s| [s.from.x.thousandths(), s.from.y.thousandths()])
+                .into_iter()
+                .collect();
+            poly.extend(
+                g.path
+                    .iter()
+                    .map(|s| [s.to.x.thousandths(), s.to.y.thousandths()]),
+            );
+            let spans: Vec<corners::HopSpan> = g
+                .hops
+                .iter()
+                .map(|h| corners::HopSpan {
+                    segment: h.segment,
+                    lo: h.from.thousandths().min(h.to.thousandths()),
+                    hi: h.from.thousandths().max(h.to.thousandths()),
+                })
+                .collect();
+            g.corners = corners::corners_for(&poly, &spans, *radius, *start_clear, *end_clear)
+                .into_iter()
+                .map(|b| Corner {
+                    bend: b.bend,
+                    from: pt(b.from),
+                    control: pt(b.control),
+                    to: pt(b.to),
+                })
+                .collect();
         }
         self.overlaps(&list, &lines);
         self.conn_bounds = bounds;
@@ -899,11 +1055,11 @@ fn to_outline(marker: crate::model::connector::Marker, o: &markers::Outline) -> 
                 points: points.iter().map(|q| pt(*q)).collect(),
             },
             markers::Part::Circle {
-                centre,
+                center,
                 radius,
                 fill: f,
             } => MarkerPart::Circle {
-                centre: pt(*centre),
+                center: pt(*center),
                 radius: Num::from_thousandths(*radius),
                 fill: fill(*f),
             },

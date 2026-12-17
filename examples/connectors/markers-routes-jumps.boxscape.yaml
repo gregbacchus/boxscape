@@ -4,7 +4,7 @@ description: Every end marker, route style (straight, curve, and elbow, the defa
 source: https://example.com/boxscape/examples/connectors
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 canvas:
   background: "#ffffff"
@@ -14,181 +14,217 @@ elements:
     type: box
     text: none
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   a01:
     type: box
     text: arrow
     at: [0, 60]
+    anchor: [start, start]
     size: [100, 40]
   a02:
     type: box
     text: arrow-open
     at: [0, 120]
+    anchor: [start, start]
     size: [100, 40]
   a03:
     type: box
     text: vee
     at: [0, 180]
+    anchor: [start, start]
     size: [100, 40]
   a04:
     type: box
     text: stealth
     at: [0, 240]
+    anchor: [start, start]
     size: [100, 40]
   a05:
     type: box
     text: soft
     at: [0, 300]
+    anchor: [start, start]
     size: [100, 40]
   a06:
     type: box
     text: chevron
     at: [0, 360]
+    anchor: [start, start]
     size: [100, 40]
   a07:
     type: box
     text: double-chevron
     at: [0, 420]
+    anchor: [start, start]
     size: [100, 40]
   a08:
     type: box
     text: dot
     at: [0, 480]
+    anchor: [start, start]
     size: [100, 40]
   a09:
     type: box
     text: circle
     at: [0, 540]
+    anchor: [start, start]
     size: [100, 40]
   a10:
     type: box
     text: square
     at: [0, 600]
+    anchor: [start, start]
     size: [100, 40]
   a11:
     type: box
     text: bar
     at: [0, 660]
+    anchor: [start, start]
     size: [100, 40]
   a12:
     type: box
     text: diamond
     at: [0, 720]
+    anchor: [start, start]
     size: [100, 40]
   a13:
     type: box
     text: diamond-open
     at: [0, 780]
+    anchor: [start, start]
     size: [100, 40]
   b00:
     type: box
     text: end
     at: [300, 0]
+    anchor: [start, start]
     size: [100, 40]
   b01:
     type: box
     text: end
     at: [300, 60]
+    anchor: [start, start]
     size: [100, 40]
   b02:
     type: box
     text: end
     at: [300, 120]
+    anchor: [start, start]
     size: [100, 40]
   b03:
     type: box
     text: end
     at: [300, 180]
+    anchor: [start, start]
     size: [100, 40]
   b04:
     type: box
     text: end
     at: [300, 240]
+    anchor: [start, start]
     size: [100, 40]
   b05:
     type: box
     text: end
     at: [300, 300]
+    anchor: [start, start]
     size: [100, 40]
   b06:
     type: box
     text: end
     at: [300, 360]
+    anchor: [start, start]
     size: [100, 40]
   b07:
     type: box
     text: end
     at: [300, 420]
+    anchor: [start, start]
     size: [100, 40]
   b08:
     type: box
     text: end
     at: [300, 480]
+    anchor: [start, start]
     size: [100, 40]
   b09:
     type: box
     text: end
     at: [300, 540]
+    anchor: [start, start]
     size: [100, 40]
   b10:
     type: box
     text: end
     at: [300, 600]
+    anchor: [start, start]
     size: [100, 40]
   b11:
     type: box
     text: end
     at: [300, 660]
+    anchor: [start, start]
     size: [100, 40]
   b12:
     type: box
     text: end
     at: [300, 720]
+    anchor: [start, start]
     size: [100, 40]
   b13:
     type: box
     text: end
     at: [300, 780]
+    anchor: [start, start]
     size: [100, 40]
   p:
     type: box
     text: p
     at: [0, 880]
+    anchor: [start, start]
     size: [100, 40]
   q:
     type: box
     text: q
     at: [300, 880]
+    anchor: [start, start]
     size: [100, 40]
   r:
     type: box
     text: r
     at: [0, 980]
+    anchor: [start, start]
     size: [100, 40]
   s:
     type: box
     text: s
     at: [300, 980]
+    anchor: [start, start]
     size: [100, 40]
   u:
     type: box
     text: u
     at: [800, 820]
+    anchor: [start, start]
     size: [100, 40]
   v:
     type: box
     text: v
     at: [800, 1040]
+    anchor: [start, start]
     size: [100, 40]
   x:
     type: box
     text: x
     at: [600, 820]
+    anchor: [start, start]
     size: [100, 40]
   y:
     type: box
     text: y
     at: [600, 1040]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:

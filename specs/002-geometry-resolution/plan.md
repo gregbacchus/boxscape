@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add a pure, integer-only **geometry resolver** to `boxscape-core`: given a loaded, validated diagram (001) it returns exact boxes for every element, exact anchor points, evenly spaced connector attachments, connector paths, hops, label boxes and marker outlines, or the complete list of errors and no geometry. Text is measured from committed metrics tables (Inter plus one monospace family). The algorithms in 001's `contracts/algorithms.md` (A1 to A4, A7) and `contracts/anchors.md` are finalised and replaced by this feature's contracts. Delivery is test-first against conformance fixtures with hand-derived expected geometry, backed by a small independent oracle for rounding, curves and marker outlines. Documentation (generated reference pages, concept guide, executed examples) ships in the same change.
+Add a pure, integer-only **geometry resolver** to `boxscape-core`: given a loaded, validated diagram (001) it returns exact boxes for every element, exact anchor points, evenly spaced connector attachments, connector paths, hops, label boxes and marker outlines, or the complete list of errors and no geometry. Text is measured from committed metrics tables (Inter plus one monospace family). The algorithms in 001's `contracts/algorithms.md` (A1 to A4, A7) and `contracts/anchors.md` are finalized and replaced by this feature's contracts. Delivery is test-first against conformance fixtures with hand-derived expected geometry, backed by a small independent oracle for rounding, curves and marker outlines. Documentation (generated reference pages, concept guide, executed examples) ships in the same change.
 
 Technical approach, with decisions and rejected alternatives in [research.md](./research.md): no new runtime dependency; `Num` (existing, thousandths of a unit in `i64`) with `i128` intermediates and an exact integer square root; deterministic ordering everywhere (no hash order, no declaration-order dependence); a resolution order of cascade, text, sizes, positions, anchors and spacing, routes, jumps, labels, markers.
 
@@ -45,7 +45,7 @@ Technical approach, with decisions and rejected alternatives in [research.md](./
 | INV-D1 to D3 | ✅ | Property tests: determinism and order independence. |
 | INV-M2 | ✅ | Resolution accepts only validated documents; failure only for geometry conditions (cycle, overflow, limit). |
 | INV-M5 | ✅ | Property test: auto-laid-out siblings never overlap; coordinates never overflow. |
-| INV-C1 to C3 | ✅ | New schema drift check; diagnostics catalogue extended; `schema_version` on the result. |
+| INV-C1 to C3 | ✅ | New schema drift check; diagnostics catalog extended; `schema_version` on the result. |
 | INV-S1, S2, S5 | ✅ | Resolution fuzzed on generated documents; no unsafe/unwrap. |
 | INV-Q4, Q5 | ✅ planned | Docs and executed examples in the same change; doc-coverage test extended. |
 
@@ -63,10 +63,10 @@ specs/002-geometry-resolution/
 ├── quickstart.md        # how to validate the feature
 ├── contracts/
 │   ├── README.md
-│   ├── numerics-and-text.md      # A7 + A1 finalised
-│   ├── layout.md                 # A2 finalised
+│   ├── numerics-and-text.md      # A7 + A1 finalized
+│   ├── layout.md                 # A2 finalized
 │   ├── anchors-and-spacing.md    # anchors.md amendment + spacing rule
-│   ├── routes-and-jumps.md       # A3, A4 finalised, labels
+│   ├── routes-and-jumps.md       # A3, A4 finalized, labels
 │   ├── markers.md                # marker outlines
 │   ├── resolved-geometry.md      # result structure
 │   └── diagnostics.md            # new/changed diagnostic codes

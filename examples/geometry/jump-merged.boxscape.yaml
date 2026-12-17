@@ -1,32 +1,41 @@
-# Hand derivation (routes-and-jumps.md J1): h runs (20, 50) -> (180, 50). Two verticals cross it at x = 98 and x = 102 (boxes 2 wide centred there).
+# Hand derivation (routes-and-jumps.md J1): h runs (20, 50) -> (180, 50). Two verticals cross it at x = 98 and x = 102 (boxes 2 wide centered there).
 # Each span is +- 3: [95, 101] and [99, 105]. They overlap, so they merge into one hop [95, 105] with merged = true.
 boxscape: "0.1"
 title: jump-merged
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m1:
     type: box
     at: [97, 100]
+    anchor: [start, start]
     size: [2, 20]
   m2:
     type: box
     at: [101, 100]
+    anchor: [start, start]
     size: [2, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t1:
     type: box
     at: [97, 0]
+    anchor: [start, start]
     size: [2, 20]
   t2:
     type: box
     at: [101, 0]
+    anchor: [start, start]
     size: [2, 20]
 
 connectors:

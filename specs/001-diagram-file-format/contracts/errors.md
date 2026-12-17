@@ -4,7 +4,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 
 ## Diagnostic shape (JSON)
 
-**Report envelope** (INV-C3): every serialised validation result is `{ "schema_version": "1", "diagnostics": [ … ] }`; fields are only added in minor versions of this report schema.
+**Report envelope** (INV-C3): every serialized validation result is `{ "schema_version": "1", "diagnostics": [ … ] }`; fields are only added in minor versions of this report schema.
 
 ```json
 {
@@ -22,7 +22,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 - Validation returns **all** diagnostics in one pass, ordered by (line, path, code) for determinism (INV-I4, INV-D1).
 - `hint` is present whenever a likely fix exists (nearest name by edit distance ≤ 2, valid alternatives, etc.).
 
-## Catalogue (v0.1)
+## Catalog (v0.1)
 
 | Group | Codes |
 |---|---|
@@ -31,7 +31,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 | `schema.*` | `schema.unknown_property`, `schema.missing_property`, `schema.wrong_type`, `schema.bad_enum`, `schema.bad_value` |
 | `version.*` | `version.missing`, `version.unsupported`, `version.unknown_property` (w) |
 | `id.*` | `id.invalid`, `id.duplicate` |
-| `ref.*` | `ref.unknown_element`, `ref.unknown_slot`, `ref.unknown_row`, `ref.unknown_anchor`, `ref.unknown_class` (w), `ref.unknown_token`, `ref.unknown_theme`, `ref.unknown_icon`, `ref.unresolved_external` |
+| `ref.*` | `ref.unknown_element`, `ref.unknown_slot`, `ref.unknown_row`, `ref.unknown_anchor`, `ref.unknown_class` (w), `ref.unknown_token`, `ref.unknown_theme`, `ref.retired_theme`, `ref.unknown_icon`, `ref.unresolved_external` |
 | `value.*` | `value.bad_form`, `value.cycle`, `value.unresolvable`, `value.axis`, `number.precision`, `number.range` |
 | `anchor.*` | `anchor.fraction_range`, `anchor.empty_slot`, `anchor.name_collision`, `anchor.coincident` (w) |
 | `layout.*` | `layout.cycle`, `layout.overflow` (w), `layout.text_overflow` (w), `layout.callout_no_space` (w) |

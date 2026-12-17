@@ -1,0 +1,28 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a curve route has no orthogonal bends, so route.radius 16 is ignored.
+# The connector has a `curve` and no `corners` key.
+boxscape: "0.1"
+title: Round curve
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    anchor: [start, start]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    route:
+      style: curve
+    style:
+      route.radius: 16
