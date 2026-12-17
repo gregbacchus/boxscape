@@ -25,6 +25,8 @@ Inputs: kind, layout mode, padding, gap, align, justify, children (non-excluded)
 
 ## A3. Default elbow route (FR-027a to FR-027c)
 
+> **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/routes-and-jumps.md`): the 3-segment limit is removed and the rules below are replaced.
+
 Given resolved start point S with exit direction dS and end point E with entry direction dE (direction = outward normal of the anchor's side; for corners/centre/interior anchors, the dominant axis toward the other end; ties right > bottom > left > top):
 
 1. **Facing, aligned** (dS opposite dE and ranges overlap on the perpendicular axis): straight segment if both anchors share the coordinate on that axis (within 0.5 du); otherwise **3 segments**: out from S along dS to `m`, across, then to E, where `m` is the midpoint between S and E along the main axis. `segments` may pin `m` (fixed/percent/relative/end-relative).

@@ -37,6 +37,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: What happens when hops on one segment would overlap? → A: They merge into one hop spanning from the first hop's start to the last hop's end.
 - Q: Do curved or diagonal connectors take part in jumps? → A: No. Only orthogonal segments (elbow routes and horizontal or vertical straight lines) hop or are hopped.
 - Q: Does resolved geometry include connector label boxes? → A: Yes. Each label gets an exact box from its path position (start, middle, end or fraction), offset and alignment, measured with the text model, and these boxes are obstacles for hop suppression.
+- Q (user-raised): Keep the 3-segment limit on default elbow routes? → A: No. The limit is removed: the default route always leaves along the start anchor's direction and arrives through the end anchor's side, using as many segments as that needs (at most five by the rules), still with no obstacle avoidance. This amends 001's FR-027a, FR-027b and clarification.
 - Q: Which side does a self-loop use by default? → A: The right side. This fixes only the side, not the attachment points: the author's anchors or fractional positions (`side@f`) are used wherever they put them, and the default points when none are given are decided in planning (not necessarily the side's midpoint).
 - Q (user-raised): How are connectors spread along a side? → A: Connector entry and exit points on one side of an element MUST be evenly spaced along that side unless the author explicitly says to share a point. An author-given fractional position is explicit; sharing a point must be stated, never a side effect.
 - Q: Does a side name written without a fraction mean the exact midpoint? → A: No. A bare side name (`web.right`) or a bare element id means "this side, evenly spaced with the other unpositioned ends"; only `side@f` is an explicit position. A lone connector on a side lands at its midpoint, and an author who wants the midpoint when others share the side writes `side@0.5`. This amends the 001 anchor contract, whose default and side anchors meant the side midpoint.
@@ -99,7 +100,7 @@ An agent attaches connectors to built-in shapes using named anchors (edge midpoi
 
 ### User Story 4 - Resolve default and steered elbow routes (Priority: P1)
 
-An agent draws connectors giving only two attachments and gets one deterministic elbow route of at most three segments derived from the exit and entry directions, with no obstacle avoidance. When more is needed, the agent adds waypoints and segment coordinates, and the format states exactly how these combine with the default route.
+An agent draws connectors giving only two attachments and gets one deterministic elbow route, with no limit on its number of segments, derived from the exit and entry directions, with no obstacle avoidance. When more is needed, the agent adds waypoints and segment coordinates, and the format states exactly how these combine with the default route.
 
 **Why this priority**: Route legibility is a stated differentiator, and every tool must draw the same path.
 
@@ -107,7 +108,7 @@ An agent draws connectors giving only two attachments and gets one deterministic
 
 **Acceptance Scenarios**:
 
-1. **Given** a connector with only two attachments, **When** resolved, **Then** the route has at most 3 segments, is orthogonal, and does not depend on any other element.
+1. **Given** a connector with only two attachments, **When** resolved, **Then** the route is orthogonal, leaves along the start anchor's direction, arrives through the end anchor's side, and does not depend on any other element.
 2. **Given** waypoints, **When** resolved, **Then** the default route applies between consecutive waypoints as documented.
 3. **Given** a segment pinned by fixed, percent or relative coordinate, **When** a connected element moves, **Then** a relative or percent segment follows and a fixed one stays.
 4. **Given** `straight` and `curve` routing styles, **When** resolved, **Then** the path is exactly the documented segment or curve.
@@ -225,7 +226,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Routes (FR-027a to FR-027c)**
 
-- **G-040**: The default elbow route MUST be fully specified for every combination of exit and entry direction, with at most 3 segments, independent of any other element.
+- **G-040**: The default elbow route MUST be fully specified for every combination of exit and entry direction, with no limit on the number of segments, always leaving along the start anchor's direction and arriving through the end anchor's side, independent of any other element.
 - **G-041**: Waypoints, segment coordinates and segment alignment MUST combine with the default route by documented rules; the default route applies between consecutive waypoints.
 - **G-042**: `straight` and `curve` routing styles MUST be fully specified, including curve control geometry.
 - **G-043**: A route passing through a non-endpoint, non-ancestor element MAY be reported as a warning; the route MUST NOT be rerouted.

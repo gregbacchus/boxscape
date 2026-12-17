@@ -10,18 +10,19 @@ Each attachment has an outward direction `d` (unit axis vector): top = up, right
 
 ## R2. Default elbow route (`route: elbow`)
 
-Let `S`, `E` be the resolved points and `dS`, `dE` their directions. "Ahead" means `(p − anchor) · d ≥ 0` for the relevant anchor.
+There is **no limit on the number of segments**. The default route always leaves S along `dS` and arrives at E travelling opposite to `dE` (so it enters through the attached side), is orthogonal, and does not depend on any other element. Its length follows from the geometry; the rules below need at most five segments.
+
+Let `S`, `E` be the resolved points and `dS`, `dE` their directions. "Ahead" means `(p − anchor) · d ≥ 0` for the relevant anchor. `A = S + dS × stub` and `B = E + dE × stub` are the **stub points**.
 
 1. **Opposite directions, E ahead of S along dS** (`(E − S) · dS ≥ 0`): if S and E share the perpendicular coordinate (within 500) one **straight** segment; else a **Z** of 3 segments: out along `dS` to `m`, across, then along `dS` to E, where `m` is the midpoint of S and E along the main axis (P-mid). `segments` may pin `m`.
-2. **Same direction**: **U** of 3 segments: out along `d` to `X = max over S, E of the coordinate along d, plus stub` (for `d` = left or up, the minimum minus stub), across, back to E.
-3. **Perpendicular**: corner `C = (E.x, S.y)` if `dS` is horizontal, `(S.x, E.y)` if vertical. If `C` is ahead of S along `dS` and ahead of E along `dE`: **L** of 2 segments `S → C → E`. Otherwise see R3.
-4. **Opposite directions, E behind S** (not ahead): see R3.
-5. **Self-loop** (both ends on one element): U on the right side by default (G-044a) with both ends from A4; with named sides, rule 2.
-6. Zero-length segments are removed and consecutive collinear segments merge. The route is always orthogonal and independent of other elements.
+2. **Same direction**: **U** of 3 segments: out along `d` to `X`, across, back to E, where `X` is the larger of S and E along `d` (the smaller for left or up), plus `stub` outward.
+3. **Perpendicular, simple**: corner `C = (E.x, S.y)` if `dS` is horizontal, `(S.x, E.y)` if vertical. If `C` is ahead of S along `dS` and ahead of E along `dE`: **L** of 2 segments `S → C → E`.
+4. **Perpendicular, otherwise**: 4 segments `S → A → K → B → E` where `K` takes the coordinate of `A` along `dS`'s axis and the coordinate of `B` along `dE`'s axis.
+5. **Opposite directions, E behind S**: 5 segments `S → A → (A on the lane) → (B on the lane) → B → E`, where the lane is the perpendicular coordinate `L = round((A.perp + B.perp) / 2)` (P-mid), or `S.perp + stub` (positive axis direction) when `A.perp = B.perp`.
+6. **Self-loop** (both ends on one element): rule 2 on the right side by default (G-044a) with both ends from A4; with named sides, the rules above apply.
+7. Zero-length segments are removed and consecutive collinear segments merge. Segments are indexed from 0 from S; `segments` entries address that index.
 
-## R3. Infeasible entry directions (limitation, by design)
-
-When no route of at most 3 segments can both leave along `dS` and arrive along `dE` (the perpendicular case with `C` not ahead, and the opposite case with E behind S), the default route is the **U of rule 2 taken with `d = dS`**: out along `dS` to `X` (the farther of S and E along `dS`, plus stub), across, then back along `dS`'s axis to E. It arrives at E from the side rather than along `dE`, and the diagnostic `route.entry_direction` (warning) tells the author to add a waypoint or change an anchor. Resolution never reroutes silently.
+There is no diagnostic for the number of segments: a route that is long is the result of the anchors the author chose. Authors steer with waypoints and segment coordinates (R4).
 
 ## R4. Waypoints (`via`) and segments
 
