@@ -24,3 +24,11 @@ The body is one closed contour (upper cap arc, straight side, lower cap arc, str
 The visible end face is the top ellipse of a `cylinder` and the left ellipse of a `cylinder-horizontal` (C3). A connector end written on `top-center` or `left-center` lands at the center of that face, so the arrow points into it.
 
 The far cap (`bottom-center`, `right-center`) is not drawn as a face, so its center is inside the plain body. A connector end written on it attaches at `side@0.5` of the side the name gives (`bottom` or `right`), so the line and its marker end on the outline. In `at` and relative values every cap-center anchor is the center of its cap ellipse (C1, C2).
+
+## C5. Text
+
+The text of a cylinder is laid out in the **body**: the box less `2 × cap` on the cap axis, taken from the end-face side (the top for `cylinder`, the left for `cylinder-horizontal`), with padding inside that area. Centering uses that area, so the text center is `cap` lower (or further right) than the box center.
+
+- `fit` on the cap axis: `size = text + 2 × cap`, where `cap = min(size, cross) / 6`. That is `1.5 × text` while that is at most the cross size, otherwise `text + cross / 3`. The text here includes padding.
+- A fixed width on a `cylinder-horizontal` wraps at `width − 2 × round(width / 6) − padding`.
+- `layout.text_overflow` compares the text height with `height − 2 × cap − padding` for a `cylinder`.

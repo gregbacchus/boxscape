@@ -163,3 +163,67 @@ fn a_fixed_size_diamond_warns_when_text_exceeds_its_inscribed_area() {
 fn errors_and_warnings(body: &str) -> Vec<boxscape_core::diag::Diagnostic> {
     resolution(body).diagnostics.clone()
 }
+
+// A cylinder's text lives in the body next to its end face: the box less two cap half-sizes on the cap
+// axis, taken from the face side (feature 005, contracts/cylinders.md C5). Cap half-size is
+// round(min(w, h) / 6). Mono 10: 6 per glyph, 12.5 per line.
+
+fn cylinder(shape: &str, text: &str, size: &str) -> String {
+    format!(
+        "elements:\n  c:\n    type: box\n    shape: {shape}\n    text: {text}\n    size: {size}\n"
+    )
+}
+
+fn text_at(g: &boxscape_core::geom::result::ResolvedGeometry) -> (i64, i64) {
+    let t = g.elements.get("c").unwrap().text.as_ref().unwrap();
+    (t.at.x.thousandths(), t.at.y.thousandths())
+}
+
+#[test]
+fn text_is_centered_below_the_top_face_of_a_cylinder() {
+    // cap 10: the body runs y 20..60, so "ab" (12 x 12.5) sits at x 24, y 20 + (40 - 12.5) / 2 = 33.75
+    let g = geo(&cylinder("cylinder", "ab", "[60, 60]"));
+    assert_eq!(text_at(&g), (24_000, 33_750));
+}
+
+#[test]
+fn text_is_centered_right_of_the_left_face_of_a_horizontal_cylinder() {
+    // the body runs x 20..60: x = 20 + (40 - 12) / 2 = 34; y = (60 - 12.5) / 2 = 23.75
+    let g = geo(&cylinder("cylinder-horizontal", "ab", "[60, 60]"));
+    assert_eq!(text_at(&g), (34_000, 23_750));
+}
+
+#[test]
+fn a_fit_height_cylinder_leaves_room_for_its_cap() {
+    // H = text + 2 * cap with cap = H / 6, so H = 1.5 * 12.5 = 18.75
+    let g = geo(&cylinder("cylinder", "ab", "[60, fit]"));
+    assert_eq!(bx(&g, "c").3, 18_750);
+    // a narrow cylinder caps at w / 6: two lines (25) + 2 * 5 = 35
+    let g = geo(&cylinder("cylinder", "ab cd ef gh", "[30, fit]"));
+    assert_eq!(bx(&g, "c").3, 35_000);
+}
+
+#[test]
+fn a_fit_width_horizontal_cylinder_leaves_room_for_its_cap() {
+    // W = text + 2 * cap with cap = W / 6, so W = 1.5 * 12 = 18
+    let g = geo(&cylinder("cylinder-horizontal", "ab", "[fit, 60]"));
+    assert_eq!(bx(&g, "c").2, 18_000);
+}
+
+#[test]
+fn a_horizontal_cylinder_wraps_inside_its_body() {
+    // width 60 less two caps of 10 = 40 available: "ab cd ef" (48) wraps to two lines
+    let g = geo(&cylinder("cylinder-horizontal", "ab cd ef", "[60, 60]"));
+    assert_eq!(g.elements["c"].text.as_ref().unwrap().lines.len(), 2);
+}
+
+#[test]
+fn a_cylinder_warns_when_text_is_taller_than_its_body() {
+    // [30, 30]: cap 5, body 20 high; "ab cd ef" wraps to two lines of 25
+    let r = resolution(&cylinder("cylinder", "ab cd ef", "[30, 30]"));
+    assert!(
+        r.diagnostics
+            .iter()
+            .any(|d| d.code == "layout.text_overflow")
+    );
+}

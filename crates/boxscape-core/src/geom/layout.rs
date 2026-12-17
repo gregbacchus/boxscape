@@ -332,6 +332,21 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// The cap half-size of cylinder `n` at its resolved size.
+    fn cylinder_cap_of(&mut self, n: usize) -> i64 {
+        let (w, h) = (self.size(n, Axis::X), self.size(n, Axis::Y));
+        anchors::cylinder_cap(w, h)
+    }
+
+    /// The axis a cylinder's caps lie along (`y` upright, `x` lying), or `None` for any other shape.
+    fn cap_axis(&self, n: usize) -> Option<Axis> {
+        match self.shape_of(n).0 {
+            Shape::Cylinder => Some(Axis::Y),
+            Shape::CylinderHorizontal => Some(Axis::X),
+            _ => None,
+        }
+    }
+
     /// The outline shape and corner radius of node `n` (rectangle for anything but a box).
     fn shape_of(&self, n: usize) -> (Shape, i64) {
         let shape = match &self.nodes[n].el.body {
@@ -1052,6 +1067,18 @@ impl<'a> Engine<'a> {
         if self.shape_of(n).0 == Shape::Diamond {
             raw *= 2; // the text fills the inscribed half-size rectangle
         }
+        if self.cap_axis(n) == Some(axis) {
+            // The text sits between the caps: size = text + 2 * cap, with cap = min(size, cross) / 6
+            // (contract C5). Solving for size gives 1.5 * text, or text + cross / 3 once the cross
+            // size is the smaller side.
+            let other = if axis == Axis::X { Axis::Y } else { Axis::X };
+            let cross = self.size(n, other);
+            raw = if 3 * raw <= 2 * cross {
+                rdiv(i128::from(3 * raw), 2)
+            } else {
+                raw + rdiv(i128::from(cross), 3)
+            };
+        }
         // `max-width` caps the width.
         if axis == Axis::X {
             if let Some(m) = self.nodes[n].el.max_width.clone() {
@@ -1214,7 +1241,17 @@ impl<'a> Engine<'a> {
         let inset = pad[1] + pad[3];
         // A diamond's text area is its inscribed rectangle: half the width (contract D6).
         let diamond = self.shape_of(n).0 == Shape::Diamond;
-        let area = |w: i64| if diamond { w / 2 } else { w };
+        let lying = self.shape_of(n).0 == Shape::CylinderHorizontal;
+        // A lying cylinder's text sits between its caps (contract C5); the cap is bounded by the width.
+        let area = |w: i64| {
+            if diamond {
+                w / 2
+            } else if lying {
+                w - 2 * anchors::cylinder_cap(w, w)
+            } else {
+                w
+            }
+        };
         let mut avail: Option<i64> = None;
         if let Rule::Fixed(w) = self.rule(n, Axis::X) {
             avail = Some(area(w) - inset);
@@ -2090,12 +2127,26 @@ impl<'a> Engine<'a> {
                 }
             }
             let pad = self.nodes[n].pad;
-            let text_content = [
+            let mut text_content = [
                 ax + pad[3],
                 ay + pad[0],
                 (w - pad[1] - pad[3]).max(0),
                 (h - pad[0] - pad[2]).max(0),
             ];
+            // A cylinder's text lives in the body beside its end face (contract C5).
+            match self.cap_axis(n) {
+                Some(Axis::Y) => {
+                    let face = 2 * anchors::cylinder_cap(w, h);
+                    text_content[1] += face;
+                    text_content[3] = (text_content[3] - face).max(0);
+                }
+                Some(Axis::X) => {
+                    let face = 2 * anchors::cylinder_cap(w, h);
+                    text_content[0] += face;
+                    text_content[2] = (text_content[2] - face).max(0);
+                }
+                None => {}
+            }
             let text = self.text_box(n, text_content);
             let clipped = self.layout_of_node(n).6;
             let origin = self.nodes[n].kind.is_some().then(|| Point {
@@ -2161,6 +2212,8 @@ impl<'a> Engine<'a> {
                     let height = self.size(n, Axis::Y);
                     let height = if self.shape_of(n).0 == Shape::Diamond {
                         height / 2
+                    } else if self.cap_axis(n) == Some(Axis::Y) {
+                        height - 2 * self.cylinder_cap_of(n)
                     } else {
                         height
                     };

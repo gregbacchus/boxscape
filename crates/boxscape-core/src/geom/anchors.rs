@@ -125,7 +125,14 @@ pub const fn anchor_names(shape: Shape) -> &'static [&'static str] {
 
 /// The cylinder cap half-height: `round(min(w, h) / 6)`, at most `h / 2`.
 fn cap(r: [i64; 4]) -> i64 {
-    rdiv(i128::from(r[2].min(r[3])), i128::from(CYLINDER_CAP_DIV)).min(half(r[3]))
+    cylinder_cap(r[2], r[3])
+}
+
+/// The cap half-size of a `w` by `h` cylinder, upright or lying: `round(min(w, h) / 6)`, at most half
+/// of the smaller side (contracts/cylinders.md C1).
+#[must_use]
+pub fn cylinder_cap(w: i64, h: i64) -> i64 {
+    rdiv(i128::from(w.min(h)), i128::from(CYLINDER_CAP_DIV)).min(half(w.min(h)))
 }
 
 /// The anchor `name` of a box of the given shape, or `None` when the shape does not publish it.

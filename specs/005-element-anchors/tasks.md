@@ -120,3 +120,5 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T062 Contract `cylinders.md`, example `shapes/cylinders`, docs and skill text; review every changed snapshot (five existing cylinder images change: the hole at the top is gone).
 
 - [x] T063 RED/GREEN `geom_connectors.rs` (4 tests); the far cap's connector ends attach to the outline, the visible face keeps its cap center (FR-052, contract C4).
+
+- [x] T064 RED/GREEN `geom_layout_text.rs` (6 tests): cylinder text centered in the body, `fit` leaves room for the caps, wrapping and overflow use the body (FR-053, contract C5); review changed fixtures and snapshots.
