@@ -1,0 +1,73 @@
+boxscape: "0.1"
+title: Palette tokens
+description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolours all of it with no edit here.
+
+elements:
+  note:
+    type: text
+    text: Muted caption in the small size
+    style:
+      font.size: $font.sm
+      text.colour: $colour.text-muted
+  swatches:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.3
+    padding: $space.4
+    style:
+      fill: $colour.canvas
+      radius: $radius.container
+      stroke: $colour.container.line
+    slots:
+      title: Palette
+    children:
+      amber:
+        type: box
+        text: Amber
+        style:
+          fill: $colour.fill.amber
+          text.colour: $colour.ink.amber
+      blue:
+        type: box
+        text: Blue
+        style:
+          fill: $colour.fill.blue
+          text.colour: $colour.ink.blue
+      green:
+        type: box
+        text: Green
+        style:
+          fill: $colour.fill.green
+          text.colour: $colour.ink.green
+      grey:
+        type: box
+        text: Grey
+        style:
+          fill: $colour.fill.grey
+          text.colour: $colour.ink.grey
+      indigo:
+        type: box
+        text: Indigo
+        style:
+          fill: $colour.fill.indigo
+          text.colour: $colour.ink.indigo
+      rose:
+        type: box
+        text: Rose
+        style:
+          fill: $colour.fill.rose
+          text.colour: $colour.ink.rose
+      violet:
+        type: box
+        text: Violet
+        style:
+          fill: $colour.fill.violet
+          text.colour: $colour.ink.violet
+
+connectors:
+  link:
+    from: swatches
+    to: note
+    style:
+      route.radius: $radius.connector

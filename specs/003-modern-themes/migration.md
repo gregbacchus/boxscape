@@ -44,4 +44,11 @@ website/src/content/docs/format/versioning.mdx
 
 ## Fixtures re-derived
 
-_None yet._
+None. All 38 geometry fixtures now list `./plain.theme.yaml` (and `container-slots` keeps `slots.theme.yaml`, extended with the same resets). With it, every number in every `*.geometry.json` is identical to feature 002 (SC-003). Only four expected files changed, and only in `location.line` values, because the fixture header gained theme lines: `edge-coincident-ends`, `edge-collinear-overlap`, `edge-short-final-segment`, `text-wrap` (+3 lines each, checked by diff).
+
+## Other migrations
+
+- Tokens removed with the old themes: `colour.surface` -> `colour.fill.grey`, `colour.panel` -> `colour.container.fill`, `colour.accent` -> `colour.ink.blue`, `stroke.thin` -> `stroke.hairline`, `stroke.thick` -> `stroke.line`, `radius.md` -> `radius.box`. Applied across examples, conformance cases and guides.
+- `examples/themed/architecture-light` -> `architecture-default`; `architecture-dark` -> `architecture-night-pending` (becomes `architecture-night` in T035).
+- `examples/themes/acme.theme.yaml` rewritten for the new tokens.
+- `theme_switch.rs` compares the default with a custom theme until `vivid` and `night` exist (T033).

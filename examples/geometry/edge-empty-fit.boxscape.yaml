@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Empty fit container
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container

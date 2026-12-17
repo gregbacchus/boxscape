@@ -88,7 +88,7 @@ fn extends_depth_is_limited() {
 fn unknown_themes_get_hints_and_unresolved_externals_are_errors() {
     let r = InMemoryResolver::new();
     let l = run(
-        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/lght@1\n  - ./missing.theme.yaml\n",
+        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/defalt@1\n  - ./missing.theme.yaml\n",
         &r,
     );
     let c = codes(&l);
@@ -99,7 +99,10 @@ fn unknown_themes_get_hints_and_unresolved_externals_are_errors() {
         .iter()
         .find(|d| d.code == "ref.unknown_theme")
         .unwrap();
-    assert_eq!(d.hint.as_deref(), Some("Did you mean 'boxscape/light@1'?"));
+    assert_eq!(
+        d.hint.as_deref(),
+        Some("Did you mean 'boxscape/default@1'?")
+    );
 }
 
 #[test]

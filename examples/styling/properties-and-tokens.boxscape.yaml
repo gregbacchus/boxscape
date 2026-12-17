@@ -3,7 +3,7 @@ title: Style properties and tokens
 description: Every style property, written as a rule, an inline override and a token reference.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 tokens:
   colour.brand: "#0b7285"
@@ -19,17 +19,17 @@ styles:
       line.height: 1.4
       margin: $space.1
       opacity: 0.9
-      radius: $radius.md
+      radius: $radius.box
       stroke: $colour.line
       stroke.style: dashed
-      stroke.width: $stroke.thick
+      stroke.width: $stroke.line
       text.align: centre
-      text.colour: $colour.surface
+      text.colour: $colour.fill.grey
       text.valign: middle
   - select: container.cards
     set:
       align: stretch
-      fill: $colour.panel
+      fill: $colour.container.fill
       gap: $space.2
       justify: space-around
       padding: [$space.2, $space.3, $space.4, $space.5]
@@ -41,7 +41,7 @@ styles:
       route.stub: 24
       stroke: $colour.text
       stroke.style: dotted
-      stroke.width: $stroke.thin
+      stroke.width: $stroke.hairline
   - select: connector.gapped
     set:
       jump.shape: gap

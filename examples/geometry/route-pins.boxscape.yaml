@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: route-pins
 
+theme:
+  - ./plain.theme.yaml
+
 canvas:
   size: [400, 1000]
 

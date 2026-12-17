@@ -1,0 +1,124 @@
+theme: boxscape/default
+version: 1
+tokens:
+  colour.canvas: "#ffffff"
+  colour.text: "#1f2937"
+  colour.text-muted: "#64748b"
+  colour.line: "#94a3b8"
+  colour.container.fill: "#f8fafc"
+  colour.container.line: "#e2e8f0"
+  colour.fill.grey: "#f1f5f9"
+  colour.ink.grey: "#1f2937"
+  colour.fill.blue: "#dbeafe"
+  colour.ink.blue: "#1e3a8a"
+  colour.fill.indigo: "#e0e7ff"
+  colour.ink.indigo: "#312e81"
+  colour.fill.violet: "#ede9fe"
+  colour.ink.violet: "#4c1d95"
+  colour.fill.green: "#d1fae5"
+  colour.ink.green: "#065f46"
+  colour.fill.amber: "#fef3c7"
+  colour.ink.amber: "#78350f"
+  colour.fill.rose: "#ffe4e6"
+  colour.ink.rose: "#881337"
+  space.1: 4
+  space.2: 8
+  space.3: 16
+  space.4: 24
+  space.5: 32
+  radius.box: 12
+  radius.container: 18
+  radius.connector: 10
+  stroke.hairline: 1
+  stroke.line: 1.5
+  font.base: "Inter, Helvetica, Arial, sans-serif"
+  font.sm: 12
+  font.md: 14
+  font.lg: 18
+  marker.md: 8
+  jump.md: 8
+rules:
+  - select: box
+    set:
+      fill: $colour.fill.grey
+      stroke: none
+      radius: $radius.box
+      padding: $space.3
+      font.family: $font.base
+      font.size: $font.md
+      text.colour: $colour.ink.grey
+  - select: container
+    set:
+      fill: $colour.container.fill
+      stroke: $colour.container.line
+      stroke.width: $stroke.hairline
+      radius: $radius.container
+      padding: $space.4
+      gap: $space.4
+      text.colour: $colour.text
+  - select: text
+    set:
+      font.family: $font.base
+      font.size: $font.md
+      text.colour: $colour.text
+  - select: connector
+    set:
+      stroke: $colour.line
+      stroke.width: $stroke.line
+      route.radius: $radius.connector
+      marker.size: $marker.md
+      jump.shape: arc
+      jump.size: $jump.md
+      text.colour: $colour.text-muted
+  - select: .grey
+    set:
+      fill: $colour.fill.grey
+      text.colour: $colour.ink.grey
+  - select: .blue
+    set:
+      fill: $colour.fill.blue
+      text.colour: $colour.ink.blue
+  - select: .indigo
+    set:
+      fill: $colour.fill.indigo
+      text.colour: $colour.ink.indigo
+  - select: .violet
+    set:
+      fill: $colour.fill.violet
+      text.colour: $colour.ink.violet
+  - select: .green
+    set:
+      fill: $colour.fill.green
+      text.colour: $colour.ink.green
+  - select: .amber
+    set:
+      fill: $colour.fill.amber
+      text.colour: $colour.ink.amber
+  - select: .rose
+    set:
+      fill: $colour.fill.rose
+      text.colour: $colour.ink.rose
+containers:
+  group:
+    title:
+      placement: top-left
+      padding: $space.2
+  card:
+    header:
+      placement: top
+      padding: $space.2
+    footer:
+      placement: bottom
+      padding: $space.2
+  panel:
+    title:
+      placement: top
+      padding: $space.2
+    subtitle:
+      placement: top
+      padding: $space.1
+  lane:
+    header:
+      placement: left
+      size: 40
+      direction: column

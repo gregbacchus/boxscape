@@ -2,12 +2,12 @@ boxscape: "0.1"
 title: Containers, slots and relative values
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 styles:
   - select: .accent
     set:
-      stroke: $colour.accent
+      stroke: $colour.ink.blue
 
 elements:
   board:

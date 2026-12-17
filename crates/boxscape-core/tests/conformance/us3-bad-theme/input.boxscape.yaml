@@ -1,7 +1,7 @@
 boxscape: "0.1"
 title: Bad theme usage
 theme:
-  - boxscape/lght@1
+  - boxscape/defalt@1
   - ./missing.theme.yaml
 tokens:
   colour.a: $colour.b

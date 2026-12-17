@@ -1,9 +1,9 @@
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram in two themes; only the theme reference differs.
+description: A three-tier architecture in the default theme, with one class rule.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 styles:
   - select: box.datastore

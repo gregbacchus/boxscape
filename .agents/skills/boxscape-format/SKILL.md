@@ -9,7 +9,7 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 
 ## Write
 
-1. First line: `boxscape: "0.1"`. Then `title`, `theme: [boxscape/light@1]`, `elements`, `connectors`.
+1. First line: `boxscape: "0.1"`. Then `title`, `theme: [boxscape/default@1]`, `elements`, `connectors`.
 2. Block-style YAML only, 2-space indent. No anchors, aliases, tags, merge keys, folded scalars. Flow style only for 2 to 4 scalars (`at: [10, 20]`) and empty collections.
 3. Quote strings YAML might retype (`"yes"`, `"1e3"`, `"50%"`, `"web.right + 16"`). Scalars are never implicitly typed.
 4. Every element and connector has an id (key): `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique across the whole diagram.

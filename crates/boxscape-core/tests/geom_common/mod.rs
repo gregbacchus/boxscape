@@ -19,6 +19,15 @@ use boxscape_core::resolver::InMemoryResolver;
 pub const THEME: &str = "theme: t
 version: 1
 rules:
+  - select: box
+    set:
+      padding: 0
+      radius: 0
+  - select: container
+    set:
+      padding: 0
+      gap: 0
+      radius: 0
   - select: text
     set:
       font.family: mono
@@ -31,6 +40,8 @@ rules:
     set:
       font.family: mono
       font.size: 10
+      marker.size: 8
+      jump.size: 6
 containers:
   group:
     title:

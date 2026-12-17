@@ -89,11 +89,11 @@ Namespaces: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`,
 
 ## Theme `extends` (FR-020)
 
-`theme: [boxscape/light@1, ./acme.theme.yaml]` merges left to right; the theme's own tokens/rules override everything it extends. Depth ≤ 8 (research R9). Cycles → `theme.cycle`. Unknown theme/class/token → `ref.unknown_*` with a nearest-name hint (FR-021).
+`theme: [boxscape/default@1, ./acme.theme.yaml]` merges left to right (feature 003: `boxscape/default@1` is always the implicit first entry, so naming it is optional and naming it later has no effect); the theme's own tokens/rules override everything it extends. Depth ≤ 8 (research R9). Cycles → `theme.cycle`. Unknown theme/class/token → `ref.unknown_*` with a nearest-name hint (FR-021).
 
 ## Built-in themes (FR-020a)
 
-`boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
+Feature 003 replaced the first three built-ins (`light`, `dark`, `mono`; now rejected with `ref.retired_theme`) with `boxscape/default@1`; see `specs/003-modern-themes/contracts/builtin-themes.md` for the current list and rules. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
 
 ## Slot layouts (FR-015)
 
@@ -103,70 +103,45 @@ In `containers:` a theme sets, per kind and slot: `placement` (`top-left|top|top
 
 Immutable per version: `@1` never changes.
 
-### `boxscape/dark@1`
+### `boxscape/default@1`
 
 | Token | Value |
 |---|---|
-| `$colour.accent` | `#63b3ed` |
-| `$colour.line` | `#8a96a8` |
-| `$colour.panel` | `#14171c` |
-| `$colour.surface` | `#1e222a` |
-| `$colour.text` | `#e6e6e6` |
+| `$colour.canvas` | `#ffffff` |
+| `$colour.container.fill` | `#f8fafc` |
+| `$colour.container.line` | `#e2e8f0` |
+| `$colour.fill.amber` | `#fef3c7` |
+| `$colour.fill.blue` | `#dbeafe` |
+| `$colour.fill.green` | `#d1fae5` |
+| `$colour.fill.grey` | `#f1f5f9` |
+| `$colour.fill.indigo` | `#e0e7ff` |
+| `$colour.fill.rose` | `#ffe4e6` |
+| `$colour.fill.violet` | `#ede9fe` |
+| `$colour.ink.amber` | `#78350f` |
+| `$colour.ink.blue` | `#1e3a8a` |
+| `$colour.ink.green` | `#065f46` |
+| `$colour.ink.grey` | `#1f2937` |
+| `$colour.ink.indigo` | `#312e81` |
+| `$colour.ink.rose` | `#881337` |
+| `$colour.ink.violet` | `#4c1d95` |
+| `$colour.line` | `#94a3b8` |
+| `$colour.text` | `#1f2937` |
+| `$colour.text-muted` | `#64748b` |
 | `$font.base` | `Inter, Helvetica, Arial, sans-serif` |
 | `$font.lg` | `18` |
 | `$font.md` | `14` |
-| `$jump.md` | `6` |
+| `$font.sm` | `12` |
+| `$jump.md` | `8` |
 | `$marker.md` | `8` |
-| `$radius.md` | `6` |
+| `$radius.box` | `12` |
+| `$radius.connector` | `10` |
+| `$radius.container` | `18` |
 | `$space.1` | `4` |
 | `$space.2` | `8` |
-| `$space.3` | `12` |
-| `$space.4` | `16` |
-| `$stroke.thick` | `2` |
-| `$stroke.thin` | `1` |
-
-### `boxscape/light@1`
-
-| Token | Value |
-|---|---|
-| `$colour.accent` | `#2b6cb0` |
-| `$colour.line` | `#44546a` |
-| `$colour.panel` | `#ffffff` |
-| `$colour.surface` | `#f5f7fa` |
-| `$colour.text` | `#1a1a1a` |
-| `$font.base` | `Inter, Helvetica, Arial, sans-serif` |
-| `$font.lg` | `18` |
-| `$font.md` | `14` |
-| `$jump.md` | `6` |
-| `$marker.md` | `8` |
-| `$radius.md` | `6` |
-| `$space.1` | `4` |
-| `$space.2` | `8` |
-| `$space.3` | `12` |
-| `$space.4` | `16` |
-| `$stroke.thick` | `2` |
-| `$stroke.thin` | `1` |
-
-### `boxscape/mono@1`
-
-| Token | Value |
-|---|---|
-| `$colour.accent` | `#000000` |
-| `$colour.line` | `#000000` |
-| `$colour.panel` | `#ffffff` |
-| `$colour.surface` | `#ffffff` |
-| `$colour.text` | `#000000` |
-| `$font.base` | `Inter, Helvetica, Arial, sans-serif` |
-| `$font.lg` | `18` |
-| `$font.md` | `14` |
-| `$jump.md` | `6` |
-| `$marker.md` | `8` |
-| `$radius.md` | `6` |
-| `$space.1` | `4` |
-| `$space.2` | `8` |
-| `$space.3` | `12` |
-| `$space.4` | `16` |
-| `$stroke.thick` | `2` |
-| `$stroke.thin` | `1` |
+| `$space.3` | `16` |
+| `$space.4` | `24` |
+| `$space.5` | `32` |
+| `$stroke.hairline` | `1` |
+| `$stroke.line` | `1.5` |
 
 

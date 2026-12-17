@@ -7,4 +7,4 @@ pub mod style;
 pub mod tokens;
 
 pub use cascade::{effective_connector_style, effective_style, effective_style_of_chain};
-pub use extends::{BUILTIN, LoadedTheme, Resolved};
+pub use extends::{BASE, BUILTIN, LoadedTheme, RETIRED, Resolved};

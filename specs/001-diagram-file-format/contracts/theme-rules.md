@@ -84,11 +84,11 @@ Namespaces: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`,
 
 ## Theme `extends` (FR-020)
 
-`theme: [boxscape/light@1, ./acme.theme.yaml]` merges left to right; the theme's own tokens/rules override everything it extends. Depth ≤ 8 (research R9). Cycles → `theme.cycle`. Unknown theme/class/token → `ref.unknown_*` with a nearest-name hint (FR-021).
+`theme: [boxscape/default@1, ./acme.theme.yaml]` merges left to right (feature 003: `boxscape/default@1` is always the implicit first entry, so naming it is optional and naming it later has no effect); the theme's own tokens/rules override everything it extends. Depth ≤ 8 (research R9). Cycles → `theme.cycle`. Unknown theme/class/token → `ref.unknown_*` with a nearest-name hint (FR-021).
 
 ## Built-in themes (FR-020a)
 
-`boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
+Feature 003 replaced the first three built-ins (`light`, `dark`, `mono`; now rejected with `ref.retired_theme`) with `boxscape/default@1`; see `specs/003-modern-themes/contracts/builtin-themes.md` for the current list and rules. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
 
 ## Slot layouts (FR-015)
 

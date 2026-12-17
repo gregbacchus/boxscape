@@ -15,11 +15,7 @@ fn fnv1a(bytes: &[u8]) -> u64 {
     })
 }
 
-const PINNED: &[(&str, u64)] = &[
-    ("boxscape/dark@1", 0x1958_324d_a7d6_b3fa),
-    ("boxscape/light@1", 0x2556_9df8_9017_4057),
-    ("boxscape/mono@1", 0x5c69_0aee_2ff8_ef46),
-];
+const PINNED: &[(&str, u64)] = &[("boxscape/default@1", 0x0cf8_c1cc_7496_cd9a)];
 
 #[test]
 fn builtin_theme_text_never_changes() {

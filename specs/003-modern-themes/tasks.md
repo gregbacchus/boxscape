@@ -34,30 +34,30 @@ description: "Task list for 003-modern-themes"
 
 ### Tests first
 
-- [ ] T003 [P] [US1] Test `crates/boxscape-core/tests/theme_builtin_look.rs`: with no theme, a box has fill `#f1f5f9`, stroke `none`, radius 12; a container has stroke `#e2e8f0` width 1, radius 18, padding 24, gap 24; a connector has `route.radius` 10 (`data-model.md` default rules). Fails: theme absent.
-- [ ] T004 [P] [US1] Test in `crates/boxscape-core/tests/theme_stack.rs`: a stack with no `theme` equals `[boxscape/default@1]`; naming `default` later does not change the result (contracts/builtin-themes.md rule 2). Fails.
-- [ ] T005 [P] [US5] Test `crates/boxscape-core/tests/theme_retired.rs`: `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` each fail with `ref.retired_theme`, hint names the replacement, reported together with other errors (spec US5, FR-013). Fails: code absent.
-- [ ] T006 [P] [US2] Test in `crates/boxscape-core/tests/theme_values.rs`: `route.radius` accepts `0`, `10`, `$radius.connector`; rejects `-1`, `"x"` with `schema.wrong_type` (FR-008). Fails: unknown property.
+- [X] T003 [P] [US1] Test `crates/boxscape-core/tests/theme_builtin_look.rs`: with no theme, a box has fill `#f1f5f9`, stroke `none`, radius 12; a container has stroke `#e2e8f0` width 1, radius 18, padding 24, gap 24; a connector has `route.radius` 10 (`data-model.md` default rules). Fails: theme absent.
+- [X] T004 [P] [US1] Test in `crates/boxscape-core/tests/theme_stack.rs`: a stack with no `theme` equals `[boxscape/default@1]`; naming `default` later does not change the result (contracts/builtin-themes.md rule 2). Fails.
+- [X] T005 [P] [US5] Test `crates/boxscape-core/tests/theme_retired.rs`: `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` each fail with `ref.retired_theme`, hint names the replacement, reported together with other errors (spec US5, FR-013). Fails: code absent.
+- [X] T006 [P] [US2] Test in `crates/boxscape-core/tests/theme_values.rs`: `route.radius` accepts `0`, `10`, `$radius.connector`; rejects `-1`, `"x"` with `schema.wrong_type` (FR-008). Fails: unknown property.
 
 ### Implementation
 
-- [ ] T007 [US5] Add `ref.retired_theme` to `crates/boxscape-core/src/diag.rs` with description, example in `crates/boxscape-core/src/error_example.rs`, and the catalogue test entry in `crates/boxscape-core/tests/error_catalogue.rs`.
-- [ ] T008 [US2] Add property `route.radius` (Length) to `crates/boxscape-core/src/theme/style.rs`; confirm `radius.*` tokens are accepted; update the property reference expectations.
-- [ ] T009 [US1] Create `crates/boxscape-core/src/theme/builtin/default.theme.yaml` with the tokens and rules of `data-model.md` (tokens for colour, space, radius, stroke, font, marker, jump; rules for box, container, text, connector and the seven hue classes; slot layouts carried over).
-- [ ] T010 [US5] In `crates/boxscape-core/src/theme/extends.rs`: replace `BUILTIN` with `[default]`; add the retired-name check before `ref.unknown_theme`; include `boxscape/default@1` first in `resolve` (research R3).
-- [ ] T011 [US5] Delete `light.theme.yaml`, `dark.theme.yaml`, `mono.theme.yaml`; update `crates/boxscape-core/tests/theme_builtin_pinned.rs` to the new list and hashes.
-- [ ] T012 [US1] Make T003 to T006 pass. Add `crates/boxscape-core/tests/theme_builtin_slots.rs` expectations for the carried-over slot layouts.
+- [X] T007 [US5] Add `ref.retired_theme` to `crates/boxscape-core/src/diag.rs` with description, example in `crates/boxscape-core/src/error_example.rs`, and the catalogue test entry in `crates/boxscape-core/tests/error_catalogue.rs`.
+- [X] T008 [US2] Add property `route.radius` (Length) to `crates/boxscape-core/src/theme/style.rs`; confirm `radius.*` tokens are accepted; update the property reference expectations.
+- [X] T009 [US1] Create `crates/boxscape-core/src/theme/builtin/default.theme.yaml` with the tokens and rules of `data-model.md` (tokens for colour, space, radius, stroke, font, marker, jump; rules for box, container, text, connector and the seven hue classes; slot layouts carried over).
+- [X] T010 [US5] In `crates/boxscape-core/src/theme/extends.rs`: replace `BUILTIN` with `[default]`; add the retired-name check before `ref.unknown_theme`; include `boxscape/default@1` first in `resolve` (research R3).
+- [X] T011 [US5] Delete `light.theme.yaml`, `dark.theme.yaml`, `mono.theme.yaml`; update `crates/boxscape-core/tests/theme_builtin_pinned.rs` to the new list and hashes.
+- [X] T012 [US1] Make T003 to T006 pass. Add `crates/boxscape-core/tests/theme_builtin_slots.rs` expectations for the carried-over slot layouts.
 
 ### Migration (US5), one commit per group
 
-- [ ] T013 [US5] Create `examples/geometry/plain.theme.yaml` restoring the old bare values for every geometry-relevant property (padding, gap, margin, stroke.width, radius, font.family/size, line.height, marker.size, jump.size, route.stub); document it in `examples/geometry/README.md`.
-- [ ] T014 [US5] Point every `examples/geometry/*.boxscape.yaml` at `./plain.theme.yaml` (extends via the diagram's `theme` list); run `cargo test -p boxscape-core --test geom_conformance` and confirm the expected JSON is unchanged. Any file whose numbers change is re-derived by hand, header updated, and listed in `migration.md` (SC-003).
-- [ ] T015a [P] [US5] Update theme tests that name retired themes: `theme_cascade.rs`, `theme_extends.rs`, `theme_switch.rs`, `theme_scoped.rs`, `theme_values.rs`, `value_static.rs`. Green before moving on; commit.
-- [ ] T015b [P] [US5] Update `connectors.rs`, `perf.rs`, `support/generate.rs` and other non-geometry tests that name retired themes. Green; commit.
-- [ ] T015c [P] [US5] Update every `geom_*.rs` that builds a diagram inline so it loads `plain.theme.yaml` or sets properties explicitly (no snapshot accepted blindly). Green; commit.
-- [ ] T016 [P] [US5] Update conformance cases under `crates/boxscape-core/tests/conformance/` (`us3-*`, `us4-*`, `us5-*`, `us9-*`): inputs, canonical files, `diagnostics.json`; review each diff.
-- [ ] T017 [P] [US5] Update `examples/` that name retired themes (`shapes/anchors`, `containers/nested-cards`, `layout/containers-and-sizing`, `themed/architecture-light` renamed `architecture-default`, `themed/architecture-dark` temporarily pointed at `boxscape/default@1` under the name `architecture-night-pending` (renamed and moved to `night` in T035), `connectors/*`, `styling/*`, `themes/acme.theme.yaml`); fix `canonical` forms with `BOXSCAPE_BLESS=1` loops as in 002.
-- [ ] T018 [US5] Regenerate: `cargo xtask schemas`, `cargo xtask docs`; fix `doc_coverage.rs` expectations; run all gates. Commit the generated artifacts separately from hand edits: "chore: regenerate reference and schemas (T018)".
+- [X] T013 [US5] Create `examples/geometry/plain.theme.yaml` restoring the old bare values for every geometry-relevant property (padding, gap, margin, stroke.width, radius, font.family/size, line.height, marker.size, jump.size, route.stub); document it in `examples/geometry/README.md`.
+- [X] T014 [US5] Point every `examples/geometry/*.boxscape.yaml` at `./plain.theme.yaml` (extends via the diagram's `theme` list); run `cargo test -p boxscape-core --test geom_conformance` and confirm the expected JSON is unchanged. Any file whose numbers change is re-derived by hand, header updated, and listed in `migration.md` (SC-003).
+- [X] T015a [P] [US5] Update theme tests that name retired themes: `theme_cascade.rs`, `theme_extends.rs`, `theme_switch.rs`, `theme_scoped.rs`, `theme_values.rs`, `value_static.rs`. Green before moving on; commit.
+- [X] T015b [P] [US5] Update `connectors.rs`, `perf.rs`, `support/generate.rs` and other non-geometry tests that name retired themes. Green; commit.
+- [X] T015c [P] [US5] Update every `geom_*.rs` that builds a diagram inline so it loads `plain.theme.yaml` or sets properties explicitly (no snapshot accepted blindly). Green; commit.
+- [X] T016 [P] [US5] Update conformance cases under `crates/boxscape-core/tests/conformance/` (`us3-*`, `us4-*`, `us5-*`, `us9-*`): inputs, canonical files, `diagnostics.json`; review each diff.
+- [X] T017 [P] [US5] Update `examples/` that name retired themes (`shapes/anchors`, `containers/nested-cards`, `layout/containers-and-sizing`, `themed/architecture-light` renamed `architecture-default`, `themed/architecture-dark` temporarily pointed at `boxscape/default@1` under the name `architecture-night-pending` (renamed and moved to `night` in T035), `connectors/*`, `styling/*`, `themes/acme.theme.yaml`); fix `canonical` forms with `BOXSCAPE_BLESS=1` loops as in 002.
+- [X] T018 [US5] Regenerate: `cargo xtask schemas`, `cargo xtask docs`; fix `doc_coverage.rs` expectations; run all gates. Commit the generated artifacts separately from hand edits: "chore: regenerate reference and schemas (T018)".
 
 **Checkpoint**: green repository with one built-in.
 

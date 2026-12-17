@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: jump-override
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   l:
     type: box

@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: fill-min-max
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c1:
     type: container

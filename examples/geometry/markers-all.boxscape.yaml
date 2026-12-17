@@ -5,6 +5,9 @@
 boxscape: "0.1"
 title: Markers, all, four directions
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   arrow-down-a:
     type: box

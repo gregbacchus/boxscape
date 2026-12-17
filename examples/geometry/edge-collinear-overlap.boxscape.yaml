@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: edge-collinear-overlap
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

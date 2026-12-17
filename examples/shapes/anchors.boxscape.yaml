@@ -3,7 +3,7 @@ title: Anchors by shape
 description: Every anchor name, attached to the shapes that have it.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 elements:
   db:

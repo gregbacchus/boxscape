@@ -1,16 +1,16 @@
-# A custom theme: extends a built-in, overrides tokens, adds rules and positions container slots.
+# A custom theme: overrides tokens of the default theme, adds a brand token and rules, and positions container slots.
+# The default theme is always applied first, so this file needs no `extends`.
 theme: acme/brand
 version: 1
-extends:
-  - boxscape/light@1
 tokens:
-  colour.accent: "#c2255c"
-  radius.md: 10
+  colour.brand: "#c2255c"
+  colour.fill.grey: "#fff0f6"
+  radius.box: 10
 rules:
   - select: box
     set:
-      stroke: $colour.accent
-      radius: $radius.md
+      stroke: $colour.brand
+      stroke.width: $stroke.hairline
   - select: container::header
     set:
       font.weight: bold

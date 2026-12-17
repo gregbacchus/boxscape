@@ -58,7 +58,7 @@ boxscape: "0.1"
 title: Fan-out
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 elements:
   a:
@@ -123,7 +123,7 @@ description: Every end marker, route style (straight, curve, and elbow, the defa
 source: https://example.com/boxscape/examples/connectors
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 canvas:
   background: "#ffffff"
@@ -449,6 +449,47 @@ connectors:
       style: straight
 ```
 
+## `examples/connectors/rounded-elbows.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Rounded elbows
+description: route.radius turns each bend of an orthogonal route into a smooth corner. Sharp is the default of the engine; the default theme rounds connectors by 10.
+
+elements:
+  a:
+    type: box
+    text: Source
+    at: [0, 0]
+    size: [120, 48]
+  b:
+    type: box
+    text: Target
+    at: [260, 140]
+    size: [120, 48]
+  c:
+    type: box
+    text: Sharp
+    at: [0, 140]
+    size: [120, 48]
+
+connectors:
+  rounded:
+    from: a.right
+    to: b.top
+    ends:
+      to: arrow
+    style:
+      route.radius: 16
+  sharp:
+    from: c.right
+    to: b.left
+    ends:
+      to: arrow
+    style:
+      route.radius: 0
+```
+
 ## `examples/containers/nested-cards.boxscape.yaml`
 
 ```yaml
@@ -456,12 +497,12 @@ boxscape: "0.1"
 title: Containers, slots and relative values
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 styles:
   - select: .accent
     set:
-      stroke: $colour.accent
+      stroke: $colour.ink.blue
 
 elements:
   board:
@@ -523,6 +564,9 @@ elements:
 boxscape: "0.1"
 title: anchors-all-shapes
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   cyl:
     type: box
@@ -560,6 +604,9 @@ elements:
 boxscape: "0.1"
 title: Connector arrow
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -586,6 +633,9 @@ connectors:
 boxscape: "0.1"
 title: Elbow connector
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -609,6 +659,9 @@ connectors:
 # Centred on the point: x = 70 - 6 = 64, y = 20 - 6.25 = 13.75.
 boxscape: "0.1"
 title: Connector label
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
@@ -640,6 +693,9 @@ connectors:
 # One end per side -> fraction 0.5: a.right = (40, 20), b.left = (100, 20). Same y, so one straight segment.
 boxscape: "0.1"
 title: Straight connector
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
@@ -729,6 +785,9 @@ elements:
 boxscape: "0.1"
 title: edge-coincident-ends
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -761,6 +820,9 @@ connectors:
 boxscape: "0.1"
 title: edge-collinear-overlap
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -791,6 +853,9 @@ connectors:
 # diagram space. a is entered on its right side at fraction 0.5 (30, 20); b on its left side (210, 20). One straight segment (30, 20) -> (210, 20). Canvas: x 0..300, y 0..100, plus 16 each side = 332 x 132.
 boxscape: "0.1"
 title: Connector between containers
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   p:
@@ -826,6 +891,9 @@ connectors:
 boxscape: "0.1"
 title: Empty fit container
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -843,6 +911,9 @@ elements:
 # f is 0 wide and sits at x = 60 + 40 = 100.
 boxscape: "0.1"
 title: edge-fill-none
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   c:
@@ -870,6 +941,9 @@ elements:
 boxscape: "0.1"
 title: Short final segment
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -896,6 +970,9 @@ connectors:
 # c2: a has min-size [50, 0]. 33.334 is under the minimum, so a is frozen at 50 and the other 50 is shared: b = c = 25. x: a 0, b 50, c 75.
 boxscape: "0.1"
 title: fill-min-max
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   c1:
@@ -943,6 +1020,9 @@ elements:
 boxscape: "0.1"
 title: Fill remainder
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -968,6 +1048,9 @@ elements:
 # Column width = max item width = 30, row height = 20. Cells at (0, 0), (35, 0), (0, 25), (35, 25).
 boxscape: "0.1"
 title: Grid
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   c:
@@ -1000,6 +1083,9 @@ elements:
 # Neither requests a hop, so the horizontal connector (h) hops. jump.size defaults to 6, so the span is 100 +- 3 = [97, 103].
 boxscape: "0.1"
 title: Jump crossing
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   l:
@@ -1035,6 +1121,9 @@ connectors:
 # Each span is +- 3: [95, 101] and [99, 105]. They overlap, so they merge into one hop [95, 105] with merged = true.
 boxscape: "0.1"
 title: jump-merged
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   l:
@@ -1082,6 +1171,9 @@ connectors:
 boxscape: "0.1"
 title: jump-override
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   l:
     type: box
@@ -1119,6 +1211,9 @@ connectors:
 # big: jump.size 10 gives the span 100 +- 5 = [95, 105], shape arc (default).
 boxscape: "0.1"
 title: jump-shapes
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   arcl:
@@ -1229,6 +1324,9 @@ connectors:
 boxscape: "0.1"
 title: jump-suppressed
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   l:
     type: box
@@ -1267,6 +1365,9 @@ connectors:
 # offset [0, -10] with centre: y = 13.75 - 10 = 3.75.
 boxscape: "0.1"
 title: label-align
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
@@ -1307,6 +1408,9 @@ connectors:
 # c2 has clip: true, size 50 x 50, and a child e (30 x 10) at (40, 0) that extends past the content box: clipped is true and there is no layout.overflow warning.
 boxscape: "0.1"
 title: layout-flow-order
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   c1:
@@ -1349,6 +1453,9 @@ elements:
 # c3: justify space-between, no gap. Free space 100 - 40 = 60 goes between the two: a at x 0, b at 80.
 boxscape: "0.1"
 title: layout-justify-align
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   c1:
@@ -1408,6 +1515,9 @@ elements:
 boxscape: "0.1"
 title: marker-size
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -1452,6 +1562,9 @@ connectors:
 # Example: arrow to the right ends at (100, 110) with points (100,110), (92,106), (92,114) and base (92,110).
 boxscape: "0.1"
 title: Markers, all, four directions
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   arrow-down-a:
@@ -2134,6 +2247,30 @@ connectors:
       to: vee
 ```
 
+## `examples/geometry/plain.theme.yaml`
+
+```yaml
+# Resets every geometry-relevant property to the engine's bare value (no padding, gap or rounding,
+# default marker and jump sizes), so a fixture's numbers do not depend on the default theme.
+# Listed after the implicit default theme, it wins because later rules win at equal specificity.
+theme: geometry/plain
+version: 1
+rules:
+  - select: box
+    set:
+      padding: 0
+      radius: 0
+  - select: container
+    set:
+      padding: 0
+      gap: 0
+      radius: 0
+  - select: connector
+    set:
+      marker.size: 8
+      jump.size: 6
+```
+
 ## `examples/geometry/route-behind.boxscape.yaml`
 
 ```yaml
@@ -2142,6 +2279,9 @@ connectors:
 # Path (40,20) -> (56,20) -> (56,70) -> (-216,70) -> (-216,120) -> (-200,120).
 boxscape: "0.1"
 title: route-behind
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
@@ -2166,6 +2306,9 @@ connectors:
 # d = round((|200 - 40| + |120 - 20|) / 4) = round(260 / 4) = 65. P0 = (40,20), P1 = S + right x d = (105,20), P2 = E + left x d = (135,120), P3 = (200,120).
 boxscape: "0.1"
 title: route-curve
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a:
@@ -2194,6 +2337,9 @@ connectors:
 boxscape: "0.1"
 title: route-facing
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -2220,6 +2366,9 @@ connectors:
 boxscape: "0.1"
 title: route-opposite-sides
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -2240,6 +2389,9 @@ connectors:
 # fixed `120`: x = 120. pct `30%`: 30% of the 400 wide owner (root) = 120. rel `bI.left - 30`: 200 - 30 = 170. start `start + 20`: 100 + 20 = 120. end `end - 30`: 200 - 30 = 170.
 boxscape: "0.1"
 title: route-pins
+
+theme:
+  - ./plain.theme.yaml
 
 canvas:
   size: [400, 1000]
@@ -2328,6 +2480,9 @@ connectors:
 boxscape: "0.1"
 title: route-same-direction
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -2353,6 +2508,9 @@ connectors:
 boxscape: "0.1"
 title: route-self-loop
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -2376,6 +2534,9 @@ connectors:
 # s: a3 (0,600) and b3 (200,700), style straight: one segment from a3.right = (40,620) to b3.left = (200,720).
 boxscape: "0.1"
 title: route-stub-exit-straight
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   a1:
@@ -2432,6 +2593,9 @@ connectors:
 boxscape: "0.1"
 title: route-waypoints
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box
@@ -2458,6 +2622,15 @@ connectors:
 theme: t
 version: 1
 rules:
+  - select: box
+    set:
+      padding: 0
+      radius: 0
+  - select: container
+    set:
+      padding: 0
+      gap: 0
+      radius: 0
   - select: text
     set:
       font.family: mono
@@ -2470,6 +2643,8 @@ rules:
     set:
       font.family: mono
       font.size: 10
+      marker.size: 8
+      jump.size: 6
 containers:
   group:
     title:
@@ -2503,6 +2678,9 @@ containers:
 boxscape: "0.1"
 title: Stack column
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -2530,6 +2708,9 @@ elements:
 boxscape: "0.1"
 title: Stack row
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container
@@ -2555,6 +2736,9 @@ elements:
 # s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default centre: x = (100 - 12) / 2 = 44.
 boxscape: "0.1"
 title: text-align-weight
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   e:
@@ -2598,6 +2782,9 @@ elements:
 boxscape: "0.1"
 title: Text measure
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   centred:
     type: box
@@ -2625,6 +2812,9 @@ elements:
 # long: the word "abcdefgh" is 48 wide, wider than max-width 30: it gets its own line and overflows; max-width caps the box at 30, so the box is 30 x 12.5 and layout.text_overflow warns.
 boxscape: "0.1"
 title: text-wrap
+
+theme:
+  - ./plain.theme.yaml
 
 elements:
   long:
@@ -2663,7 +2853,7 @@ description: Every layout mode, container kind, alignment, and the sizing and or
 source: https://example.com/boxscape/examples/layout
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 canvas:
   size: [900, 700]
@@ -2820,7 +3010,7 @@ title: Anchors by shape
 description: Every anchor name, attached to the shapes that have it.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 elements:
   db:
@@ -3128,7 +3318,7 @@ title: Text wrapping with max-width
 description: Text wraps only when it has a definite width. `one-line` has no width and stays on one line; `wrapped` wraps at its max-width; `fixed` has a fixed width.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 elements:
   fixed:
@@ -3155,7 +3345,7 @@ title: Container-scoped styles
 description: A rule declared on a container applies only to that container's descendants.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 tokens:
   colour.brand: "#0b7285"
@@ -3206,7 +3396,7 @@ title: Style properties and tokens
 description: Every style property, written as a rule, an inline override and a token reference.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 tokens:
   colour.brand: "#0b7285"
@@ -3222,17 +3412,17 @@ styles:
       line.height: 1.4
       margin: $space.1
       opacity: 0.9
-      radius: $radius.md
+      radius: $radius.box
       stroke: $colour.line
       stroke.style: dashed
-      stroke.width: $stroke.thick
+      stroke.width: $stroke.line
       text.align: centre
-      text.colour: $colour.surface
+      text.colour: $colour.fill.grey
       text.valign: middle
   - select: container.cards
     set:
       align: stretch
-      fill: $colour.panel
+      fill: $colour.container.fill
       gap: $space.2
       justify: space-around
       padding: [$space.2, $space.3, $space.4, $space.5]
@@ -3244,7 +3434,7 @@ styles:
       route.stub: 24
       stroke: $colour.text
       stroke.style: dotted
-      stroke.width: $stroke.thin
+      stroke.width: $stroke.hairline
   - select: connector.gapped
     set:
       jump.shape: gap
@@ -3294,15 +3484,15 @@ connectors:
       - gapped
 ```
 
-## `examples/themed/architecture-dark.boxscape.yaml`
+## `examples/themed/architecture-default.boxscape.yaml`
 
 ```yaml
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram in two themes; only the theme reference differs.
+description: A three-tier architecture in the default theme, with one class rule.
 
 theme:
-  - boxscape/dark@1
+  - boxscape/default@1
 
 styles:
   - select: box.datastore
@@ -3331,15 +3521,15 @@ connectors:
     to: db.left
 ```
 
-## `examples/themed/architecture-light.boxscape.yaml`
+## `examples/themed/architecture-night-pending.boxscape.yaml`
 
 ```yaml
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram in two themes; only the theme reference differs.
+description: The same diagram as architecture-default. It gets the night theme when that theme exists.
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@1
 
 styles:
   - select: box.datastore
@@ -3371,19 +3561,19 @@ connectors:
 ## `examples/themes/acme.theme.yaml`
 
 ```yaml
-# A custom theme: extends a built-in, overrides tokens, adds rules and positions container slots.
+# A custom theme: overrides tokens of the default theme, adds a brand token and rules, and positions container slots.
+# The default theme is always applied first, so this file needs no `extends`.
 theme: acme/brand
 version: 1
-extends:
-  - boxscape/light@1
 tokens:
-  colour.accent: "#c2255c"
-  radius.md: 10
+  colour.brand: "#c2255c"
+  colour.fill.grey: "#fff0f6"
+  radius.box: 10
 rules:
   - select: box
     set:
-      stroke: $colour.accent
-      radius: $radius.md
+      stroke: $colour.brand
+      stroke.width: $stroke.hairline
   - select: container::header
     set:
       font.weight: bold
@@ -3395,6 +3585,84 @@ containers:
     footer:
       placement: bottom
       align: end
+```
+
+## `examples/themes/palette-tokens.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Palette tokens
+description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolours all of it with no edit here.
+
+elements:
+  note:
+    type: text
+    text: Muted caption in the small size
+    style:
+      font.size: $font.sm
+      text.colour: $colour.text-muted
+  swatches:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.3
+    padding: $space.4
+    style:
+      fill: $colour.canvas
+      radius: $radius.container
+      stroke: $colour.container.line
+    slots:
+      title: Palette
+    children:
+      amber:
+        type: box
+        text: Amber
+        style:
+          fill: $colour.fill.amber
+          text.colour: $colour.ink.amber
+      blue:
+        type: box
+        text: Blue
+        style:
+          fill: $colour.fill.blue
+          text.colour: $colour.ink.blue
+      green:
+        type: box
+        text: Green
+        style:
+          fill: $colour.fill.green
+          text.colour: $colour.ink.green
+      grey:
+        type: box
+        text: Grey
+        style:
+          fill: $colour.fill.grey
+          text.colour: $colour.ink.grey
+      indigo:
+        type: box
+        text: Indigo
+        style:
+          fill: $colour.fill.indigo
+          text.colour: $colour.ink.indigo
+      rose:
+        type: box
+        text: Rose
+        style:
+          fill: $colour.fill.rose
+          text.colour: $colour.ink.rose
+      violet:
+        type: box
+        text: Violet
+        style:
+          fill: $colour.fill.violet
+          text.colour: $colour.ink.violet
+
+connectors:
+  link:
+    from: swatches
+    to: note
+    style:
+      route.radius: $radius.connector
 ```
 
 

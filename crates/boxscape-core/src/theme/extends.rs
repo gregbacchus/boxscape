@@ -11,16 +11,34 @@ use crate::resolver::Resolver;
 use crate::yaml;
 
 /// The built-in themes: (reference, document text). Immutable per version (FR-020a).
-pub const BUILTIN: &[(&str, &str)] = &[
-    ("boxscape/dark@1", include_str!("builtin/dark.theme.yaml")),
-    ("boxscape/light@1", include_str!("builtin/light.theme.yaml")),
-    ("boxscape/mono@1", include_str!("builtin/mono.theme.yaml")),
+pub const BUILTIN: &[(&str, &str)] = &[(
+    "boxscape/default@1",
+    include_str!("builtin/default.theme.yaml"),
+)];
+
+/// The built-in theme every theme stack starts from (feature 003, FR-002).
+pub const BASE: &str = "boxscape/default@1";
+
+/// Removed built-ins and what replaces them.
+pub const RETIRED: &[(&str, &str)] = &[
+    (
+        "boxscape/light@1",
+        "Use 'boxscape/default@1' (it is applied automatically).",
+    ),
+    (
+        "boxscape/mono@1",
+        "Use 'boxscape/default@1' (it is applied automatically).",
+    ),
+    (
+        "boxscape/dark@1",
+        "Use 'boxscape/night@1' to get the dark palette.",
+    ),
 ];
 
 /// One theme document that took part, with the path prefix its diagnostics use.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadedTheme {
-    /// The reference it was loaded by (`boxscape/light@1`, `./acme.theme.yaml`).
+    /// The reference it was loaded by (`boxscape/default@1`, `./acme.theme.yaml`).
     pub reference: String,
     /// Path prefix for diagnostics and spans: `theme[<reference>]`.
     pub prefix: String,
@@ -151,11 +169,22 @@ impl Ctx<'_> {
                         code::REF_UNRESOLVED_EXTERNAL,
                         format!("Theme file '{reference}' could not be loaded."),
                     )
-                    .with_hint("Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/light@1'."),
+                    .with_hint("Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/default@1'."),
                     at,
                 );
             }
             return found;
+        }
+        if let Some((_, hint)) = RETIRED.iter().find(|(n, _)| *n == reference) {
+            self.err(
+                Diagnostic::coded(
+                    code::REF_RETIRED_THEME,
+                    format!("Theme '{reference}' was removed."),
+                )
+                .with_hint(*hint),
+                at,
+            );
+            return None;
         }
         let hint = nearest(BUILTIN.iter().map(|(n, _)| *n), reference).map_or_else(
             || {
@@ -203,6 +232,8 @@ pub fn resolve(
         stack: Vec::new(),
         stopped: false,
     };
+    let base_at = diagram_spans.location("theme", true);
+    cx.include(BASE, &base_at, 1);
     for (i, r) in diagram.theme.iter().enumerate() {
         let loc = diagram_spans.location(&format!("theme.{i}"), false);
         cx.include(r, &loc, 1);

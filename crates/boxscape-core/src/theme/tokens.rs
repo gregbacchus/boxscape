@@ -52,7 +52,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             format!("'{name}' is not a valid token name."),
         )
         .with_hint(format!(
-            "Token names look like 'colour.surface': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
+            "Token names look like 'colour.fill.grey': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
             NAMESPACES.join(", ")
         )));
     }

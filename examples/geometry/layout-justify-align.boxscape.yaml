@@ -6,6 +6,9 @@
 boxscape: "0.1"
 title: layout-justify-align
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c1:
     type: container

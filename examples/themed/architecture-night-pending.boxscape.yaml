@@ -1,9 +1,9 @@
 boxscape: "0.1"
 title: Three-tier architecture
-description: The same diagram in two themes; only the theme reference differs.
+description: The same diagram as architecture-default. It gets the night theme when that theme exists.
 
 theme:
-  - boxscape/dark@1
+  - boxscape/default@1
 
 styles:
   - select: box.datastore

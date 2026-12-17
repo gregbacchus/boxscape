@@ -14,7 +14,7 @@ use boxscape_core::{Loaded, load};
 
 fn run(conn: &str, limits: &Limits) -> Loaded {
     let doc = format!(
-        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/light@1\nelements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n  c:\n    from: a\n    to: b\n{conn}"
+        "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\nelements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n  c:\n    from: a\n    to: b\n{conn}"
     );
     load(doc.as_bytes(), limits, &InMemoryResolver::new())
 }
