@@ -15,7 +15,7 @@ Boxscape's users are AI agents. Today an agent learns the format from the websit
 This feature ships **skills** with the tool: self-contained, versioned instruction bundles in the Agent Skills format (a `SKILL.md` with `name` and `description` frontmatter, plus supporting `references/` and example files). Skills are:
 
 1. **Authored once** and embedded in the binary, so the version of the guidance always matches the version of the tool (constitution Principle IX).
-2. **Discoverable and readable** through the CLI (`boxscape skills list`, `show`) and through MCP (the `io.modelcontextprotocol/skills` extension, `skill://` resources, and a `get_skill` tool for clients that lack the extension). Both serve byte-identical content (INV-C5).
+2. **Discoverable and readable** through the CLI (`boxscape skills list`, `show`, `examples`) and through MCP (the `io.modelcontextprotocol/skills` extension, `skill://` resources, and `get_skill` and `find_example` tools for clients that lack the extension). Both serve byte-identical content (INV-C5).
 3. **Installable** into the places agent hosts look for skills (`boxscape skills install`), or exportable as plain folders (`skills export`).
 4. **Kept honest by tests**: every example validates, every diagnostic code a skill cites exists, limits hold (Principle IX).
 
@@ -164,7 +164,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - A skill name not found (`skills show nope`): structured error, code stable, hint lists valid names, exit code per the documented scheme.
 - `skills show draw-diagram/references/missing.md`: not-found error naming the skill and listing its files.
 - Path traversal in `show` or `install` arguments (`../`, absolute paths, symlinked targets that escape the root): rejected with a structured error (INV-S4).
-- Install target directory does not exist: created if the parent exists; otherwise a structured error with a hint.
+- The directory the user names (`<dir>`, or the home directory for `--user`) does not exist: structured error with a hint. The host folder below it (`.claude/skills`, `.agents/skills`) is created when missing.
 - Install into a read-only location or failing mid-way: no partially updated skill is left; the error names the folder.
 - Two installs racing, or an interrupted install: the next install converges without `--force`.
 - A user edits an installed skill: install detects it is no longer pristine and refuses without `--force`, so edits are never lost silently.
