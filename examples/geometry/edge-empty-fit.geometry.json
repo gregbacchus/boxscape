@@ -1,0 +1,135 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -6,
+      "y": -6,
+      "w": 72,
+      "h": 32
+    },
+    "elements": {
+      "c": {
+        "box": {
+          "x": 10,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "abs": {
+          "x": 10,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "content": {
+          "x": 10,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 10,
+            "y": 10
+          },
+          "bottom-left": {
+            "x": 10,
+            "y": 10
+          },
+          "bottom-right": {
+            "x": 10,
+            "y": 10
+          },
+          "centre": {
+            "x": 10,
+            "y": 10
+          },
+          "left": {
+            "x": 10,
+            "y": 10
+          },
+          "right": {
+            "x": 10,
+            "y": 10
+          },
+          "top": {
+            "x": 10,
+            "y": 10
+          },
+          "top-left": {
+            "x": 10,
+            "y": 10
+          },
+          "top-right": {
+            "x": 10,
+            "y": 10
+          }
+        }
+      },
+      "z": {
+        "box": {
+          "x": 50,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "abs": {
+          "x": 50,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "content": {
+          "x": 50,
+          "y": 10,
+          "w": 0,
+          "h": 0
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 10
+          },
+          "bottom-left": {
+            "x": 50,
+            "y": 10
+          },
+          "bottom-right": {
+            "x": 50,
+            "y": 10
+          },
+          "centre": {
+            "x": 50,
+            "y": 10
+          },
+          "left": {
+            "x": 50,
+            "y": 10
+          },
+          "right": {
+            "x": 50,
+            "y": 10
+          },
+          "top": {
+            "x": 50,
+            "y": 10
+          },
+          "top-left": {
+            "x": 50,
+            "y": 10
+          },
+          "top-right": {
+            "x": 50,
+            "y": 10
+          }
+        }
+      }
+    },
+    "connectors": {}
+  },
+  "diagnostics": []
+}

@@ -1,0 +1,19 @@
+boxscape: "0.1"
+title: Fill remainder
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+    size: [100, 40]
+    children:
+      a:
+        type: box
+        size: [fill, 10]
+      b:
+        type: box
+        size: [fill, 10]
+      d:
+        type: box
+        size: [fill, 10]

@@ -1,0 +1,19 @@
+boxscape: "0.1"
+title: Text measure
+
+elements:
+  centred:
+    type: box
+    text: AB
+    at: [0, 30]
+    size: [100, 40]
+    style:
+      font.family: mono
+      font.size: 10
+  hello:
+    type: box
+    text: Hello
+    at: [0, 0]
+    style:
+      font.family: mono
+      font.size: 10

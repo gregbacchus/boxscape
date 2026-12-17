@@ -1,0 +1,27 @@
+boxscape: "0.1"
+title: Connector between containers
+
+elements:
+  p:
+    type: container
+    padding: 10
+    at: [0, 0]
+    size: [100, 100]
+    children:
+      a:
+        type: box
+        size: [20, 20]
+  q:
+    type: container
+    padding: 10
+    at: [200, 0]
+    size: [100, 100]
+    children:
+      b:
+        type: box
+        size: [20, 20]
+
+connectors:
+  ab:
+    from: a
+    to: b

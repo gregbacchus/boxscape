@@ -1,0 +1,19 @@
+boxscape: "0.1"
+title: Stack column
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 5
+    padding: 10
+    size: [220, 120]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [40, 10]

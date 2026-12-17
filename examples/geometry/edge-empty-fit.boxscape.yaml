@@ -1,0 +1,11 @@
+boxscape: "0.1"
+title: Empty fit container
+
+elements:
+  c:
+    type: container
+    at: [10, 10]
+  z:
+    type: box
+    at: [50, 10]
+    size: [0, 0]

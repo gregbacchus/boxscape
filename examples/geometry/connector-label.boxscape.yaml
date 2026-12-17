@@ -1,0 +1,23 @@
+boxscape: "0.1"
+title: Connector label
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    labels:
+      - text: Hi
+        at: "0.5"
+    style:
+      font.family: mono
+      font.size: 10

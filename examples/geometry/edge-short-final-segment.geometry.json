@@ -1,0 +1,214 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 237,
+      "h": 92
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 60
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 60
+          },
+          "bottom-right": {
+            "x": 100,
+            "y": 60
+          },
+          "centre": {
+            "x": 50,
+            "y": 30
+          },
+          "left": {
+            "x": 0,
+            "y": 30
+          },
+          "right": {
+            "x": 100,
+            "y": 30
+          },
+          "top": {
+            "x": 50,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 100,
+            "y": 0
+          }
+        }
+      },
+      "b": {
+        "box": {
+          "x": 105,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "abs": {
+          "x": 105,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "content": {
+          "x": 105,
+          "y": 0,
+          "w": 100,
+          "h": 60
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 155,
+            "y": 60
+          },
+          "bottom-left": {
+            "x": 105,
+            "y": 60
+          },
+          "bottom-right": {
+            "x": 205,
+            "y": 60
+          },
+          "centre": {
+            "x": 155,
+            "y": 30
+          },
+          "left": {
+            "x": 105,
+            "y": 30
+          },
+          "right": {
+            "x": 205,
+            "y": 30
+          },
+          "top": {
+            "x": 155,
+            "y": 0
+          },
+          "top-left": {
+            "x": 105,
+            "y": 0
+          },
+          "top-right": {
+            "x": 205,
+            "y": 0
+          }
+        }
+      }
+    },
+    "connectors": {
+      "c": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 100,
+            "y": 30
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "end": {
+          "point": {
+            "x": 105,
+            "y": 30
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 100,
+              "y": 30
+            },
+            "to": {
+              "x": 105,
+              "y": 30
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {
+          "end": {
+            "marker": "arrow",
+            "parts": [
+              {
+                "kind": "polygon",
+                "points": [
+                  {
+                    "x": 105,
+                    "y": 30
+                  },
+                  {
+                    "x": 97,
+                    "y": 26
+                  },
+                  {
+                    "x": 97,
+                    "y": 34
+                  }
+                ],
+                "fill": "line"
+              }
+            ],
+            "base": {
+              "x": 97,
+              "y": 30
+            }
+          }
+        },
+        "labels": []
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "route.marker_clearance",
+      "severity": "warning",
+      "message": "The last segment of connector 'c' is shorter than its 'arrow' marker.",
+      "hint": "Lengthen the segment, move the element, or use a smaller 'marker.size'.",
+      "location": {
+        "path": "connectors.c.ends",
+        "id": "c",
+        "line": 19,
+        "column": 1,
+        "length": 1
+      }
+    }
+  ]
+}

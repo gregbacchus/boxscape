@@ -1,0 +1,19 @@
+boxscape: "0.1"
+title: Short final segment
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [105, 0]
+    size: [100, 60]
+
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow

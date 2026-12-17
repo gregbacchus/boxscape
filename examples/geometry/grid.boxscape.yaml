@@ -1,0 +1,24 @@
+boxscape: "0.1"
+title: Grid
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: grid
+      gap: 5
+      columns: 2
+    size: [100, 80]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [30, 20]
+      d:
+        type: box
+        size: [30, 20]
+      e:
+        type: box
+        size: [30, 20]
