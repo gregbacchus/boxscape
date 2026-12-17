@@ -28,6 +28,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: How are indivisible thousandths distributed when `fill` children share leftover space? → A: Each child gets the share rounded down; the leftover thousandths go one each to the first children in flow order, so sizes always sum exactly to the available space.
 - Q: What happens to space a `fill` child cannot use because of its min or max? → A: It is redistributed: children violating min or max are frozen at the limit, the remaining space is shared among the others, and this repeats until none violates (at most one round per `fill` child).
 - Q: What does resolution return when a cycle or impossible constraint is found? → A: All or nothing: no resolved geometry, only the complete list of errors, all reported in one pass.
+- Q: Is the resolved connector path shortened by its end markers? → A: No. The path runs to the attachment point; each marker outline is separate and publishes a base point where a renderer should end the visible line.
 - Q: Where do requirements for this feature come from? → A: The 001 spec's feature table assigns FR-011 to FR-014a (resolution halves), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry), SC-007, SC-009 and SC-011 to this feature. Their wording in 001 is the source of truth and is not restated here except where this feature adds detail.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -224,7 +225,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 **Markers (FR-029a)**
 
 - **G-060**: Every catalogue marker (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`) MUST have one exact outline defined in marker units, scaled by line weight through theme tokens, and oriented along the final segment's direction with defined rounding.
-- **G-061**: The relationship between marker length and the route's final segment (including shortening of the visible line) MUST be defined.
+- **G-061**: The resolved path MUST run to the attachment point and MUST NOT be shortened by markers. Each marker outline MUST publish a base point where a renderer ends the visible line, and the behaviour when the final segment is shorter than the marker MUST be defined.
 
 **Output, determinism and limits**
 

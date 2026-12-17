@@ -32,4 +32,4 @@
 ## Notes
 
 - This is a format specification, so terms such as "fixed-precision", "diagram units" and "fixture" are domain vocabulary, not implementation choices.
-- Both clarifications were answered on 2026-12-17 (reference fonts: A; second implementation: C). Ready for `$speckit-clarify` (provisional algorithm values) or `$speckit-plan`.
+- Seven clarifications recorded on 2026-12-17 (reference fonts, second implementation, integer-only numerics, fill remainder, fill min/max redistribution, all-or-nothing errors, marker path). Provisional algorithm values are decided in planning (G-081). Ready for `$speckit-plan`.
