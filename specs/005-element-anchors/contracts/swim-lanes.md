@@ -21,3 +21,7 @@ Placement: the node is placed in its band as for any slot (`align` along the ban
 ## S4. Overflow message
 
 `layout.overflow`: `'<id>' extends outside the content box of '<parent>': it spans x <x0> to <x1> and y <y0> to <y1>, but the content box is <w> by <h>.` Coordinates are the child's box in the parent's content space (diagram units).
+
+## S5. Bands sit at the edge
+
+Implements FR-060. Amends 002 `layout.md` L7. A slot band is placed from the container's border edge, not from the content box: the first band on an edge touches it, later bands stack inward, and a band's own `padding` is its only inset. With `reserve(edge)` the thickness the bands take on an edge and `pad(edge)` the container's padding, the content box starts at `max(pad, reserve)` from an edge with slots and at `pad` from any other edge. A `fit` container's size is the larger of (its children's extent plus its content insets) and (the widest or tallest band content plus that band's padding). When `pad = 0` the numbers are those of 002.

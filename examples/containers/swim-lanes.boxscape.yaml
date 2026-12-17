@@ -1,4 +1,4 @@
-# Swim lanes: three `lane` containers stacked down the page, each with a vertical header. A child's `at` is measured in the lane's content box (right of the header band, inside the padding), so `"50%"` centers it across the lane whatever its height; the x values line the steps up in columns across lanes. Connectors cross lanes freely.
+# Swim lanes: three `lane` containers stacked down the page, each with a vertical header. A child's `at` is measured in the lane's content box (right of the header band), so `"50%"` centers it across the lane whatever its height; the x values line the steps up in columns across lanes. Connectors cross lanes freely.
 boxscape: "0.1"
 title: Order fulfillment swim lanes
 description: Three lanes with vertical headers; boxes are centered across each lane with a percent y, and connectors run between lanes.

@@ -46,7 +46,7 @@ Positioned by `at` in the parent's local coordinates using the value forms of 00
 
 ## L7. Slots
 
-Each container kind's slots are those fixed by 001 (`group`: title, body; `card`: header, body, footer; `panel`: title, subtitle, body; `lane`: header, body). The **theme** (001 `theme-rules.md`, `containers:` section) sets per slot `placement`, `size`, `align`, `padding`, `gap`, `direction`. Reservation happens before L5 runs, in the kind's slot order, shrinking the content box:
+Each container kind's slots are those fixed by 001 (`group`: title, body; `card`: header, body, footer; `panel`: title, subtitle, body; `lane`: header, body). The **theme** (001 `theme-rules.md`, `containers:` section) sets per slot `placement`, `size`, `align`, `padding`, `gap`, `direction`. Reservation happens before L5 runs, in the kind's slot order, shrinking the content box (amended by 005 FR-060: bands start at the container's edge, and on an edge with slots the content box starts at the larger of the padding and the reserved thickness):
 
 - `placement: top` or `bottom` (and `top-left`, `top-right`, `bottom-left`, `bottom-right`): a band across the full content width on that edge; thickness = `size` if set, else the slot content's height plus `padding` on both sides (so the band is `fit`). The corner forms align the slot content to that corner horizontally; plain `top` and `bottom` center it unless `align` says otherwise.
 - `placement: left` or `right`: a band along the full content height on that edge; thickness = `size` if set, else the slot content's width plus `padding`.

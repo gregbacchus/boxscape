@@ -49,11 +49,13 @@ Every layout mode, kind, alignment and sizing property in one file:
 
 ## Swim lanes
 
+Slot bands (titles, headers, footers) sit against the container's edge, inset only by the slot's own padding, so a title is tucked into the corner instead of floating inside the container's padding. The content box starts at the larger of the container's padding and the thickness the bands take on that edge.
+
 A `lane` container is a swim lane: its `header` is a 40-wide band down the left edge and its text reads vertically, bottom to top, centered along the lane. A slot reads vertically when the theme's slot layout sets `direction: column` (the built-in `lane` header does); `direction: row` is the ordinary horizontal text.
 
 Stack lanes with `at` and a shared width, then place each step inside its lane. Two things make that easy:
 
-- **`at` is measured in the lane's content box**, not from the lane's top-left corner: to the right of the header band and inside the padding. A step at `[80, 0]` starts 80 units into that box.
+- **`at` is measured in the lane's content box**, not from the lane's top-left corner: to the right of the header band (or the padding, if that is larger). A step at `[80, 0]` starts 80 units into that box.
 - **A percent `at` centers across the lane.** `at: [80, "50%"]` puts the box's center halfway down the content box, whatever the lane height, so you only choose columns (the x values) and a lane tall enough for its tallest step.
 
 Connectors run between lanes freely: crossing a container is not a warning (`route.crosses_element` is for boxes and other non-container elements). If a step does not fit, `layout.overflow` says how far it spans and how big the content box is, so you can size the lane from the message.

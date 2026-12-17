@@ -906,21 +906,35 @@ impl<'a> Engine<'a> {
         r
     }
 
-    fn content_offset(&mut self, p: usize, axis: Axis) -> i64 {
+    /// Where the content box starts on each edge, `[top, right, bottom, left]`: the container's
+    /// padding, or on an edge with slot bands the larger of the padding and the thickness the bands
+    /// reserve there (the bands sit at the edge, not inside the padding; contracts/swim-lanes.md S5).
+    fn content_edges(&mut self, p: usize) -> [i64; 4] {
         let pad = self.nodes.get(p).map_or([0; 4], |n| n.pad);
         let r = self.reserve(p);
+        let edge = |i: usize| {
+            let (pad, band) = (
+                pad.get(i).copied().unwrap_or(0),
+                r.get(i).copied().unwrap_or(0),
+            );
+            if band > 0 { pad.max(band) } else { pad }
+        };
+        [edge(0), edge(1), edge(2), edge(3)]
+    }
+
+    fn content_offset(&mut self, p: usize, axis: Axis) -> i64 {
+        let e = self.content_edges(p);
         match axis {
-            Axis::X => pad[3] + r[3],
-            Axis::Y => pad[0] + r[0],
+            Axis::X => e[3],
+            Axis::Y => e[0],
         }
     }
 
     fn content_inset(&mut self, p: usize, axis: Axis) -> i64 {
-        let pad = self.nodes.get(p).map_or([0; 4], |n| n.pad);
-        let r = self.reserve(p);
+        let e = self.content_edges(p);
         match axis {
-            Axis::X => pad[1] + pad[3] + r[1] + r[3],
-            Axis::Y => pad[0] + pad[2] + r[0] + r[2],
+            Axis::X => e[1] + e[3],
+            Axis::Y => e[0] + e[2],
         }
     }
 
@@ -1027,7 +1041,8 @@ impl<'a> Engine<'a> {
     fn natural_uncached(&mut self, n: usize, axis: Axis) -> i64 {
         if self.nodes[n].kind.is_some() {
             let (lo, hi) = self.bounds(n, axis);
-            let mut extent = hi.saturating_sub(lo);
+            let children = hi.saturating_sub(lo);
+            let mut bands = 0;
             // Slot content widens (or heightens) the container.
             let count = self.nodes[n].slots.len();
             for i in 0..count {
@@ -1047,10 +1062,13 @@ impl<'a> Engine<'a> {
                 };
                 if let Some(extra) = across {
                     let s = self.slot_natural(node, axis);
-                    extent = extent.max(s + extra);
+                    bands = bands.max(s + extra);
                 }
             }
-            return extent.saturating_add(self.content_inset(n, axis));
+            // A band sits at the edge, so the padding does not add to it (contracts/swim-lanes.md S5).
+            return children
+                .saturating_add(self.content_inset(n, axis))
+                .max(bands);
         }
         // Boxes and text.
         let pad = self.nodes[n].pad;
@@ -1963,14 +1981,9 @@ impl<'a> Engine<'a> {
 
     /// The band rectangles of container `p`, relative to its box origin, with the slot name.
     fn bands(&mut self, p: usize) -> Vec<(usize, [i64; 4])> {
-        let pad = self.nodes[p].pad;
         let (w, h) = (self.size(p, Axis::X), self.size(p, Axis::Y));
-        let mut rem = [
-            pad[3],
-            pad[0],
-            (w - pad[1] - pad[3]).max(0),
-            (h - pad[0] - pad[2]).max(0),
-        ];
+        // Bands start at the border edge (contracts/swim-lanes.md S5).
+        let mut rem = [0, 0, w.max(0), h.max(0)];
         let mut out = Vec::new();
         let count = self.nodes[p].slots.len();
         for i in 0..count {

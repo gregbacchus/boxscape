@@ -190,7 +190,7 @@ Positioned by `at` in the parent's local coordinates using the value forms of 00
 
 ### L7. Slots
 
-Each container kind's slots are those fixed by 001 (`group`: title, body; `card`: header, body, footer; `panel`: title, subtitle, body; `lane`: header, body). The **theme** (001 `theme-rules.md`, `containers:` section) sets per slot `placement`, `size`, `align`, `padding`, `gap`, `direction`. Reservation happens before L5 runs, in the kind's slot order, shrinking the content box:
+Each container kind's slots are those fixed by 001 (`group`: title, body; `card`: header, body, footer; `panel`: title, subtitle, body; `lane`: header, body). The **theme** (001 `theme-rules.md`, `containers:` section) sets per slot `placement`, `size`, `align`, `padding`, `gap`, `direction`. Reservation happens before L5 runs, in the kind's slot order, shrinking the content box (amended by 005 FR-060: bands start at the container's edge, and on an edge with slots the content box starts at the larger of the padding and the reserved thickness):
 
 - `placement: top` or `bottom` (and `top-left`, `top-right`, `bottom-left`, `bottom-right`): a band across the full content width on that edge; thickness = `size` if set, else the slot content's height plus `padding` on both sides (so the band is `fit`). The corner forms align the slot content to that corner horizontally; plain `top` and `bottom` center it unless `align` says otherwise.
 - `placement: left` or `right`: a band along the full content height on that edge; thickness = `size` if set, else the slot content's width plus `padding`.
@@ -491,6 +491,10 @@ Placement: the node is placed in its band as for any slot (`align` along the ban
 ### S4. Overflow message
 
 `layout.overflow`: `'<id>' extends outside the content box of '<parent>': it spans x <x0> to <x1> and y <y0> to <y1>, but the content box is <w> by <h>.` Coordinates are the child's box in the parent's content space (diagram units).
+
+### S5. Bands sit at the edge
+
+Implements FR-060. Amends 002 `layout.md` L7. A slot band is placed from the container's border edge, not from the content box: the first band on an edge touches it, later bands stack inward, and a band's own `padding` is its only inset. With `reserve(edge)` the thickness the bands take on an edge and `pad(edge)` the container's padding, the content box starts at `max(pad, reserve)` from an edge with slots and at `pad` from any other edge. A `fit` container's size is the larger of (its children's extent plus its content insets) and (the widest or tallest band content plus that band's padding). When `pad = 0` the numbers are those of 002.
 
 ## Anchors and Connector End Spacing
 

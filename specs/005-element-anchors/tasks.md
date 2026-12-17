@@ -144,3 +144,11 @@ User feedback: cut the line under a label and fill nothing, so a label never pai
 - [x] T073 RED/GREEN: `route.crosses_element` skips containers (`geom_route_steered.rs`).
 - [x] T074 RED/GREEN: `layout.overflow` message with extents (S4).
 - [x] T075 Docs: swim-lane example and guide section, content-box and percent-centering notes, `boxscape-format` skill, regenerated reference and schemas; review snapshots; gates.
+
+## Phase 17: Slot bands at the edge (FR-060, owner feedback)
+
+User feedback: container titles sit awkwardly inside the padding; bring them close to the container edge.
+
+- [x] T076 Spec FR-060 and `swim-lanes.md` S5; amend 002 `layout.md` L7.
+- [x] T077 RED/GREEN `geom_slot_edge.rs`: bands from the edge, content offset `max(pad, reserve)`, fit size without double padding.
+- [x] T078 Docs, regenerated reference, snapshot review (default-theme renders), gates.
