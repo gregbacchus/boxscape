@@ -217,3 +217,34 @@ fn route_stub_sets_how_far_a_route_leaves_its_end() {
     // the U now runs 24 past the right edge
     assert_eq!(pt(&g.connectors["c"].path[0].to), (124_000, 19_980));
 }
+
+fn coincident_doc(f1: &str, f2: &str) -> String {
+    format!(
+        "elements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [100, 40]\n  b:\n    type: box\n    at: [0, 200]\n    size: [100, 40]\n  c:\n    type: box\n    at: [200, 200]\n    size: [100, 40]\nconnectors:\n  c1:\n    from: a.top@{f1}\n    to: b\n  c2:\n    from: a.top@{f2}\n    to: c\n"
+    )
+}
+
+#[test]
+fn nearly_equal_but_unequal_fractions_warn_that_ends_coincide() {
+    // 0.5 and 0.501 of a 100-wide side are 0.1 apart: the same point (A5)
+    let r = resolution(&coincident_doc("0.5", "0.501"));
+    assert!(r.geometry.is_some());
+    let hits: Vec<_> = r
+        .diagnostics
+        .iter()
+        .filter(|d| d.code == "anchor.coincident")
+        .collect();
+    assert_eq!(hits.len(), 1, "{:#?}", r.diagnostics);
+}
+
+#[test]
+fn equal_authored_fractions_share_a_point_without_a_warning() {
+    let r = resolution(&coincident_doc("0.5", "0.5"));
+    assert!(r.diagnostics.iter().all(|d| d.code != "anchor.coincident"));
+}
+
+#[test]
+fn well_separated_fractions_do_not_warn() {
+    let r = resolution(&coincident_doc("0.25", "0.75"));
+    assert!(r.diagnostics.iter().all(|d| d.code != "anchor.coincident"));
+}

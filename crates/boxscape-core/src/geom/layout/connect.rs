@@ -293,6 +293,8 @@ impl Engine<'_> {
             }
         }
 
+        self.coincident_ends(&list, &ends);
+
         // 5. Routes, in the owning container's space.
         let mut out = BTreeMap::new();
         let mut bounds: Option<[i64; 4]> = None;
@@ -723,6 +725,52 @@ impl Engine<'_> {
             }
         }
         out
+    }
+
+    /// Warns once per pair of connectors with ends on one element (or slot) whose resolved points
+    /// are the same point but were not authored with equal explicit fractions (A5).
+    fn coincident_ends(&mut self, list: &[(&Id, &Connector)], ends: &[Option<[End; 2]>]) {
+        let mut all: Vec<(usize, &End)> = Vec::new();
+        for (i, pair) in ends.iter().enumerate() {
+            if let Some(pair) = pair {
+                for e in pair {
+                    all.push((i, e));
+                }
+            }
+        }
+        let mut seen: BTreeSet<(usize, usize)> = BTreeSet::new();
+        for (x, (i, a)) in all.iter().enumerate() {
+            for (j, b) in all.iter().skip(x + 1) {
+                if i == j || a.node != b.node || a.slot != b.slot {
+                    continue;
+                }
+                if !spacing::coincident(a.point, b.point) {
+                    continue;
+                }
+                let equal_authored = matches!(
+                    (a.place, b.place),
+                    (Placement::Side(Some(f)), Placement::Side(Some(g))) if f == g && a.side == b.side
+                );
+                if equal_authored {
+                    continue;
+                }
+                let key = ((*i).min(*j), (*i).max(*j));
+                if !seen.insert(key) {
+                    continue;
+                }
+                let (Some((c1, _)), Some((c2, _))) = (list.get(key.0), list.get(key.1)) else {
+                    continue;
+                };
+                let d = Diagnostic::warning(
+                    code::ANCHOR_COINCIDENT,
+                    format!("Connectors '{c1}' and '{c2}' attach to the same point."),
+                )
+                .with_hint("Give both ends the same explicit '@fraction' to share the point on purpose, or move one end.")
+                .at(self.loc(&format!("connectors.{c1}"), "from"))
+                .related(self.loc(&format!("connectors.{c2}"), "from"));
+                self.diags.push(d);
+            }
+        }
     }
 
     /// Warns once per pair of connectors that run collinearly over a positive length (J1.1).

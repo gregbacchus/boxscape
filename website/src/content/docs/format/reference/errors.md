@@ -782,7 +782,7 @@ Error number.range at line 6, column 9: '999999999999' is outside +/-10000000.
 | `anchor.fraction_range` | error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | error | A reference names an empty slot. Reserved for the layout feature. *(reserved)* |
 | `anchor.name_collision` | error | Two anchors share a name. Reserved for the callout feature. *(reserved)* |
-| `anchor.coincident` | warning | Two connectors attach to the same point on one element through different spellings. |
+| `anchor.coincident` | warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 
 ### Example: `anchor.fraction_range`
 

@@ -579,7 +579,7 @@ pub mod code {
         ),
         (
             "anchor.coincident",
-            "Two connectors attach to the same point on one element through different spellings.",
+            "Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units.",
         ),
         (
             "layout.cycle",
