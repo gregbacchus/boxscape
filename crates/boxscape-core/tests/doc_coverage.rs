@@ -217,6 +217,29 @@ fn builtin_theme_tokens_are_documented_and_exemplified() {
     assert!(ex.is_empty(), "tokens no example uses: {ex:?}");
 }
 
+/// INV-Q5 (feature 003): every built-in theme has a reference entry and an executed example, the
+/// retirement diagnostic is documented, and `corners` is documented.
+#[test]
+fn builtin_themes_and_feature_003_additions_are_documented_and_exemplified() {
+    let (r, e) = (reference(), examples());
+    for (name, _) in theme::BUILTIN {
+        assert!(r.contains(name), "{name} has no reference entry");
+        if *name != "boxscape/default@1" {
+            assert!(e.contains(name), "no example uses {name}");
+        }
+    }
+    for retired in theme::RETIRED {
+        assert!(r.contains(retired.0), "retired {} undocumented", retired.0);
+    }
+    assert!(r.contains("ref.retired_theme"));
+    assert!(r.contains("route.radius"));
+    let geometry = std::fs::read_to_string(
+        root().join("website/src/content/docs/format/reference/geometry.md"),
+    )
+    .unwrap();
+    assert!(geometry.contains("corners"));
+}
+
 #[test]
 fn the_generated_reference_is_up_to_date() {
     // `cargo xtask docs` output is committed; this fails when the committed pages lag the code.

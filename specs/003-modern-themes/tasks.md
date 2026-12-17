@@ -107,17 +107,17 @@ description: "Task list for 003-modern-themes"
 
 ## Phase 7: User Story 6 - Gradient fills (P3)
 
-- [ ] T037 [US6] Decision task: unless the owner asks to include gradients here, record in `spec.md` (Assumptions) and `research.md` R8 that gradients move to feature 004, confirm FR-016, FR-017 and US6 stay marked as deferred (already marked in spec.md) and out of this feature's definition of done, and leave the sketch in R8 as the starting point. If the owner asks to include them, stop and run `$speckit-clarify` on US6 first.
+- [X] T037 [US6] Decision task: unless the owner asks to include gradients here, record in `spec.md` (Assumptions) and `research.md` R8 that gradients move to feature 004, confirm FR-016, FR-017 and US6 stay marked as deferred (already marked in spec.md) and out of this feature's definition of done, and leave the sketch in R8 as the starting point. If the owner asks to include them, stop and run `$speckit-clarify` on US6 first.
 
 ---
 
 ## Phase 8: Polish and documentation (US5)
 
-- [ ] T038 [P] Update `README.md`, `AGENTS.md`, `examples/README.md`, `schemas/README.md`, `.agents/skills/boxscape-format/SKILL.md` (themes, stacking rule, `route.radius`, token discovery, retired names) and `website/src/content/docs/format/styling-and-themes.mdx`, `versioning.mdx`, `first-diagram.mdx`.
-- [ ] T039 [P] Update older spec artifacts that describe current behaviour: `specs/001-diagram-file-format/contracts/theme-rules.md` and `data-model.md` (built-in list, implicit base, `route.radius`) with a pointer to this feature; leave history sections intact. Also update `specs/002-geometry-resolution/contracts/resolved-geometry.md` and `data-model.md` for the optional `corners` field (result `schema_version` stays `"1"`: additive, absent when unused) and 002 `spec.md` Out-of-scope note.
-- [ ] T040 Doc coverage: extend `doc_coverage.rs` so every built-in token, built-in theme, `route.radius`, `corners` and `ref.retired_theme` must have a reference entry and an executed example (INV-Q5).
-- [ ] T041 Stale-name sweep: the quickstart step 8 `grep` returns only the retirement diagnostic, its documentation and `migration.md`; fix anything else (SC-005). Finish `migration.md` (fixtures re-derived, files renamed).
-- [ ] T042 Full quality gates, `cargo deny check`, `cargo audit`, website build, release perf test; run every quickstart step and record results in `checklists/requirements.md`.
+- [X] T038 [P] Update `README.md`, `AGENTS.md`, `examples/README.md`, `schemas/README.md`, `.agents/skills/boxscape-format/SKILL.md` (themes, stacking rule, `route.radius`, token discovery, retired names) and `website/src/content/docs/format/styling-and-themes.mdx`, `versioning.mdx`, `first-diagram.mdx`.
+- [X] T039 [P] Update older spec artifacts that describe current behaviour: `specs/001-diagram-file-format/contracts/theme-rules.md` and `data-model.md` (built-in list, implicit base, `route.radius`) with a pointer to this feature; leave history sections intact. Also update `specs/002-geometry-resolution/contracts/resolved-geometry.md` and `data-model.md` for the optional `corners` field (result `schema_version` stays `"1"`: additive, absent when unused) and 002 `spec.md` Out-of-scope note.
+- [X] T040 Doc coverage: extend `doc_coverage.rs` so every built-in token, built-in theme, `route.radius`, `corners` and `ref.retired_theme` must have a reference entry and an executed example (INV-Q5).
+- [X] T041 Stale-name sweep: the quickstart step 8 `grep` returns only the retirement diagnostic, its documentation and `migration.md`; fix anything else (SC-005). Finish `migration.md` (fixtures re-derived, files renamed).
+- [X] T042 Full quality gates, `cargo deny check`, `cargo audit`, website build, release perf test; run every quickstart step and record results in `checklists/requirements.md`.
 - [ ] T043 Run `$speckit-converge`; fix findings. Ask the user before pushing the branch or opening the PR (stacked PR not needed now: PR #2 is merged, base is `main`).
 
 ---

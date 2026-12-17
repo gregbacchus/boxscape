@@ -690,6 +690,11 @@ fn palette_table() -> String {
         }
         s.push('\n');
     }
+    s.push_str("### Retired themes\n\nNaming one of these is the error `ref.retired_theme`; its hint names the replacement.\n\n| Theme | Replacement |\n|---|---|\n");
+    for (name, hint) in theme::RETIRED {
+        let _ = writeln!(s, "| `{name}` | {hint} |");
+    }
+    s.push('\n');
     s.push_str("### Token listing\n\nThe library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`colour`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.\n\n");
     s
 }

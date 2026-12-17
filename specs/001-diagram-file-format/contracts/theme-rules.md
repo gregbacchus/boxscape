@@ -53,6 +53,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `marker.size` | length > 0 | connector |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
+| `route.radius` | length >= 0 | connector (feature 003: rounds orthogonal bends; accepts `$radius.*`; default 0; derived `corners` geometry) |
 | `route.stub` | length > 0 | connector (how far a route leaves an end before turning; default 16) |
 
 **Colour syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$colour.*` token. No named CSS colours, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
@@ -88,7 +89,7 @@ Namespaces: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`,
 
 ## Built-in themes (FR-020a)
 
-Feature 003 replaced the first three built-ins (`light`, `dark`, `mono`; now rejected with `ref.retired_theme`) with `boxscape/default@1`; see `specs/003-modern-themes/contracts/builtin-themes.md` for the current list and rules. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
+Feature 003 replaced the first three built-ins (`light`, `dark`, `mono`; now rejected with `ref.retired_theme`) with `boxscape/default@1` plus the token-only overrides `compact@1`, `vivid@1` and `night@1`; see `specs/003-modern-themes/contracts/builtin-themes.md` for the current list and rules. Immutable per version: changing appearance requires a new `@N`. They define at minimum: all tokens, rules for every element type and container kind, connector defaults (elbow, jumps `over` rule per algorithms.md), end-marker sizing, callout shapes, cardinality notation (`crowfoot`), and the slot layouts for `group`, `card`, `panel`, `lane`.
 
 ## Slot layouts (FR-015)
 

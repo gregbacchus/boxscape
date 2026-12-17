@@ -9,6 +9,7 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 
 ## Write
 
+0. Themes: `boxscape/default@1` is always applied first, so omit it or list it, the result is the same. Stack overrides after it: `compact@1` (spacing, radii, type), `vivid@1` and `night@1` (colours only). Colour by hue class (`class: [blue]`; hues grey, blue, indigo, violet, green, amber, rose) or by token (`$colour.fill.blue`), never hex, so a stack change recolours everything. Discover tokens with `boxscape_core::theme::token_listing`. `route.radius` rounds connector bends. `boxscape/light@1`, `dark@1` and `mono@1` are retired (`ref.retired_theme`).
 1. First line: `boxscape: "0.1"`. Then `title`, `theme: [boxscape/default@1]`, `elements`, `connectors`.
 2. Block-style YAML only, 2-space indent. No anchors, aliases, tags, merge keys, folded scalars. Flow style only for 2 to 4 scalars (`at: [10, 20]`) and empty collections.
 3. Quote strings YAML might retype (`"yes"`, `"1e3"`, `"50%"`, `"web.right + 16"`). Scalars are never implicitly typed.

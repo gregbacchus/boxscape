@@ -61,3 +61,7 @@
 ## R10. Measured compact size (T030)
 
 Fixture: three top-level containers, each nesting two more containers, ten boxes in all. `[default, compact]` canvas area is 0.376 of the default's, well inside the provisional 70% threshold of SC-002, so no value or threshold changes.
+
+## R8a. Gradient decision (T037)
+
+Gradients stay out of this feature. The owner did not ask to include them, so FR-016, FR-017 and US6 remain marked as deferred to feature 004 (see spec Assumptions) and are outside the definition of done. The sketch in R8 is the starting point.
