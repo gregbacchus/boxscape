@@ -926,6 +926,13 @@ impl<'a> Engine<'a> {
         if self.is_slot(n) {
             return self.slot_natural(n, axis);
         }
+        if !self.is_explicit(n) && !self.size_unset(n, axis) {
+            // A size the author fixed needs no arrangement (and asking for one would be circular when
+            // the child's other axis fits its content).
+            if let Rule::Fixed(v) = self.rule(n, axis) {
+                return self.clamp(n, axis, v);
+            }
+        }
         if !self.is_explicit(n) {
             // In-flow children take their size from the parent's arrangement.
             let plan = self.plan_of(parent);
