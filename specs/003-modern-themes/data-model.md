@@ -47,7 +47,7 @@ Override purity: `compact` may define only `space`, `radius`, `stroke`, `font`, 
 
 | Select | Sets |
 |---|---|
-| `box` | fill `$colour.fill.grey`; stroke `none`; stroke.width 0 as `$stroke.hairline` unused; radius `$radius.box`; padding `$space.3`; font.family/size from `$font.base`/`$font.md`; text.colour `$colour.ink.grey` |
+| `box` | fill `$colour.fill.grey`; stroke `none` (no outline); radius `$radius.box`; padding `$space.3`; font.family/size from `$font.base`/`$font.md`; text.colour `$colour.ink.grey` |
 | `container` | fill `$colour.container.fill`; stroke `$colour.container.line`; stroke.width `$stroke.hairline`; radius `$radius.container`; padding `$space.4`; gap `$space.4`; text.colour `$colour.text` |
 | `text` | text.colour `$colour.text`; font as box |
 | `connector` | stroke `$colour.line`; stroke.width `$stroke.line`; route.radius `$radius.connector`; marker.size `$marker.md`; jump.shape `arc`; jump.size `$jump.md`; text.colour `$colour.text-muted` |
