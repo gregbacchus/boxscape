@@ -20,7 +20,8 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 8. Connector ends on one side of an element are **spaced evenly** automatically (bare `a`, `a.right`). To share one point on purpose, give the ends the same explicit fraction (`a.right@0.5`). Declaration order never changes the result.
 9. Routes have as many segments as the anchors need (no 3-segment limit). Steer with `route.via` waypoints, `route.stub`, or `route.segments` pins on interior segments; the warnings `route.crosses_element`, `route.overlap` and `route.marker_clearance` say when to.
 10. Geometry resolution (`boxscape_core::geom::resolve`) is all or nothing: any error means no geometry and a full list of problems. Lengths are exact thousandths; see `format/resolving-geometry` and `format/reference/geometry`.
-11. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$color.line`, `$space.2`, and so on.
+11. A child's `at` is measured in its parent's **content box** (inside the padding, below or beside the slot bands), not the parent's corner. `at: [x, "50%"]` centers a child across the parent whatever its size. Swim lanes: stack `kind: lane` containers (vertical `header` slot, centered) with a shared width, put steps at fixed x columns with y `"50%"`, and size each lane for its tallest step; `layout.overflow` states the content box size when one does not fit. Connectors cross lanes without a warning. See `examples/containers/swim-lanes.boxscape.yaml`.
+12. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$color.line`, `$space.2`, and so on.
 
 ## Validate
 

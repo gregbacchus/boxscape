@@ -1,5 +1,5 @@
 //! Draw the exact font releases behind `geom::metrics`, with its advance rules.
-use super::{Canvas, Diagnostic, PathBuilder, Style, color, geom, limit, number, px, word};
+use super::{Canvas, Diagnostic, Num, PathBuilder, Style, color, geom, limit, number, px, word};
 use geom::{
     result::TextBox,
     text::{Family, Font, advance},
@@ -43,6 +43,28 @@ impl OutlinePen for Pen {
 
 impl Canvas {
     pub(super) fn text(&mut self, t: &TextBox, s: &Style) -> Result<(), Diagnostic> {
+        if t.rotate == 270 {
+            // Draw the unturned block at the origin, then map text-space (u, v) to
+            // (at.x + v, at.y + width - u): a quarter turn counterclockwise (contracts/swim-lanes.md S1).
+            let mut flat = t.clone();
+            flat.at = geom::result::Point {
+                x: Num::from_thousandths(0),
+                y: Num::from_thousandths(0),
+            };
+            flat.rotate = 0;
+            let original = self.transform;
+            self.transform = original.pre_concat(tiny_skia::Transform::from_row(
+                0.,
+                -1.,
+                1.,
+                0.,
+                px(t.at.x),
+                px(t.at.y) + px(t.width),
+            ));
+            let drawn = self.text(&flat, s);
+            self.transform = original;
+            return drawn;
+        }
         let Some(ink) = color(word(s, "text.color", "#1f2937"), number(s, "opacity", 1.)) else {
             return Ok(());
         };

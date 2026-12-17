@@ -179,6 +179,7 @@ impl TextLayout {
                 if font.bold { "-bold" } else { "" }
             ),
             substituted,
+            rotate: 0,
         }
     }
 }

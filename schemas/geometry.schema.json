@@ -759,6 +759,13 @@
             "$ref": "#/$defs/TextLine"
           }
         },
+        "rotate": {
+          "description": "Degrees the block is turned counterclockwise, `270` for vertical slot text (omitted when 0).\nTurned, `at` is the top-left of the rectangle the turned block covers, `width` and `height` stay the\nunturned block's, and a line's offsets are inside the unturned block.",
+          "type": "integer",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
         "substituted": {
           "description": "True when the requested family was mapped to a reference family.",
           "type": "boolean"
@@ -774,7 +781,8 @@
         "width",
         "height",
         "font",
-        "substituted"
+        "substituted",
+        "rotate"
       ]
     },
     "TextLine": {

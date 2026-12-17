@@ -116,6 +116,8 @@ struct SlotSpec {
     thickness: Option<i64>,
     pad: [i64; 4],
     align: Option<Align>,
+    /// `direction: column`: the text reads vertically, bottom to top (contracts/swim-lanes.md S1).
+    turned: bool,
 }
 
 /// One node of the layout tree: the root, an element, or slot content.
@@ -624,6 +626,7 @@ impl<'a> Engine<'a> {
             node.map(|_| i64::MIN)
         };
         let _ = horizontal_edge;
+        let turned = text_of(&style, "direction") == Some("column");
         SlotSpec {
             name: name.to_string(),
             node,
@@ -631,6 +634,7 @@ impl<'a> Engine<'a> {
             thickness,
             pad,
             align,
+            turned,
         }
     }
 
@@ -1056,11 +1060,13 @@ impl<'a> Engine<'a> {
             pad[0] + pad[2]
         };
         let t = self.text_layout(n);
+        let turned = self.turned(n);
         let tv = t.map_or(0, |t| {
-            if axis == Axis::X {
-                t.width.thousandths()
-            } else {
+            // Turned text swaps its width and height (contracts/swim-lanes.md S1).
+            if (axis == Axis::X) == turned {
                 t.height.thousandths()
+            } else {
+                t.width.thousandths()
             }
         });
         let mut raw = tv + inset;
@@ -2048,8 +2054,32 @@ impl<'a> Engine<'a> {
 
     // ---- output ----
 
+    /// True for slot content whose theme layout sets `direction: column`.
+    fn turned(&self, n: usize) -> bool {
+        if !self.is_slot(n) {
+            return false;
+        }
+        let p = self.parent_of(n);
+        self.nodes
+            .get(p)
+            .is_some_and(|node| node.slots.iter().any(|s| s.node == Some(n) && s.turned))
+    }
+
     fn text_box(&mut self, n: usize, content: [i64; 4]) -> Option<TextBox> {
         let l = self.text_layout(n)?;
+        if self.turned(n) {
+            // The turned block covers (height x width) and is centered in its content rectangle.
+            let (w, h) = (l.height.thousandths(), l.width.thousandths());
+            let at = Point {
+                x: Num::from_thousandths(content[0] + rdiv(i128::from(content[2] - w), 2)),
+                y: Num::from_thousandths(content[1] + rdiv(i128::from(content[3] - h), 2)),
+            };
+            let t = self.nodes[n].text.as_ref()?;
+            let (font, substituted) = (t.font, t.substituted);
+            let mut b = (*l).clone().into_box(at, font, substituted);
+            b.rotate = 270;
+            return Some(b);
+        }
         let t = self.nodes[n].text.as_ref()?;
         let (align, valign, font, substituted) = (t.align, t.valign, t.font, t.substituted);
         let (bw, bh) = (l.width.thousandths(), l.height.thousandths());
@@ -2195,13 +2225,20 @@ impl<'a> Engine<'a> {
                     let out_y = !self.pans(parent, Axis::Y) && (y < 0 || y + h > ch);
                     if out_x || out_y {
                         let path = self.nodes[n].path.clone();
+                        let num = |v: i64| Num::from_thousandths(v);
                         self.diags.push(
                             Diagnostic::warning(
                                 code::LAYOUT_OVERFLOW,
                                 format!(
-                                    "'{}' extends outside the content box of {}.",
+                                    "'{}' extends outside the content box of {}: it spans x {} to {} and y {} to {}, but the content box is {} by {}.",
                                     self.name(n),
-                                    self.quoted(parent)
+                                    self.quoted(parent),
+                                    num(x),
+                                    num(x + w),
+                                    num(y),
+                                    num(y + h),
+                                    num(cw),
+                                    num(ch)
                                 ),
                             )
                             .with_hint("Enlarge the container, move the child, or set 'clip: true' on the container.")

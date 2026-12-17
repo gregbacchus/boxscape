@@ -693,6 +693,129 @@ elements:
             size: [110, 40]
 ```
 
+## `examples/containers/swim-lanes.boxscape.yaml`
+
+![Preview of containers/swim-lanes](../../../../../../crates/boxscape-cli/tests/snapshots/default/containers/swim-lanes.snap.png)
+
+```yaml
+# Swim lanes: three `lane` containers stacked down the page, each with a vertical header. A child's `at` is measured in the lane's content box (right of the header band, inside the padding), so `"50%"` centers it across the lane whatever its height; the x values line the steps up in columns across lanes. Connectors cross lanes freely.
+boxscape: "0.1"
+title: Order fulfillment swim lanes
+description: Three lanes with vertical headers; boxes are centered across each lane with a percent y, and connectors run between lanes.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  customer:
+    type: container
+    class:
+      - blue
+    kind: lane
+    at: [0, 0]
+    anchor: [start, start]
+    size: [860, 170]
+    slots:
+      header: Customer
+    children:
+      place:
+        type: box
+        text: Place order
+        at: [80, 50%]
+        size: [140, 50]
+      receive:
+        type: box
+        text: Receive parcel
+        at: [680, 50%]
+        size: [140, 50]
+  sales:
+    type: container
+    class:
+      - green
+    kind: lane
+    at: [0, 170]
+    anchor: [start, start]
+    size: [860, 170]
+    slots:
+      header: Sales
+    children:
+      check:
+        type: box
+        text: Check stock
+        at: [80, 50%]
+        size: [140, 50]
+      stocked:
+        type: box
+        shape: diamond
+        text: In stock?
+        at: [290, 50%]
+        size: [fit, fit]
+      backorder:
+        type: box
+        class:
+          - rose
+        text: Back-order
+        at: [520, 50%]
+        size: [140, 50]
+  warehouse:
+    type: container
+    class:
+      - amber
+    kind: lane
+    at: [0, 340]
+    anchor: [start, start]
+    size: [860, 170]
+    slots:
+      header: Warehouse
+    children:
+      pack:
+        type: box
+        text: Pick and pack
+        at: [290, 50%]
+        size: [140, 50]
+      ship:
+        type: box
+        text: Ship
+        at: [520, 50%]
+        size: [140, 50]
+
+connectors:
+  c1:
+    from: place.bottom
+    to: check.top
+    ends:
+      to: arrow
+  c2:
+    from: check.right
+    to: stocked.left
+    ends:
+      to: arrow
+  c3:
+    from: stocked.bottom
+    to: pack.top
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"
+  c4:
+    from: stocked.right
+    to: backorder.left
+    ends:
+      to: arrow
+    labels:
+      - text: "no"
+  c5:
+    from: pack.right
+    to: ship.left
+    ends:
+      to: arrow
+  c6:
+    from: ship.right
+    to: receive.bottom
+    ends:
+      to: arrow
+```
+
 ## `examples/containers/tinted-groups.boxscape.yaml`
 
 ![Preview of containers/tinted-groups](../../../../../../crates/boxscape-cli/tests/snapshots/default/containers/tinted-groups.snap.png)
@@ -1133,9 +1256,9 @@ connectors:
 # Hand derivation (contracts/layout.md L7), with the theme slots.theme.yaml (mono 10: text height 12.5):
 # card c1 (100 x 100): header band top, padding 4: 12.5 + 8 = 20.5; footer band bottom, padding 2: 12.5 + 4 = 16.5. Header (0,0,100,20.5), footer (0, 100 - 16.5 = 83.5, 100, 16.5), content (0, 20.5, 100, 100 - 37 = 63).
 # panel c2 (100 x 100): title top, padding 4: 20.5; subtitle top, padding 2: 16.5, stacked inward: title (0,0,100,20.5), subtitle (0,20.5,100,16.5), content (0, 37, 100, 63).
-# lane c3 (200 x 100): header on the left with size 40: header (0,0,40,100), content (40, 0, 160, 100).
+# lane c3 (200 x 100): header on the left with size 40: header (0,0,40,100), content (40, 0, 160, 100). The built-in lane header reads vertically (direction: column, align: center): the text "L" is 6 x 12.5 unturned, so turned it covers 12.5 x 6, centered in the band: x = (40 - 12.5) / 2 = 13.75, y = (100 - 6) / 2 = 47 (rotate 270).
 # group c4 (100 x 100): title top-left, padding 3: 12.5 + 6 = 18.5, full width: title (0,0,100,18.5), content (0, 18.5, 100, 81.5).
-# Slot and content boxes are published in diagram space, so c2 (at x = 200), c3 (x = 400) and c4 (x = 700) add their x: c2 title (200,0,100,20.5), subtitle (200,20.5,100,16.5), content (200,37,100,63); c3 header (400,0,40,100), content (440,0,160,100); c4 title (700,0,100,18.5), content (700,18.5,100,81.5).
+# Slot and content boxes are published in diagram space, so c2 (at x = 200), c3 (x = 400) and c4 (x = 700) add their x: c2 title (200,0,100,20.5), subtitle (200,20.5,100,16.5), content (200,37,100,63); c3 header (400,0,40,100), its text at (413.75, 47), content (440,0,160,100); c4 title (700,0,100,18.5), content (700,18.5,100,81.5).
 # Each body child b fills its content box.
 boxscape: "0.1"
 title: container-slots

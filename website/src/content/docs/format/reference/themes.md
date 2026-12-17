@@ -186,7 +186,7 @@ Container slot layouts:
 | `card` | `footer` | `padding: $space.2`, `placement: bottom` |
 | `card` | `header` | `padding: $space.2`, `placement: top` |
 | `group` | `title` | `padding: $space.2`, `placement: top-left` |
-| `lane` | `header` | `direction: column`, `placement: left`, `size: 40` |
+| `lane` | `header` | `align: center`, `direction: column`, `placement: left`, `size: 40` |
 | `panel` | `subtitle` | `padding: $space.1`, `placement: top` |
 | `panel` | `title` | `padding: $space.2`, `placement: top` |
 

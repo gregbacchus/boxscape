@@ -189,3 +189,4 @@ containers:
       placement: left
       size: 40
       direction: column
+      align: center

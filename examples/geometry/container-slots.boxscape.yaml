@@ -1,9 +1,9 @@
 # Hand derivation (contracts/layout.md L7), with the theme slots.theme.yaml (mono 10: text height 12.5):
 # card c1 (100 x 100): header band top, padding 4: 12.5 + 8 = 20.5; footer band bottom, padding 2: 12.5 + 4 = 16.5. Header (0,0,100,20.5), footer (0, 100 - 16.5 = 83.5, 100, 16.5), content (0, 20.5, 100, 100 - 37 = 63).
 # panel c2 (100 x 100): title top, padding 4: 20.5; subtitle top, padding 2: 16.5, stacked inward: title (0,0,100,20.5), subtitle (0,20.5,100,16.5), content (0, 37, 100, 63).
-# lane c3 (200 x 100): header on the left with size 40: header (0,0,40,100), content (40, 0, 160, 100).
+# lane c3 (200 x 100): header on the left with size 40: header (0,0,40,100), content (40, 0, 160, 100). The built-in lane header reads vertically (direction: column, align: center): the text "L" is 6 x 12.5 unturned, so turned it covers 12.5 x 6, centered in the band: x = (40 - 12.5) / 2 = 13.75, y = (100 - 6) / 2 = 47 (rotate 270).
 # group c4 (100 x 100): title top-left, padding 3: 12.5 + 6 = 18.5, full width: title (0,0,100,18.5), content (0, 18.5, 100, 81.5).
-# Slot and content boxes are published in diagram space, so c2 (at x = 200), c3 (x = 400) and c4 (x = 700) add their x: c2 title (200,0,100,20.5), subtitle (200,20.5,100,16.5), content (200,37,100,63); c3 header (400,0,40,100), content (440,0,160,100); c4 title (700,0,100,18.5), content (700,18.5,100,81.5).
+# Slot and content boxes are published in diagram space, so c2 (at x = 200), c3 (x = 400) and c4 (x = 700) add their x: c2 title (200,0,100,20.5), subtitle (200,20.5,100,16.5), content (200,37,100,63); c3 header (400,0,40,100), its text at (413.75, 47), content (440,0,160,100); c4 title (700,0,100,18.5), content (700,18.5,100,81.5).
 # Each body child b fills its content box.
 boxscape: "0.1"
 title: container-slots

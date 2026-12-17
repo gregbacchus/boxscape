@@ -394,8 +394,14 @@ impl Engine<'_> {
         let mut jump_owner: Vec<(String, [i64; 2])> = Vec::new();
         let mut round_inputs: Vec<(i64, i64, i64)> = Vec::new();
         let mut all_labels: Vec<[i64; 4]> = Vec::new();
+        // A connector may cross a container (a swim lane); only other elements are obstacles
+        // (contracts/swim-lanes.md S3).
         let named: Vec<usize> = (1..self.nodes.len())
-            .filter(|n| self.nodes.get(*n).is_some_and(|nd| nd.id.is_some()))
+            .filter(|n| {
+                self.nodes
+                    .get(*n)
+                    .is_some_and(|nd| nd.id.is_some() && nd.kind.is_none())
+            })
             .collect();
         let obstacles: Vec<(usize, [i64; 4])> = named
             .into_iter()

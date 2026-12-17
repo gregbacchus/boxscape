@@ -926,7 +926,7 @@ elements:
 Reported:
 
 ```text
-Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel'.
+Warning layout.overflow at line 8, column 7: 'a' extends outside the content box of 'panel': it spans x 25 to 55 and y -5 to 5, but the content box is 0 by 0.
   hint: Enlarge the container, move the child, or set 'clip: true' on the container.
 ```
 

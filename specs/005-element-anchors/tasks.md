@@ -136,3 +136,11 @@ User feedback: cut the line under a label and fill nothing, so a label never pai
 - [x] T068 Spec FR-055 and `connector-labels.md` rewritten: the line is cut by `label.padding`; `label.fill` and the surface lookup are removed.
 - [x] T069 RED/GREEN `render::tests`: the cut mask clears the padded label rects and keeps the rest; remove `surface_under`, `composite`, `surfaces` and the `label.fill` property.
 - [x] T070 Docs: example `connectors/label-backgrounds` renamed to `label-gaps`, guide section, regenerated reference and schemas; review changed snapshots; gates.
+
+## Phase 16: Swim lanes (FR-056 to FR-059, owner request after the lanes exercise)
+
+- [x] T071 Spec FR-056 to FR-059 and `contracts/swim-lanes.md`; amend 002 `routes-and-jumps.md` (crossing containers) and the `lane` note in `theme-rules.md`.
+- [x] T072 RED/GREEN `geom_slot_text.rs`: a `direction: column` slot is turned (node swap, `rotate: 270`, band placement); renderer draws it turned; `lane.header` in the default theme; fixture `container-slots` re-derived.
+- [x] T073 RED/GREEN: `route.crosses_element` skips containers (`geom_route_steered.rs`).
+- [x] T074 RED/GREEN: `layout.overflow` message with extents (S4).
+- [x] T075 Docs: swim-lane example and guide section, content-box and percent-centering notes, `boxscape-format` skill, regenerated reference and schemas; review snapshots; gates.

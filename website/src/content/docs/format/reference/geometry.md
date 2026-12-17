@@ -467,6 +467,31 @@ The connector line is stroked with a cut-out: no pixel of the line inside any of
 
 Nothing is painted behind a label, so the surface under it (canvas, container tint, a box) shows through unchanged. Markers are not cut. Other connectors' lines that cross a label are not cut. Geometry is unchanged: `labels[].box` is still the text box.
 
+## Swim lanes
+
+
+Implements FR-056 to FR-059.
+
+### S1. Vertical slot text
+
+A slot layout in a theme (`containers:`) with `direction: column` shows the slot's text vertically: the block is turned a quarter turn counterclockwise, so lines read bottom to top and the tops of the letters point left. `direction: row` (the default) is the unturned text. Wrapping is not applied to turned text; a line break in the text still breaks the line.
+
+Sizes: for a turned block of text size `(tw, th)` (the width of its widest line and its height), the slot node's own width is `th` and its height is `tw`. A `left` or `right` band is `size` thick when set, otherwise `th` plus the slot padding.
+
+Placement: the node is placed in its band as for any slot (`align` along the band, centered across it). The published text box has `rotate: 270`; its `at` is the top-left of the rectangle the turned block covers (`th` wide, `tw` high), its `width` and `height` stay `tw` and `th`, and each line's `x`, `y` are offsets inside the unturned block. A drawing maps text-space `(u, v)` to `(at.x + v, at.y + tw - u)`.
+
+### S2. The built-in lane
+
+`lane.header` is `placement: left`, `size: 40`, `direction: column`, `align: center`: a 40-wide band down the lane's left edge, its title centered along it.
+
+### S3. Crossing a container
+
+`route.crosses_element` considers every named element that is not a container, except the two endpoints and their ancestors (this narrows 002 routes-and-jumps L-crosses). Children of a crossed container are still elements.
+
+### S4. Overflow message
+
+`layout.overflow`: `'<id>' extends outside the content box of '<parent>': it spans x <x0> to <x1> and y <y0> to <y1>, but the content box is <w> by <h>.` Coordinates are the child's box in the parent's content space (diagram units).
+
 ## Anchors and Connector End Spacing
 
 **Worked, executed examples:** `examples/geometry/anchors-all-shapes.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
@@ -569,9 +594,9 @@ There is no diagnostic for the number of segments: a route that is long is the r
 - Each waypoint is passed through exactly. Between consecutive points `P → Q` the route is: one segment if they share a coordinate; otherwise an L whose first segment is **perpendicular to the previous segment** (for the first leg: along `dS`). The final leg ends at E arriving along the axis of its last segment.
 - `segments` entries pin or align a segment coordinate using the 001 value forms; a pin applies to the matching segment index of the route (after waypoints and simplification) and keeps orthogonality: the segment's perpendicular coordinate is replaced and its neighbors lengthen or shorten. The **first and last** segments stay on their attachments, so a pin on them (or on a segment index that does not exist or is diagonal) has no effect. `start + n` and `end - n` measure from the start or end point on the pinned axis; fixed and percent values are in the owning container's space.
 - The **owning container** is the nearest common *proper* ancestor of the two attached elements (the diagram root if none); a self-loop's owner is the element's parent.
-- `route.crosses_element` considers every element except the two endpoints and their ancestors; curves are not checked; a segment that only touches an element's edge does not cross it.
+- `route.crosses_element` considers every element except the two endpoints, their ancestors and (amended by 005 FR-057) containers, which a connector may cross freely; curves are not checked; a segment that only touches an element's edge does not cross it.
 - `route.overlap` is raised once per pair of connectors with orthogonal segments on the same line that share a positive length.
-- A resolved route that crosses the interior of an element that is neither an endpoint nor an ancestor raises `route.crosses_element` (warning).
+- A resolved route that crosses the interior of a non-container element that is neither an endpoint nor an ancestor raises `route.crosses_element` (warning).
 
 ### R5. `straight` and `curve`
 

@@ -511,8 +511,8 @@
             },
             "text": {
               "at": {
-                "x": 417,
-                "y": 0
+                "x": 413.75,
+                "y": 47
               },
               "lines": [
                 {
@@ -525,7 +525,8 @@
               "width": 6,
               "height": 12.5,
               "font": "mono",
-              "substituted": false
+              "substituted": false,
+              "rotate": 270
             }
           }
         },

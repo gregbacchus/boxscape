@@ -167,6 +167,17 @@ pub struct TextBox {
     pub font: String,
     /// True when the requested family was mapped to a reference family.
     pub substituted: bool,
+    /// Degrees the block is turned counterclockwise, `270` for vertical slot text (omitted when 0).
+    /// Turned, `at` is the top-left of the rectangle the turned block covers, `width` and `height` stay the
+    /// unturned block's, and a line's offsets are inside the unturned block.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub rotate: u16,
+}
+
+/// Serde helper: a zero rotation is left out.
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_zero(v: &u16) -> bool {
+    *v == 0
 }
 
 /// Where a connector end attaches.
