@@ -1,36 +1,37 @@
 ---
-title: boxscape
-description: Create, edit and render diagrams from a plain-text format designed for AI agents.
+title: Diagrams for AI agents
+description: Write, validate, and resolve diagram geometry from a plain-text format designed for AI agents.
 template: splash
-hero:
-  tagline: A diagram file format and toolchain built for AI agents. Deterministic, diff-friendly and self-describing.
-  actions:
-    - text: The file format
-      link: /format/
-      icon: right-arrow
-    - text: Your first diagram
-      link: /format/first-diagram/
-      variant: minimal
-    - text: Geometry resolution
-      link: /format/resolving-geometry/
-      variant: minimal
+hero: {}
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Icon } from '@astrojs/starlight/components';
 
-<CardGrid stagger>
-	<Card title="Agent-writable" icon="pencil">
-		A strict subset of YAML with no implicit typing, so models can write it reliably.
-	</Card>
-	<Card title="Diff-friendly" icon="document">
-		One canonical text per diagram; small edits make small diffs and merge cleanly.
-	</Card>
-	<Card title="Self-checking" icon="approve-check">
-		Every problem reported at once, each with a stable code, a location and a hint.
-	</Card>
-	<Card title="Restylable" icon="star">
-		Themes, tokens and a four-layer cascade keep appearance out of the structure.
-	</Card>
-</CardGrid>
+<section class="home-docs" aria-labelledby="explore-docs">
+	<h2 id="explore-docs">Explore the docs</h2>
+	<div class="home-docs-grid">
+		<a class="home-doc-card" href="/format/first-diagram/">
+			<span class="home-doc-icon"><Icon name="pencil" /></span>
+			<Icon class="home-doc-arrow" name="right-arrow" />
+			<h3>Your first diagram</h3>
+			<p>Read a working example with three boxes, two connectors, and precise anchors.</p>
+		</a>
+		<a class="home-doc-card" href="/format/">
+			<span class="home-doc-icon"><Icon name="list-format" /></span>
+			<Icon class="home-doc-arrow" name="right-arrow" />
+			<h3>The file format</h3>
+			<p>Explore canonical YAML, validation diagnostics, themes, and the schema.</p>
+		</a>
+		<a class="home-doc-card" href="/format/resolving-geometry/">
+			<span class="home-doc-icon"><Icon name="puzzle" /></span>
+			<Icon class="home-doc-arrow" name="right-arrow" />
+			<h3>Geometry resolution</h3>
+			<p>See how layout, anchors, and connector routes resolve to exact coordinates.</p>
+		</a>
+	</div>
+</section>
 
-Status: this release defines the file format, validation and canonical form (feature 001) and exact geometry resolution (feature 002): layout, text measurement, anchors, routes, line jumps and end markers, as a library function. Rendering, a command line, tables, callouts and mind maps are planned.
+<footer class="home-status">
+	<p><strong>Project status</strong> The Rust library supports the file format, validation, and geometry resolution. Rendering, CLI and MCP frontends, tables, callouts, and mind maps are planned.</p>
+	<a href="https://github.com/gregbacchus/boxscape"><Icon name="github" /> GitHub</a>
+</footer>

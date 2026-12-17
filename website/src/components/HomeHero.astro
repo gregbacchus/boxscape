@@ -1,0 +1,132 @@
+---
+import Hero from '@astrojs/starlight/components/Hero.astro';
+import { Icon } from '@astrojs/starlight/components';
+import DiagramPreview from './DiagramPreview.astro';
+
+const isHome = Astro.url.pathname === import.meta.env.BASE_URL;
+---
+
+{isHome ? (
+	<section class="home-hero" aria-labelledby="_top">
+		<div class="intro">
+			<p class="eyebrow"><span aria-hidden="true"></span> The diagram format for AI agents</p>
+			<h1 id="_top">Diagrams your<br class="desktop-break" /> agents can <em>write.</em></h1>
+			<p class="summary">
+				Give agents a plain-text format for diagrams they can write, validate, and edit. Review
+				changes in a diff and resolve exact geometry from the same YAML every time.
+			</p>
+			<div class="actions">
+				<a class="primary" href="/format/first-diagram/">
+					Write your first diagram <Icon name="right-arrow" />
+				</a>
+				<a class="secondary" href="/format/">Explore the format</a>
+			</div>
+		</div>
+		<DiagramPreview />
+	</section>
+) : <Hero />}
+
+<style>
+	.home-hero {
+		display: grid;
+		gap: 2.5rem;
+		align-items: center;
+		padding-block: clamp(2.75rem, 5.8vw, 5rem);
+	}
+
+	.intro {
+		min-width: 0;
+	}
+
+	.eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin: 0 0 1.25rem;
+		color: var(--boxscape-accent);
+		font: 650 0.75rem/1.4 var(--__sl-font-mono);
+		letter-spacing: 0.075em;
+		text-transform: uppercase;
+	}
+
+	.eyebrow span {
+		flex: 0 0 1.125rem;
+		border-top: 2px solid currentColor;
+	}
+
+	h1 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: clamp(2.85rem, 6vw, 5rem);
+		font-weight: 780;
+		letter-spacing: -0.075em;
+		line-height: 1.03;
+	}
+
+	h1 em {
+		color: var(--boxscape-accent);
+		font-style: normal;
+	}
+
+	.summary {
+		max-width: 44ch;
+		margin: 1.5rem 0 0;
+		font-size: clamp(1.025rem, 1.4vw, 1.2rem);
+		line-height: 1.65;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-block-start: 1.875rem;
+	}
+
+	.actions a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 3rem;
+		padding: 0.625rem 1rem;
+		border: 1px solid transparent;
+		border-radius: 0.55rem;
+		font-size: 0.9rem;
+		font-weight: 650;
+		text-decoration: none;
+	}
+
+	.actions .primary {
+		background: var(--boxscape-button);
+		color: white;
+	}
+
+	.actions .primary:hover {
+		background: var(--boxscape-button-hover);
+	}
+
+	.actions .secondary {
+		border-color: var(--sl-color-gray-5);
+		background: var(--boxscape-surface);
+		color: var(--sl-color-white);
+	}
+
+	.actions .secondary:hover {
+		border-color: var(--boxscape-accent);
+		color: var(--boxscape-accent);
+	}
+
+	.desktop-break {
+		display: none;
+	}
+
+	@media (min-width: 60rem) {
+		.home-hero {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+			gap: clamp(2rem, 4vw, 4rem);
+		}
+
+		.desktop-break {
+			display: initial;
+		}
+	}
+</style>
