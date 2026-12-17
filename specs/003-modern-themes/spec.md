@@ -18,6 +18,12 @@ Two capabilities are missing from the format and are added here: a **connector c
 
 Out of scope: rendering to images (a later feature consumes the result), new element types, user-selectable palettes beyond the built-ins, and any CLI or MCP surface.
 
+## Clarifications
+
+### Session 2026-12-17
+
+- Q: What curve shape should a rounded bend use? → A: Author-facing setting is just one radius; the curve is a quadratic Bézier from start trim point to end trim point with the original bend corner as control point (integer arithmetic only). No extra author-visible options.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A good-looking default with no styling (Priority: P1)
@@ -165,7 +171,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-007**: Every text/fill and text/container pairing produced by a built-in theme or documented combination MUST have a contrast ratio of at least 4.5:1, verified by a test.
 - **FR-008**: A new connector corner-radius style property MUST exist. It is a length; 0 (the default when unset) means sharp corners and preserves all current output byte for byte. It MAY be set in a theme, rule, container-scoped rule or on a single connector.
 - **FR-009**: With a radius r, each bend MUST be drawn as a smooth curve that starts and ends at the same distance from the bend point along its two segments. That distance is r, clamped to half the length of each adjacent segment (and to the free distance before any line jump), so adjacent rounded bends never overlap and rounding never touches a jump.
-- **FR-010**: Rounding MUST NOT change the resolved route polyline (anchors, bends, waypoints, jumps). It adds derived per-bend data (trim points and curve control points) to the resolved geometry, computed in exact fixed-point arithmetic with the documented rounding rules, so that two implementations agree to the last digit (002 INV-G1 style guarantee).
+- **FR-010**: Rounding MUST NOT change the resolved route polyline (anchors, bends, waypoints, jumps). It adds derived per-bend data (the two trim points and the control point, which is the original bend corner; the curve is a quadratic Bézier between the trim points) to the resolved geometry, computed in exact fixed-point arithmetic with the documented rounding rules, so that two implementations agree to the last digit (002 INV-G1 style guarantee).
 - **FR-011**: Arrow marker direction and clearance MUST be computed from the final straight segment as today; rounding MUST NOT rotate or move an end marker.
 - **FR-012**: A connector `route.curve` style (if present in the format) MUST be unaffected by the corner radius, and the contract MUST say so.
 - **FR-013**: Referencing a retired built-in MUST produce a stable error code, with a hint naming the replacement, reported alongside all other diagnostics.
