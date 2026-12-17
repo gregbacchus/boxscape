@@ -82,3 +82,9 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 
 - [ ] T043 Add `doc_coverage.rs` assertions that the generated reference documents the `size.box.width` and `size.box.height` tokens and the `origin` field of resolved geometry per FR-024 (partial)
 - [ ] T044 Add hand-derived geometry fixtures `anchor-odd-size`, `anchor-relative-size` and `anchor-in-stack-ignored`, with expected JSON, per FR-027 (partial)
+
+## Phase 8: Default auto-layout (FR-042, owner request after Phase 7)
+
+- [x] T045 Spec, contract A4 and 002 L10 amended: containers and the root default to `flow` row; `at` children leave the flow.
+- [x] T046 RED/GREEN: `geom_layout_anchor` tests for the default flow and an explicit `mode: none` no-`at` case; `anchor-no-at` fixture rewritten (hand derivation in the file).
+- [x] T047 Audit every example, rendered image and doc statement for correctness under the new defaults; fix examples that misrepresent their topic; review each snapshot.

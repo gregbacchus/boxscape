@@ -28,9 +28,9 @@ With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10
 
 A percent `at` is the anchor point's position in the parent's content box. A relative size (`size: [a.right, 10]`) is measured from the `at` coordinate. Children of `stack`, `flow` and `grid` containers are placed by the layout, so their `anchor` has no effect there.
 
-### No `at`
+### Auto-layout by default, and no `at`
 
-In a `none`-layout container (and at the diagram root), an element without `at` has its anchor point at the container's local origin (0, 0):
+A container with no `layout`, and the diagram root, lays its children out as a `flow` row. A child with `at` leaves the flow and is placed by `at` and `anchor`; children without `at` follow each other. Only in an explicit `layout: {mode: none}` container does an element without `at` have its anchor point at the container's local origin (0, 0):
 
 <Code code={noAt} lang="yaml" title="examples/geometry/anchor-no-at.boxscape.yaml" />
 

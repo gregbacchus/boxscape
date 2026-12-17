@@ -32,7 +32,7 @@ Unchanged: fixed, token, percent (of the parent's content size), relative (`id.p
 
 ## A4. No `at`
 
-In a `none`-mode container (or the root) an element without `at` has its anchor point at the container's local origin `[0, 0]`. In `stack`, `flow` and `grid` containers `anchor` is accepted and ignored. A fixed-size container whose child ends up outside it reports `layout.overflow` as before.
+A container with no `layout` (and the diagram root, which behaves as an unstyled container) uses `flow`, direction `row`, gap from the style (0 by default). Children without `at` take part in that flow; children with `at` are outside it and are placed by `at` and `anchor`. Only in an explicit `layout: {mode: none}` container does an element without `at` have its anchor point at the container's local origin `[0, 0]`. In `stack`, `flow` and `grid` containers `anchor` is accepted and ignored for in-flow children. A fixed-size container whose child ends up outside it reports `layout.overflow` as before.
 
 ## A5. Relative size
 

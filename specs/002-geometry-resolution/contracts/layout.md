@@ -72,7 +72,7 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 **Evaluation.** Sizes and positions are evaluated on demand with memoization. Asking for a quantity that is already being computed is a cycle (`layout.cycle`, listing every element on the path between the two requests, in dependency order). The quantities are: an element's width and height, its position in the parent content box, and its absolute origin.
 
 **Sources of defaults.**
-- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` has its anchor point at the local origin `(0, 0)`.
+- `layout` absent on a container, and the diagram root: mode `flow`, direction `row`, gap from the style property (0 by default). Children with `at` are not part of the flow. Under an explicit `none`, an element with no `at` has its anchor point at the local origin `(0, 0)`.
 - `stack` and `flow` direction `row`; `align` `start`; `justify` `start`; `columns` 1.
 - Container padding: the `padding` property, else the style property `padding`, else 0. Gap: `layout.gap`, else the style property `gap`, else 0. Box and `text` element padding: the style property `padding`, else 0. A `$token` is resolved from the token table; a token that is not a number is treated as 0.
 - `size` absent, or a keyword `auto`, per axis: a box takes the theme tokens `size.box.width` and `size.box.height` (a length or `fit`; see the default size contract); every other element is `fit`.

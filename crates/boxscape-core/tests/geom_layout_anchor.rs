@@ -140,15 +140,30 @@ fn a_relative_size_is_measured_from_the_at_coordinate() {
 }
 
 #[test]
-fn an_element_with_no_at_puts_its_anchor_at_the_origin() {
+fn in_a_none_container_an_element_with_no_at_puts_its_anchor_at_the_origin() {
+    // Local boxes: a (-50, -20), b (0, 0), c (-100, -40), each 100 x 40. Bounds x -100..100, y -40..40,
+    // so the container is 200 x 80 and pans by (100, 40): content-box positions a (50, 20), b (100, 40), c (0, 0).
     let g = geo_raw(
-        "elements:\n  a:\n    type: box\n    size: [100, 40]\n  b:\n    type: box\n    anchor: [start, start]\n    size: [100, 40]\n  c:\n    type: box\n    anchor: [end, end]\n    size: [100, 40]\n",
+        "elements:\n  k:\n    type: container\n    at: [0, 0]\n    anchor: [start, start]\n    layout:\n      mode: none\n    children:\n      a:\n        type: box\n        size: [100, 40]\n      b:\n        type: box\n        anchor: [start, start]\n        size: [100, 40]\n      c:\n        type: box\n        anchor: [end, end]\n        size: [100, 40]\n",
     );
-    assert_eq!(bx(&g, "a"), (-50_000, -20_000, 100_000, 40_000));
-    assert_eq!(bx(&g, "b"), (0, 0, 100_000, 40_000));
-    assert_eq!(bx(&g, "c"), (-100_000, -40_000, 100_000, 40_000));
-    // The canvas wraps the negative coordinates (it already can).
-    assert!(g.canvas.x.thousandths() < -100_000);
+    assert_eq!(bx(&g, "k"), (0, 0, 200_000, 80_000));
+    assert_eq!(bx(&g, "a"), (50_000, 20_000, 100_000, 40_000));
+    assert_eq!(bx(&g, "b"), (100_000, 40_000, 100_000, 40_000));
+    assert_eq!(bx(&g, "c"), (0, 0, 100_000, 40_000));
+}
+
+#[test]
+fn containers_and_the_root_flow_their_children_by_default() {
+    // No layout: flow, row, gap 0. a (30 x 10) then b (20 x 10); the explicit one is outside the flow.
+    let g = geo_raw(
+        "elements:\n  a:\n    type: box\n    size: [30, 10]\n  b:\n    type: box\n    size: [20, 10]\n  e:\n    type: box\n    at: [100, 100]\n    anchor: [start, start]\n    size: [5, 5]\n  c:\n    type: container\n    children:\n      x:\n        type: box\n        size: [30, 10]\n      y:\n        type: box\n        size: [20, 10]\n",
+    );
+    assert_eq!(bx(&g, "a"), (0, 0, 30_000, 10_000));
+    assert_eq!(bx(&g, "b"), (30_000, 0, 20_000, 10_000));
+    assert_eq!(bx(&g, "e"), (100_000, 100_000, 5_000, 5_000));
+    assert_eq!(bx(&g, "c").0, 50_000);
+    assert_eq!(bx(&g, "x"), (0, 0, 30_000, 10_000));
+    assert_eq!(bx(&g, "y"), (30_000, 0, 20_000, 10_000));
 }
 
 #[test]
@@ -179,7 +194,7 @@ fn stack_flow_and_grid_children_ignore_the_anchor() {
 #[test]
 fn a_centered_child_with_no_at_hangs_out_of_a_fixed_size_container() {
     let r = resolution_raw(
-        "elements:\n  c:\n    type: container\n    size: [100, 100]\n    children:\n      a:\n        type: box\n        size: [20, 20]\n",
+        "elements:\n  c:\n    type: container\n    size: [100, 100]\n    layout:\n      mode: none\n    children:\n      a:\n        type: box\n        size: [20, 20]\n",
     );
     assert!(r.geometry.is_some());
     assert!(

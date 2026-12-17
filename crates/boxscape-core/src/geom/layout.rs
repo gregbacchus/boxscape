@@ -785,7 +785,7 @@ impl<'a> Engine<'a> {
     ) -> (LayoutMode, Direction, i64, Align, Justify, usize, bool) {
         let Some(node) = self.nodes.get(p) else {
             return (
-                LayoutMode::None,
+                LayoutMode::Flow,
                 Direction::Row,
                 0,
                 Align::Start,
@@ -796,7 +796,7 @@ impl<'a> Engine<'a> {
         };
         let Body::Container(c) = &node.el.body else {
             return (
-                LayoutMode::None,
+                LayoutMode::Flow,
                 Direction::Row,
                 0,
                 Align::Start,
@@ -806,7 +806,7 @@ impl<'a> Engine<'a> {
             );
         };
         let l = c.layout.as_ref();
-        let mode = l.map_or(LayoutMode::None, |l| l.mode);
+        let mode = l.map_or(LayoutMode::Flow, |l| l.mode);
         let gap = match l.and_then(|l| l.gap.as_ref()) {
             Some(g) => self.length(g),
             None => num_of(&node.style, "gap").unwrap_or(0),

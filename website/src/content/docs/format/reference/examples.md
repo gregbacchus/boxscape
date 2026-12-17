@@ -687,8 +687,9 @@ elements:
 ![Preview of geometry/anchor-no-at](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-no-at.snap.png)
 
 ```yaml
-# Hand derivation (contracts/element-anchor.md A4): with no `at` the anchor point sits at the local origin (0, 0).
-# a (40 x 20, centered) starts at (-20, -10); b (10 x 10, end/end) starts at (-10, -10); c (30 x 30, start/start) at (0, 0).
+# Hand derivation (contracts/element-anchor.md A4): in a `mode: none` container an element with no `at` has its anchor point at the local origin (0, 0).
+# Local boxes: a (40 x 20, centered) from (-20, -10); b (10 x 10, end/end) from (-10, -10); c (30 x 30, start/start) from (0, 0).
+# x bounds -20..30, y bounds -10..30: container k is 50 x 40 and pans by (20, 10). Boxes in k's content box: a (0, 0), b (10, 0), c (20, 10).
 boxscape: "0.1"
 title: Anchor with no at
 
@@ -696,17 +697,24 @@ theme:
   - ./plain.theme.yaml
 
 elements:
-  a:
-    type: box
-    size: [40, 20]
-  b:
-    type: box
-    anchor: [end, end]
-    size: [10, 10]
-  c:
-    type: box
+  k:
+    type: container
+    layout:
+      mode: none
+    at: [0, 0]
     anchor: [start, start]
-    size: [30, 30]
+    children:
+      a:
+        type: box
+        size: [40, 20]
+      b:
+        type: box
+        anchor: [end, end]
+        size: [10, 10]
+      c:
+        type: box
+        anchor: [start, start]
+        size: [30, 30]
 ```
 
 ## `examples/geometry/anchors-all-shapes.boxscape.yaml`
@@ -3695,7 +3703,7 @@ elements:
     anchor: [start, start]
     size: [400, 200]
     slots:
-      header: mode flow
+      header: flow
     children:
       f1:
         type: box
@@ -3730,7 +3738,7 @@ elements:
       two:
         type: box
         text: two
-        at: [50, 30]
+        at: [70, 40]
         anchor: [start, start]
         size: [80, 40]
         z: 1
