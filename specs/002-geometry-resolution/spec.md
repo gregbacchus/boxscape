@@ -37,6 +37,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: What happens when hops on one segment would overlap? → A: They merge into one hop spanning from the first hop's start to the last hop's end.
 - Q: Do curved or diagonal connectors take part in jumps? → A: No. Only orthogonal segments (elbow routes and horizontal or vertical straight lines) hop or are hopped.
 - Q: Does resolved geometry include connector label boxes? → A: Yes. Each label gets an exact box from its path position (start, middle, end or fraction), offset and alignment, measured with the text model, and these boxes are obstacles for hop suppression.
+- Q: Which side does a self-loop use by default? → A: The right side; the author names anchors to choose otherwise.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -223,6 +224,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-042**: `straight` and `curve` routing styles MUST be fully specified, including curve control geometry.
 - **G-043**: A route passing through a non-endpoint, non-ancestor element MAY be reported as a warning; the route MUST NOT be rerouted.
 - **G-044**: Self-loops, connectors between elements in different containers, and connectors whose ends coincide MUST each have defined routes.
+- **G-044a**: A self-loop whose attachments do not name sides MUST use the element's right side by default; when the author names anchors, the exit and entry directions of those anchors apply and the U-shaped route with the stub length from the algorithm contract is used on that side.
 - **G-045**: Each connector text label MUST resolve to an exact box (position and size) from its path position (start, middle, end, or fraction along the path), offset and alignment, measured with the text model (G-014); label boxes MUST appear in the resolved geometry and act as obstacles for hop suppression (G-052).
 
 **Jumps (FR-028a, FR-028b)**
