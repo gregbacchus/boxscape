@@ -2,7 +2,42 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Status: early scaffolding. See `.specify/memory/constitution.md` and `.specify/memory/invariants.md`.
+Status: the **diagram file format** (feature 001) is implemented in `boxscape-core`: parsing, canonical writing, validation with located diagnostics, themes and the style cascade, containers and connector data. The CLI and MCP frontends, layout and rendering are not built yet. See `.specify/memory/constitution.md` and `.specify/memory/invariants.md`.
+
+## The file format
+
+A diagram is a `*.boxscape.yaml` file in a strict YAML subset with one canonical text form. Validation reports every problem at once, each with a stable code, a location and a hint.
+
+```yaml
+boxscape: "0.1"
+title: Web application
+elements:
+  web:
+    type: box
+    text: Web server
+    at: [40, 40]
+    size: [120, 60]
+  api:
+    type: box
+    shape: rounded
+    text: API
+    at: [240, 40]
+    size: [120, 60]
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+```
+
+Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
+
+### Regenerating generated files
+
+```bash
+cargo xtask schemas   # schemas/*.schema.json (CI fails on drift)
+cargo xtask docs      # website/src/content/docs/format/reference/*.md
+cd website && npm ci && npm run build
+```
 
 ## Layout
 
@@ -11,6 +46,7 @@ Status: early scaffolding. See `.specify/memory/constitution.md` and `.specify/m
 | `crates/boxscape-core` | Pure diagram model, validation, layout, rendering |
 | `crates/boxscape-cli` | `boxscape` binary (thin adapter) |
 | `crates/boxscape-mcp` | MCP server (thin adapter) |
+| `crates/xtask` | `cargo xtask schemas` and `cargo xtask docs` generators |
 | `schemas/` | Generated JSON Schemas (committed, drift-checked) |
 | `examples/` | Sample diagrams shared by tests and docs |
 | `website/` | Astro Starlight docs site |

@@ -1,40 +1,33 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: boxscape
+description: Create, edit and render diagrams from a plain-text format designed for AI agents.
+template: splash
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  tagline: A diagram file format and toolchain built for AI agents. Deterministic, diff-friendly and self-describing.
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: The file format
+      link: /format/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
-      icon: external
+    - text: Your first diagram
+      link: /format/first-diagram/
       variant: minimal
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-## Next steps
-
 <CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
+	<Card title="Agent-writable" icon="pencil">
+		A strict subset of YAML with no implicit typing, so models can write it reliably.
 	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
+	<Card title="Diff-friendly" icon="document">
+		One canonical text per diagram; small edits make small diffs and merge cleanly.
 	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
+	<Card title="Self-checking" icon="approve-check">
+		Every problem reported at once, each with a stable code, a location and a hint.
 	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
-	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
+	<Card title="Restylable" icon="star">
+		Themes, tokens and a four-layer cascade keep appearance out of the structure.
 	</Card>
 </CardGrid>
+
+Status: this release defines the file format, validation and canonical form (feature 001). Layout, rendering, tables, callouts and mind maps are planned.

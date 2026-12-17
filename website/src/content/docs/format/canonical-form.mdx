@@ -1,0 +1,26 @@
+---
+title: Canonical form
+description: "One diagram, one text: why diffs and merges stay small."
+---
+import { Code } from '@astrojs/starlight/components';
+
+The tool can rewrite any valid document into its **canonical form**. Reading the canonical text gives back the same diagram, and canonicalising twice changes nothing.
+
+## The rules
+
+- Two-space indentation, LF line endings, a final newline, no tabs.
+- Maps keyed by id (`elements`, `connectors`) are sorted by id. Properties appear in a fixed, documented order.
+- Short coordinate pairs stay on one line: `at: [120, 40]`.
+- Strings that another YAML reader could mistake for a number, boolean or null (`yes`, `1e3`, `~`) are double-quoted.
+- Properties set to their default are omitted (for example `shape: rectangle`, `route.style: elbow`).
+- Comments are preserved. A blank line separates the top-level sections.
+
+## Why it matters for version control
+
+- Adding an element adds lines in one place; it never reorders its neighbours.
+- Two branches that add different elements merge without conflict.
+- Changing a theme edits one line, because styles live in the theme, not on each element.
+
+## Checking it
+
+Every document in `examples/` is already canonical, and the test suite fails if one is not. The accepted YAML is deliberately small: see [The YAML subset](/format/reference/yaml-subset/).

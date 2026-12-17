@@ -1,0 +1,32 @@
+---
+title: Connectors and anchors
+description: "Where lines attach and how they route."
+---
+import { Code } from '@astrojs/starlight/components';
+import fan from '../../../../../examples/connectors/fan-out.boxscape.yaml?raw';
+import anch from '../../../../../examples/shapes/anchors.boxscape.yaml?raw';
+import marks from '../../../../../examples/connectors/markers-routes-jumps.boxscape.yaml?raw';
+
+A connector joins two **attachments**, written `id[.slot or part][.anchor][@fraction]`.
+
+- `web.right`: the right side of `web`.
+- `hub.top@0.25`: a quarter of the way along the top side. Only the four sides take a fraction (0 to 1).
+- `card.header.bottom`: the bottom of a container's slot.
+
+Each shape has its own anchors; a name the shape lacks is `ref.unknown_anchor` with the valid list in the hint.
+
+<Code code={anch} lang="yaml" title="examples/shapes/anchors.boxscape.yaml" />
+
+## Routes
+
+`route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints, `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an elbow segment by index, from 0 up to 3 × (number of waypoints + 1) − 1.
+
+<Code code={fan} lang="yaml" title="examples/connectors/fan-out.boxscape.yaml" />
+
+## Ends, jumps and labels
+
+`ends.from` and `ends.to` take one of fourteen markers. `jumps` (`none`, `over`, `under`) controls how crossings are drawn. `labels` sit at `start`, `mid`, `end` or a fraction.
+
+<Code code={marks} lang="yaml" title="examples/connectors/markers-routes-jumps.boxscape.yaml" />
+
+If two different connectors attach to the same point on one element through different spellings, you get the warning `anchor.coincident`. Full tables: [Anchors](/format/reference/anchors/).

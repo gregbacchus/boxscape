@@ -23,7 +23,7 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 | `title` | string | Optional; warning `meta.no_title` if absent. |
 | `description` | string | Optional; accessible text. |
 | `source` | absolute http(s) URL | Optional; rejected if malformed (`meta.bad_source`). |
-| `theme` | list of theme refs | Ordered extends list (FR-020). Built-in names `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`, or relative paths starting `./` or `../` (e.g. `./acme.theme.yaml`) resolved through the `Resolver` at the edge. |
+| `theme` | list of theme refs | Ordered extends list (FR-020). Built-in names `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1`, or relative paths starting `./` without any `..` segment (e.g. `./acme.theme.yaml`) resolved through the `Resolver` at the edge. |
 | `tokens` | map name → value | Diagram-level token overrides. Names `^(colour\|font\|space\|stroke\|radius\|marker\|jump\|slot)\.[a-z0-9.-]+$`; values are a colour (contracts/theme-rules.md), a length, a number, or a string; the value type must match the namespace (`colour.*` → colour, `space.*`/`stroke.*`/`radius.*` → length). |
 | `styles` | list of rules | Diagram-level stylesheet (FR-020b layer 2). |
 | `canvas` | `{ size?, background? }` | `size`: `auto` (default; content bounds plus the `space.canvas` token) or `[w, h]` fixed lengths ≥ 0; `background`: colour or `transparent`. |

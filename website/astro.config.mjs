@@ -10,15 +10,20 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/gregbacchus/boxscape' }],
 			sidebar: [
 				{
-					label: 'Guides',
+					label: 'File format',
 					items: [
-						// Each item here is one entry in the navigation menu.
-						{ label: 'Example Guide', slug: 'guides/example' },
+						{ label: 'Overview', slug: 'format' },
+						{ label: 'Your first diagram', slug: 'format/first-diagram' },
+						{ label: 'Canonical form', slug: 'format/canonical-form' },
+						{ label: 'Layout and containers', slug: 'format/layout-and-containers' },
+						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
+						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },
+						{ label: 'Versioning', slug: 'format/versioning' },
 					],
 				},
 				{
-					label: 'Reference',
-					items: [{ autogenerate: { directory: 'reference' } }],
+					label: 'Format reference (generated)',
+					items: [{ autogenerate: { directory: 'format/reference' } }],
 				},
 			],
 		}),

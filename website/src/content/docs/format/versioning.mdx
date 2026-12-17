@@ -1,0 +1,18 @@
+---
+title: Versioning
+description: "How the format evolves without breaking documents."
+---
+import { Code } from '@astrojs/starlight/components';
+
+Every document starts with `boxscape: "MAJOR.MINOR"`. The current version is `0.1`.
+
+| Situation | Result |
+|---|---|
+| No `boxscape` property | `version.missing`; nothing else is read |
+| Malformed version, or a major this tool does not read | `version.unsupported`; nothing else is read |
+| Same major, **newer** minor, unknown property | warning `version.unknown_property`; the property is ignored |
+| Same minor, unknown property | error `schema.unknown_property` |
+
+Minor versions only add things. Features that arrive later (tables, entities, callouts, mind maps, icons, SVG) are rejected today with a hint naming the feature that adds them, so a document never silently loses content.
+
+The JSON output contract is versioned separately: every validation report carries `schema_version`, and fields are only added in minor versions of that schema. The built-in themes are immutable per version: `boxscape/light@1` never changes; a new look means a new `@2`.

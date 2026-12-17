@@ -26,6 +26,7 @@ Rules:
 crates/boxscape-core   pure model, validation, layout, rendering (no I/O)
 crates/boxscape-cli    `boxscape` binary, thin adapter
 crates/boxscape-mcp    MCP server, thin adapter
+crates/xtask           `cargo xtask schemas|docs` generators (repo automation, not published)
 schemas/               generated JSON Schemas (never hand-edit; CI drift check)
 examples/              sample diagrams shared by tests and docs
 website/               Astro Starlight docs site (npm; separate from Cargo)
@@ -120,6 +121,7 @@ Also run `cargo deny check` and `cargo audit` when dependencies change. Never re
 | Skill | Use when |
 |---|---|
 | `speckit-*` | Spec-driven development workflow (see above) |
+| `boxscape-format` | Authoring, validating, and canonicalising `*.boxscape.yaml` diagrams |
 | `rust-quality` | Writing/reviewing Rust; running the quality gates; setting up lints |
 | `mcp-tool-design` | Adding or changing an MCP tool/resource/prompt |
 | `agent-cli-design` | Adding or changing a CLI command, flag, output format, or error |
