@@ -102,7 +102,7 @@ In `containers:` a theme sets, per kind and slot: `placement` (`top-left|top|top
 
 ## Built-in themes
 
-Immutable per version: `@1` never changes. `boxscape/default@1` is always the first layer of every theme stack, so naming it is optional and naming it later has no effect. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.
+Immutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@2`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.
 
 ### `boxscape/default@1`
 
@@ -192,6 +192,94 @@ Container slot layouts:
 | `$stroke.hairline` | `1` | Thinnest line: container outlines. |
 | `$stroke.line` | `1.25` | Connector line width. |
 
+### `boxscape/default@2`
+
+| Token | Value | Purpose |
+|---|---|---|
+| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$colour.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
+| `$colour.container.line` | `#e2e8f0` | Subtle outline of containers. |
+| `$colour.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$colour.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$colour.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$colour.fill.grey` | `#f1f5f9` | Fill of the grey hue; the neutral hue is the default box fill. |
+| `$colour.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$colour.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$colour.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$colour.ink.amber` | `#1f2937` | Text colour for use on the amber fill. |
+| `$colour.ink.blue` | `#1f2937` | Text colour for use on the blue fill. |
+| `$colour.ink.green` | `#1f2937` | Text colour for use on the green fill. |
+| `$colour.ink.grey` | `#1f2937` | Text colour for use on the grey fill. |
+| `$colour.ink.indigo` | `#1f2937` | Text colour for use on the indigo fill. |
+| `$colour.ink.rose` | `#1f2937` | Text colour for use on the rose fill. |
+| `$colour.ink.violet` | `#1f2937` | Text colour for use on the violet fill. |
+| `$colour.line` | `#94a3b8` | Connector line colour. |
+| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
+| `$colour.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
+| `$font.base` | `Inter` | Default font family. |
+| `$font.lg` | `18` | Large text size. |
+| `$font.md` | `14` | Body text size. |
+| `$font.sm` | `12` | Small text size. |
+| `$jump.md` | `8` | Line-jump (hop) size. |
+| `$marker.md` | `10` | Connector end-marker size. |
+| `$radius.box` | `14` | Corner radius of boxes. |
+| `$radius.connector` | `10` | Radius of rounded connector bends (`route.radius`). |
+| `$radius.container` | `20` | Corner radius of containers. |
+| `$space.1` | `4` | Smallest spacing step. |
+| `$space.2` | `8` | Small spacing step. |
+| `$space.3` | `16` | Medium spacing step: padding inside boxes and slot bands. |
+| `$space.4` | `28` | Large spacing step: padding and gap inside containers. |
+| `$space.5` | `32` | Largest spacing step. |
+| `$stroke.hairline` | `1` | Thinnest line: container outlines. |
+| `$stroke.line` | `1.6` | Connector line width. |
+
+Rules, in order:
+
+| Selector | Sets |
+|---|---|
+| `box` | `fill: $colour.fill.grey`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.colour: $colour.ink.grey` |
+| `container` | `fill: $colour.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $colour.container.line`, `stroke.width: $stroke.hairline`, `text.colour: $colour.text` |
+| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.colour: $colour.text` |
+| `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $colour.line`, `stroke.width: $stroke.line`, `text.colour: $colour.text-muted` |
+| `.grey` | `fill: $colour.fill.grey`, `text.colour: $colour.ink.grey` |
+| `.blue` | `fill: $colour.fill.blue`, `text.colour: $colour.ink.blue` |
+| `.indigo` | `fill: $colour.fill.indigo`, `text.colour: $colour.ink.indigo` |
+| `.violet` | `fill: $colour.fill.violet`, `text.colour: $colour.ink.violet` |
+| `.green` | `fill: $colour.fill.green`, `text.colour: $colour.ink.green` |
+| `.amber` | `fill: $colour.fill.amber`, `text.colour: $colour.ink.amber` |
+| `.rose` | `fill: $colour.fill.rose`, `text.colour: $colour.ink.rose` |
+
+Container slot layouts:
+
+| Container | Slot | Layout |
+|---|---|---|
+| `card` | `footer` | `padding: $space.2`, `placement: bottom` |
+| `card` | `header` | `padding: $space.2`, `placement: top` |
+| `group` | `title` | `padding: $space.2`, `placement: top-left` |
+| `lane` | `header` | `direction: column`, `placement: left`, `size: 40` |
+| `panel` | `subtitle` | `padding: $space.1`, `placement: top` |
+| `panel` | `title` | `padding: $space.2`, `placement: top` |
+
+### `boxscape/compact@2`
+
+| Token | Value | Purpose |
+|---|---|---|
+| `$font.lg` | `15` | Large text size. |
+| `$font.md` | `12.5` | Body text size. |
+| `$font.sm` | `10.5` | Small text size. |
+| `$jump.md` | `6` | Line-jump (hop) size. |
+| `$marker.md` | `6` | Connector end-marker size. |
+| `$radius.box` | `8` | Corner radius of boxes. |
+| `$radius.connector` | `6` | Radius of rounded connector bends (`route.radius`). |
+| `$radius.container` | `12` | Corner radius of containers. |
+| `$space.1` | `2` | Smallest spacing step. |
+| `$space.2` | `4` | Small spacing step. |
+| `$space.3` | `8` | Medium spacing step: padding inside boxes and slot bands. |
+| `$space.4` | `14` | Large spacing step: padding and gap inside containers. |
+| `$space.5` | `16` | Largest spacing step. |
+| `$stroke.hairline` | `1` | Thinnest line: container outlines. |
+| `$stroke.line` | `1.25` | Connector line width. |
+
 ### `boxscape/vivid@1`
 
 | Token | Value | Purpose |
@@ -251,12 +339,12 @@ Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `te
 | Hue | Fill | Ink | Contrast |
 |---|---|---|---|
 | `grey` | `#f1f5f9` | `#1f2937` | 13.4 |
-| `blue` | `#dbeafe` | `#1e3a8a` | 8.5 |
-| `indigo` | `#e0e7ff` | `#312e81` | 9.3 |
-| `violet` | `#ede9fe` | `#4c1d95` | 9.2 |
-| `green` | `#d1fae5` | `#065f46` | 6.8 |
-| `amber` | `#fef3c7` | `#78350f` | 8.1 |
-| `rose` | `#ffe4e6` | `#881337` | 8.0 |
+| `blue` | `#dbeafe` | `#1f2937` | 12.0 |
+| `indigo` | `#e0e7ff` | `#1f2937` | 11.9 |
+| `violet` | `#ede9fe` | `#1f2937` | 12.4 |
+| `green` | `#d1fae5` | `#1f2937` | 12.9 |
+| `amber` | `#fef3c7` | `#1f2937` | 13.2 |
+| `rose` | `#ffe4e6` | `#1f2937` | 12.2 |
 
 **default + vivid**
 
@@ -288,8 +376,8 @@ Naming one of these is the error `ref.retired_theme`; its hint names the replace
 
 | Theme | Replacement |
 |---|---|
-| `boxscape/light@1` | Use 'boxscape/default@1' (it is applied automatically). |
-| `boxscape/mono@1` | Use 'boxscape/default@1' (it is applied automatically). |
+| `boxscape/light@1` | Use 'boxscape/default@2' (it is applied automatically). |
+| `boxscape/mono@1` | Use 'boxscape/default@2' (it is applied automatically). |
 | `boxscape/dark@1` | Use 'boxscape/night@1' to get the dark palette. |
 
 ### Token listing

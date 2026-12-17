@@ -3,7 +3,7 @@ title: Style properties and tokens
 description: Every style property, written as a rule, an inline override and a token reference.
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 tokens:
   colour.brand: "#0b7285"

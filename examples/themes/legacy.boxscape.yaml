@@ -1,0 +1,12 @@
+boxscape: "0.1"
+title: Original compact theme
+description: Explicit pins preserve the first version of the default and compact styles.
+
+theme:
+  - boxscape/default@1
+  - boxscape/compact@1
+
+elements:
+  service:
+    type: box
+    text: Service

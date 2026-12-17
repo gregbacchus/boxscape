@@ -2,7 +2,7 @@ boxscape: "0.1"
 title: Containers, slots and relative values
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 styles:
   - select: .accent

@@ -34,30 +34,30 @@ fn style(l: &Loaded) -> boxscape_core::model::Style {
 
 #[test]
 fn no_theme_equals_the_default_alone() {
-    assert_eq!(style(&run(&[])), style(&run(&["boxscape/default@1"])));
+    assert_eq!(style(&run(&[])), style(&run(&["boxscape/default@2"])));
     assert_eq!(
         run(&[]).themes.tokens,
-        run(&["boxscape/default@1"]).themes.tokens
+        run(&["boxscape/default@2"]).themes.tokens
     );
 }
 
 #[test]
 fn the_default_is_always_first_and_listed_once() {
-    let l = run(&["boxscape/default@1"]);
+    let l = run(&["boxscape/default@2"]);
     let refs: Vec<_> = l
         .themes
         .themes
         .iter()
         .map(|t| t.reference.as_str())
         .collect();
-    assert_eq!(refs, ["boxscape/default@1"]);
+    assert_eq!(refs, ["boxscape/default@2"]);
 }
 
 #[test]
 fn compact_alone_equals_default_then_compact() {
-    let a = run(&["boxscape/compact@1"]);
-    let b = run(&["boxscape/default@1", "boxscape/compact@1"]);
-    let c = run(&["boxscape/compact@1", "boxscape/default@1"]);
+    let a = run(&["boxscape/compact@2"]);
+    let b = run(&["boxscape/default@2", "boxscape/compact@2"]);
+    let c = run(&["boxscape/compact@2", "boxscape/default@2"]);
     assert_eq!(style(&a), style(&b));
     assert_eq!(style(&b), style(&c));
     assert_eq!(a.themes.tokens, b.themes.tokens);
@@ -67,7 +67,7 @@ fn compact_alone_equals_default_then_compact() {
 #[test]
 fn compact_changes_size_not_colour() {
     let d = style(&run(&[]));
-    let c = style(&run(&["boxscape/compact@1"]));
+    let c = style(&run(&["boxscape/compact@2"]));
     let get = |s: &boxscape_core::model::Style, k: &str| s.0.get(k).cloned();
     assert_eq!(get(&c, "fill"), get(&d, "fill"));
     assert_ne!(get(&c, "padding"), get(&d, "padding"));
@@ -76,14 +76,14 @@ fn compact_changes_size_not_colour() {
 #[test]
 fn compact_and_vivid_both_apply() {
     let l = run(&[
-        "boxscape/default@1",
-        "boxscape/compact@1",
+        "boxscape/default@2",
+        "boxscape/compact@2",
         "boxscape/vivid@1",
     ]);
     let t = &l.themes.tokens;
     assert_eq!(
         t.get("space.3"),
-        run(&["boxscape/compact@1"]).themes.tokens.get("space.3")
+        run(&["boxscape/compact@2"]).themes.tokens.get("space.3")
     );
     assert_eq!(
         t.get("colour.fill.blue"),
@@ -126,12 +126,12 @@ fn area(themes: &[&str]) -> f64 {
 
 #[test]
 fn compact_is_at_most_seventy_percent_of_default() {
-    let r = area(&["boxscape/compact@1"]) / area(&[]);
+    let r = area(&["boxscape/compact@2"]) / area(&[]);
     assert!(r <= 0.70, "ratio {r}");
 }
 
 #[test]
 fn fractional_font_size_is_deterministic() {
-    let a = area(&["boxscape/compact@1"]);
-    assert_eq!(a, area(&["boxscape/compact@1"]));
+    let a = area(&["boxscape/compact@2"]);
+    assert_eq!(a, area(&["boxscape/compact@2"]));
 }

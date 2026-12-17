@@ -3,7 +3,7 @@ title: Container-scoped styles
 description: A rule declared on a container applies only to that container's descendants.
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 tokens:
   colour.brand: "#0b7285"

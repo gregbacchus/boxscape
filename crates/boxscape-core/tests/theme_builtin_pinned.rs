@@ -18,6 +18,8 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 const PINNED: &[(&str, u64)] = &[
     ("boxscape/default@1", 0x0cf8_c1cc_7496_cd9a),
     ("boxscape/compact@1", 0xe549_be15_b55e_dbdc),
+    ("boxscape/default@2", 0xdbd9_95b1_cb70_5053),
+    ("boxscape/compact@2", 0x43ca_a1a2_93fb_6934),
     ("boxscape/vivid@1", 0x070f_8620_10f8_bfff),
     ("boxscape/night@1", 0x45b5_e5f9_64b8_1c83),
 ];

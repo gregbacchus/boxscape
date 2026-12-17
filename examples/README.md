@@ -13,14 +13,14 @@ To rewrite the valid examples into canonical form: `BOXSCAPE_BLESS=1 cargo test 
 
 ## Visual snapshots
 
-Browse the [reviewed SVG images](../crates/boxscape-core/tests/visual/) by example directory. The website’s **Examples** reference pairs each diagram with its image. Theme definitions have no drawing of their own. Some geometry fixtures deliberately show overlap, text overflow or zero-sized elements.
-
-Run `cargo test -p boxscape-core --test conformance visual` to check the images and reference links. The workspace test suite runs these checks in CI. Each preview uses the resolved layout and effective styles. Tests compare exact SVG bytes, so differences in how viewers rasterize fonts are outside coverage.
-
-To review a change, run the following from the repository root.
+Each diagram has a PNG under `crates/boxscape-cli/tests/snapshots/default/`, produced by `boxscape render --default-theme`. Diagrams that use overrides also have an authored snapshot. The website shows the authored image where available.
 
 ```sh
-BOXSCAPE_PREVIEW=1 cargo test -p boxscape-core --test conformance visual_snapshots
+cargo test -p boxscape-cli --test visual
 ```
 
-This writes candidates under `target/visual/` and still fails on differences. Open each changed candidate alongside its baseline. For an intentional change, copy only the reviewed SVG to the corresponding path under `crates/boxscape-core/tests/visual/`. Remove stale baselines for deleted diagrams. Run `cargo xtask docs` after example changes and rerun the tests. The hand-derived geometry JSON files are a separate contract.
+A changed image leaves `expected.png`, `actual.png` and, when pixels differ, `diff.png` under `target/visual-diffs/`. CI uploads these files when the suite fails. Use `INSTA_GLOB_FILTER='**/services.boxscape.yaml'` to focus on a single source file.
+
+Review the image changes before accepting them. Use `INSTA_UPDATE=new` to stage candidates and `cargo insta review` to accept or reject the corresponding binary snapshots. Remove snapshots for deleted examples and regenerate the examples reference with `cargo xtask docs`.
+
+The PNG renderer bundles Inter and JetBrains Mono in regular and bold. The original font licences are in `crates/boxscape-core/fonts/`.

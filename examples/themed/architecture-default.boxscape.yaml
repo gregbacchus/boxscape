@@ -3,7 +3,7 @@ title: Three-tier architecture
 description: A three-tier architecture in the default theme, with one class rule.
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 styles:
   - select: box.datastore

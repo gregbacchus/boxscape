@@ -31,11 +31,11 @@ Tokens are named values written `$namespace.name`: `colour.*`, `font.*`, `space.
 
 ## Built-in themes
 
-`boxscape/default@1` is always applied first, so a diagram that names no theme still looks finished: pastel fills, rounded corners, no outline on boxes, a faint outline on containers, rounded connector elbows. Anything in a later layer overrides it.
+`boxscape/default@2` is applied to documents without an explicit base first, so a diagram that names no theme still looks finished: pastel fills, rounded corners, no outline on boxes, a faint outline on containers, rounded connector elbows. Anything in a later layer overrides it.
 
 <Code code={themed} lang="yaml" title="examples/themed/architecture-default.boxscape.yaml" />
 
-`boxscape/compact@1`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](/format/themes-and-palette/).
+`boxscape/compact@2`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](/format/themes-and-palette/).
 
 The three built-ins that shipped with the first release (`light`, `dark`, `mono`) are retired. Naming one is the error `ref.retired_theme`, whose hint names the replacement.
 

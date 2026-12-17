@@ -48,7 +48,7 @@ fn unstyled_box_is_pastel_rounded_and_has_no_outline() {
     let l = run("");
     assert_eq!(get(&l, "b", "fill"), Some(t("#f1f5f9")));
     assert_eq!(get(&l, "b", "stroke"), Some(t("none")));
-    assert_eq!(get(&l, "b", "radius"), Some(n(12)));
+    assert_eq!(get(&l, "b", "radius"), Some(n(14)));
     assert_eq!(get(&l, "b", "text.colour"), Some(t("#1f2937")));
 }
 
@@ -57,8 +57,8 @@ fn container_has_a_subtle_outline_and_is_roomy() {
     let l = run("");
     assert_eq!(get(&l, "g", "stroke"), Some(t("#e2e8f0")));
     assert_eq!(get(&l, "g", "stroke.width"), Some(n(1)));
-    assert_eq!(get(&l, "g", "radius"), Some(n(18)));
-    assert_eq!(get(&l, "g", "gap"), Some(n(24)));
+    assert_eq!(get(&l, "g", "radius"), Some(n(20)));
+    assert_eq!(get(&l, "g", "gap"), Some(n(28)));
 }
 
 #[test]
@@ -71,11 +71,28 @@ fn connectors_are_rounded() {
 #[test]
 fn naming_the_default_changes_nothing() {
     let none = run("");
-    let named = run("theme:\n  - boxscape/default@1\n");
+    let named = run("theme:\n  - boxscape/default@2\n");
     for id in ["b", "g", "c"] {
         assert_eq!(
             effective_style(&none, &Id::parse(id).unwrap()),
             effective_style(&named, &Id::parse(id).unwrap())
         );
     }
+}
+
+#[test]
+fn mockup_metrics_and_reference_font() {
+    let d = run("");
+    assert_eq!(get(&d, "b", "font.family"), Some(t("Inter")));
+    assert_eq!(get(&d, "g", "padding"), Some(n(28)));
+    assert_eq!(
+        get(&d, "c", "stroke.width"),
+        Some(Scalar::Number(Num::from_thousandths(1600)))
+    );
+    let compact = run("theme:\n  - boxscape/compact@2\n");
+    assert_eq!(get(&compact, "g", "gap"), Some(n(14)));
+    assert_eq!(
+        get(&compact, "b", "font.size"),
+        Some(Scalar::Number(Num::from_thousandths(12500)))
+    );
 }

@@ -597,7 +597,7 @@ fn anchors_catalogue() -> String {
 fn themes_catalogue() -> String {
     let purposes = theme::token_catalogue();
     let mut s = String::from(
-        "\n## Built-in themes\n\nImmutable per version: `@1` never changes. `boxscape/default@1` is always the first layer of every theme stack, so naming it is optional and naming it later has no effect. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
+        "\n## Built-in themes\n\nImmutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@2`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
     );
     for (reference, _) in theme::BUILTIN {
         let _ = writeln!(s, "### `{reference}`\n");
@@ -856,7 +856,7 @@ fn examples(root: &Path) -> std::io::Result<String> {
     let mut files = Vec::new();
     collect(&base, &mut files)?;
     let mut s = String::from(
-        "Every example loads without errors and is in canonical form. The test suite compares each diagram with its SVG preview. Geometry fixtures include intentional edge cases such as zero-sized elements.\n\n",
+        "Every example loads without errors and is in canonical form. The test suite compares each diagram with a PNG written by Boxscape. Geometry fixtures include intentional edge cases such as zero-sized elements.\n\n",
     );
     for f in files {
         let rel = f
@@ -869,10 +869,15 @@ fn examples(root: &Path) -> std::io::Result<String> {
             .strip_prefix("examples/")
             .and_then(|p| p.strip_suffix(".boxscape.yaml"))
         {
-            let _ = writeln!(
-                s,
-                "![Preview of {name}](../../../../../../crates/boxscape-core/tests/visual/{name}.svg)\n"
-            );
+            let snapshots = "crates/boxscape-cli/tests/snapshots";
+            let authored = format!("{snapshots}/authored/{name}.snap.png");
+            let baseline = format!("{snapshots}/default/{name}.snap.png");
+            let preview = if root.join(&authored).is_file() {
+                &authored
+            } else {
+                &baseline
+            };
+            let _ = writeln!(s, "![Preview of {name}](../../../../../../{preview})\n");
         }
         let _ = writeln!(s, "```yaml\n{}```\n", std::fs::read_to_string(&f)?);
     }

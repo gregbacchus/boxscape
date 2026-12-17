@@ -3,7 +3,7 @@ title: Text wrapping with max-width
 description: Text wraps only when it has a definite width. `one-line` has no width and stays on one line; `wrapped` wraps at its max-width; `fixed` has a fixed width.
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 elements:
   fixed:

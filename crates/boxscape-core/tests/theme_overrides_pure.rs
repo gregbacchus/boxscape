@@ -48,7 +48,7 @@ fn pure(name: &str, allowed: &[&str], forbidden: &[&str]) {
 #[test]
 fn compact_touches_only_size_tokens() {
     pure(
-        "boxscape/compact@1",
+        "boxscape/compact@2",
         &["space", "radius", "stroke", "font", "marker", "jump"],
         &["font.base"],
     );
@@ -62,7 +62,7 @@ fn vivid_and_night_touch_only_colour_tokens() {
 
 #[test]
 fn colour_overrides_define_the_same_names_as_default() {
-    let base: BTreeSet<_> = doc("boxscape/default@1")
+    let base: BTreeSet<_> = doc("boxscape/default@2")
         .tokens
         .keys()
         .filter(|k| k.starts_with("colour."))

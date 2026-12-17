@@ -4,7 +4,7 @@ description: Every end marker, route style (straight, curve, and elbow, the defa
 source: https://example.com/boxscape/examples/connectors
 
 theme:
-  - boxscape/default@1
+  - boxscape/default@2
 
 canvas:
   background: "#ffffff"

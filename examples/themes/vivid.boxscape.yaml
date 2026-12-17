@@ -6,33 +6,85 @@ theme:
   - boxscape/vivid@1
 
 elements:
-  api:
+  cache:
     type: box
     class:
-      - indigo
-    text: API
-    at: [145, 0]
-  db:
+      - amber
+    text: Cache
+    at: [api.left, api.bottom + 96]
+    size: [120, fit]
+  database:
     type: box
     class:
       - green
     text: Database
-    at: [290, 0]
-  web:
+    at: [web.left, web.bottom + 96]
+    size: [120, fit]
+  queue:
     type: box
     class:
-      - blue
-    text: Web
-    at: [0, 0]
+      - rose
+    text: Queue
+    at: [auth.left, auth.bottom + 96]
+    size: [120, fit]
+  services:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+    slots:
+      title:
+        type: text
+        text: SERVICES
+        style:
+          font.size: $font.sm
+          text.colour: $colour.text-muted
+    children:
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+        size: [120, fit]
+        order: 2
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+        size: [120, fit]
+        order: 3
+      web:
+        type: box
+        class:
+          - blue
+        text: Web
+        size: [120, fit]
+        order: 1
 
 connectors:
-  api-db:
-    from: api
-    to: db
+  api-auth:
+    from: api.right
+    to: auth.left
+    ends:
+      to: arrow
+  api-cache:
+    from: api.bottom
+    to: cache.top
+    ends:
+      to: arrow
+  auth-queue:
+    from: auth.bottom
+    to: queue.top
     ends:
       to: arrow
   web-api:
-    from: web
-    to: api
+    from: web.right
+    to: api.left
+    ends:
+      to: arrow
+  web-database:
+    from: web.bottom
+    to: database.top
     ends:
       to: arrow
