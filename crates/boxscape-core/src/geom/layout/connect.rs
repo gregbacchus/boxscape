@@ -286,12 +286,11 @@ impl Engine<'_> {
         for pair in ends.iter_mut().flatten() {
             for e in pair.iter_mut() {
                 if e.place == Placement::Fixed {
-                    // A cylinder's cap center is inside the shape; a line ends where the cap meets the
-                    // outline, on the side the anchor names (contracts/cylinders.md C4).
+                    // The far cap's center is inside the plain body, so a line there ends where the cap
+                    // meets the outline instead (contracts/cylinders.md C4). The visible end face keeps
+                    // its cap center.
                     let cap_side = e.anchor.and_then(|a| match a {
-                        Anchor::Topcenter => Some(Side::Top),
                         Anchor::Bottomcenter => Some(Side::Bottom),
-                        Anchor::Leftcenter => Some(Side::Left),
                         Anchor::Rightcenter => Some(Side::Right),
                         _ => None,
                     });

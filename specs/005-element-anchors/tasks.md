@@ -119,4 +119,4 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T061 RED/GREEN `geom_anchors`, `geom_side_fraction`, `render::tests` (one-contour fill, end face); shape `cylinder-horizontal` by transposing the upright cylinder; `Anchor::{Leftcenter, Rightcenter}`.
 - [x] T062 Contract `cylinders.md`, example `shapes/cylinders`, docs and skill text; review every changed snapshot (five existing cylinder images change: the hole at the top is gone).
 
-- [x] T063 RED/GREEN `geom_connectors.rs` (3 tests); cap-center connector ends attach to the outline (FR-052, contract C4).
+- [x] T063 RED/GREEN `geom_connectors.rs` (4 tests); the far cap's connector ends attach to the outline, the visible face keeps its cap center (FR-052, contract C4).

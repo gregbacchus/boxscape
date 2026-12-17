@@ -434,7 +434,9 @@ The body is one closed contour (upper cap arc, straight side, lower cap arc, str
 
 ### C4. Connector ends on a cap center
 
-The cap centers are inside the shape. A connector end written on one of them (`top-center`, `bottom-center`, `left-center`, `right-center`) attaches at `side@0.5` of the side the name gives (`top-center` is `top`, `left-center` is `left`, and so on), so the line and its marker end on the visible outline. Everywhere else, including `at` and relative values, the anchor is the center of the cap ellipse (C1, C2).
+The visible end face is the top ellipse of a `cylinder` and the left ellipse of a `cylinder-horizontal` (C3). A connector end written on `top-center` or `left-center` lands at the center of that face, so the arrow points into it.
+
+The far cap (`bottom-center`, `right-center`) is not drawn as a face, so its center is inside the plain body. A connector end written on it attaches at `side@0.5` of the side the name gives (`bottom` or `right`), so the line and its marker end on the outline. In `at` and relative values every cap-center anchor is the center of its cap ellipse (C1, C2).
 
 ## Anchors and Connector End Spacing
 
