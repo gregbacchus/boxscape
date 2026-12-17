@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain (2 remain: reference font set, second-implementation scope)
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -32,4 +32,4 @@
 ## Notes
 
 - This is a format specification, so terms such as "fixed-precision", "diagram units" and "fixture" are domain vocabulary, not implementation choices.
-- The two open markers must be answered (by `$speckit-clarify` or the user) before `$speckit-plan`.
+- Both clarifications were answered on 2026-12-17 (reference fonts: A; second implementation: C). Ready for `$speckit-clarify` (provisional algorithm values) or `$speckit-plan`.

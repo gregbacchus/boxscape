@@ -22,6 +22,8 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 
 ### Session 2026-12-17
 
+- Q: Which fonts form the reference metrics set? → A: One open-licensed sans-serif family (Inter) plus one open-licensed monospace family; metrics tables committed and redistributable. Fonts outside the set map to these by a documented rule.
+- Q: How is the "independent second implementation" of SC-002 satisfied? → A: Hand-derived expected values for most fixtures, plus a small independent oracle in the repository for rounding, curves and markers.
 - Q: Where do requirements for this feature come from? → A: The 001 spec's feature table assigns FR-011 to FR-014a (resolution halves), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry), SC-007, SC-009 and SC-011 to this feature. Their wording in 001 is the source of truth and is not restated here except where this feature adds detail.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -272,5 +274,5 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - The line-height default and other values marked `[provisional]` in `contracts/algorithms.md` are decided during planning and clarification of this feature, not assumed final.
 - Curved routes (`curve`) are in scope because 001 already lets documents request them; their geometry is specified with the same fixed-precision rules.
 - Governing constraints: constitution Principles I, III, V, VI, VII, VIII and invariants INV-D1 to D3, INV-M2, INV-M5, INV-C1 to C3, INV-S1, INV-S2, INV-S5, INV-Q4, INV-Q5.
-- [NEEDS CLARIFICATION: which fonts form the reference metrics set, and where do their metrics come from (licensing)? The choice drives how closely text sizes match real rendering and whether metrics can be redistributed.]
-- [NEEDS CLARIFICATION: is the "independent second implementation" required by SC-002 a full second resolver kept in the repository (for example as a test oracle), or is agreement by hand-derived expected values sufficient?]
+- The reference metrics set is one open-licensed (SIL OFL) sans-serif family, Inter, plus one open-licensed monospace family, for example JetBrains Mono. Their metrics tables are derived from the fonts, committed to the repository and redistributable; the exact monospace family and the tables' provenance and licences are recorded during planning.
+- Agreement (SC-002) is shown by expected values derived by hand from the written rules for most fixtures, plus a small independent oracle, written only from the rules and kept in the repository as a test, for the numerically tricky parts: rounding points, curve geometry and marker outlines.
