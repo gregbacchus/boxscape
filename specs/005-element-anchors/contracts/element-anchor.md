@@ -24,6 +24,8 @@ Table (box 160 × 40, `at: [100, 100]`):
 | `[center, end]` | 20, 60 |
 | `[end, end]` | −60, 60 |
 
+Odd example: size `0.001` wide, `at: [10, 10]`, center: `rdiv(1, 2) = 1` thousandth (half away from zero), so `x = 10 − 0.001 = 9.999`.
+
 ## A3. `at` value forms
 
 Unchanged: fixed, token, percent (of the parent's content size), relative (`id.part ± offset`). The value is the coordinate of the anchor point. A relative value that names `b.left` places the anchor point on `b`'s left edge.

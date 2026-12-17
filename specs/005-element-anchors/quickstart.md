@@ -8,7 +8,7 @@ Run from the repository root. Every step names the result to expect.
 4. **Anchor table**: `cargo test -p boxscape-core --test geom_conformance anchor-` passes for the nine `anchor-*.boxscape.yaml` fixtures; each expected file's box x, y matches the table in `contracts/element-anchor.md`.
 5. **No `at`**: the `anchor-no-at` fixture shows the element's anchor point at the container origin and the container wrapping it.
 6. **Panning**: `pan-add-left` and `pan-add-left-after` fixtures: the three original children keep their mutual offsets; the container box grows to the left; no `layout.overflow`.
-7. **Relative reference in a fit axis**: `examples/errors/layout.cycle.pan-relative.invalid.yaml` reports `layout.cycle` with the container hint.
+7. **Relative reference on a panning axis**: a reference to a sibling resolves (`pan-sibling-reference` fixture); `examples/errors/layout.cycle.pan-relative.invalid.yaml` (reference to an outside element) reports `layout.cycle` with the container hint.
 8. **Docs**: `cargo xtask docs` and `cargo xtask schemas` leave no diff; `cd website && npm ci && npm run build` passes; `cargo test -p boxscape-core --test doc_coverage` passes.
 9. **Images**: `cargo test -p boxscape-cli --test visual` passes; every changed PNG was viewed against its previous version and listed in `migration.md`.
 10. **Gates**: fmt, clippy `-D warnings`, test, doc, deny; schema drift.

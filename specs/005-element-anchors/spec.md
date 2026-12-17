@@ -44,6 +44,12 @@ Out of scope: any change to connector attachment, new element types, new layout 
 - Q: Child alignment properties for auto-layout? → A: The existing `align` (cross axis) and `justify` (main axis) of `layout` are already the Figma-style alignment; no new property is added. Only their spelling changes (`center`). They are documented as the child alignment properties.
 - Q: Built-in theme versions? → A: Collapse to `@1` only: `default@1`, `compact@1`, `vivid@1`, `night@1`, all carrying the new look. The `@2` files, the old `@1` content and references to `@2` are removed; the retirement hints keep pointing to the surviving names.
 
+### Session 2026-12-18 (third pass, resolved from the contracts without new owner input)
+
+- Q: Which relative references stay valid on a panning axis? → A: A relative `at` or size whose target is **inside the same container** (a sibling or a sibling's descendant) stays valid, because the container's origin cancels out of the difference. A target that is the container itself, one of its ancestors, or any element outside it is `layout.cycle`, with a hint. This keeps the common "place next to a sibling" pattern working.
+- Q: Does the format version header (`boxscape: "0.1"`) change? → A: No; the product is in development and the breaking changes are recorded in the migration note (research R13).
+- Q: What does a `fit`-valued size token do when referenced from an element's `size`? → A: It is `fit` (research R14).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 0 - One spelling: en-US (Priority: P1)
@@ -135,7 +141,7 @@ An agent reads the generated schema, the reference page and the validator output
 
 ### User Story 5 - Migration (Priority: P2)
 
-An owner of existing diagrams reads a migration note that says exactly what changes (positioned elements move, unstyled boxes change color and width, new defaults in the built-in themes) and how to restore the old result (anchor at the start corner, explicit sizes, or override the new tokens).
+An owner of existing diagrams reads a migration note that says exactly what changes (positioned elements move, unstyled boxes change color and width, new defaults in the built-in themes) and how to restore the old result (`anchor: [start, start]`, explicit sizes, or override the new tokens).
 
 **Why this priority**: The change is breaking; existing examples, fixtures and snapshots must be re-derived and reviewed deliberately.
 
@@ -144,7 +150,7 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 **Acceptance Scenarios**:
 
 1. **Given** the migration note, **When** read, **Then** it lists every changed default (fill, box width and height tokens, the meaning of `at`, spelling) and the one-line fix for each.
-2. **Given** the migration note, **When** an author adds the top-left anchor to every positioned element of an old diagram, **Then** geometry equals the old geometry.
+2. **Given** the migration note, **When** an author adds `anchor: [start, start]` to every positioned element of an old diagram, **Then** geometry equals the old geometry.
 
 ---
 
@@ -207,7 +213,7 @@ An author puts elements at any coordinates inside a container, including negativ
 
 **Themes and compatibility**
 
-- **FR-017**: The new defaults MUST be made by editing the built-in themes in place. Each built-in has exactly one version, `@1` (`default@1`, `compact@1`, `vivid@1`, `night@1`); the `@2` documents and the superseded `@1` content are removed, and no reference to `@2` remains anywhere. 004 FR-004's requirement to keep old pins available is withdrawn while the product is in development.
+- **FR-017**: The new defaults MUST be made by editing the built-in themes in place. Each built-in has exactly one version, `@1` (`default@1`, `compact@1`, `vivid@1`, `night@1`); the `@2` documents and the superseded `@1` content are removed, and no reference to `@2` remains anywhere except in the migration note. 004 FR-004's requirement to keep old pins available is withdrawn while the product is in development.
 - **FR-018**: The new theme versions MUST keep every other value of the current versions unchanged unless this spec says otherwise.
 
 **Spelling (en-US)**
@@ -223,7 +229,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - **FR-033**: On each axis where a container's size is `fit`, its box MUST be the tight bounds of its content on that axis (the union of its explicitly positioned children's boxes, including negative coordinates, and its in-flow children's arrangement, which already includes their margins) plus padding and reserved slot space. The container's local origin, the point `[0, 0]` of the coordinates its children use, MAY lie outside the box.
 - **FR-034**: On an axis where the container's size is fixed, `fill` or a percentage, the container MUST NOT pan: its local origin is its content-box corner as today, and a child outside it MUST still be reported with `layout.overflow` unless `clip` is set.
 - **FR-035**: Child coordinates MUST be unaffected by panning: a child's `at` is always measured from the local origin, so adding, moving or removing one element never changes the resolved relative offsets of the other elements.
-- **FR-036**: No `layout.overflow` warning is produced on a panned axis. A child whose position or size on a panned axis is a relative reference to another element MUST be reported as `layout.cycle` with a hint (give the container a fixed size on that axis, or use fixed coordinates), because its position and the container's origin would depend on each other.
+- **FR-036**: No `layout.overflow` warning is produced on a panned axis. A child whose position or size on a panned axis is a relative reference to an element **outside** the container (or to the container or an ancestor) MUST be reported as `layout.cycle` with a hint (give the container a fixed size on that axis, or use fixed coordinates), because its position and the container's origin would depend on each other. A reference to an element inside the same container (a sibling or its descendant) MUST work.
 - **FR-037**: The container's own placement (`at` plus `anchor`) applies to its box; the resolved geometry MUST publish, per container, the local origin in diagram space so that tools and tests can verify FR-035.
 - **FR-038**: The existing `layout.align` and `layout.justify` are the child alignment properties; this feature adds no new one and MUST document them as such (with the new spelling `center`).
 
@@ -253,7 +259,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - **Element anchor**: a pair (horizontal, vertical) held by an element; it selects which point of the element's own box sits at `at`. It is a property of the element, never of a theme.
 - **Anchor point**: the point of the resolved box the element anchor selects (a corner, an edge midpoint, or the center).
 - **Default box size**: a pair of theme-supplied values (width, height) used for a box on each axis where it has no `size`.
-- **Theme version pin**: the versioned name by which a diagram selects a built-in theme.
+- **Built-in theme reference**: the versioned name (`boxscape/default@1`) by which a diagram selects a built-in theme.
 
 ## Success Criteria *(mandatory)*
 

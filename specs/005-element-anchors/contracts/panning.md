@@ -21,7 +21,12 @@ The container's local origin lies at `box origin + content offset + pan`, where 
 
 ## P4. Relative references
 
-A child of a panning axis whose `at` or size on that axis is a *relative reference* is reported as `layout.cycle` (its position needs the container origin, which needs its position). Hint: give the container a fixed size on that axis, or use fixed coordinates. A percent `at`/size inside a fit axis was already `layout.cycle`.
+A child on a panning axis whose `at` or size on that axis is a *relative reference* is handled by target:
+
+- target **inside the same container** (a sibling, or any descendant of a sibling): allowed. The child's local coordinate is the target's coordinate measured in the container's local space plus the offset (the container origin cancels), so it does not depend on the pan.
+- target is the container, one of its ancestors, or any element **outside** the container: `layout.cycle` (its position needs the container origin, which needs its position). Hint: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+
+A percent `at`/size inside a fit axis was already `layout.cycle`.
 
 ## P5. Warnings
 
@@ -32,3 +37,7 @@ A child of a panning axis whose `at` or size on that axis is a *relative referen
 - Adding or removing a child never changes another child's `at`, or the relative offset between two other children.
 - A container with only in-flow children in stack, flow or grid mode resolves exactly as before this feature.
 - The root canvas is unchanged.
+
+## P7. Connectors
+
+Connector waypoints, label positions and attachment points are resolved from the elements' absolute boxes and are unaffected by panning except through the elements' moved boxes. Connector coordinates are in the owning container's space, as before, and use that container's local origin when it pans.

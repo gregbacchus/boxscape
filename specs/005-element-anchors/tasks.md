@@ -46,8 +46,8 @@
 ## Phase 4: Panning containers (US3, US6; FR-033 to FR-037)
 
 - [ ] T026 [US6] RED: `geom_pan.rs` and fixtures `pan-basic`, `pan-add-left`, `pan-far-from-origin`, `pan-fixed-axis`, `pan-mixed-flow-and-explicit`, `pan-min-size`, `pan-empty`, `pan-nested`: expected container boxes, children positions and `origin` hand-derived; properties: adding a child never changes other children's offsets (proptest, P6); stack/flow/grid-only containers resolve as before.
-- [ ] T027 [US6] RED: `layout.cycle` for relative `at` and relative size inside a panning axis (contract P4); `examples/errors/layout.cycle.pan-relative.invalid.yaml` + expected diagnostics with the hint; percent behavior unchanged.
-- [ ] T028 [US6] (same commit as T029, because tight bounds change the container fixtures) Implement bounds in `natural_uncached`, `Q::Pan`, `content_offset` pan shift, tight bounds for `none` mode, `Budget::spend` in every new loop (INV-S1), no overflow warning on panning axes (`warnings()`), and `ElementGeometry.origin` in `finish()` (+ schema).
+- [ ] T027 [US6] RED: relative `at`/size to a **sibling** (and a sibling's descendant) inside a panning axis resolves correctly, and the offset to the sibling is unchanged when a third child is added at negative coordinates; relative `at`/size to an element **outside**, to the container, or to an ancestor gives `layout.cycle` with the hint (contract P4); `examples/errors/layout.cycle.pan-relative.invalid.yaml` + expected diagnostics; percent behavior unchanged.
+- [ ] T028 [US6] (same commit as T029, because tight bounds change the container fixtures) Implement `local_coord` for relative values whose target is inside the container, bounds in `natural_uncached`, `Q::Pan`, `content_offset` pan shift, tight bounds for `none` mode, `Budget::spend` in every new loop (INV-S1), no overflow warning on panning axes (`warnings()`), and `ElementGeometry.origin` in `finish()` (+ schema).
 - [ ] T029 [US6] Re-derive by hand the 11 container fixtures' expected geometry (new `origin`, tight bounds); migrate `nested-cards` and other examples that used relative `at` inside fit containers; record each in `migration.md`.
 - [ ] T030 [US3] Container default anchor/size tests (US3 scenarios 1 to 3): center-anchored container with `at` and children; fixed-size container with an anchor.
 - [ ] T031 Review snapshots/PNGs; gates; commit.
@@ -61,7 +61,7 @@
 - [ ] T035a Grep CLI help text, MCP tool descriptions and schema descriptions for the old meaning of `at`, old spellings and `@2`; update them and the snapshot tests of `--help`/tool listings (INV-C5, INV-I6).
 - [ ] T036 Update superseded spec artifacts: 001 `contracts/anchors.md` terminology note and `value-forms.md` (`at`), 002 `contracts/layout.md` L2, L6, L10 amendments, 003 spec/migration note (blue), 004 FR-004 note (withdrawn): each with a pointer to 005.
 - [ ] T037 Fill `migration.md` completely (rename list, fixtures, snapshots, deferred item).
-- [ ] T038 Stale-name sweep: grep docs and code for `centre|colour|grey|@2|-v2`, "top-left of the element" meanings of `at`, old default-size statements; fix; run quickstart steps 1 to 11 and record results in `quickstart.md`.
+- [ ] T038 Stale-name sweep (`migration.md` and the spelling allow-list are the only permitted hits): grep docs and code for `centre|colour|grey|@2|-v2`, "top-left of the element" meanings of `at`, old default-size statements; fix; run quickstart steps 1 to 11 and record results in `quickstart.md`.
 - [ ] T039 Website: `cd website && npm ci && npm run build`; confirm generated reference matches the binary (INV-Q2).
 
 ## Phase 6: Convergence

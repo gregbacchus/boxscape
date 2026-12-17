@@ -27,3 +27,5 @@ A `size` entry written as `$size.box.height` (a token reference) follows the tok
 ## D5. Color
 
 Default theme `box` rule: `fill: $color.fill.blue`, `text.color: $color.ink.blue`. Contrast ≥ 4.5:1 (existing contrast test, extended to the box default under default, `vivid`, `night`).
+
+`max-width` caps only a `fit` width. With a fixed default width the text wraps at the box width minus padding, and `max-width` has no effect on the box (it still limits wrapping if smaller than that).
