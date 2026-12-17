@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="132" viewBox="-16000 -16000 832000 132000">
+<title>container-slots</title>
+<rect x="-16000" y="-16000" width="832000" height="132000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="100000" rx="0"/>
+</g>
+<text x="47000" y="99500" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">F</text>
+<text x="47000" y="18000" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">H</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="200000" y="0" width="100000" height="100000" rx="0"/>
+</g>
+<text x="247000" y="36500" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">S</text>
+<text x="247000" y="18000" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">T</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="400000" y="0" width="200000" height="100000" rx="0"/>
+</g>
+<text x="417000" y="14000" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">L</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="700000" y="0" width="100000" height="100000" rx="0"/>
+</g>
+<text x="703000" y="17000" font-family="monospace" font-size="14000" font-weight="400" fill="#1f2937" textLength="6000" lengthAdjust="spacingAndGlyphs">G</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="20500" width="100000" height="63000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="37000" width="100000" height="63000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="440000" y="0" width="160000" height="100000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="700000" y="18500" width="100000" height="81500" rx="0"/>
+</g>
+</g>
+</svg>

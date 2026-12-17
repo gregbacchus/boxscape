@@ -1,6 +1,6 @@
 boxscape: "0.1"
 title: Compact theme
-description: The default theme with boxscape/compact@1 on top. The same diagram takes about a third of the area. Colours are unchanged.
+description: The default theme with boxscape/compact@1 on top. The boxes use less padding and smaller type. Colours are unchanged.
 
 theme:
   - boxscape/compact@1
@@ -11,16 +11,19 @@ elements:
     class:
       - indigo
     text: API
+    at: [145, 0]
   db:
     type: box
     class:
       - green
     text: Database
+    at: [290, 0]
   web:
     type: box
     class:
       - blue
     text: Web
+    at: [0, 0]
 
 connectors:
   api-db:

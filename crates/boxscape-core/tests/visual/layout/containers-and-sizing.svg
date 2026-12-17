@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900000 700000">
+<title>Containers, layout modes and sizing</title>
+<rect x="0" y="0" width="900000" height="700000" fill="transparent"/>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="640000" y="0" width="240000" height="160000" rx="18000"/>
+</g>
+<text x="721388" y="75500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="77224" lengthAdjust="spacingAndGlyphs">subtitle text</text>
+<text x="662322" y="46000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="195356" lengthAdjust="spacingAndGlyphs">mode stack, direction column</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="0" y="200000" width="400000" height="200000" rx="18000"/>
+</g>
+<text x="9126" y="238000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="69748" lengthAdjust="spacingAndGlyphs">mode flow</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="0" y="0" width="300000" height="160000" rx="18000"/>
+</g>
+<text x="32000" y="46000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="74438" lengthAdjust="spacingAndGlyphs">mode none</text>
+</g>
+<g opacity="1">
+<clipPath id="clip-grid"><rect x="452000" y="245500" width="416000" height="142500"/></clipPath>
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="440000" y="200000" width="440000" height="200000" rx="18000"/>
+</g>
+<text x="460000" y="234000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="67130" lengthAdjust="spacingAndGlyphs">mode grid</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="320000" y="0" width="300000" height="160000" rx="18000"/>
+</g>
+<text x="435560" y="140500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="68880" lengthAdjust="spacingAndGlyphs">footer text</text>
+<text x="384061" y="30000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="171878" lengthAdjust="spacingAndGlyphs">mode stack, direction row</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="225000" y="450000" width="270000" height="60000" rx="12000"/>
+</g>
+<text x="306891" y="485250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="106218" lengthAdjust="spacingAndGlyphs">percentage size</text>
+</g>
+<g opacity="1">
+<text x="718952" y="97750" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="82096" lengthAdjust="spacingAndGlyphs">bottom label</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="710000" y="105250" width="100000" height="30000" rx="12000"/>
+</g>
+<text x="749227" y="126500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="21546" lengthAdjust="spacingAndGlyphs">top</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="64000" y="224000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="108561" y="249250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="10878" lengthAdjust="spacingAndGlyphs">f1</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="170000" y="224000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="213140" y="249250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="13720" lengthAdjust="spacingAndGlyphs">f2</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="276000" y="224000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="319084" y="249250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="13832" lengthAdjust="spacingAndGlyphs">f3</text>
+</g>
+<g opacity="1">
+<g clip-path="url(#clip-grid)">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="452000" y="265000" width="208000" height="30000" rx="12000"/>
+</g>
+<text x="548860" y="286250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="14280" lengthAdjust="spacingAndGlyphs">g1</text>
+</g></g>
+<g opacity="1">
+<g clip-path="url(#clip-grid)">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="664000" y="245500" width="49122" height="49500" rx="12000"/>
+</g>
+<text x="680000" y="275500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="17122" lengthAdjust="spacingAndGlyphs">g2</text>
+</g></g>
+<g opacity="1">
+<g clip-path="url(#clip-grid)">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="717122" y="245500" width="49234" height="49500" rx="12000"/>
+</g>
+<text x="733122" y="275500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="17234" lengthAdjust="spacingAndGlyphs">g3</text>
+</g></g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="528000" y="45500" width="80000" height="69000" rx="12000"/>
+</g>
+<text x="555099" y="85250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25802" lengthAdjust="spacingAndGlyphs">first</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="328000" y="41500" width="80790" height="49500" rx="12000"/>
+</g>
+<text x="344000" y="71500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="48790" lengthAdjust="spacingAndGlyphs">second</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="74000" y="87500" width="80000" height="40000" rx="12000"/>
+</g>
+<text x="101785" y="112750" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="24430" lengthAdjust="spacingAndGlyphs">two</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="34000" y="67500" width="80000" height="40000" rx="12000"/>
+</g>
+<text x="61582" y="92750" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="24836" lengthAdjust="spacingAndGlyphs">one</text>
+</g>
+</svg>

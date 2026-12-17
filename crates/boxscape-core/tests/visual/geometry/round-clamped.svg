@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="172" viewBox="-16000 -16000 332000 172000">
+<title>Round clamped</title>
+<rect x="-16000" y="-16000" width="332000" height="172000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="100000" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 20000 L210000 20000 Q250000 20000 250000 60000 L250000 100000"/>
+</g>
+</svg>

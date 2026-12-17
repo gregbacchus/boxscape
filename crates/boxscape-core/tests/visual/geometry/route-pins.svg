@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1000" viewBox="0 0 400000 1000000">
+<title>route-pins</title>
+<rect x="0" y="0" width="400000" height="1000000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="200000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="400000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="600000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="800000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="100000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="300000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="500000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="700000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="900000" width="100000" height="60000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 830000 L170000 830000 L170000 930000 L200000 930000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 30000 L120000 30000 L120000 130000 L200000 130000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 230000 L120000 230000 L120000 330000 L200000 330000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 430000 L170000 430000 L170000 530000 L200000 530000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 630000 L120000 630000 L120000 730000 L200000 730000"/>
+</g>
+</svg>

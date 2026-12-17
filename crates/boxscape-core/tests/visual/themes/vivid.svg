@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416.412" height="81.5" viewBox="-16000 -16000 416412 81500">
+<title>Vivid theme</title>
+<rect x="-16000" y="-16000" width="416412" height="81500" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#4f46e5" stroke="none" stroke-width="1000">
+<rect x="145000" y="0" width="54372" height="49500" rx="12000"/>
+</g>
+<text x="161000" y="30000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#ffffff" textLength="22372" lengthAdjust="spacingAndGlyphs">API</text>
+</g>
+<g opacity="1">
+<g fill="#047857" stroke="none" stroke-width="1000">
+<rect x="290000" y="0" width="94412" height="49500" rx="12000"/>
+</g>
+<text x="306000" y="30000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#ffffff" textLength="62412" lengthAdjust="spacingAndGlyphs">Database</text>
+</g>
+<g opacity="1">
+<g fill="#2563eb" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="62520" height="49500" rx="12000"/>
+</g>
+<text x="16000" y="30000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#ffffff" textLength="30520" lengthAdjust="spacingAndGlyphs">Web</text>
+</g>
+<g fill="none" stroke="#475569" stroke-width="1500"><path transform="translate(0 0)" d="M199372 24750 L282000 24750"/>
+<polygon points="290000 24750 282000 20750 282000 28750" fill="#475569" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#475569" stroke-width="1500"><path transform="translate(0 0)" d="M62520 24750 L137000 24750"/>
+<polygon points="145000 24750 137000 20750 137000 28750" fill="#475569" stroke-linejoin="miter"/>
+</g>
+</svg>

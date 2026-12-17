@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="72" viewBox="-16000 -16000 132000 72000">
+<title>Fill remainder</title>
+<rect x="-16000" y="-16000" width="132000" height="72000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="33334" height="10000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="33334" y="0" width="33333" height="10000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="66667" y="0" width="33333" height="10000" rx="0"/>
+</g>
+</g>
+</svg>

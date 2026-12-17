@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="232" viewBox="-16000 -76000 332000 232000">
+<title>Round beside hop</title>
+<rect x="-16000" y="-76000" width="332000" height="232000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="100000" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="232000" y="40000" width="16000" height="30000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="232000" y="-60000" width="16000" height="30000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 20000 L237000 20000 Q240000 14000 243000 20000 L243000 20000 Q250000 20000 250000 27000 L250000 100000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M240000 -30000 L240000 40000"/>
+</g>
+</svg>

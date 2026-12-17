@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="102" viewBox="-16000 -16000 332000 102000">
+<title>Round adjacent</title>
+<rect x="-16000" y="-16000" width="332000" height="102000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="200000" y="30000" width="100000" height="40000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 20000 L135000 20000 Q150000 20000 150000 35000 L150000 35000 Q150000 50000 165000 50000 L200000 50000"/>
+</g>
+</svg>

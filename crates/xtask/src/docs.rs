@@ -856,7 +856,7 @@ fn examples(root: &Path) -> std::io::Result<String> {
     let mut files = Vec::new();
     collect(&base, &mut files)?;
     let mut s = String::from(
-        "Every example below is checked by the test suite: it loads without errors and is already in canonical form.\n\n",
+        "Every example loads without errors and is in canonical form. The test suite compares each diagram with its SVG preview. Geometry fixtures include intentional edge cases such as zero-sized elements.\n\n",
     );
     for f in files {
         let rel = f
@@ -864,11 +864,17 @@ fn examples(root: &Path) -> std::io::Result<String> {
             .unwrap_or(&f)
             .to_string_lossy()
             .replace('\\', "/");
-        let _ = writeln!(
-            s,
-            "## `{rel}`\n\n```yaml\n{}```\n",
-            std::fs::read_to_string(&f)?
-        );
+        let _ = writeln!(s, "## `{rel}`\n");
+        if let Some(name) = rel
+            .strip_prefix("examples/")
+            .and_then(|p| p.strip_suffix(".boxscape.yaml"))
+        {
+            let _ = writeln!(
+                s,
+                "![Preview of {name}](../../../../../../crates/boxscape-core/tests/visual/{name}.svg)\n"
+            );
+        }
+        let _ = writeln!(s, "```yaml\n{}```\n", std::fs::read_to_string(&f)?);
     }
     Ok(page(
         "Examples",

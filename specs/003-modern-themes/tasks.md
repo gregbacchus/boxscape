@@ -149,6 +149,7 @@ MVP is Phase 2 (green repository, new default look) plus Phase 3 (rounded elbows
 
 ## Phase 11: Visual regression coverage
 
-- [ ] T048 Require one matching image per diagram, detect stale images and test hostile text per SC-009.
-- [ ] T049 Draw resolved examples and review the individual vector baselines per SC-009.
-- [ ] T050 Document gallery access, comparison and selective snapshot review per INV-Q4.
+- [X] T048 Require one matching image per diagram, detect stale images and test hostile text per SC-009.
+- [X] T049 Draw resolved examples and review the individual vector baselines per SC-009.
+- [X] T050 Document gallery access, comparison and selective snapshot review per INV-Q4.
+- [X] T051 Correct non-resolving and overlapping presentation examples found by T048, retaining the hand-derived geometry fixtures (SC-009).

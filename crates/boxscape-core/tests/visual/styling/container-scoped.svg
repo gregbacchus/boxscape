@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="188" viewBox="-16000 -16000 592000 188000">
+<title>Container-scoped styles</title>
+<rect x="-16000" y="-16000" width="592000" height="188000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="340000" y="0" width="220000" height="60000" rx="12000"/>
+</g>
+<text x="372125" y="35250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="155750" lengthAdjust="spacingAndGlyphs">Not styled by the group</text>
+</g>
+<g opacity="1">
+<g fill="#f8fafc" stroke="#e2e8f0" stroke-width="1000">
+<rect x="0" y="0" width="290000" height="156000" rx="18000"/>
+</g>
+<text x="32000" y="46000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="57218" lengthAdjust="spacingAndGlyphs">Services</text>
+</g>
+<g opacity="1">
+<g fill="#0b7285" stroke="none" stroke-width="1000">
+<rect x="34000" y="87500" width="100000" height="52000" rx="12000"/>
+</g>
+<text x="72814" y="118750" font-family="sans-serif" font-size="14000" font-weight="400" fill="#ffffff" textLength="22372" lengthAdjust="spacingAndGlyphs">API</text>
+</g>
+<g opacity="1">
+<g fill="#0b7285" stroke="none" stroke-width="1000">
+<rect x="170000" y="87500" width="100000" height="52000" rx="12000"/>
+</g>
+<text x="195717" y="118750" font-family="sans-serif" font-size="14000" font-weight="400" fill="#ffffff" textLength="48566" lengthAdjust="spacingAndGlyphs">Worker</text>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(24000 57500)" d="M110000 56000 L146000 56000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M290000 78000 L305000 78000 Q315000 78000 315000 68000 L315000 40000 Q315000 30000 325000 30000 L340000 30000"/>
+</g>
+</svg>

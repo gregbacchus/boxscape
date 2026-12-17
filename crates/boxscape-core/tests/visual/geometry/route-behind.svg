@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="172" viewBox="-232000 -16000 304000 172000">
+<title>route-behind</title>
+<rect x="-232000" y="-16000" width="304000" height="172000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="40000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="-200000" y="100000" width="40000" height="40000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M40000 20000 L56000 20000 L56000 70000 L-216000 70000 L-216000 120000 L-200000 120000"/>
+</g>
+</svg>

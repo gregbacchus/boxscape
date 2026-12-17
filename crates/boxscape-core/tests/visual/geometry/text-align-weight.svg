@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="192" viewBox="-16000 -16000 132000 192000">
+<title>text-align-weight</title>
+<rect x="-16000" y="-16000" width="132000" height="192000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="60000" width="100000" height="40000" rx="0"/>
+</g>
+<text x="88000" y="82500" font-family="monospace" font-size="10000" font-weight="400" fill="#1f2937" textLength="12000" lengthAdjust="spacingAndGlyphs">AB</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="0"/>
+</g>
+<text x="0" y="22500" font-family="monospace" font-size="10000" font-weight="400" fill="#1f2937" textLength="12000" lengthAdjust="spacingAndGlyphs">AB</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="120000" width="100000" height="40000" rx="0"/>
+</g>
+<text x="44000" y="142500" font-family="monospace" font-size="10000" font-weight="700" fill="#1f2937" textLength="12000" lengthAdjust="spacingAndGlyphs">AB</text>
+</g>
+</svg>

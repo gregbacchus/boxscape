@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="172" height="72" viewBox="-16000 -16000 172000 72000">
+<title>Connector arrow</title>
+<rect x="-16000" y="-16000" width="172000" height="72000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="40000" height="40000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="100000" y="0" width="40000" height="40000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M40000 20000 L92000 20000"/>
+<polygon points="100000 20000 92000 16000 92000 24000" fill="#94a3b8" stroke-linejoin="miter"/>
+</g>
+</svg>

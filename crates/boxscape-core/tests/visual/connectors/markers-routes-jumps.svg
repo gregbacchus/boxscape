@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="932" height="1112" viewBox="-16000 -16000 932000 1112000">
+<title>Connector ends, routes and jumps</title>
+<rect x="-16000" y="-16000" width="932000" height="1112000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="0" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="33445" y="25250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="33110" lengthAdjust="spacingAndGlyphs">none</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="60000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="30876" y="85250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="38248" lengthAdjust="spacingAndGlyphs">arrow</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="120000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="27656" y="136500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="44688" lengthAdjust="spacingAndGlyphs">arrow-</text>
+<text x="33298" y="154000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="33404" lengthAdjust="spacingAndGlyphs">open</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="180000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="37904" y="205250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="24192" lengthAdjust="spacingAndGlyphs">vee</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="240000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="27880" y="265250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="44240" lengthAdjust="spacingAndGlyphs">stealth</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="300000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="37225" y="325250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25550" lengthAdjust="spacingAndGlyphs">soft</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="360000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="22882" y="385250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="54236" lengthAdjust="spacingAndGlyphs">chevron</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="420000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="24100" y="436500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="51800" lengthAdjust="spacingAndGlyphs">double-</text>
+<text x="22882" y="454000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="54236" lengthAdjust="spacingAndGlyphs">chevron</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="480000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="39227" y="505250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="21546" lengthAdjust="spacingAndGlyphs">dot</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="540000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="31905" y="565250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="36190" lengthAdjust="spacingAndGlyphs">circle</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="600000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="27236" y="625250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="45528" lengthAdjust="spacingAndGlyphs">square</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="660000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="39150" y="685250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="21700" lengthAdjust="spacingAndGlyphs">bar</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="720000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="21335" y="745250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="57330" lengthAdjust="spacingAndGlyphs">diamond</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="780000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="18115" y="796500" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="63770" lengthAdjust="spacingAndGlyphs">diamond-</text>
+<text x="33298" y="814000" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="33404" lengthAdjust="spacingAndGlyphs">open</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="0" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="25250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="60000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="85250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="120000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="145250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="180000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="205250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="240000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="265250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="300000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="325250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="360000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="385250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="420000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="445250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="480000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="505250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="540000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="565250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="600000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="625250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="660000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="685250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="720000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="745250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="780000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="337498" y="805250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="25004" lengthAdjust="spacingAndGlyphs">end</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="880000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="45716" y="905250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="8568" lengthAdjust="spacingAndGlyphs">p</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="880000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="345716" y="905250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="8568" lengthAdjust="spacingAndGlyphs">q</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="980000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="47368" y="1005250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="5264" lengthAdjust="spacingAndGlyphs">r</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="300000" y="980000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="346304" y="1005250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="7392" lengthAdjust="spacingAndGlyphs">s</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="800000" y="820000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="845863" y="845250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="8274" lengthAdjust="spacingAndGlyphs">u</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="800000" y="1040000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="846066" y="1065250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="7868" lengthAdjust="spacingAndGlyphs">v</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="600000" y="820000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="646178" y="845250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="7644" lengthAdjust="spacingAndGlyphs">x</text>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="600000" y="1040000" width="100000" height="40000" rx="12000"/>
+</g>
+<text x="646066" y="1065250" font-family="sans-serif" font-size="14000" font-weight="400" fill="#1f2937" textLength="7868" lengthAdjust="spacingAndGlyphs">y</text>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M650000 860000 L650000 1040000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M850000 860000 L850000 1040000"/>
+</g>
+<rect x="856000" y="890250" width="29694" height="17500" fill="#ffffff"/><text x="856000" y="904250" fill="#64748b" font-size="14000" font-family="sans-serif">over</text>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M50000 880000 L50000 872000 Q50000 864000 58000 864000 L342000 864000 Q350000 864000 350000 872000 L350000 880000"/>
+</g>
+<rect x="30729" y="871250" width="38542" height="17500" fill="#ffffff"/><text x="30729" y="885250" fill="#64748b" font-size="14000" font-family="sans-serif">under</text>
+<rect x="187890" y="855250" width="24220" height="17500" fill="#ffffff"/><text x="187890" y="869250" fill="#64748b" font-size="14000" font-family="sans-serif">mid</text>
+<rect x="324996" y="871250" width="25004" height="17500" fill="#ffffff"/><text x="324996" y="885250" fill="#64748b" font-size="14000" font-family="sans-serif">end</text>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 20000 L300000 20000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 80000 L292000 80000"/>
+<polygon points="100000 80000 108000 84000 108000 76000" fill="#94a3b8" stroke-linejoin="miter"/>
+<polygon points="300000 80000 292000 76000 292000 84000" fill="#94a3b8" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 140000 L292000 140000"/>
+<polygon points="100000 140000 108000 144000 108000 136000" fill="none" stroke-linejoin="miter"/>
+<polygon points="300000 140000 292000 136000 292000 144000" fill="none" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 200000 L300000 200000"/>
+<polyline points="108000 204000 100000 200000 108000 196000"/>
+<polyline points="292000 196000 300000 200000 292000 204000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M105600 260000 L294400 260000"/>
+<polygon points="100000 260000 108000 264000 105600 260000 108000 256000" fill="#94a3b8" stroke-linejoin="miter"/>
+<polygon points="300000 260000 292000 256000 294400 260000 292000 264000" fill="#94a3b8" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 320000 L292000 320000"/>
+<polygon points="100000 320000 108000 324000 108000 316000" fill="#94a3b8" stroke-linejoin="round"/>
+<polygon points="300000 320000 292000 316000 292000 324000" fill="#94a3b8" stroke-linejoin="round"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 380000 L300000 380000"/>
+<polyline points="104800 384000 100000 380000 104800 376000"/>
+<polyline points="295200 376000 300000 380000 295200 384000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 440000 L300000 440000"/>
+<polyline points="108800 444000 104000 440000 108800 436000"/>
+<polyline points="104800 444000 100000 440000 104800 436000"/>
+<polyline points="291200 436000 296000 440000 291200 444000"/>
+<polyline points="295200 436000 300000 440000 295200 444000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 500000 L292000 500000"/>
+<circle cx="104000" cy="500000" r="4000" fill="#94a3b8"/>
+<circle cx="296000" cy="500000" r="4000" fill="#94a3b8"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 560000 L292000 560000"/>
+<circle cx="104000" cy="560000" r="4000" fill="none"/>
+<circle cx="296000" cy="560000" r="4000" fill="none"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 620000 L292000 620000"/>
+<polygon points="108000 624000 100000 624000 100000 616000 108000 616000" fill="#94a3b8" stroke-linejoin="miter"/>
+<polygon points="292000 616000 300000 616000 300000 624000 292000 624000" fill="#94a3b8" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M102000 680000 L298000 680000"/>
+<polyline points="102000 684000 102000 676000"/>
+<polyline points="298000 676000 298000 684000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 740000 L292000 740000"/>
+<polygon points="100000 740000 104000 744000 108000 740000 104000 736000" fill="#94a3b8" stroke-linejoin="miter"/>
+<polygon points="300000 740000 296000 736000 292000 740000 296000 744000" fill="#94a3b8" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M108000 800000 L292000 800000"/>
+<polygon points="100000 800000 104000 804000 108000 800000 104000 796000" fill="none" stroke-linejoin="miter"/>
+<polygon points="300000 800000 296000 796000 292000 800000 296000 804000" fill="none" stroke-linejoin="miter"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 1000000 C150000 1000000 250000 1000000 300000 1000000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M50000 920000 L50000 940000 Q50000 950000 60000 950000 L340000 950000 Q350000 950000 350000 960000 L350000 980000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M800000 840000 L792000 840000 Q784000 840000 784000 848000 L784000 1052000 Q784000 1060000 792000 1060000 L800000 1060000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M700000 840000 L708000 840000 Q716000 840000 716000 848000 L716000 1052000 Q716000 1060000 708000 1060000 L700000 1060000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 900000 L300000 900000"/>
+</g>
+</svg>

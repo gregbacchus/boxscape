@@ -12,12 +12,12 @@ elements:
   other:
     type: box
     text: Not styled by the group
-    at: [260, 0]
-    size: [120, 40]
+    at: [340, 0]
+    size: [220, 60]
   services:
     type: container
     at: [0, 0]
-    size: [240, 120]
+    size: [290, 156]
     styles:
       - select: box
         set:
@@ -30,12 +30,12 @@ elements:
         type: box
         text: API
         at: [10, 30]
-        size: [100, 40]
+        size: [100, 52]
       worker:
         type: box
         text: Worker
-        at: [120, 30]
-        size: [100, 40]
+        at: [146, 30]
+        size: [100, 52]
 
 connectors:
   c1:

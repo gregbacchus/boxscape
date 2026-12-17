@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="152" viewBox="-16000 -16000 232000 152000">
+<title>jump-override</title>
+<rect x="-16000" y="-16000" width="232000" height="152000" fill="#ffffff"/>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="0" y="40000" width="20000" height="20000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="90000" y="100000" width="20000" height="20000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="180000" y="40000" width="20000" height="20000" rx="0"/>
+</g>
+</g>
+<g opacity="1">
+<g fill="#f1f5f9" stroke="none" stroke-width="1000">
+<rect x="90000" y="0" width="20000" height="20000" rx="0"/>
+</g>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M20000 50000 L180000 50000"/>
+</g>
+<g fill="none" stroke="#94a3b8" stroke-width="1500"><path transform="translate(0 0)" d="M100000 20000 L100000 47000 Q106000 50000 100000 53000 L100000 100000"/>
+</g>
+</svg>

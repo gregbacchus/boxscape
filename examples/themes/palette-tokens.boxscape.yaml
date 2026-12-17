@@ -6,6 +6,7 @@ elements:
   note:
     type: text
     text: Muted caption in the small size
+    at: [200, 200]
     style:
       font.size: $font.sm
       text.colour: $colour.text-muted

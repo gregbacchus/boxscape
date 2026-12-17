@@ -10,3 +10,17 @@ Sample diagrams used by the tests, the docs and the website. Everything here is 
 - `tests/doc_coverage.rs` fails if a property, enum value, anchor, marker, style property or built-in token has no example here.
 
 To rewrite the valid examples into canonical form: `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test conformance`, then review the diff.
+
+## Visual snapshots
+
+Browse the [reviewed SVG images](../crates/boxscape-core/tests/visual/) by example directory. The website’s **Examples** reference pairs each diagram with its image. Theme definitions have no drawing of their own. Some geometry fixtures deliberately show overlap, text overflow or zero-sized elements.
+
+Run `cargo test -p boxscape-core --test conformance visual` to check the images and reference links. The workspace test suite runs these checks in CI. Each preview uses the resolved layout and effective styles. Tests compare exact SVG bytes, so differences in how viewers rasterize fonts are outside coverage.
+
+To review a change, run the following from the repository root.
+
+```sh
+BOXSCAPE_PREVIEW=1 cargo test -p boxscape-core --test conformance visual_snapshots
+```
+
+This writes candidates under `target/visual/` and still fails on differences. Open each changed candidate alongside its baseline. For an intentional change, copy only the reviewed SVG to the corresponding path under `crates/boxscape-core/tests/visual/`. Remove stale baselines for deleted diagrams. Run `cargo xtask docs` after example changes and rerun the tests. The hand-derived geometry JSON files are a separate contract.

@@ -60,6 +60,7 @@ elements:
     layout:
       mode: stack
       direction: row
+      gap: 96
     children:
       b:
         type: box

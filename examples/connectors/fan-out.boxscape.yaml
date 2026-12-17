@@ -4,6 +4,9 @@ title: Fan-out
 theme:
   - boxscape/default@1
 
+canvas:
+  size: [460, 300]
+
 elements:
   a:
     type: box
