@@ -60,7 +60,7 @@ fn is_auto(s: &CanvasSize) -> bool {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct Canvas {
     /// Canvas size (default `auto`).
-    #[serde(skip_serializing_if = "is_auto")]
+    #[serde(default, skip_serializing_if = "is_auto")]
     pub size: CanvasSize,
     /// Background colour, or `transparent`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -82,22 +82,22 @@ pub struct Diagram {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// Ordered theme `extends` list (later overrides earlier).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub theme: Vec<String>,
     /// Diagram-level token overrides.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub tokens: BTreeMap<String, Scalar>,
     /// Diagram-level stylesheet (cascade layer 2), in source order.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub styles: Vec<Rule>,
     /// Canvas settings.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub canvas: Option<Canvas>,
     /// Root-space elements, keyed by id.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub elements: BTreeMap<Id, Element>,
     /// Connectors, keyed by id.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub connectors: BTreeMap<Id, Connector>,
 }
 

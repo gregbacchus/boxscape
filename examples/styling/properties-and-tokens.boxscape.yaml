@@ -1,0 +1,90 @@
+boxscape: "0.1"
+title: Style properties and tokens
+description: Every style property, written as a rule, an inline override and a token reference.
+
+theme:
+  - boxscape/light@1
+
+tokens:
+  colour.brand: "#0b7285"
+  space.5: 20
+
+styles:
+  - select: box.primary
+    set:
+      fill: $colour.brand
+      font.family: $font.base
+      font.size: $font.lg
+      font.weight: bold
+      line.height: 1.4
+      margin: $space.1
+      opacity: 0.9
+      radius: $radius.md
+      stroke: $colour.line
+      stroke.style: dashed
+      stroke.width: $stroke.thick
+      text.align: centre
+      text.colour: $colour.surface
+      text.valign: middle
+  - select: container.cards
+    set:
+      align: stretch
+      fill: $colour.panel
+      gap: $space.2
+      justify: space-around
+      padding: [$space.2, $space.3, $space.4, $space.5]
+  - select: connector.dotted
+    set:
+      jump.shape: square
+      jump.size: $jump.md
+      marker.size: $marker.md
+      stroke: $colour.text
+      stroke.style: dotted
+      stroke.width: $stroke.thin
+  - select: connector.gapped
+    set:
+      jump.shape: gap
+  - select: box.plain
+    set:
+      fill: none
+      font.size: $font.md
+      font.weight: 400
+      stroke: transparent
+
+elements:
+  group:
+    type: container
+    class:
+      - cards
+    layout:
+      mode: stack
+      direction: row
+    children:
+      b:
+        type: box
+        class:
+          - plain
+        text: plain
+      main:
+        type: box
+        class:
+          - primary
+        text: primary
+        style:
+          fill: "#0b7285"
+          font.weight: 700
+          stroke.width: 3
+          text.align: start
+          text.valign: top
+
+connectors:
+  c1:
+    from: group.left
+    to: group.right
+    class:
+      - dotted
+  c2:
+    from: group.top
+    to: group.bottom
+    class:
+      - gapped

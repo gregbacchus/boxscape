@@ -83,12 +83,7 @@
     }
   },
   "required": [
-    "boxscape",
-    "theme",
-    "tokens",
-    "styles",
-    "elements",
-    "connectors"
+    "boxscape"
   ],
   "$defs": {
     "Align": {
@@ -131,10 +126,7 @@
           "description": "Canvas size (default `auto`).",
           "$ref": "#/$defs/CanvasSize"
         }
-      },
-      "required": [
-        "size"
-      ]
+      }
     },
     "CanvasSize": {
       "description": "auto, or [width, height] with lengths of at least 0.",
@@ -246,10 +238,7 @@
       },
       "required": [
         "from",
-        "to",
-        "class",
-        "labels",
-        "meta"
+        "to"
       ]
     },
     "Container": {
@@ -310,14 +299,7 @@
             "$ref": "#/$defs/Rule"
           }
         }
-      },
-      "required": [
-        "kind",
-        "clip",
-        "styles",
-        "slots",
-        "children"
-      ]
+      }
     },
     "ContainerKind": {
       "description": "The built-in container kinds (FR-015a).",
@@ -512,8 +494,7 @@
             }
           },
           "required": [
-            "type",
-            "shape"
+            "type"
           ]
         },
         {
@@ -548,12 +529,6 @@
             "type"
           ]
         }
-      ],
-      "required": [
-        "class",
-        "order",
-        "z",
-        "meta"
       ]
     },
     "Ends": {
@@ -659,9 +634,7 @@
         }
       },
       "required": [
-        "text",
-        "at",
-        "align"
+        "text"
       ]
     },
     "LabelAlign": {
@@ -934,12 +907,7 @@
             "minItems": 2
           }
         }
-      },
-      "required": [
-        "style",
-        "via",
-        "segments"
-      ]
+      }
     },
     "RouteStyle": {
       "description": "How a connector is drawn between its ends.",

@@ -1,6 +1,7 @@
 //! Repository automation: `cargo xtask schemas` and `cargo xtask docs`.
 //!
-//! `docs` is a stub until the reference generator lands (task T084).
+
+mod docs;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -22,6 +23,16 @@ fn schemas() -> std::io::Result<()> {
     Ok(())
 }
 
+fn write_docs() -> std::io::Result<()> {
+    let root = repo_root();
+    let dir = docs::out_dir(&root);
+    std::fs::create_dir_all(&dir)?;
+    for (name, text) in docs::pages(&root)? {
+        std::fs::write(dir.join(name), text)?;
+    }
+    Ok(())
+}
+
 #[allow(clippy::print_stderr)]
 fn main() -> ExitCode {
     match std::env::args().nth(1).as_deref() {
@@ -32,10 +43,13 @@ fn main() -> ExitCode {
                 ExitCode::from(1)
             }
         },
-        Some("docs") => {
-            eprintln!("xtask: docs is not implemented yet");
-            ExitCode::from(2)
-        }
+        Some("docs") => match write_docs() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("xtask docs: {e}");
+                ExitCode::from(1)
+            }
+        },
         _ => {
             eprintln!("usage: cargo xtask <schemas|docs>");
             ExitCode::from(2)

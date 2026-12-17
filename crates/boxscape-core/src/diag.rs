@@ -392,6 +392,313 @@ pub mod code {
     /// `limit.work`
     pub const LIMIT_WORK: &str = "limit.work";
 
+    /// One-sentence explanations of every code, for reference documentation.
+    const DESCRIPTIONS: &[(&str, &str)] = &[
+        (
+            "syntax.tab",
+            "A tab character was used for indentation. Indentation is spaces only.",
+        ),
+        (
+            "syntax.bom",
+            "The file starts with a byte-order mark. It is ignored; remove it to be canonical.",
+        ),
+        (
+            "syntax.crlf",
+            "The file uses CRLF line endings. They are accepted and normalised to LF.",
+        ),
+        (
+            "syntax.indent",
+            "Indentation is inconsistent or unexpected for the structure.",
+        ),
+        (
+            "syntax.unterminated_string",
+            "A double-quoted string was not closed before the end of the line.",
+        ),
+        (
+            "syntax.bad_escape",
+            "A double-quoted string contains an escape sequence the format does not define.",
+        ),
+        ("syntax.encoding", "The document is not valid UTF-8."),
+        (
+            "yaml.anchor",
+            "YAML anchors (`&name`) are not part of the format.",
+        ),
+        (
+            "yaml.alias",
+            "YAML aliases (`*name`) are not part of the format.",
+        ),
+        (
+            "yaml.merge",
+            "YAML merge keys (`<<`) are not part of the format.",
+        ),
+        (
+            "yaml.tag",
+            "YAML tags (`!tag`, `!!type`) are not part of the format; scalars are never implicitly typed.",
+        ),
+        (
+            "yaml.flow",
+            "Flow style (`[...]`, `{...}`) is only allowed for pairs of two to four scalars and for empty collections.",
+        ),
+        ("yaml.multidoc", "More than one YAML document in the file."),
+        (
+            "yaml.directive",
+            "A YAML directive (`%YAML`, `%TAG`) was found.",
+        ),
+        (
+            "yaml.duplicate_key",
+            "The same key appears twice in one mapping.",
+        ),
+        (
+            "yaml.complex_key",
+            "A mapping key is not a plain or quoted scalar.",
+        ),
+        (
+            "yaml.folded",
+            "Folded and literal block scalars (`>`, `|`) are not part of the format.",
+        ),
+        (
+            "schema.unknown_property",
+            "A property is not defined at this position. The hint names the nearest valid property.",
+        ),
+        ("schema.missing_property", "A required property is missing."),
+        (
+            "schema.wrong_type",
+            "A value has the wrong type, for example a list where a string is required.",
+        ),
+        (
+            "schema.bad_enum",
+            "A value is not one of the allowed values. The hint lists them.",
+        ),
+        (
+            "schema.bad_value",
+            "A value is of the right type but not acceptable, for example a fraction on a non-side anchor.",
+        ),
+        (
+            "version.missing",
+            "The `boxscape` version property is absent. Nothing else is interpreted.",
+        ),
+        (
+            "version.unsupported",
+            "The format version is malformed or has a major version this tool does not read. Nothing else is interpreted.",
+        ),
+        (
+            "version.unknown_property",
+            "A property unknown to this tool appears in a document with a newer minor version; it is ignored.",
+        ),
+        (
+            "id.invalid",
+            "An id does not match `^[A-Za-z][A-Za-z0-9_-]{0,63}$`.",
+        ),
+        (
+            "id.duplicate",
+            "An id is used twice. Ids are unique across the whole diagram, including nested elements.",
+        ),
+        (
+            "ref.unknown_element",
+            "A reference names an element that does not exist. The hint offers the nearest id.",
+        ),
+        (
+            "ref.unknown_slot",
+            "A reference names a slot the target container does not have.",
+        ),
+        (
+            "ref.unknown_row",
+            "A reference names a table row or cell. Tables arrive in a later feature.",
+        ),
+        (
+            "ref.unknown_anchor",
+            "A reference names an anchor the target shape does not have. The hint lists the valid anchors.",
+        ),
+        (
+            "ref.unknown_class",
+            "A class is applied to an element or connector but no rule in any layer selects it.",
+        ),
+        (
+            "ref.unknown_token",
+            "A `$token` reference names a token that no theme or diagram defines.",
+        ),
+        (
+            "ref.unknown_theme",
+            "A `theme` entry is neither a built-in theme nor a resolvable `./` path.",
+        ),
+        (
+            "ref.unknown_icon",
+            "An icon reference names an icon that does not exist. Icons arrive in a later feature.",
+        ),
+        (
+            "ref.unresolved_external",
+            "A `./` theme path could not be loaded by the resolver.",
+        ),
+        (
+            "value.bad_form",
+            "A value does not match any value form for this property.",
+        ),
+        (
+            "value.cycle",
+            "Relative values form a cycle, such as `a.right` depending on `b.left` depending on `a.right`.",
+        ),
+        (
+            "value.unresolvable",
+            "A relative value cannot be resolved to a number. Reserved for the layout feature.",
+        ),
+        (
+            "value.axis",
+            "A reference uses an anchor with no coordinate on the requested axis. Reserved for the layout feature.",
+        ),
+        (
+            "number.precision",
+            "A number has more than three decimal places.",
+        ),
+        ("number.range", "A number is outside the supported range."),
+        ("anchor.fraction_range", "A `@fraction` is outside 0 to 1."),
+        (
+            "anchor.empty_slot",
+            "A reference names an empty slot. Reserved for the layout feature.",
+        ),
+        (
+            "anchor.name_collision",
+            "Two anchors share a name. Reserved for the callout feature.",
+        ),
+        (
+            "anchor.coincident",
+            "Two connectors attach to the same point on one element through different spellings.",
+        ),
+        (
+            "layout.cycle",
+            "Layout constraints form a cycle. Reserved for the layout feature.",
+        ),
+        (
+            "layout.overflow",
+            "Content overflows its container. Reserved for the layout feature.",
+        ),
+        (
+            "layout.text_overflow",
+            "Text does not fit its box. Reserved for the layout feature.",
+        ),
+        (
+            "layout.callout_no_space",
+            "A callout has no room to be placed. Reserved for the callout feature.",
+        ),
+        (
+            "slot.unknown",
+            "A container has a slot its kind does not define.",
+        ),
+        (
+            "route.overlap",
+            "Two routes overlap. Reserved for the layout feature.",
+        ),
+        (
+            "route.crosses_element",
+            "A route passes through an element. Reserved for the layout feature.",
+        ),
+        (
+            "route.bad_segment",
+            "A segment index is out of range for the route, or segments are set on a non-elbow route.",
+        ),
+        ("theme.cycle", "Theme `extends` forms a cycle."),
+        (
+            "theme.token_cycle",
+            "Tokens refer to each other in a cycle.",
+        ),
+        (
+            "theme.bad_selector",
+            "A selector does not parse. The hint shows the grammar.",
+        ),
+        (
+            "theme.unknown_slot",
+            "A theme or selector names a slot the container kind does not define.",
+        ),
+        (
+            "theme.no_effect",
+            "A container-scoped rule selects nothing inside that container.",
+        ),
+        (
+            "theme.unsafe_value",
+            "A style value could break out of its context (for example a URL or markup).",
+        ),
+        (
+            "erd.duplicate_column",
+            "A table has two columns with the same name. Reserved for the ERD feature.",
+        ),
+        (
+            "erd.unknown_column",
+            "A relationship names a column that does not exist. Reserved for the ERD feature.",
+        ),
+        (
+            "erd.bad_cardinality",
+            "A cardinality marker is not valid. Reserved for the ERD feature.",
+        ),
+        (
+            "marker.duplicate",
+            "A marker is attached twice. Reserved for the callout feature.",
+        ),
+        (
+            "marker.unmatched",
+            "A marker has no partner. Reserved for the callout feature.",
+        ),
+        (
+            "svg.unsafe",
+            "A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature.",
+        ),
+        (
+            "svg.no_bounds",
+            "A custom SVG has no usable bounds. Reserved for the SVG feature.",
+        ),
+        (
+            "svg.too_large",
+            "A custom SVG is larger than the limit. Reserved for the SVG feature.",
+        ),
+        ("meta.no_title", "The diagram has no `title`."),
+        (
+            "meta.bad_source",
+            "`source` is not an absolute http(s) URL without credentials.",
+        ),
+        ("limit.size", "The document is larger than the size limit."),
+        ("limit.depth", "Nesting is deeper than the depth limit."),
+        (
+            "limit.elements",
+            "There are more elements than the element limit.",
+        ),
+        (
+            "limit.connectors",
+            "There are more connectors than the connector limit.",
+        ),
+        ("limit.string", "A string is longer than the string limit."),
+        (
+            "limit.waypoints",
+            "A connector has more waypoints than the limit.",
+        ),
+        (
+            "limit.rules",
+            "A stylesheet layer has more rules than the limit.",
+        ),
+        (
+            "limit.extends_depth",
+            "Theme `extends` nesting is deeper than the limit.",
+        ),
+        (
+            "limit.svg",
+            "A custom SVG is larger than the limit. Reserved for the SVG feature.",
+        ),
+        (
+            "limit.ref_depth",
+            "A chain of relative references is longer than the limit.",
+        ),
+        (
+            "limit.work",
+            "The deterministic work budget was exhausted before validation finished.",
+        ),
+    ];
+
+    /// A one-sentence explanation of what the code means, for reference documentation.
+    #[must_use]
+    pub fn describe(code: &str) -> Option<&'static str> {
+        DESCRIPTIONS
+            .iter()
+            .find(|(c, _)| *c == code)
+            .map(|(_, d)| *d)
+    }
+
     /// Every code with its default severity.
     pub const ALL: &[(&str, Severity)] = &[
         (SYNTAX_TAB, Severity::Error),
@@ -602,6 +909,14 @@ mod tests {
             code::exit_code(&[Diagnostic::warning(code::SYNTAX_BOM, "x")]),
             0
         );
+    }
+
+    #[test]
+    fn every_code_has_a_description() {
+        for (c, _) in code::ALL {
+            assert!(code::describe(c).is_some(), "{c} has no description");
+        }
+        assert!(code::describe("nope.nope").is_none());
     }
 
     #[test]

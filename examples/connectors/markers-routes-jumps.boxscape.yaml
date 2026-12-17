@@ -1,0 +1,330 @@
+boxscape: "0.1"
+title: Connector ends, routes and jumps
+description: Every end marker, route style (straight, curve, and elbow, the default), exit and enter side, and jump mode.
+source: https://example.com/boxscape/examples/connectors
+
+theme:
+  - boxscape/light@1
+
+canvas:
+  background: "#ffffff"
+
+elements:
+  a00:
+    type: box
+    text: none
+    at: [0, 0]
+    size: [100, 40]
+  a01:
+    type: box
+    text: arrow
+    at: [0, 60]
+    size: [100, 40]
+  a02:
+    type: box
+    text: arrow-open
+    at: [0, 120]
+    size: [100, 40]
+  a03:
+    type: box
+    text: vee
+    at: [0, 180]
+    size: [100, 40]
+  a04:
+    type: box
+    text: stealth
+    at: [0, 240]
+    size: [100, 40]
+  a05:
+    type: box
+    text: soft
+    at: [0, 300]
+    size: [100, 40]
+  a06:
+    type: box
+    text: chevron
+    at: [0, 360]
+    size: [100, 40]
+  a07:
+    type: box
+    text: double-chevron
+    at: [0, 420]
+    size: [100, 40]
+  a08:
+    type: box
+    text: dot
+    at: [0, 480]
+    size: [100, 40]
+  a09:
+    type: box
+    text: circle
+    at: [0, 540]
+    size: [100, 40]
+  a10:
+    type: box
+    text: square
+    at: [0, 600]
+    size: [100, 40]
+  a11:
+    type: box
+    text: bar
+    at: [0, 660]
+    size: [100, 40]
+  a12:
+    type: box
+    text: diamond
+    at: [0, 720]
+    size: [100, 40]
+  a13:
+    type: box
+    text: diamond-open
+    at: [0, 780]
+    size: [100, 40]
+  b00:
+    type: box
+    text: end
+    at: [300, 0]
+    size: [100, 40]
+  b01:
+    type: box
+    text: end
+    at: [300, 60]
+    size: [100, 40]
+  b02:
+    type: box
+    text: end
+    at: [300, 120]
+    size: [100, 40]
+  b03:
+    type: box
+    text: end
+    at: [300, 180]
+    size: [100, 40]
+  b04:
+    type: box
+    text: end
+    at: [300, 240]
+    size: [100, 40]
+  b05:
+    type: box
+    text: end
+    at: [300, 300]
+    size: [100, 40]
+  b06:
+    type: box
+    text: end
+    at: [300, 360]
+    size: [100, 40]
+  b07:
+    type: box
+    text: end
+    at: [300, 420]
+    size: [100, 40]
+  b08:
+    type: box
+    text: end
+    at: [300, 480]
+    size: [100, 40]
+  b09:
+    type: box
+    text: end
+    at: [300, 540]
+    size: [100, 40]
+  b10:
+    type: box
+    text: end
+    at: [300, 600]
+    size: [100, 40]
+  b11:
+    type: box
+    text: end
+    at: [300, 660]
+    size: [100, 40]
+  b12:
+    type: box
+    text: end
+    at: [300, 720]
+    size: [100, 40]
+  b13:
+    type: box
+    text: end
+    at: [300, 780]
+    size: [100, 40]
+  p:
+    type: box
+    text: p
+    at: [0, 880]
+    size: [100, 40]
+  q:
+    type: box
+    text: q
+    at: [300, 880]
+    size: [100, 40]
+  r:
+    type: box
+    text: r
+    at: [0, 980]
+    size: [100, 40]
+  s:
+    type: box
+    text: s
+    at: [300, 980]
+    size: [100, 40]
+  u:
+    type: box
+    text: u
+    at: [800, 820]
+    size: [100, 40]
+  v:
+    type: box
+    text: v
+    at: [800, 1040]
+    size: [100, 40]
+  x:
+    type: box
+    text: x
+    at: [600, 820]
+    size: [100, 40]
+  y:
+    type: box
+    text: y
+    at: [600, 1040]
+    size: [100, 40]
+
+connectors:
+  j-none:
+    from: x.bottom
+    to: y.top
+    jumps: none
+  j-over:
+    from: u.bottom
+    to: v.top
+    jumps: over
+    labels:
+      - text: over
+        at: "0.25"
+        offset: [6, -6]
+        align: start
+  j-under:
+    from: p.top
+    to: q.top
+    jumps: under
+    labels:
+      - text: under
+        at: start
+      - text: mid
+      - text: end
+        at: end
+        align: end
+  m00:
+    from: a00.right
+    to: b00.left
+    ends:
+      from: none
+      to: none
+  m01:
+    from: a01.right
+    to: b01.left
+    ends:
+      from: arrow
+      to: arrow
+  m02:
+    from: a02.right
+    to: b02.left
+    ends:
+      from: arrow-open
+      to: arrow-open
+  m03:
+    from: a03.right
+    to: b03.left
+    ends:
+      from: vee
+      to: vee
+  m04:
+    from: a04.right
+    to: b04.left
+    ends:
+      from: stealth
+      to: stealth
+  m05:
+    from: a05.right
+    to: b05.left
+    ends:
+      from: soft
+      to: soft
+  m06:
+    from: a06.right
+    to: b06.left
+    ends:
+      from: chevron
+      to: chevron
+  m07:
+    from: a07.right
+    to: b07.left
+    ends:
+      from: double-chevron
+      to: double-chevron
+  m08:
+    from: a08.right
+    to: b08.left
+    ends:
+      from: dot
+      to: dot
+  m09:
+    from: a09.right
+    to: b09.left
+    ends:
+      from: circle
+      to: circle
+  m10:
+    from: a10.right
+    to: b10.left
+    ends:
+      from: square
+      to: square
+  m11:
+    from: a11.right
+    to: b11.left
+    ends:
+      from: bar
+      to: bar
+  m12:
+    from: a12.right
+    to: b12.left
+    ends:
+      from: diamond
+      to: diamond
+  m13:
+    from: a13.right
+    to: b13.left
+    ends:
+      from: diamond-open
+      to: diamond-open
+  r-curve:
+    from: r.right
+    to: s.left
+    route:
+      style: curve
+  r-elbow:
+    from: p.bottom
+    to: s.top
+    route:
+      exit: bottom
+      enter: top
+  r-exit-left:
+    from: u.left
+    to: v.left
+    route:
+      exit: left
+      enter: left
+  r-exit-right:
+    from: x.right
+    to: y.right
+    route:
+      exit: right
+      enter: right
+  r-straight:
+    from: p.right
+    to: q.left
+    route:
+      style: straight

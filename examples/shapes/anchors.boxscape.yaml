@@ -1,0 +1,303 @@
+boxscape: "0.1"
+title: Anchors by shape
+description: Every anchor name, attached to the shapes that have it.
+
+theme:
+  - boxscape/light@1
+
+elements:
+  db:
+    type: box
+    shape: cylinder
+    text: cylinder
+    at: [200, 940]
+    size: [160, 100]
+  db-0:
+    type: box
+    text: top-centre
+    at: [500, 880]
+    size: [90, 40]
+  db-1:
+    type: box
+    text: bottom-centre
+    at: [610, 880]
+    size: [90, 40]
+  db-2:
+    type: box
+    text: top-left
+    at: [720, 880]
+    size: [90, 40]
+  db-3:
+    type: box
+    text: bottom-right
+    at: [830, 880]
+    size: [90, 40]
+  db-4:
+    type: box
+    text: left
+    at: [940, 880]
+    size: [90, 40]
+  db-5:
+    type: box
+    text: right
+    at: [500, 940]
+    size: [90, 40]
+  gem:
+    type: box
+    shape: diamond
+    text: diamond
+    at: [200, 720]
+    size: [160, 100]
+  gem-0:
+    type: box
+    text: ne
+    at: [500, 660]
+    size: [90, 40]
+  gem-1:
+    type: box
+    text: se
+    at: [610, 660]
+    size: [90, 40]
+  gem-2:
+    type: box
+    text: sw
+    at: [720, 660]
+    size: [90, 40]
+  gem-3:
+    type: box
+    text: nw
+    at: [830, 660]
+    size: [90, 40]
+  gem-4:
+    type: box
+    text: top
+    at: [940, 660]
+    size: [90, 40]
+  gem-5:
+    type: box
+    text: bottom
+    at: [500, 720]
+    size: [90, 40]
+  oval:
+    type: box
+    shape: ellipse
+    text: ellipse
+    at: [200, 500]
+    size: [160, 100]
+  oval-0:
+    type: box
+    text: n
+    at: [500, 440]
+    size: [90, 40]
+  oval-1:
+    type: box
+    text: ne
+    at: [610, 440]
+    size: [90, 40]
+  oval-2:
+    type: box
+    text: e
+    at: [720, 440]
+    size: [90, 40]
+  oval-3:
+    type: box
+    text: se
+    at: [830, 440]
+    size: [90, 40]
+  oval-4:
+    type: box
+    text: s
+    at: [940, 440]
+    size: [90, 40]
+  oval-5:
+    type: box
+    text: sw
+    at: [500, 500]
+    size: [90, 40]
+  oval-6:
+    type: box
+    text: w
+    at: [610, 500]
+    size: [90, 40]
+  oval-7:
+    type: box
+    text: nw
+    at: [720, 500]
+    size: [90, 40]
+  oval-8:
+    type: box
+    text: ellipse
+    at: [830, 500]
+    size: [90, 40]
+  oval-9:
+    type: box
+    text: centre
+    at: [940, 500]
+    size: [90, 40]
+  rect:
+    type: box
+    text: rectangle
+    at: [200, 60]
+    size: [160, 100]
+  rect-0:
+    type: box
+    text: top
+    at: [500, 0]
+    size: [90, 40]
+  rect-1:
+    type: box
+    text: right
+    at: [610, 0]
+    size: [90, 40]
+  rect-2:
+    type: box
+    text: bottom
+    at: [720, 0]
+    size: [90, 40]
+  rect-3:
+    type: box
+    text: left
+    at: [830, 0]
+    size: [90, 40]
+  rect-4:
+    type: box
+    text: top-left
+    at: [940, 0]
+    size: [90, 40]
+  rect-5:
+    type: box
+    text: top-right
+    at: [500, 60]
+    size: [90, 40]
+  rect-6:
+    type: box
+    text: bottom-left
+    at: [610, 60]
+    size: [90, 40]
+  rect-7:
+    type: box
+    text: bottom-right
+    at: [720, 60]
+    size: [90, 40]
+  rect-8:
+    type: box
+    text: centre
+    at: [830, 60]
+    size: [90, 40]
+  round:
+    type: box
+    shape: rounded
+    text: rounded
+    at: [200, 280]
+    size: [160, 100]
+  round-0:
+    type: box
+    text: top-left
+    at: [500, 220]
+    size: [90, 40]
+  round-1:
+    type: box
+    text: top-right
+    at: [610, 220]
+    size: [90, 40]
+
+connectors:
+  c01:
+    from: rect.top
+    to: rect-0.left
+  c02:
+    from: rect.right
+    to: rect-1.top
+  c03:
+    from: rect.bottom
+    to: rect-2.top
+  c04:
+    from: rect.left
+    to: rect-3.top
+  c05:
+    from: rect.top-left
+    to: rect-4.top
+  c06:
+    from: rect.top-right
+    to: rect-5.left
+  c07:
+    from: rect.bottom-left
+    to: rect-6.top
+  c08:
+    from: rect.bottom-right
+    to: rect-7.top
+  c09:
+    from: rect.centre
+    to: rect-8.top
+  c10:
+    from: round.top-left
+    to: round-0.left
+  c11:
+    from: round.top-right
+    to: round-1.top
+  c12:
+    from: oval.n
+    to: oval-0.left
+  c13:
+    from: oval.ne
+    to: oval-1.top
+  c14:
+    from: oval.e
+    to: oval-2.top
+  c15:
+    from: oval.se
+    to: oval-3.top
+  c16:
+    from: oval.s
+    to: oval-4.top
+  c17:
+    from: oval.sw
+    to: oval-5.left
+  c18:
+    from: oval.w
+    to: oval-6.top
+  c19:
+    from: oval.nw
+    to: oval-7.top
+  c20:
+    from: oval.ellipse
+    to: oval-8.top
+  c21:
+    from: oval.centre
+    to: oval-9.top
+  c22:
+    from: gem.ne
+    to: gem-0.left
+  c23:
+    from: gem.se
+    to: gem-1.top
+  c24:
+    from: gem.sw
+    to: gem-2.top
+  c25:
+    from: gem.nw
+    to: gem-3.top
+  c26:
+    from: gem.top
+    to: gem-4.top
+  c27:
+    from: gem.bottom
+    to: gem-5.left
+  c28:
+    from: db.top-centre
+    to: db-0.left
+  c29:
+    from: db.bottom-centre
+    to: db-1.top
+  c30:
+    from: db.top-left
+    to: db-2.top
+  c31:
+    from: db.bottom-right
+    to: db-3.top
+  c32:
+    from: db.left
+    to: db-4.top
+  c33:
+    from: db.right
+    to: db-5.left

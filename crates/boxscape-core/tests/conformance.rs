@@ -99,6 +99,12 @@ fn examples_load_cleanly_and_are_canonical() {
             .filter(|d| d.severity == boxscape_core::diag::Severity::Error)
             .collect();
         assert!(errors.is_empty(), "{}: {errors:?}", f.display());
+        let warnings: Vec<_> = loaded.diagnostics.iter().collect();
+        assert!(
+            warnings.is_empty(),
+            "{} has diagnostics: {warnings:?}",
+            f.display()
+        );
         let canon = boxscape_core::canon::canonicalize(&loaded).unwrap();
         if bless() {
             std::fs::write(&f, &canon).unwrap();
@@ -134,5 +140,41 @@ fn fixture_diagnostics_match() {
         }
         let want = std::fs::read_to_string(&path).unwrap_or_default();
         assert_eq!(got, want, "diagnostics differ for {}", dir.display());
+    }
+}
+
+/// Theme examples (`*.theme.yaml`) load through a diagram that references them, with no diagnostics.
+#[test]
+fn theme_examples_load_cleanly() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut files = Vec::new();
+    collect_with(&root, ".theme.yaml", &mut files);
+    assert!(!files.is_empty(), "no theme examples found");
+    files.sort();
+    for f in files {
+        let name = f.file_name().unwrap().to_string_lossy().to_string();
+        let text = std::fs::read_to_string(&f).unwrap();
+        let resolver = InMemoryResolver::new().with_theme(format!("./{name}"), text);
+        let doc = format!("boxscape: \"0.1\"\ntitle: T\ntheme:\n  - ./{name}\n");
+        let loaded = boxscape_core::load(doc.as_bytes(), &Limits::default(), &resolver);
+        assert!(
+            loaded.diagnostics.is_empty(),
+            "{name}: {:?}",
+            loaded.diagnostics
+        );
+    }
+}
+
+fn collect_with(dir: &Path, suffix: &str, out: &mut Vec<PathBuf>) {
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for e in rd.filter_map(Result::ok) {
+        let p = e.path();
+        if p.is_dir() {
+            collect_with(&p, suffix, out);
+        } else if p.to_string_lossy().ends_with(suffix) {
+            out.push(p);
+        }
     }
 }

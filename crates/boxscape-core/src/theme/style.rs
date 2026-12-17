@@ -160,7 +160,12 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
     if ok {
         return Ok(());
     }
-    let expected = match kind {
+    let expected = expected_form(*kind);
+    Err(wrong(name, value, &expected))
+}
+
+fn expected_form(kind: Kind) -> String {
+    match kind {
         Kind::Colour => {
             "a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token"
                 .to_string()
@@ -176,8 +181,16 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
         Kind::Family => "a font family name".to_string(),
         Kind::Edges => "a length, or a list of four lengths [top, right, bottom, left]".to_string(),
         Kind::Enum(options) => format!("one of {}", options.join(", ")),
-    };
-    Err(wrong(name, value, &expected))
+    }
+}
+
+/// Every style property with the form its value takes, sorted by name (for reference docs).
+#[must_use]
+pub fn property_forms() -> Vec<(&'static str, String)> {
+    PROPERTIES
+        .iter()
+        .map(|(n, k)| (*n, expected_form(*k)))
+        .collect()
 }
 
 const UNSAFE: &[&str] = &[

@@ -188,7 +188,7 @@ fn is_group(k: &ContainerKind) -> bool {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct Container {
     /// Selects the slot set (default `group`).
-    #[serde(skip_serializing_if = "is_group")]
+    #[serde(default, skip_serializing_if = "is_group")]
     pub kind: ContainerKind,
     /// How children are laid out.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -197,16 +197,16 @@ pub struct Container {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub padding: Option<Edges>,
     /// Whether overflow is hidden (default false).
-    #[serde(skip_serializing_if = "is_false")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub clip: bool,
     /// Layer 3 stylesheet, scoped to this container's subtree.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub styles: Vec<Rule>,
     /// Slot content by slot name.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub slots: BTreeMap<String, Slot>,
     /// The body content.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub children: BTreeMap<Id, Element>,
 }
 

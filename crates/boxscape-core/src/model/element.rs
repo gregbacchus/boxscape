@@ -67,7 +67,7 @@ pub enum Body {
     /// A shape with optional text.
     Box {
         /// The outline shape.
-        #[serde(skip_serializing_if = "is_default_shape")]
+        #[serde(default, skip_serializing_if = "is_default_shape")]
         shape: Shape,
         /// Text content.
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -99,7 +99,7 @@ pub struct Element {
     #[serde(flatten)]
     pub body: Body,
     /// Style classes, sorted and de-duplicated in canonical form.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub class: Vec<String>,
     /// Human-readable name.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -123,13 +123,13 @@ pub struct Element {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub margin: Option<Edges>,
     /// Flow order within an auto-layout parent (default 0).
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub order: i64,
     /// Paint order within the parent (default 0).
-    #[serde(skip_serializing_if = "is_zero")]
+    #[serde(default, skip_serializing_if = "is_zero")]
     pub z: i64,
     /// Free-form metadata; never affects rendering.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meta: BTreeMap<String, Scalar>,
     /// Inline style overrides (cascade layer 4).
     #[serde(skip_serializing_if = "Option::is_none")]

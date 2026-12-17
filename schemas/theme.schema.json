@@ -49,11 +49,7 @@
     }
   },
   "required": [
-    "theme",
-    "extends",
-    "tokens",
-    "rules",
-    "containers"
+    "theme"
   ],
   "$defs": {
     "Num": {

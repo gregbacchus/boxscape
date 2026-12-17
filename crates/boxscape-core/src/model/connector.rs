@@ -97,13 +97,13 @@ pub struct Label {
     /// The text.
     pub text: String,
     /// Position along the path (default `mid`).
-    #[serde(skip_serializing_if = "is_mid")]
+    #[serde(default, skip_serializing_if = "is_mid")]
     pub at: LabelPos,
     /// Displacement `[dx, dy]` of the label anchor point, in the connector's space.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<[Length; 2]>,
     /// Text alignment (default `centre`).
-    #[serde(skip_serializing_if = "is_centre")]
+    #[serde(default, skip_serializing_if = "is_centre")]
     pub align: LabelAlign,
 }
 
@@ -179,10 +179,10 @@ impl Side {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct Route {
     /// Route style (default `elbow`).
-    #[serde(skip_serializing_if = "is_elbow")]
+    #[serde(default, skip_serializing_if = "is_elbow")]
     pub style: RouteStyle,
     /// Explicit waypoints, each `[x, y]` in any value form.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub via: Vec<[Value; 2]>,
     /// The side the route leaves the start from.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -191,7 +191,7 @@ pub struct Route {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enter: Option<Side>,
     /// Pinned segment coordinates by segment index.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub segments: BTreeMap<u32, Value>,
 }
 
@@ -347,7 +347,7 @@ pub struct Connector {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jumps: Option<Jumps>,
     /// Style classes, sorted and de-duplicated in canonical form.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub class: Vec<String>,
     /// Human-readable name.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -356,10 +356,10 @@ pub struct Connector {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     /// Text labels, sorted by (`at`, `text`) in canonical form.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub labels: Vec<Label>,
     /// Free-form metadata.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub meta: BTreeMap<String, Scalar>,
     /// Inline style overrides (cascade layer 4).
     #[serde(skip_serializing_if = "Option::is_none")]
