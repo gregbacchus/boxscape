@@ -77,3 +77,8 @@ Phase 0 → 1 (blocking) → 2 → 3 → 4 → 5 → 6. Within a phase tasks run
 ## MVP
 
 Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and defaults; Phase 4 (panning) completes US6 and US3; Phase 5 is required for done.
+
+## Phase 7: Convergence
+
+- [ ] T043 Add `doc_coverage.rs` assertions that the generated reference documents the `size.box.width` and `size.box.height` tokens and the `origin` field of resolved geometry per FR-024 (partial)
+- [ ] T044 Add hand-derived geometry fixtures `anchor-odd-size`, `anchor-relative-size` and `anchor-in-stack-ignored`, with expected JSON, per FR-027 (partial)
