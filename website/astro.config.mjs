@@ -2,8 +2,12 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
+const base = '/boxscape';
+
 // https://astro.build/config
 export default defineConfig({
+	site: 'https://gregbacchus.github.io',
+	base,
 	integrations: [
 		starlight({
 			title: 'boxscape',

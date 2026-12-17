@@ -14,7 +14,7 @@ Resolution is a library capability: `boxscape_core::geom::resolve(&loaded, &limi
 
 - Every length is an integer count of **thousandths of a diagram unit** (`Num`). In JSON it is written as a plain decimal such as `33.334`.
 - All arithmetic is integer arithmetic. There is no floating point and no platform maths library.
-- Rounding is **half away from zero** and happens only at the named rounding points (`P-pct`, `P-div`, `P-mid`, `P-frac`, `P-text`, `P-spacing`, `P-scale`, `P-sqrt`), listed in the [geometry reference](/format/reference/geometry/).
+- Rounding is **half away from zero** and happens only at the named rounding points (`P-pct`, `P-div`, `P-mid`, `P-frac`, `P-text`, `P-spacing`, `P-scale`, `P-sqrt`), listed in the [geometry reference](../reference/geometry/).
 - Every length stays within 1,000,000 units; anything larger fails with `resolve.overflow`.
 
 ## The result
@@ -37,4 +37,4 @@ If resolution finds any error (`layout.cycle`, `resolve.overflow`, a `limit.*` e
 <Code code={row} lang="yaml" title="examples/geometry/stack-row.boxscape.yaml" />
 <Code code={rowOut} lang="json" title="examples/geometry/stack-row.geometry.json" />
 
-Every expected result under `examples/geometry/` was derived by hand; each fixture opens with its derivation. See the [geometry reference](/format/reference/geometry/) for the full rules.
+Every expected result under `examples/geometry/` was derived by hand; each fixture opens with its derivation. See the [geometry reference](../reference/geometry/) for the full rules.

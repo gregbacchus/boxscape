@@ -27,7 +27,7 @@ Within a layer, higher specificity wins, then source order. `font.*`, `line.heig
 
 ## Tokens
 
-Tokens are named values written `$namespace.name`: `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](/format/reference/themes/)) or under the diagram's own `tokens:`. Using `$color.brand` without defining it is `ref.unknown_token`.
+Tokens are named values written `$namespace.name`: `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](../reference/themes/)) or under the diagram's own `tokens:`. Using `$color.brand` without defining it is `ref.unknown_token`.
 
 ## Built-in themes
 
@@ -35,7 +35,7 @@ Tokens are named values written `$namespace.name`: `color.*`, `font.*`, `space.*
 
 <Code code={themed} lang="yaml" title="examples/themed/architecture-default.boxscape.yaml" />
 
-`boxscape/compact@1`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](/format/themes-and-palette/).
+`boxscape/compact@1`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](../themes-and-palette/).
 
 The three built-ins that shipped with the first release (`light`, `dark`, `mono`) are retired. Naming one is the error `ref.retired_theme`, whose hint names the replacement.
 
@@ -57,4 +57,4 @@ A theme file overrides tokens of the default theme, adds rules, and positions co
 
 <Code code={acme} lang="yaml" title="examples/themes/acme.theme.yaml" />
 
-See [Themes, selectors and the cascade](/format/reference/themes/) and [Style properties](/format/reference/properties/).
+See [Themes, selectors and the cascade](../reference/themes/) and [Style properties](../reference/properties/).

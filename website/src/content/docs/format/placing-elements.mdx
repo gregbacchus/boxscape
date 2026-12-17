@@ -25,7 +25,7 @@ import sizes from '../../../../../examples/layout/default-box-sizes.boxscape.yam
 | `h` (horizontal) | `start` (left), `center`, `end` (right) |
 | `v` (vertical) | `start` (top), `center`, `end` (bottom) |
 
-The default is `[center, center]`, so `at: [100, 100]` puts the *center* of the element at (100, 100). Use `anchor: [start, start]` to place the top-left corner there. The element anchor is not a style property; it is not accepted on connectors or on slot content. The existing named attachment points of a connector (`top`, `right`, `top-left`, and so on) are **connector anchors** and are a separate idea; see [Connectors and anchors](/format/connectors-and-anchors/).
+The default is `[center, center]`, so `at: [100, 100]` puts the *center* of the element at (100, 100). Use `anchor: [start, start]` to place the top-left corner there. The element anchor is not a style property; it is not accepted on connectors or on slot content. The existing named attachment points of a connector (`top`, `right`, `top-left`, and so on) are **connector anchors** and are a separate idea; see [Connectors and anchors](../connectors-and-anchors/).
 
 With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10, 20}` for `start`, `center` and `end`. A size with an odd thousandth rounds half away from zero. Nine boxes at the same `at`, one per anchor:
 

@@ -2,6 +2,7 @@
 import { Icon } from '@astrojs/starlight/components';
 import example from '../../../examples/basic/three-boxes.boxscape.yaml?raw';
 
+const root = import.meta.env.BASE_URL.replace(/\/$/, '');
 const lines = example.trimEnd().split('\n');
 const connectorStart = lines.indexOf('connectors:');
 const excerpt = lines.slice(connectorStart, connectorStart + 4);
@@ -27,7 +28,7 @@ const excerpt = lines.slice(connectorStart, connectorStart + 4);
 	<div class="source">
 		<div class="source-bar">
 			<p class="panel-label">YAML excerpt</p>
-			<a href="/format/first-diagram/">Full example <Icon name="right-arrow" /></a>
+			<a href={`${root}/format/first-diagram/`}>Full example <Icon name="right-arrow" /></a>
 		</div>
 		<pre><code>{excerpt.map((line, index) => {
 			const colon = line.indexOf(':') + 1;

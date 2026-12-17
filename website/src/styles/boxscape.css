@@ -61,7 +61,7 @@
 	content: '';
 	flex: 0 0 1.8rem;
 	aspect-ratio: 1;
-	background: url('/favicon.svg') center / contain no-repeat;
+	background: url('../../public/favicon.svg') center / contain no-repeat;
 }
 
 site-search button[data-open-modal] {
