@@ -43,6 +43,10 @@ A box with no `size` takes its size per axis from two theme tokens, `size.box.wi
 
 `text` elements and containers are `fit` on both axes.
 
+## Diamonds
+
+A `diamond` box keeps its text inside the inscribed rectangle: half the width by half the height. A `fit` diamond is therefore twice the size of its text plus padding, and a fixed-width diamond wraps its text at half the width. Set a width and leave the height as `fit` for a decision shape that holds any label.
+
 ## Containers that pan
 
 A container whose size on an axis is `fit` (the default for a container) wraps the tight bounds of its content on that axis, **including negative coordinates**. Its local origin (where children's `at` is measured from) moves so everything fits; this is the **pan**. Add a child to the left of the others and the container grows leftward; no other child's `at` changes, and the offsets between the other children do not change. The resolved geometry publishes the container's `origin` in diagram space.

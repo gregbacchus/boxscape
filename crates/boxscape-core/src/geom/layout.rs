@@ -1048,7 +1048,10 @@ impl<'a> Engine<'a> {
                 t.height.thousandths()
             }
         });
-        let raw = tv + inset;
+        let mut raw = tv + inset;
+        if self.shape_of(n).0 == Shape::Diamond {
+            raw *= 2; // the text fills the inscribed half-size rectangle
+        }
         // `max-width` caps the width.
         if axis == Axis::X {
             if let Some(m) = self.nodes[n].el.max_width.clone() {
@@ -1209,12 +1212,15 @@ impl<'a> Engine<'a> {
             return None;
         }
         let inset = pad[1] + pad[3];
+        // A diamond's text area is its inscribed rectangle: half the width (contract D6).
+        let diamond = self.shape_of(n).0 == Shape::Diamond;
+        let area = |w: i64| if diamond { w / 2 } else { w };
         let mut avail: Option<i64> = None;
         if let Rule::Fixed(w) = self.rule(n, Axis::X) {
-            avail = Some(w - inset);
+            avail = Some(area(w) - inset);
         }
         if let Some(m) = maxw {
-            let m = self.length(&m) - inset;
+            let m = area(self.length(&m)) - inset;
             avail = Some(avail.map_or(m, |a| a.min(m)));
         }
         let l = text::layout(
@@ -2152,7 +2158,13 @@ impl<'a> Engine<'a> {
             if self.nodes[n].text.is_some() {
                 if let Some(l) = self.text_layout(n) {
                     let pad = self.nodes[n].pad;
-                    let ch = (self.size(n, Axis::Y) - pad[0] - pad[2]).max(0);
+                    let height = self.size(n, Axis::Y);
+                    let height = if self.shape_of(n).0 == Shape::Diamond {
+                        height / 2
+                    } else {
+                        height
+                    };
+                    let ch = (height - pad[0] - pad[2]).max(0);
                     let tall = !matches!(self.rule(n, Axis::Y), Rule::Fit { .. })
                         && l.height.thousandths() > ch;
                     if l.overflow || tall {

@@ -130,3 +130,36 @@ fn an_over_long_word_and_a_box_too_short_for_its_text_warn() {
     assert_eq!(n, 2, "{:?}", r.diagnostics);
     assert!(r.geometry.is_some());
 }
+
+// A diamond's usable text area is its inscribed rectangle: half the width by half the height, less
+// padding (feature 005, contracts/default-size.md D6). Mono 10: 6 per glyph, 12.5 per line.
+
+#[test]
+fn a_fit_diamond_is_twice_its_text() {
+    let g = geo("elements:\n  d:\n    type: box\n    shape: diamond\n    text: ab\n");
+    assert_eq!(bx(&g, "d"), (0, 0, 24_000, 25_000));
+}
+
+#[test]
+fn a_fixed_width_diamond_wraps_to_half_its_width() {
+    // width 60 -> 30 available: "ab cd" / "ef" = 2 lines = 25 high -> the diamond is 50 high
+    let g = geo(
+        "elements:\n  d:\n    type: box\n    shape: diamond\n    text: ab cd ef\n    size: [60, fit]\n",
+    );
+    assert_eq!(g.elements["d"].text.as_ref().unwrap().lines.len(), 2);
+    assert_eq!(bx(&g, "d"), (0, 0, 60_000, 50_000));
+    assert!(errors_and_warnings("elements:\n  d:\n    type: box\n    shape: diamond\n    text: ab cd ef\n    size: [60, fit]\n").is_empty());
+}
+
+#[test]
+fn a_fixed_size_diamond_warns_when_text_exceeds_its_inscribed_area() {
+    // 60 x 30 -> 30 x 15 inscribed; two lines are 25 high
+    let d = errors_and_warnings(
+        "elements:\n  d:\n    type: box\n    shape: diamond\n    text: ab cd ef\n    size: [60, 30]\n",
+    );
+    assert!(d.iter().any(|d| d.code == "layout.text_overflow"));
+}
+
+fn errors_and_warnings(body: &str) -> Vec<boxscape_core::diag::Diagnostic> {
+    resolution(body).diagnostics.clone()
+}

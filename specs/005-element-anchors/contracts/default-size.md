@@ -29,3 +29,13 @@ A `size` entry written as `$size.box.height` (a token reference) follows the tok
 Default theme `box` rule: `fill: $color.fill.blue`, `text.color: $color.ink.blue`. Contrast ≥ 4.5:1 (existing contrast test, extended to the box default under default, `vivid`, `night`).
 
 `max-width` caps only a `fit` width. With a fixed default width the text wraps at the box width minus padding, and `max-width` has no effect on the box (it still limits wrapping if smaller than that).
+
+## D6. Diamond text area
+
+For `shape: diamond` the text area is the inscribed rectangle: `width / 2` by `height / 2`, with padding taken inside it. So:
+
+- `fit` width = `2 × (text width + horizontal padding)`; `fit` height = `2 × (text height + vertical padding)`;
+- with a fixed width, text wraps at `width / 2 − horizontal padding`, and `max-width` is halved the same way;
+- `layout.text_overflow` compares the text height with `height / 2 − vertical padding`.
+
+Other shapes are unchanged.

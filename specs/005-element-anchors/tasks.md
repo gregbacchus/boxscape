@@ -102,3 +102,8 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T053 D3: `fill_estimate` breaks the fill/fit cycle in stack and flow.
 - [x] T054 D6: cycle messages and hint.
 - [x] T055 Re-audit: the visual snapshot test passes unchanged (no example relied on alphabetical order or a gapless root); scenarios A, P4 and P5 re-rendered and viewed.
+
+## Phase 11: Diamond text area (FR-048)
+
+- [x] T056 RED/GREEN `geom_layout_text.rs` (3 tests); `shape == diamond` halves the text area in `text_layout_uncached`, `natural_uncached` and the overflow check.
+- [x] T057 Contract D6, example `shapes/diamond-fit`, guide paragraph.

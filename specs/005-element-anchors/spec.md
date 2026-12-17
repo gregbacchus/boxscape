@@ -237,6 +237,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - **FR-045**: The diagram root MUST lay out like an unstyled container: it takes the theme's `container` `gap` (not its padding or visual style), so unplaced elements are spaced like a container's children. (Audit D2.)
 - **FR-046**: A `fill` size on one axis of a `stack` or `flow` child whose other axis fits its content MUST resolve without a `layout.cycle`: the filled axis is the parent's content size (cross axis; the widest sibling when the parent fits) or an equal share of the space the other siblings leave (main axis). (Audit D3.)
 - **FR-047**: Layout cycle diagnostics MUST name the root as "the diagram" and their hint MUST name the usual remedies, including a fixed `canvas.size`. (Audit D6.)
+- **FR-048**: A `diamond` box's text area MUST be its inscribed rectangle, half the width by half the height, less padding. A `fit` axis sizes the diamond to twice its text plus padding, text wraps at half the width, and `layout.text_overflow` is judged against the half-height. (Exercise finding: hand-sizing decision diamonds.)
 - **FR-038**: The existing `layout.align` and `layout.justify` are the child alignment properties; this feature adds no new one and MUST document them as such (with the new spelling `center`).
 
 **Validation, schema, canonical form**
