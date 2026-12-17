@@ -61,12 +61,12 @@
 - [x] T035a Grep CLI help text, MCP tool descriptions and schema descriptions for the old meaning of `at`, old spellings and `@2`; update them and the snapshot tests of `--help`/tool listings (INV-C5, INV-I6).
 - [x] T036 Update superseded spec artifacts: 001 `contracts/anchors.md` terminology note and `value-forms.md` (`at`), 002 `contracts/layout.md` L2, L6, L10 amendments, 003 spec/migration note (blue), 004 FR-004 note (withdrawn): each with a pointer to 005.
 - [x] T037 Fill `migration.md` completely (rename list, fixtures, snapshots, deferred item).
-- [ ] T038 Stale-name sweep (`migration.md` and the spelling allow-list are the only permitted hits): grep docs and code for `centre|colour|grey|@2|-v2`, "top-left of the element" meanings of `at`, old default-size statements; fix; run quickstart steps 1 to 11 and record results in `quickstart.md`.
-- [ ] T039 Website: `cd website && npm ci && npm run build`; confirm generated reference matches the binary (INV-Q2).
+- [x] T038 Stale-name sweep (`migration.md` and the spelling allow-list are the only permitted hits): grep docs and code for `centre|colour|grey|@2|-v2`, "top-left of the element" meanings of `at`, old default-size statements; fix; run quickstart steps 1 to 11 and record results in `quickstart.md`.
+- [x] T039 Website: `cd website && npm ci && npm run build`; confirm generated reference matches the binary (INV-Q2).
 
 ## Phase 6: Convergence
 
-- [ ] T040 Run all gates (fmt, clippy `-D warnings`, test, doc, deny, audit if deps changed, schema drift, website build).
+- [x] T040 Run all gates (fmt, clippy `-D warnings`, test, doc, deny, audit if deps changed, schema drift, website build).
 - [ ] T041 `speckit-converge`/analysis against the spec; append any unbuilt work as tasks and complete them.
 - [ ] T042 Final review of all changed PNGs and expected files against `migration.md`; confirm no blanket accepts.
 
