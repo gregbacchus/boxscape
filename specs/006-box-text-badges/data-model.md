@@ -12,7 +12,7 @@ One text zone or one badge.
 |---|---|---|
 | `text` | non-empty string | required; badge: no newline (FR-011); zone: newlines allowed as today |
 | `class` | list of class names | optional; same rules as an element's `class` |
-| `style` | map of style properties | optional; zone allow-list and badge allow-list (R5), else `style.not_for_part` |
+| `style` | map of style properties | optional; zone allow-list and badge allow-list (R5), else `schema.unsupported_property` |
 
 Forms: a string (`text` only) or a mapping with the keys above. Unknown mapping keys are `schema.unknown_property`.
 
@@ -51,7 +51,7 @@ Validation against the shape (FR-003, FR-007):
 | Code | Severity | When |
 |---|---|---|
 | `schema.unsupported_position` | error | position valid by name but not accepted by the shape |
-| `style.not_for_part` | error | style property not in the part's allow-list |
+| `schema.unsupported_property` | error | style property not in the part's allow-list |
 | `layout.badge_overlap` | warning | badge rectangle overlaps the box's own text block |
 | `route.crosses_element` | warning (existing) | route crosses another element's badge |
 | `schema.bad_enum`, `schema.bad_value` | error (existing) | unknown position key; empty value, empty map or newline in a badge |

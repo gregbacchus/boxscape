@@ -32,7 +32,7 @@ Design decisions and rejected alternatives: [research.md](./research.md). Behavi
 
 **Constraints**: integer thousandths only; no panics in non-test code; text and badge lengths bounded by the existing limits; positions bounded by the nine names.
 
-**Scale/Scope**: 1 new element-level type for a part map, 2 new selector parts (`::badge`, `::zone`), 1 new style property (`text.gap`), 1 new token (`radius.pill`), 2 built-in classes (`muted`, `small`) plus hue rules for badges, 2 new geometry fields (`texts`, `badges`), 3 new diagnostic codes (`schema.unsupported_position`, `style.not_for_part`, `layout.badge_overlap`), 1 reused (`route.crosses_element`).
+**Scale/Scope**: 1 new element-level type for a part map, 2 new selector parts (`::badge`, `::zone`), 1 new style property (`text.gap`), 1 new token (`radius.pill`), 2 built-in classes (`muted`, `small`) plus hue rules for badges, 2 new geometry fields (`texts`, `badges`), 3 new diagnostic codes (`schema.unsupported_position`, `schema.unsupported_property`, `layout.badge_overlap`), 1 reused (`route.crosses_element`).
 
 ## Constitution Check
 

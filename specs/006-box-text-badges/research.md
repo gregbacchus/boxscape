@@ -36,7 +36,7 @@ Decisions made while planning; each lists rationale and the alternatives rejecte
 
 ## R5. Allowed zone style properties
 
-**Decision**: A zone's `style` accepts `font.family`, `font.size`, `font.weight`, `line.height`, `text.color`, `opacity` (FR-025; the box's `text.align` governs lines inside a wrapped zone, FR-017). Any other property is `style.not_for_part`. A badge's `style` accepts those plus `fill`, `stroke`, `stroke.width`, `radius`, `padding`.
+**Decision**: A zone's `style` accepts `font.family`, `font.size`, `font.weight`, `line.height`, `text.color`, `opacity` (FR-025; the box's `text.align` governs lines inside a wrapped zone, FR-017). Any other property is `schema.unsupported_property`. A badge's `style` accepts those plus `fill`, `stroke`, `stroke.width`, `radius`, `padding`.
 
 **Rationale**: FR-025 and FR-009; the check is a table lookup.
 
@@ -76,7 +76,7 @@ Decisions made while planning; each lists rationale and the alternatives rejecte
 
 ## R12. New diagnostic codes
 
-**Decision**: `schema.unsupported_position` (error: a position the shape does not accept, listing the valid ones), `style.not_for_part` (error: a style property a zone or badge does not accept, listing the allowed ones), `layout.badge_overlap` (warning). The invalid position key (not one of the nine) uses `schema.bad_enum` with the nine names in the hint and a note that `start`/`end` belong to `anchor`. Empty map, empty string, a newline in a badge: `schema.bad_value`. `route.crosses_element` is reused.
+**Decision**: `schema.unsupported_position` (error: a position the shape does not accept, listing the valid ones), `schema.unsupported_property` (error: a style property a zone or badge does not accept, listing the allowed ones), `layout.badge_overlap` (warning). The invalid position key (not one of the nine) uses `schema.bad_enum` with the nine names in the hint and a note that `start`/`end` belong to `anchor`. Empty map, empty string, a newline in a badge: `schema.bad_value`. `route.crosses_element` is reused.
 
 ## R13. Built-in `small` size
 
