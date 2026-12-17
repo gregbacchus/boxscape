@@ -345,6 +345,8 @@ pub mod code {
     pub const THEME_BAD_SELECTOR: &str = "theme.bad_selector";
     /// `theme.unknown_slot`
     pub const THEME_UNKNOWN_SLOT: &str = "theme.unknown_slot";
+    /// `theme.no_effect`
+    pub const THEME_NO_EFFECT: &str = "theme.no_effect";
     /// `theme.unsafe_value`
     pub const THEME_UNSAFE_VALUE: &str = "theme.unsafe_value";
     /// `erd.duplicate_column`
@@ -450,6 +452,7 @@ pub mod code {
         (THEME_TOKEN_CYCLE, Severity::Error),
         (THEME_BAD_SELECTOR, Severity::Error),
         (THEME_UNKNOWN_SLOT, Severity::Error),
+        (THEME_NO_EFFECT, Severity::Warning),
         (THEME_UNSAFE_VALUE, Severity::Error),
         (ERD_DUPLICATE_COLUMN, Severity::Error),
         (ERD_UNKNOWN_COLUMN, Severity::Error),

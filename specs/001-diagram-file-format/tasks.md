@@ -154,19 +154,19 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 4
 
-- [ ] T056 [P] [US4] Write failing tests in `crates/boxscape-core/tests/containers.rs`: slot sets per kind (FR-015a), `slot.unknown`, layout mode and property enums, padding and margin forms, size keywords and min/max, `clip`, children map
-- [ ] T057 [P] [US4] Write failing tests in `crates/boxscape-core/tests/value_static.rs` for static value-form checks: relative reference to a missing id or slot (`ref.unknown_element`, `ref.unknown_slot`), cycles (`value.cycle` listing ids), chain depth > 64 (`limit.ref_depth`), unknown token (`ref.unknown_token`) (FR-011c)
-- [ ] T058 [P] [US4] Write failing tests in `crates/boxscape-core/tests/theme_scoped.rs`: L3 container-scoped stylesheets (nearer ancestor wins, selector outside the subtree warns), theme `containers:` slot layouts cannot add or remove slots (`theme.unknown_slot`)
+- [X] T056 [P] [US4] Write failing tests in `crates/boxscape-core/tests/containers.rs`: slot sets per kind (FR-015a), `slot.unknown`, layout mode and property enums, padding and margin forms, size keywords and min/max, `clip`, children map
+- [X] T057 [P] [US4] Write failing tests in `crates/boxscape-core/tests/value_static.rs` for static value-form checks: relative reference to a missing id or slot (`ref.unknown_element`, `ref.unknown_slot`), cycles (`value.cycle` listing ids), chain depth > 64 (`limit.ref_depth`), unknown token (`ref.unknown_token`) (FR-011c)
+- [X] T058 [P] [US4] Write failing tests in `crates/boxscape-core/tests/theme_scoped.rs`: L3 container-scoped stylesheets (nearer ancestor wins, selector outside the subtree warns), theme `containers:` slot layouts cannot add or remove slots (`theme.unknown_slot`)
 
 ### Implementation for User Story 4
 
-- [ ] T059 [US4] Implement the container model in `crates/boxscape-core/src/model/container.rs` citing data-model.md `Container.kind`, `Container.layout`, `Container.padding`, `Container.clip`, `Container.slots`, `Container.children` with the per-kind slot table (`group`: title; `card`: header, footer; `panel`: title, subtitle; `lane`: header); the `icon` slot is rejected with a hint until feature 005
-- [ ] T060 [US4] Implement `crates/boxscape-core/src/validate/containers.rs`: slot validity per kind, diagram-wide id uniqueness across nested children, `limit.depth`, `limit.elements`
-- [ ] T061 [US4] Implement the static value dependency graph (unknown refs, cycles, depth) in `crates/boxscape-core/src/validate/values.rs`; resolution of values is feature 002
-- [ ] T062 [US4] Extend the cascade with L3 scoped stylesheets and validate theme `containers:` slot layouts in `crates/boxscape-core/src/theme/cascade.rs` and `crates/boxscape-core/src/validate/theme.rs`
-- [ ] T063 [US4] Add `crates/boxscape-core/tests/theme_builtin_slots.rs` asserting each built-in theme defines slot layouts for every container kind with only valid slot names, that the slot validation of T062 accepts them, and that the pinned hashes of T052 are unchanged (built-ins are never edited after T052; FR-020a)
-- [ ] T064 [US4] Add fixtures `crates/boxscape-core/tests/conformance/us4-containers/`, `us4-bad-slot/`, `us4-ref-cycle/` and make T056 to T058 pass
-- [ ] T065 [P] [US4] Add worked example `examples/containers/nested-cards.boxscape.yaml` (card, panel, lane, relative values)
+- [X] T059 [US4] Implement the container model in `crates/boxscape-core/src/model/container.rs` citing data-model.md `Container.kind`, `Container.layout`, `Container.padding`, `Container.clip`, `Container.slots`, `Container.children` with the per-kind slot table (`group`: title; `card`: header, footer; `panel`: title, subtitle; `lane`: header); the `icon` slot is rejected with a hint until feature 005
+- [X] T060 [US4] Implement `crates/boxscape-core/src/validate/containers.rs`: slot validity per kind, diagram-wide id uniqueness across nested children, `limit.depth`, `limit.elements`
+- [X] T061 [US4] Implement the static value dependency graph (unknown refs, cycles, depth) in `crates/boxscape-core/src/validate/values.rs`; resolution of values is feature 002
+- [X] T062 [US4] Extend the cascade with L3 scoped stylesheets and validate theme `containers:` slot layouts in `crates/boxscape-core/src/theme/cascade.rs` and `crates/boxscape-core/src/validate/theme.rs`
+- [X] T063 [US4] Add `crates/boxscape-core/tests/theme_builtin_slots.rs` asserting each built-in theme defines slot layouts for every container kind with only valid slot names, that the slot validation of T062 accepts them, and that the pinned hashes of T052 are unchanged (built-ins are never edited after T052; FR-020a)
+- [X] T064 [US4] Add fixtures `crates/boxscape-core/tests/conformance/us4-containers/`, `us4-bad-slot/`, `us4-ref-cycle/` and make T056 to T058 pass
+- [X] T065 [P] [US4] Add worked example `examples/containers/nested-cards.boxscape.yaml` (card, panel, lane, relative values)
 
 ---
 

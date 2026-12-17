@@ -62,16 +62,18 @@ pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
     let mut spans = read.spans;
     let mut themes = theme::Resolved::default();
     if let Some(d) = &read.diagram {
+        let (merged, theme_diags, theme_spans) =
+            theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
+        diagnostics.extend(theme_diags);
+        spans.extend(theme_spans);
         diagnostics.extend(validate::validate(
             d,
             &spans,
             &read.skipped_ids,
             &mut budget,
+            limits,
+            &merged.tokens,
         ));
-        let (merged, theme_diags, theme_spans) =
-            theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
-        diagnostics.extend(theme_diags);
-        spans.extend(theme_spans);
         diagnostics.extend(validate::theme::check(d, &merged, &spans));
         themes = merged;
     }

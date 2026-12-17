@@ -4,7 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use boxscape_core::model::{
-    Body, Connector, Diagram, Edges, Element, Id, Label, LabelAlign, LabelPos, Scalar, Shape, Style,
+    Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
+    LabelPos, Layout, LayoutMode, Scalar, Shape, Slot, Style,
 };
 use boxscape_core::value::{Amount, Keyword, Length, Num, Offset, Ref, Value};
 use boxscape_core::yaml::{Kind, Node};
@@ -20,6 +21,13 @@ fn non_neg() -> impl Strategy<Value = Num> {
 
 fn text() -> impl Strategy<Value = String> {
     super::string_strategy()
+}
+
+/// The token names value forms may use; the generated diagram defines them all.
+const VALUE_TOKENS: &[&str] = &["space.1", "space.2", "space.3"];
+
+fn token_name() -> impl Strategy<Value = String> {
+    prop::sample::select(VALUE_TOKENS.to_vec()).prop_map(str::to_string)
 }
 
 fn name_token() -> impl Strategy<Value = String> {
@@ -151,7 +159,7 @@ fn reference(ids: Vec<Id>) -> impl Strategy<Value = Ref> {
 fn amount() -> impl Strategy<Value = Amount> {
     prop_oneof![
         non_neg().prop_map(Amount::Fixed),
-        "[a-z][a-z0-9-]{0,5}".prop_map(Amount::Token)
+        token_name().prop_map(Amount::Token)
     ]
 }
 
@@ -163,7 +171,7 @@ fn value(ids: Vec<Id>) -> impl Strategy<Value = Value> {
             target,
             offset: off.map(|(negative, amount)| Offset { negative, amount }),
         }),
-        1 => "[a-z][a-z0-9-]{0,5}".prop_map(Value::Token),
+        1 => token_name().prop_map(Value::Token),
     ]
 }
 
@@ -179,7 +187,7 @@ fn size_value(ids: Vec<Id>) -> impl Strategy<Value = Value> {
 fn length() -> impl Strategy<Value = Length> {
     prop_oneof![
         num().prop_map(Length::Fixed),
-        "[a-z][a-z0-9-]{0,5}".prop_map(Length::Token)
+        token_name().prop_map(Length::Token)
     ]
 }
 
@@ -331,6 +339,12 @@ pub fn diagram() -> impl Strategy<Value = Diagram> {
                 d.theme = theme.into_iter().map(str::to_string).collect();
                 d.styles = styles;
                 d.tokens = tokens;
+                for t in VALUE_TOKENS {
+                    d.tokens.insert(
+                        (*t).to_string(),
+                        Scalar::Number(Num::from_thousandths(4000)),
+                    );
+                }
                 let taken: BTreeSet<&Id> = ids.iter().collect();
                 d.elements = ids.iter().cloned().zip(elements).collect();
                 for (n, c) in conn_names.iter().zip(conns) {
@@ -340,6 +354,8 @@ pub fn diagram() -> impl Strategy<Value = Diagram> {
                         }
                     }
                 }
+                nest(&mut d);
+                clear_forward_refs(&mut d);
                 d.normalize();
                 d
             },
@@ -405,5 +421,84 @@ pub fn line_diff(a: &str, b: &str) -> LineDiff {
     LineDiff {
         removed: a.len() - prefix - suffix,
         added: b.len() - prefix - suffix,
+    }
+}
+
+/// Turns some boxes into containers (kind, slots, layout, children taken from the following element),
+/// choosing by position so the shape of the result follows from the generated data.
+fn nest(d: &mut Diagram) {
+    let ids: Vec<Id> = d.elements.keys().cloned().collect();
+    let mut i = 0;
+    while i < ids.len() {
+        let (Some(id), true) = (ids.get(i), i % 3 == 0) else {
+            i += 1;
+            continue;
+        };
+        let child_id = ids.get(i + 1).cloned();
+        let child = child_id.as_ref().and_then(|c| d.elements.remove(c));
+        if let Some(el) = d.elements.get_mut(id) {
+            let kind = ContainerKind::ALL[i / 3 % 4];
+            let mut c = Container {
+                kind,
+                clip: i % 2 == 0,
+                ..Container::default()
+            };
+            for (n, slot) in kind.slots().iter().enumerate() {
+                if (i + n) % 2 == 0 {
+                    c.slots
+                        .insert((*slot).to_string(), Slot::Text(format!("slot {slot}")));
+                }
+            }
+            if i % 2 == 1 {
+                let mut l = Layout::new(LayoutMode::Stack);
+                l.direction = Some(boxscape_core::model::container::Direction::Row);
+                l.gap = Some(Length::Fixed(Num::from_thousandths(8000)));
+                c.layout = Some(l);
+            }
+            if let (Some(cid), Some(child)) = (child_id, child) {
+                c.children.insert(cid, child);
+            }
+            let name = el.name.clone();
+            let text = match &el.body {
+                Body::Box { text, .. } => text.clone(),
+                _ => None,
+            };
+            el.body = Body::Container(c);
+            el.name = name.or(text);
+        }
+        i += 2;
+    }
+}
+
+/// Replaces relative values that point at the element itself or at later elements (in document
+/// order, nested elements included) with fixed zero, so generated documents have no reference cycles.
+fn clear_forward_refs(d: &mut Diagram) {
+    let order: BTreeMap<Id, usize> = d
+        .walk_elements()
+        .iter()
+        .filter_map(|f| f.id.cloned())
+        .enumerate()
+        .map(|(i, id)| (id, i))
+        .collect();
+    fn go(el: &mut Element, own: usize, order: &BTreeMap<Id, usize>) {
+        for pair in [&mut el.at, &mut el.size, &mut el.min_size, &mut el.max_size] {
+            let Some(p) = pair else { continue };
+            for v in p.iter_mut() {
+                if matches!(v, Value::Relative { target, .. } if order.get(&target.id).is_none_or(|t| *t >= own))
+                {
+                    *v = Value::Fixed(Num::from_thousandths(0));
+                }
+            }
+        }
+        if let Body::Container(c) = &mut el.body {
+            for (cid, child) in &mut c.children {
+                let me = order.get(cid).copied().unwrap_or(0);
+                go(child, me, order);
+            }
+        }
+    }
+    for (id, el) in &mut d.elements {
+        let me = order.get(id).copied().unwrap_or(0);
+        go(el, me, &order);
     }
 }

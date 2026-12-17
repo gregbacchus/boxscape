@@ -74,18 +74,6 @@
       }
     },
     {
-      "code": "ref.unknown_class",
-      "severity": "warning",
-      "message": "Class 'ghost' is not used by any element or connector.",
-      "hint": "No element or connector has this class.",
-      "location": {
-        "path": "styles.1.select",
-        "line": 15,
-        "column": 13,
-        "length": 9
-      }
-    },
-    {
       "code": "schema.unknown_property",
       "severity": "error",
       "message": "Unknown style property 'fil'.",

@@ -8,6 +8,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::diag::{Diagnostic, Location, code, nearest};
 use crate::limits::Limits;
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
+use crate::model::container::{
+    Align, Container, ContainerKind, Direction, Justify, Layout, LayoutMode, Slot,
+};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
 use crate::model::element::{Body, Edges, Element, Shape};
 use crate::model::id::Id;
@@ -44,12 +47,7 @@ impl SpanTable {
     #[must_use]
     pub fn location(&self, path: &str, prefer_key: bool) -> Location {
         let mut loc = Location::new(path);
-        let mut parts = path.split('.');
-        if matches!(parts.next(), Some("elements" | "connectors")) {
-            if let Some(id) = parts.next() {
-                loc.id = Some(id.to_string());
-            }
-        }
+        loc.id = id_in_path(path.split('.'));
         if let Some(info) = self.0.get(path) {
             let span = if prefer_key { info.key } else { info.value };
             let span = if span.line == 0 { info.key } else { span };
@@ -61,6 +59,26 @@ impl SpanTable {
         }
         loc
     }
+}
+
+/// The id of the element or connector a property path is inside: the nearest `elements.<id>`,
+/// `connectors.<id>`, or `children.<id>` segment pair.
+fn id_in_path<'a>(parts: impl Iterator<Item = &'a str>) -> Option<String> {
+    let parts: Vec<&str> = parts.collect();
+    let mut found = None;
+    for (i, p) in parts.iter().enumerate() {
+        let is_map = match *p {
+            "elements" | "connectors" => i == 0,
+            "children" => i > 0,
+            _ => false,
+        };
+        if is_map {
+            if let Some(id) = parts.get(i + 1) {
+                found = Some((*id).to_string());
+            }
+        }
+    }
+    found
 }
 
 /// The reader's result: a best-effort diagram (absent when nothing could be interpreted).
@@ -105,6 +123,18 @@ const COMMON_FIELDS: &[&str] = &[
 ];
 const BOX_FIELDS: &[&str] = &["shape", "text"];
 const TEXT_FIELDS: &[&str] = &["text"];
+const CONTAINER_FIELDS: &[&str] = &[
+    "kind", "layout", "padding", "clip", "styles", "slots", "children",
+];
+const LAYOUT_FIELDS: &[&str] = &[
+    "mode",
+    "direction",
+    "gap",
+    "align",
+    "justify",
+    "columns",
+    "wrap",
+];
 const CONNECTOR_FIELDS: &[&str] = &[
     "from",
     "to",
@@ -139,6 +169,8 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("diagram", DIAGRAM_FIELDS.to_vec()),
         ("element:box", element(BOX_FIELDS)),
         ("element:text", element(TEXT_FIELDS)),
+        ("element:container", element(CONTAINER_FIELDS)),
+        ("layout", LAYOUT_FIELDS.to_vec()),
         ("connector", CONNECTOR_FIELDS.to_vec()),
         ("label", LABEL_FIELDS.to_vec()),
         ("canvas", CANVAS_FIELDS.to_vec()),
@@ -157,6 +189,13 @@ fn later_feature(ty: &str) -> Option<&'static str> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ElKind {
+    Box,
+    Text,
+    Container,
+}
+
 struct Rd<'a> {
     diags: Vec<Diagnostic>,
     spans: BTreeMap<String, SpanInfo>,
@@ -164,6 +203,7 @@ struct Rd<'a> {
     newer_minor: bool,
     limits: &'a Limits,
     skipped: BTreeSet<Id>,
+    element_total: usize,
 }
 
 /// Reads a parsed document into the model.
@@ -176,6 +216,7 @@ pub fn read(root: &Node, limits: &Limits) -> Read {
         newer_minor: false,
         limits,
         skipped: BTreeSet::new(),
+        element_total: 0,
     };
     let mut diagram = rd.diagram(root);
     if let Some(d) = &mut diagram {
@@ -204,6 +245,7 @@ pub fn read_theme(
         newer_minor: false,
         limits,
         skipped: BTreeSet::new(),
+        element_total: 0,
     };
     let doc = rd.theme_doc(root);
     (doc, rd.diags, SpanTable(rd.spans))
@@ -266,13 +308,7 @@ impl Rd<'_> {
 
     fn loc(&self, span: Span) -> Location {
         let mut l = Location::new(self.path_string());
-        let mut parts = self.path.iter();
-        if matches!(
-            parts.next().map(String::as_str),
-            Some("elements" | "connectors")
-        ) {
-            l.id = parts.next().cloned();
-        }
+        l.id = id_in_path(self.path.iter().map(String::as_str));
         if span.line != 0 {
             l.line = Some(span.line);
             l.column = Some(span.column);
@@ -531,8 +567,16 @@ impl Rd<'_> {
             );
             return None;
         }
-        let a = self.at("0", |rd| item(rd, items.first()?));
-        let b = self.at("1", |rd| item(rd, items.get(1)?));
+        let a = self.at("0", |rd| {
+            let n = items.first()?;
+            rd.record(n.span, n.span);
+            item(rd, n)
+        });
+        let b = self.at("1", |rd| {
+            let n = items.get(1)?;
+            rd.record(n.span, n.span);
+            item(rd, n)
+        });
         Some([a?, b?])
     }
 
@@ -568,7 +612,10 @@ impl Rd<'_> {
             Kind::Seq { items, .. } if items.len() == 4 => {
                 let mut out = Vec::new();
                 for (i, n) in items.iter().enumerate() {
-                    let l = self.at(i.to_string(), |rd| rd.length(n));
+                    let l = self.at(i.to_string(), |rd| {
+                        rd.record(n.span, n.span);
+                        rd.length(n)
+                    });
                     out.extend(l);
                 }
                 <[Length; 4]>::try_from(out).ok().map(Edges::Each)
@@ -815,7 +862,8 @@ impl Rd<'_> {
         let Some(entries) = self.entries(node, "a mapping of id to element") else {
             return out;
         };
-        if let Some(d) = self.limits.check_elements(entries.len()) {
+        self.element_total += entries.len();
+        if let Some(d) = self.limits.check_elements(self.element_total) {
             let loc = self.loc(node.span);
             self.diags.push(d.at(loc));
             return out;
@@ -848,7 +896,7 @@ impl Rd<'_> {
                 code::SCHEMA_MISSING_PROPERTY,
                 node.span,
                 "Element has no 'type'.",
-                "Add type: box or type: text.",
+                "Add type: box, type: container, or type: text.",
             );
             self.unknown_fields(entries, COMMON_FIELDS);
             return None;
@@ -857,15 +905,16 @@ impl Rd<'_> {
             rd.record(ty_entry.key_span, ty_entry.value.span);
             rd.string(&ty_entry.value)
         })?;
-        let (extra, is_box): (&[&str], bool) = match ty.as_str() {
-            "box" => (BOX_FIELDS, true),
-            "text" => (TEXT_FIELDS, false),
+        let (extra, kind): (&[&str], ElKind) = match ty.as_str() {
+            "box" => (BOX_FIELDS, ElKind::Box),
+            "text" => (TEXT_FIELDS, ElKind::Text),
+            "container" => (CONTAINER_FIELDS, ElKind::Container),
             other => {
                 let (msg, hint) = later_feature(other).map_or_else(
                     || {
-                        let known = ["box", "text"];
+                        let known = ["box", "container", "text"];
                         let h = nearest(known, other).map_or_else(
-                            || "Valid types in this version: box, text.".to_string(),
+                            || "Valid types in this version: box, container, text.".to_string(),
                             |n| format!("Did you mean '{n}'?"),
                         );
                         (format!("'{other}' is not a valid element type."), h)
@@ -885,10 +934,12 @@ impl Rd<'_> {
         };
         let allowed: Vec<&str> = COMMON_FIELDS.iter().chain(extra).copied().collect();
         self.unknown_fields(entries, &allowed);
-        self.element_fields(entries, node.span, is_box)
+        self.element_fields(entries, node.span, kind)
     }
 
-    fn element_fields(&mut self, entries: &[Entry], span: Span, is_box: bool) -> Option<Element> {
+    fn element_fields(&mut self, entries: &[Entry], span: Span, kind: ElKind) -> Option<Element> {
+        let is_box = kind == ElKind::Box;
+        let mut cont = Container::default();
         let mut shape = Shape::Rectangle;
         let mut text: Option<String> = None;
         let mut el = Element::new(Body::Text {
@@ -919,11 +970,28 @@ impl Rd<'_> {
                     "z" => el.z = rd.integer(v).unwrap_or(0),
                     "meta" => el.meta = rd.scalar_map(v),
                     "style" => el.style = Some(rd.style(v)),
+                    "kind" if kind == ElKind::Container => {
+                        let table: Vec<(&str, ContainerKind)> = ContainerKind::ALL
+                            .iter()
+                            .map(|k| (k.as_str(), *k))
+                            .collect();
+                        cont.kind = rd.enumeration(v, &table).unwrap_or_default();
+                    }
+                    "layout" if kind == ElKind::Container => cont.layout = rd.layout(v),
+                    "padding" if kind == ElKind::Container => cont.padding = rd.margin(v),
+                    "clip" if kind == ElKind::Container => {
+                        cont.clip = rd.boolean(v).unwrap_or(false);
+                    }
+                    "styles" if kind == ElKind::Container => cont.styles = rd.rules(v),
+                    "slots" if kind == ElKind::Container => cont.slots = rd.slots(v),
+                    "children" if kind == ElKind::Container => cont.children = rd.elements(v),
                     _ => {}
                 }
             });
         }
-        el.body = if is_box {
+        el.body = if kind == ElKind::Container {
+            Body::Container(cont)
+        } else if is_box {
             Body::Box { shape, text }
         } else {
             let Some(t) = text else {
@@ -938,6 +1006,93 @@ impl Rd<'_> {
             Body::Text { text: t }
         };
         Some(el)
+    }
+
+    fn boolean(&mut self, node: &Node) -> Option<bool> {
+        match self.text(node)? {
+            "true" => Some(true),
+            "false" => Some(false),
+            other => {
+                self.err(
+                    code::SCHEMA_WRONG_TYPE,
+                    node.span,
+                    format!("Expected true or false, found '{other}'."),
+                    "Write true or false.",
+                );
+                None
+            }
+        }
+    }
+
+    fn slots(&mut self, node: &Node) -> BTreeMap<String, Slot> {
+        let mut out = BTreeMap::new();
+        let Some(entries) = self.entries(node, "a mapping of slot name to content") else {
+            return out;
+        };
+        for e in entries {
+            let slot = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match &e.value.kind {
+                    Kind::Scalar { value, .. } => Some(Slot::Text(value.clone())),
+                    Kind::Map(_) => {
+                        rd.element_total += 1;
+                        if let Some(d) = rd.limits.check_elements(rd.element_total) {
+                            let loc = rd.loc(e.value.span);
+                            rd.diags.push(d.at(loc));
+                            return None;
+                        }
+                        rd.element(&e.value).map(|el| Slot::Element(Box::new(el)))
+                    }
+                    _ => {
+                        rd.wrong_type(&e.value, "text or an element mapping");
+                        None
+                    }
+                }
+            });
+            if let Some(slot) = slot {
+                out.insert(e.key.clone(), slot);
+            }
+        }
+        out
+    }
+
+    fn layout(&mut self, node: &Node) -> Option<Layout> {
+        let entries = self.entries(node, "a layout mapping with a 'mode'")?;
+        self.unknown_fields(entries, LAYOUT_FIELDS);
+        let mode_table: Vec<(&str, LayoutMode)> =
+            LayoutMode::ALL.iter().map(|m| (m.as_str(), *m)).collect();
+        let mode = self.required(entries, "mode", node.span, |rd, n| {
+            rd.enumeration(n, &mode_table)
+        });
+        let mut l = Layout::new(mode.unwrap_or(LayoutMode::None));
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                let v = &e.value;
+                match e.key.as_str() {
+                    "direction" => {
+                        let t: Vec<(&str, Direction)> =
+                            Direction::ALL.iter().map(|d| (d.as_str(), *d)).collect();
+                        l.direction = rd.enumeration(v, &t);
+                    }
+                    "gap" => l.gap = rd.length(v),
+                    "align" => {
+                        let t: Vec<(&str, Align)> =
+                            Align::ALL.iter().map(|a| (a.as_str(), *a)).collect();
+                        l.align = rd.enumeration(v, &t);
+                    }
+                    "justify" => {
+                        let t: Vec<(&str, Justify)> =
+                            Justify::ALL.iter().map(|j| (j.as_str(), *j)).collect();
+                        l.justify = rd.enumeration(v, &t);
+                    }
+                    "columns" => l.columns = rd.integer(v),
+                    "wrap" => l.wrap = rd.boolean(v),
+                    _ => {}
+                }
+            });
+        }
+        mode.map(|_| l)
     }
 
     fn connectors(&mut self, node: &Node) -> BTreeMap<Id, Connector> {

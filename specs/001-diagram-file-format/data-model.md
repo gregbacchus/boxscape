@@ -64,6 +64,9 @@ Extra properties for `type: container`:
 | `clip` | bool | FR-014a. Default false. |
 | `slots` | map slot-name → Element or text | Allowed names per `kind`: group {title, body-implicit}, card {header, footer}, panel {title, subtitle}, lane {header}; every kind also allows an `icon` slot (accepted from feature 005; rejected by 001 with a hint). `body` is the `children`. Unknown slot → `slot.unknown`. |
 | `children` | map id → Element | The body content. |
+| `styles` | list of rules | Layer 3 stylesheet, applied to descendants only (contracts/theme-rules.md). |
+
+Slot content is text (shorthand for a text element) or an element mapping; slot elements are **anonymous** (no id) and are addressed through the slot itself (`card.header`). Layout consistency: `grid` requires `columns` (≥ 1) and `columns` is only valid for `grid`; `direction` only for `stack` and `flow`; `wrap` only for `stack` (`schema.bad_value` / `schema.missing_property`).
 
 Slot sets per FR-015a: `group` (title, body), `card` (header, body, footer), `panel` (title, subtitle, body), `lane` (header, body); plus `icon` on all. The model exposes `body` as `children`, so `slots` never contains `body`.
 

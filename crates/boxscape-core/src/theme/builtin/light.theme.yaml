@@ -71,4 +71,4 @@ containers:
     header:
       placement: left
       size: 40
-      direction: vertical
+      direction: column

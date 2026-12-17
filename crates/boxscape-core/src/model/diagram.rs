@@ -6,7 +6,8 @@ use schemars::JsonSchema;
 use serde::{Serialize, Serializer};
 
 use crate::model::connector::Connector;
-use crate::model::element::Element;
+use crate::model::container::Slot;
+use crate::model::element::{Body, Element};
 use crate::model::id::Id;
 use crate::model::theme::{Rule, Scalar};
 use crate::value::Num;
@@ -120,6 +121,21 @@ impl Diagram {
 }
 
 impl Diagram {
+    /// Every element, nested ones included, parents before children, in deterministic order.
+    #[must_use]
+    pub fn walk_elements(&self) -> Vec<crate::model::element::Found<'_>> {
+        let mut out = Vec::new();
+        for (id, e) in &self.elements {
+            e.walk(
+                Some(id),
+                &format!("elements.{id}"),
+                &mut Vec::new(),
+                &mut out,
+            );
+        }
+        out
+    }
+
     /// Puts non-semantic orderings and spellings into canonical form: classes sorted and de-duplicated,
     /// labels sorted by (position, text), empty inline styles and a default canvas removed.
     ///
@@ -132,11 +148,7 @@ impl Diagram {
             lower_hex(v);
         }
         for el in self.elements.values_mut() {
-            normalize_classes(&mut el.class);
-            if let Some(st) = &mut el.style {
-                lower_hex_style(st);
-            }
-            drop_empty_style(&mut el.style);
+            normalize_element(el);
         }
         for c in self.connectors.values_mut() {
             normalize_classes(&mut c.class);
@@ -168,6 +180,25 @@ pub(crate) fn lower_hex(v: &mut Scalar) {
 
 fn lower_hex_style(s: &mut crate::model::theme::Style) {
     s.0.values_mut().for_each(lower_hex);
+}
+
+fn normalize_element(el: &mut Element) {
+    normalize_classes(&mut el.class);
+    if let Some(st) = &mut el.style {
+        lower_hex_style(st);
+    }
+    drop_empty_style(&mut el.style);
+    if let Body::Container(c) = &mut el.body {
+        for r in &mut c.styles {
+            lower_hex_style(&mut r.set);
+        }
+        for slot in c.slots.values_mut() {
+            if let Slot::Element(e) = slot {
+                normalize_element(e);
+            }
+        }
+        c.children.values_mut().for_each(normalize_element);
+    }
 }
 
 fn normalize_classes(v: &mut Vec<String>) {

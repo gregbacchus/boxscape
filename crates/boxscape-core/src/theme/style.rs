@@ -212,3 +212,59 @@ pub fn check_unsafe(value: &Scalar) -> Option<Diagnostic> {
         _ => None,
     }
 }
+
+/// Slot placements a theme may choose.
+pub const PLACEMENTS: &[&str] = &[
+    "top-left",
+    "top",
+    "top-right",
+    "left",
+    "right",
+    "bottom-left",
+    "bottom",
+    "bottom-right",
+    "border",
+];
+
+/// Properties of a slot layout: `placement`, `size`, `align`, `padding`, `gap`, `direction`.
+///
+/// # Errors
+/// `schema.unknown_property` or `schema.wrong_type`.
+pub fn check_slot_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
+    let kind = match name {
+        "placement" => Kind::Enum(PLACEMENTS),
+        "size" | "gap" => Kind::Length,
+        "align" => Kind::Enum(&["start", "centre", "end", "stretch"]),
+        "padding" => Kind::Edges,
+        "direction" => Kind::Enum(&["row", "column"]),
+        _ => {
+            let names = ["placement", "size", "align", "padding", "gap", "direction"];
+            let hint = nearest(names, name).map_or_else(
+                || format!("Slot layout properties: {}.", names.join(", ")),
+                |n| format!("Did you mean '{n}'?"),
+            );
+            return Err(Diagnostic::coded(
+                code::SCHEMA_UNKNOWN_PROPERTY,
+                format!("Unknown slot layout property '{name}'."),
+            )
+            .with_hint(hint));
+        }
+    };
+    let ok = match kind {
+        Kind::Enum(options) => matches!(value, Scalar::Text(t) if options.contains(&t.as_str())),
+        Kind::Edges => match value {
+            Scalar::List(items) => items.len() == 4 && items.iter().all(|i| length(i, false)),
+            other => length(other, false),
+        },
+        _ => length(value, false),
+    };
+    if ok {
+        return Ok(());
+    }
+    let expected = match kind {
+        Kind::Enum(options) => format!("one of {}", options.join(", ")),
+        Kind::Edges => "a length, or a list of four lengths".to_string(),
+        _ => "a length of at least 0".to_string(),
+    };
+    Err(wrong(name, value, &expected))
+}

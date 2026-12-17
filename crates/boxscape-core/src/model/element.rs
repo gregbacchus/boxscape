@@ -1,10 +1,12 @@
-//! Elements: the common properties plus the `box` and `text` types.
+//! Elements: the common properties plus the `box`, `text`, and `container` types.
 
 use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::Serialize;
 
+use crate::model::container::Container;
+use crate::model::id::Id;
 use crate::model::theme::{Scalar, Style};
 use crate::value::{Length, Value};
 
@@ -76,6 +78,8 @@ pub enum Body {
         /// Text content.
         text: String,
     },
+    /// A container with slots and children.
+    Container(Container),
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -159,6 +163,60 @@ impl Element {
         match self.body {
             Body::Box { .. } => "box",
             Body::Text { .. } => "text",
+            Body::Container(_) => "container",
+        }
+    }
+}
+
+/// One element found by [`Element::walk`]: where it is and who its parent is.
+#[derive(Debug, Clone)]
+pub struct Found<'a> {
+    /// The element's id; `None` for an anonymous slot element.
+    pub id: Option<&'a Id>,
+    /// The element.
+    pub element: &'a Element,
+    /// The property path of the element in the document, for example `elements.c.children.b`.
+    pub path: String,
+    /// Containers from the outermost to the direct parent.
+    pub ancestors: Vec<&'a Element>,
+}
+
+impl Element {
+    /// The container data, when this is a container.
+    #[must_use]
+    pub const fn container(&self) -> Option<&Container> {
+        match &self.body {
+            Body::Container(c) => Some(c),
+            _ => None,
+        }
+    }
+
+    /// Visits this element and everything below it, parents before children; children in id order,
+    /// slot content in slot-name order before children.
+    pub fn walk<'a>(
+        &'a self,
+        id: Option<&'a Id>,
+        path: &str,
+        ancestors: &mut Vec<&'a Self>,
+        out: &mut Vec<Found<'a>>,
+    ) {
+        out.push(Found {
+            id,
+            element: self,
+            path: path.to_string(),
+            ancestors: ancestors.clone(),
+        });
+        if let Some(c) = self.container() {
+            ancestors.push(self);
+            for (name, slot) in &c.slots {
+                if let crate::model::container::Slot::Element(e) = slot {
+                    e.walk(None, &format!("{path}.slots.{name}"), ancestors, out);
+                }
+            }
+            for (cid, child) in &c.children {
+                child.walk(Some(cid), &format!("{path}.children.{cid}"), ancestors, out);
+            }
+            ancestors.pop();
         }
     }
 }

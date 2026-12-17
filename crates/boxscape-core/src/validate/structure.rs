@@ -7,7 +7,8 @@ use super::Cx;
 
 /// Checks sizes are non-negative and that `min-size` does not exceed `max-size` on any axis.
 pub fn check(cx: &mut Cx<'_>) {
-    for (id, el) in &cx.diagram.elements {
+    for f in cx.diagram.walk_elements() {
+        let el = f.element;
         if cx.spend(1) {
             return;
         }
@@ -26,7 +27,7 @@ pub fn check(cx: &mut Cx<'_>) {
                     .with_hint("Use a size of at least 0.")
                     .at(cx
                         .spans
-                        .location(&format!("elements.{id}.{name}.{axis}"), false));
+                        .location(&format!("{}.{name}.{axis}", f.path), false));
                     cx.diags.push(d);
                 }
             }
@@ -47,10 +48,10 @@ pub fn check(cx: &mut Cx<'_>) {
                         .with_hint("Make min-size no larger than max-size.")
                         .at(cx
                             .spans
-                            .location(&format!("elements.{id}.min-size.{axis}"), false))
+                            .location(&format!("{}.min-size.{axis}", f.path), false))
                         .related(
                             cx.spans
-                                .location(&format!("elements.{id}.max-size.{axis}"), false),
+                                .location(&format!("{}.max-size.{axis}", f.path), false),
                         );
                         cx.diags.push(d);
                     }

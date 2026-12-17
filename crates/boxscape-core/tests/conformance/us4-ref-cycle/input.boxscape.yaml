@@ -1,0 +1,24 @@
+boxscape: "0.1"
+title: Reference problems
+elements:
+  a:
+    type: box
+    at: ["b.right + 10", 0]
+  b:
+    type: box
+    at: ["c.right", 0]
+  c:
+    type: box
+    at: ["a.right", 0]
+  d:
+    type: box
+    at: ["missing.left", 0]
+  e:
+    type: container
+    kind: card
+    slots:
+      header: H
+  f:
+    type: box
+    at: ["e.footr.left", 0]
+    size: [$space.nope, 10]

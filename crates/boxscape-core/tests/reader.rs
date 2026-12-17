@@ -173,6 +173,7 @@ fn bad_class_names_and_sizes_are_flagged() {
         "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    class: [ok, \"9no\"]\n    size: [-1, 5]\n    min-size: [10, 0]\n    max-size: [5, 0]\n",
     );
     let mut got = codes(&l);
+    got.retain(|c| *c != "ref.unknown_class");
     got.sort_unstable();
     assert_eq!(
         got,

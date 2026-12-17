@@ -1,0 +1,73 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "value.cycle",
+      "severity": "error",
+      "message": "Values depend on each other in a loop: a -> b -> c -> a.",
+      "hint": "Make one of these values fixed, or reference something outside the loop.",
+      "location": {
+        "path": "elements.a.at.0",
+        "id": "a",
+        "line": 6,
+        "column": 9,
+        "length": 1
+      },
+      "related": [
+        {
+          "path": "elements.b.at.0",
+          "id": "b",
+          "line": 9,
+          "column": 9,
+          "length": 1
+        },
+        {
+          "path": "elements.c.at.0",
+          "id": "c",
+          "line": 12,
+          "column": 9,
+          "length": 1
+        }
+      ]
+    },
+    {
+      "code": "ref.unknown_element",
+      "severity": "error",
+      "message": "Unknown element 'missing'.",
+      "hint": "Check that the element is defined.",
+      "location": {
+        "path": "elements.d.at.0",
+        "id": "d",
+        "line": 15,
+        "column": 9,
+        "length": 1
+      }
+    },
+    {
+      "code": "ref.unknown_slot",
+      "severity": "error",
+      "message": "'e' has no slot 'footr'.",
+      "hint": "Did you mean 'footer'?",
+      "location": {
+        "path": "elements.f.at.0",
+        "id": "f",
+        "line": 23,
+        "column": 9,
+        "length": 1
+      }
+    },
+    {
+      "code": "ref.unknown_token",
+      "severity": "error",
+      "message": "Unknown token '$space.nope'.",
+      "hint": "Define the token under 'tokens:', or use one from the theme.",
+      "location": {
+        "path": "elements.f.size.0",
+        "id": "f",
+        "line": 24,
+        "column": 11,
+        "length": 1
+      }
+    }
+  ]
+}

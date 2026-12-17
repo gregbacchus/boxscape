@@ -1,4 +1,31 @@
 {
   "schema_version": "1",
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "ref.unknown_class",
+      "severity": "warning",
+      "message": "No rule selects the class 'edge'.",
+      "hint": "Add a rule that selects '.edge' to a theme or to 'styles', or remove the class.",
+      "location": {
+        "path": "elements.web.class",
+        "id": "web",
+        "line": 19,
+        "column": 5,
+        "length": 5
+      }
+    },
+    {
+      "code": "ref.unknown_class",
+      "severity": "warning",
+      "message": "No rule selects the class 'tier'.",
+      "hint": "Add a rule that selects '.tier' to a theme or to 'styles', or remove the class.",
+      "location": {
+        "path": "elements.web.class",
+        "id": "web",
+        "line": 19,
+        "column": 5,
+        "length": 5
+      }
+    }
+  ]
 }

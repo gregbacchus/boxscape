@@ -51,6 +51,11 @@ fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) -> usize {
                 *text = format!("edited {tag}");
                 old
             }
+            Body::Container(_) => {
+                let old = el.name.as_deref().map_or(0, lines);
+                el.name = Some(format!("edited {tag}"));
+                old
+            }
         },
     };
     d.normalize();

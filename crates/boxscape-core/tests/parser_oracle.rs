@@ -112,9 +112,10 @@ fn would_be_typed(v: &str) -> bool {
     }
     let parts: Vec<&str> = body.split(':').collect();
     if parts.len() >= 2
-        && parts
-            .iter()
-            .all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit() || c == '.'))
+        && parts.iter().all(|p| {
+            p.starts_with(|c: char| c.is_ascii_digit())
+                && p.chars().all(|c| c.is_ascii_digit() || c == '.')
+        })
     {
         return true;
     }

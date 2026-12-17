@@ -1,0 +1,92 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "slot.unknown",
+      "severity": "error",
+      "message": "A 'card' container has no slot 'title'.",
+      "hint": "A 'card' container has the slots: header, footer. The body is 'children'.",
+      "location": {
+        "path": "elements.a.slots.title",
+        "id": "a",
+        "line": 8,
+        "column": 7,
+        "length": 5
+      }
+    },
+    {
+      "code": "slot.unknown",
+      "severity": "error",
+      "message": "A 'card' container has no slot 'icon'.",
+      "hint": "The 'icon' slot is planned for feature 005 (mind maps, icons, SVG).",
+      "location": {
+        "path": "elements.a.slots.icon",
+        "id": "a",
+        "line": 9,
+        "column": 7,
+        "length": 4
+      }
+    },
+    {
+      "code": "schema.missing_property",
+      "severity": "error",
+      "message": "A grid layout needs 'columns'.",
+      "hint": "Add columns: 2 (or any whole number of at least 1).",
+      "location": {
+        "path": "elements.a.layout",
+        "id": "a",
+        "line": 10,
+        "column": 5,
+        "length": 6
+      }
+    },
+    {
+      "code": "schema.bad_enum",
+      "severity": "error",
+      "message": "'octagon' is not a valid value here.",
+      "hint": "Valid values: group, card, panel, lane.",
+      "location": {
+        "path": "elements.b.kind",
+        "id": "b",
+        "line": 14,
+        "column": 11,
+        "length": 7
+      }
+    },
+    {
+      "code": "schema.bad_value",
+      "severity": "error",
+      "message": "'columns' only applies to mode: grid, not 'stack'.",
+      "hint": "Remove 'columns', or change the mode to grid.",
+      "location": {
+        "path": "elements.c.layout.columns",
+        "id": "c",
+        "line": 19,
+        "column": 7,
+        "length": 7
+      }
+    },
+    {
+      "code": "id.duplicate",
+      "severity": "error",
+      "message": "The id 'a' is defined more than once.",
+      "hint": "Ids are unique across the whole diagram; rename one of them.",
+      "location": {
+        "path": "elements.c.children.a",
+        "id": "a",
+        "line": 21,
+        "column": 7,
+        "length": 1
+      },
+      "related": [
+        {
+          "path": "elements.a",
+          "id": "a",
+          "line": 4,
+          "column": 3,
+          "length": 1
+        }
+      ]
+    }
+  ]
+}

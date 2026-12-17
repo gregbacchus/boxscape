@@ -1,16 +1,19 @@
 //! Validation: every problem reported in one pass, in deterministic order (INV-I4).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, sort_diagnostics};
-use crate::limits::Budget;
+use crate::limits::{Budget, Limits};
 use crate::model::diagram::Diagram;
 use crate::model::from_node::SpanTable;
 use crate::model::id::Id;
+use crate::model::theme::Scalar;
 
+mod containers;
 mod references;
 mod structure;
 pub mod theme;
+mod values;
 
 /// Shared state for validation passes.
 pub struct Cx<'a> {
@@ -22,6 +25,10 @@ pub struct Cx<'a> {
     pub skipped: &'a BTreeSet<Id>,
     /// Collected diagnostics.
     pub diags: Vec<Diagnostic>,
+    /// The limits in force.
+    pub limits: &'a Limits,
+    /// The merged token table (themes, then the diagram).
+    pub tokens: &'a BTreeMap<String, Scalar>,
     budget: &'a mut Budget,
     exhausted: bool,
 }
@@ -44,17 +51,23 @@ pub fn validate(
     spans: &SpanTable,
     skipped: &BTreeSet<Id>,
     budget: &mut Budget,
+    limits: &Limits,
+    tokens: &BTreeMap<String, Scalar>,
 ) -> Vec<Diagnostic> {
     let mut cx = Cx {
         diagram,
         spans,
         skipped,
         diags: Vec::new(),
+        limits,
+        tokens,
         budget,
         exhausted: false,
     };
     references::check(&mut cx);
     structure::check(&mut cx);
+    containers::check(&mut cx);
+    values::check(&mut cx);
     let mut diags = cx.diags;
     sort_diagnostics(&mut diags);
     diags

@@ -1,0 +1,54 @@
+boxscape: "0.1"
+title: Containers, slots and relative values
+theme:
+  - boxscape/light@1
+styles:
+  - select: .accent
+    set:
+      stroke: $colour.accent
+elements:
+  board:
+    type: container
+    kind: lane
+    layout:
+      mode: stack
+      direction: row
+      gap: $space.3
+      align: start
+    padding: [8, 12, 8, 12]
+    clip: true
+    size: [600, fit]
+    slots:
+      header: Team
+    children:
+      todo:
+        type: container
+        kind: card
+        class:
+          - accent
+        layout:
+          mode: grid
+          columns: 2
+        slots:
+          header: To do
+          footer:
+            type: text
+            text: 3 items
+        children:
+          t1:
+            type: box
+            text: Write spec
+          t2:
+            type: box
+            text: Review
+            at: ["t1.right + 8", "t1.top"]
+      done:
+        type: container
+        kind: panel
+        slots:
+          title: Done
+          subtitle: This week
+        children:
+          t3:
+            type: box
+            text: Ship

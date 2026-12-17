@@ -37,14 +37,14 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 | `layout.*` | `layout.cycle`, `layout.overflow` (w), `layout.text_overflow` (w), `layout.callout_no_space` (w) |
 | `slot.*` | `slot.unknown` |
 | `route.*` | `route.overlap` (w), `route.crosses_element` (w), `route.bad_segment` |
-| `theme.*` | `theme.cycle`, `theme.token_cycle`, `theme.bad_selector`, `theme.unknown_slot`, `theme.unsafe_value` |
+| `theme.*` | `theme.cycle`, `theme.token_cycle`, `theme.bad_selector`, `theme.unknown_slot`, `theme.unsafe_value`, `theme.no_effect` (w) |
 | `erd.*` | `erd.duplicate_column`, `erd.unknown_column`, `erd.bad_cardinality` |
 | `marker.*` | `marker.duplicate` (w), `marker.unmatched` (w) |
 | `svg.*` | `svg.unsafe`, `svg.no_bounds`, `svg.too_large` |
 | `meta.*` | `meta.no_title` (w), `meta.bad_source` |
 | `limit.*` | `limit.size`, `limit.depth`, `limit.elements`, `limit.connectors`, `limit.string`, `limit.waypoints`, `limit.rules`, `limit.extends_depth`, `limit.svg`, `limit.ref_depth`, `limit.work` |
 
-(w) = warning by default. `limit.work` is raised when the deterministic work budget (a count of lexer, parser, and validator operations that stands in for wall time, because the pure core has no clock) is exhausted; wall-clock timeouts are enforced by the frontends. `ref.unknown_class`: a class with no matching rule in the effective theme is a **warning** only (themes may legitimately omit styling); a class used in a selector but never applied is not diagnosed.
+(w) = warning by default. `limit.work` is raised when the deterministic work budget (a count of lexer, parser, and validator operations that stands in for wall time, because the pure core has no clock) is exhausted; wall-clock timeouts are enforced by the frontends. `ref.unknown_class`: a class with no matching rule in the effective theme is a **warning** only (themes may legitimately omit styling); a class used in a selector but never applied is not diagnosed. `theme.no_effect`: a container-scoped rule whose selector cannot match anything inside that container.
 
 ## Exit-code mapping (informational, used by the later CLI feature, INV-C4)
 

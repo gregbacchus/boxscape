@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use crate::Loaded;
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
+use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
 use crate::model::element::{Body, Edges, Element, Shape};
 use crate::model::theme::{Rule, Scalar, Style};
@@ -120,6 +121,7 @@ fn element_node(e: &Element) -> Node {
             opt_string(&mut m, "text", text.as_ref());
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Container(c) => container_head(&mut m, c),
     }
     for (key, pair) in [
         ("at", &e.at),
@@ -145,6 +147,84 @@ fn element_node(e: &Element) -> Node {
     }
     if let Some(s) = &e.style {
         m.push(entry("style", style_node(s)));
+    }
+    if let Body::Container(c) = &e.body {
+        container_tail(&mut m, c);
+    }
+    Node::map(m)
+}
+
+fn container_head(m: &mut Vec<Entry>, c: &Container) {
+    if c.kind != ContainerKind::Group {
+        m.push(entry("kind", Node::string(c.kind.as_str())));
+    }
+    if let Some(l) = &c.layout {
+        m.push(entry("layout", layout_node(l)));
+    }
+    if let Some(p) = &c.padding {
+        m.push(entry("padding", edges_node(p)));
+    }
+    if c.clip {
+        m.push(entry("clip", Node::raw("true")));
+    }
+}
+
+fn container_tail(m: &mut Vec<Entry>, c: &Container) {
+    if !c.styles.is_empty() {
+        m.push(entry(
+            "styles",
+            Node::seq(c.styles.iter().map(rule_node).collect()),
+        ));
+    }
+    if !c.slots.is_empty() {
+        m.push(entry(
+            "slots",
+            Node::map(
+                c.slots
+                    .iter()
+                    .map(|(name, slot)| {
+                        let node = match slot {
+                            Slot::Text(t) => Node::string(t.clone()),
+                            Slot::Element(e) => element_node(e),
+                        };
+                        entry(name, node)
+                    })
+                    .collect(),
+            ),
+        ));
+    }
+    if !c.children.is_empty() {
+        m.push(entry(
+            "children",
+            Node::map(
+                c.children
+                    .iter()
+                    .map(|(id, e)| entry(id.as_str(), element_node(e)))
+                    .collect(),
+            ),
+        ));
+    }
+}
+
+fn layout_node(l: &Layout) -> Node {
+    let mut m = vec![entry("mode", Node::string(l.mode.as_str()))];
+    if let Some(d) = l.direction {
+        m.push(entry("direction", Node::string(d.as_str())));
+    }
+    if let Some(g) = &l.gap {
+        m.push(entry("gap", length_node(g)));
+    }
+    if let Some(a) = l.align {
+        m.push(entry("align", Node::string(a.as_str())));
+    }
+    if let Some(j) = l.justify {
+        m.push(entry("justify", Node::string(j.as_str())));
+    }
+    if let Some(c) = l.columns {
+        m.push(entry("columns", Node::raw(c.to_string())));
+    }
+    if let Some(w) = l.wrap {
+        m.push(entry("wrap", Node::raw(w.to_string())));
     }
     Node::map(m)
 }
