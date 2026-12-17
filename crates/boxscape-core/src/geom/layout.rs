@@ -24,12 +24,13 @@ use crate::limits::Budget;
 use crate::model::connector::Side;
 use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMode, Slot};
 use crate::model::diagram::CanvasSize;
-use crate::model::element::{Body, Edges, Element};
+use crate::model::element::{Body, Edges, Element, Shape};
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
 use crate::theme::{effective_style_of_chain, tokens};
 use crate::value::{Keyword, Length, Num, Value};
 
+use super::anchors;
 use super::num::{CANVAS_MARGIN_DEFAULT, LINE_HEIGHT_DEFAULT, RANGE_LIMIT};
 use super::result::{ElementGeometry, Point, Rect, SlotGeometry, TextBox};
 use super::text::{self, Family, Font, TextLayout};
@@ -319,6 +320,38 @@ impl<'a> Engine<'a> {
             }
             _ => [0; 4],
         }
+    }
+
+    /// The outline shape and corner radius of node `n` (rectangle for anything but a box).
+    fn shape_of(&self, n: usize) -> (Shape, i64) {
+        let shape = match &self.nodes[n].el.body {
+            Body::Box { shape, .. } => *shape,
+            _ => Shape::Rectangle,
+        };
+        let radius = match self.nodes[n].style.0.get("radius") {
+            Some(Scalar::Number(v)) => v.thousandths(),
+            _ => 0,
+        };
+        (shape, radius)
+    }
+
+    /// The anchors node `n` publishes, in diagram space.
+    fn published_anchors(&self, n: usize, r: [i64; 4]) -> BTreeMap<String, Point> {
+        let (shape, radius) = self.shape_of(n);
+        anchors::anchor_names(shape)
+            .iter()
+            .filter_map(|name| {
+                anchors::anchor(shape, r, radius, name).map(|p| {
+                    (
+                        (*name).to_string(),
+                        Point {
+                            x: Num::from_thousandths(p[0]),
+                            y: Num::from_thousandths(p[1]),
+                        },
+                    )
+                })
+            })
+            .collect()
     }
 
     // ---- building ----
@@ -1557,17 +1590,11 @@ impl<'a> Engine<'a> {
         let (x, y) = (self.abs(t, Axis::X), self.abs(t, Axis::Y));
         let (w, h) = (self.size(t, Axis::X), self.size(t, Axis::Y));
         let part = target.parts.last().map_or("centre", String::as_str);
-        let (lx, ly) = match part {
-            "left" => (x, y + rdiv(i128::from(h), 2)),
-            "right" => (x + w, y + rdiv(i128::from(h), 2)),
-            "top" => (x + rdiv(i128::from(w), 2), y),
-            "bottom" => (x + rdiv(i128::from(w), 2), y + h),
-            "top-left" => (x, y),
-            "top-right" => (x + w, y),
-            "bottom-left" => (x, y + h),
-            "bottom-right" => (x + w, y + h),
-            _ => (x + rdiv(i128::from(w), 2), y + rdiv(i128::from(h), 2)),
-        };
+        let (shape, radius) = self.shape_of(t);
+        let p = anchors::anchor(shape, [x, y, w, h], radius, part)
+            .or_else(|| anchors::anchor(Shape::Rectangle, [x, y, w, h], 0, part))
+            .unwrap_or_else(|| [x + rdiv(i128::from(w), 2), y + rdiv(i128::from(h), 2)]);
+        let (lx, ly) = (p[0], p[1]);
         let mut c = if axis == Axis::X { lx } else { ly };
         if let Some(o) = offset {
             let amt = match &o.amount {
@@ -1775,7 +1802,7 @@ impl<'a> Engine<'a> {
                     slots,
                     text,
                     clipped: self.nodes[n].kind.is_some() && clipped,
-                    anchors: BTreeMap::new(),
+                    anchors: self.published_anchors(n, [ax, ay, w, h]),
                 },
             );
         }
