@@ -603,11 +603,11 @@ pub mod code {
         ),
         (
             "route.overlap",
-            "Two routes overlap. Reserved for the layout feature.",
+            "Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design.",
         ),
         (
             "route.crosses_element",
-            "A route passes through an element. Reserved for the layout feature.",
+            "A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked.",
         ),
         (
             "route.bad_segment",

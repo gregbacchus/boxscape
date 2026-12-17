@@ -27,7 +27,10 @@ There is no diagnostic for the number of segments: a route that is long is the r
 ## R4. Waypoints (`via`) and segments
 
 - Each waypoint is passed through exactly. Between consecutive points `P → Q` the route is: one segment if they share a coordinate; otherwise an L whose first segment is **perpendicular to the previous segment** (for the first leg: along `dS`). The final leg ends at E arriving along the axis of its last segment.
-- `segments` entries pin or align a segment coordinate using the 001 value forms; a pin applies to the matching segment index of the default route and keeps orthogonality.
+- `segments` entries pin or align a segment coordinate using the 001 value forms; a pin applies to the matching segment index of the route (after waypoints and simplification) and keeps orthogonality: the segment's perpendicular coordinate is replaced and its neighbours lengthen or shorten. The **first and last** segments stay on their attachments, so a pin on them (or on a segment index that does not exist or is diagonal) has no effect. `start + n` and `end - n` measure from the start or end point on the pinned axis; fixed and percent values are in the owning container's space.
+- The **owning container** is the nearest common *proper* ancestor of the two attached elements (the diagram root if none); a self-loop's owner is the element's parent.
+- `route.crosses_element` considers every element except the two endpoints and their ancestors; curves are not checked; a segment that only touches an element's edge does not cross it.
+- `route.overlap` is raised once per pair of connectors with orthogonal segments on the same line that share a positive length.
 - A resolved route that crosses the interior of an element that is neither an endpoint nor an ancestor raises `route.crosses_element` (warning).
 
 ## R5. `straight` and `curve`

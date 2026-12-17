@@ -208,3 +208,12 @@ fn the_auto_canvas_includes_routes() {
     let g = geo(&doc("  c:\n    from: b\n    to: b\n"));
     assert_eq!(tup(&g.canvas), (-16_000, -16_000, 348_000, 92_000));
 }
+
+#[test]
+fn route_stub_sets_how_far_a_route_leaves_its_end() {
+    let g = geo(&doc(
+        "  c:\n    from: a\n    to: a\n    style:\n      route.stub: 24\n",
+    ));
+    // the U now runs 24 past the right edge
+    assert_eq!(pt(&g.connectors["c"].path[0].to), (124_000, 19_980));
+}

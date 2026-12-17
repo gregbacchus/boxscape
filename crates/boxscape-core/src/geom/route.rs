@@ -164,3 +164,42 @@ pub fn curve_point(c: &[[i64; 2]; 4], t: i64) -> [i64; 2] {
     };
     [at(0), at(1)]
 }
+
+/// An elbow route through waypoints (R4). Between consecutive points the route is one segment
+/// when they share a coordinate; otherwise an L whose first segment is perpendicular to the
+/// previous one (for the first leg: along the start direction `ds`).
+#[must_use]
+pub fn through(s: [i64; 2], ds: Side, via: &[[i64; 2]], e: [i64; 2]) -> Vec<[i64; 2]> {
+    let mut out = vec![s];
+    let mut prev_horizontal = horizontal(ds);
+    let mut p = s;
+    for q in via.iter().copied().chain(std::iter::once(e)) {
+        if p == q {
+            continue;
+        }
+        if p[0] == q[0] {
+            out.push(q);
+            prev_horizontal = false;
+        } else if p[1] == q[1] {
+            out.push(q);
+            prev_horizontal = true;
+        } else {
+            // First segment along the previous axis for the first leg, perpendicular after it.
+            let first_horizontal = if out.len() == 1 {
+                horizontal(ds)
+            } else {
+                !prev_horizontal
+            };
+            let c = if first_horizontal {
+                [q[0], p[1]]
+            } else {
+                [p[0], q[1]]
+            };
+            out.push(c);
+            out.push(q);
+            prev_horizontal = !first_horizontal;
+        }
+        p = q;
+    }
+    simplify(&out)
+}

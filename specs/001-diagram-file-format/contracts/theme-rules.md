@@ -53,10 +53,11 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `marker.size` | length > 0 | connector |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
+| `route.stub` | length > 0 | connector (how far a route leaves an end before turning; default 16) |
 
 **Colour syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$colour.*` token. No named CSS colours, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
 
-Later features add properties (for example `route.stub` in 002, table and callout properties in 003/004) as minor versions.
+Later features add properties (for example table and callout properties in 003/004) as minor versions.
 
 ## Specificity
 

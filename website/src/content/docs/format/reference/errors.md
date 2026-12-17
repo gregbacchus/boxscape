@@ -945,10 +945,77 @@ Error slot.unknown at line 8, column 7: A 'group' container has no slot 'header'
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `route.overlap` | warning | Two routes overlap. Reserved for the layout feature. *(reserved)* |
-| `route.crosses_element` | warning | A route passes through an element. Reserved for the layout feature. *(reserved)* |
+| `route.overlap` | warning | Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design. |
+| `route.crosses_element` | warning | A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked. |
 | `route.bad_segment` | error | A segment index is out of range for the route, or segments are set on a non-elbow route. |
 | `route.marker_clearance` | warning | Reserved for geometry resolution (feature 002), not raised yet. The final segment of a connector is shorter than its end marker. *(reserved)* |
+
+### Example: `route.overlap`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [200, 0]
+    size: [100, 60]
+connectors:
+  c1:
+    from: a.right@0.5
+    to: b.left@0.5
+  c2:
+    from: a.right@0.5
+    to: b.left@0.5
+```
+
+Reported:
+
+```text
+Warning route.overlap at line 13, column 3: Connectors 'c1' and 'c2' run along the same line.
+  hint: Attach them at different fractions, or let the ends be spaced evenly.
+```
+
+### Example: `route.crosses_element`
+
+Setup: geometry resolution runs after validation.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  blocker:
+    type: box
+    at: [120, 10]
+    size: [60, 40]
+  b:
+    type: box
+    at: [200, 0]
+    size: [100, 60]
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    route:
+      style: straight
+```
+
+Reported:
+
+```text
+Warning route.crosses_element at line 21, column 1: Connector 'c' crosses element 'blocker'.
+  hint: Add a waypoint under 'route.via' or pin a segment under 'route.segments' to steer around it.
+```
 
 ### Example: `route.bad_segment`
 

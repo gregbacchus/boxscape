@@ -39,6 +39,7 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("opacity", Kind::Unit),
     ("padding", Kind::Edges),
     ("radius", Kind::Length),
+    ("route.stub", Kind::PositiveLength),
     ("stroke", Kind::Colour),
     ("stroke.style", Kind::Enum(&["solid", "dashed", "dotted"])),
     ("stroke.width", Kind::Length),

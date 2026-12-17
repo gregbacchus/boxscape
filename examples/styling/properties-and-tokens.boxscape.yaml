@@ -38,6 +38,7 @@ styles:
       jump.shape: square
       jump.size: $jump.md
       marker.size: $marker.md
+      route.stub: 24
       stroke: $colour.text
       stroke.style: dotted
       stroke.width: $stroke.thin

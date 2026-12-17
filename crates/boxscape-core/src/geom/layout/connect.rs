@@ -4,8 +4,9 @@
 // INVARIANT: ends come in pairs (`[End; 2]`) and `k` is 0 or 1, so those indexings cannot panic.
 #![allow(clippy::indexing_slicing)]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
+use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
 use crate::geom::result::{Attachment as Att, ConnectorGeometry, Curve, Markers, Point, Segment};
@@ -17,9 +18,9 @@ use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
 use crate::theme::effective_style;
-use crate::value::Num;
+use crate::value::{Amount, End as End_, Num, Value};
 
-use super::{Axis, Engine, rdiv};
+use super::{Axis, Engine, pct, rdiv};
 
 /// How an end is placed on its target.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -287,6 +288,14 @@ impl Engine<'_> {
         // 5. Routes, in the owning container's space.
         let mut out = BTreeMap::new();
         let mut bounds: Option<[i64; 4]> = None;
+        let mut lines: Vec<(usize, Vec<[i64; 2]>)> = Vec::new();
+        let named: Vec<usize> = (1..self.nodes.len())
+            .filter(|n| self.nodes.get(*n).is_some_and(|nd| nd.id.is_some()))
+            .collect();
+        let obstacles: Vec<(usize, [i64; 4])> = named
+            .into_iter()
+            .map(|n| (n, self.target_rect(n, None)))
+            .collect();
         for (i, (id, c)) in list.iter().enumerate() {
             if self.spend(1) {
                 break;
@@ -297,14 +306,6 @@ impl Engine<'_> {
             let (s, e) = (&pair[0], &pair[1]);
             let stub = self.stub_of(id);
             let style = c.route.as_ref().map_or(RouteStyle::Elbow, |r| r.style);
-            let (poly, curve) = match style {
-                RouteStyle::Straight => (vec![s.point, e.point], None),
-                RouteStyle::Curve => (
-                    Vec::new(),
-                    Some(route::curve(s.point, s.side, e.point, e.side)),
-                ),
-                RouteStyle::Elbow => (route::elbow(s.point, s.side, e.point, e.side, stub), None),
-            };
             let owner = self.common_ancestor(s.node, e.node);
             let origin = if owner == 0 {
                 [0, 0]
@@ -314,6 +315,84 @@ impl Engine<'_> {
                     self.abs(owner, Axis::Y) + self.content_offset(owner, Axis::Y),
                 ]
             };
+            let (poly, curve) = match style {
+                RouteStyle::Straight => (vec![s.point, e.point], None),
+                RouteStyle::Curve => (
+                    Vec::new(),
+                    Some(route::curve(s.point, s.side, e.point, e.side)),
+                ),
+                RouteStyle::Elbow => {
+                    let via: Vec<[i64; 2]> = c.route.as_ref().map_or_else(Vec::new, |r| {
+                        r.via
+                            .iter()
+                            .map(|[x, y]| {
+                                [
+                                    self.owner_coord(x, Axis::X, owner, origin, s, e),
+                                    self.owner_coord(y, Axis::Y, owner, origin, s, e),
+                                ]
+                            })
+                            .collect()
+                    });
+                    let mut p = if via.is_empty() {
+                        route::elbow(s.point, s.side, e.point, e.side, stub)
+                    } else {
+                        route::through(s.point, s.side, &via, e.point)
+                    };
+                    if let Some(r) = &c.route {
+                        for (idx, v) in &r.segments {
+                            let k = usize::try_from(*idx).unwrap_or(usize::MAX);
+                            // Pins move interior segments; the first and last stay on their
+                            // attachments.
+                            if k == 0 || k + 2 >= p.len() {
+                                continue;
+                            }
+                            let (Some(a), Some(b)) = (p.get(k).copied(), p.get(k + 1).copied())
+                            else {
+                                continue;
+                            };
+                            let axis = if a[1] == b[1] {
+                                Axis::Y
+                            } else if a[0] == b[0] {
+                                Axis::X
+                            } else {
+                                continue;
+                            };
+                            let at = self.owner_coord(v, axis, owner, origin, s, e);
+                            for q in [k, k + 1] {
+                                if let Some(pt) = p.get_mut(q) {
+                                    pt[axis.i()] = at;
+                                }
+                            }
+                        }
+                        p = route::simplify(&p);
+                    }
+                    (p, None)
+                }
+            };
+            if !poly.is_empty() {
+                let skip = self.ancestors_and_self(&[s.node, e.node]);
+                for (n, r) in &obstacles {
+                    if skip.contains(n) {
+                        continue;
+                    }
+                    if poly.windows(2).any(|w| match w {
+                        [a, b] => crosses(*a, *b, *r),
+                        _ => false,
+                    }) {
+                        let name = self.name(*n);
+                        let d = Diagnostic::warning(
+                            code::ROUTE_CROSSES_ELEMENT,
+                            format!("Connector '{id}' crosses element '{name}'."),
+                        )
+                        .with_hint(
+                            "Add a waypoint under 'route.via' or pin a segment under 'route.segments' to steer around it.",
+                        )
+                        .at(self.loc(&format!("connectors.{id}"), "route"));
+                        self.diags.push(d);
+                    }
+                }
+                lines.push((i, poly.clone()));
+            }
             let local = |p: [i64; 2]| [p[0] - origin[0], p[1] - origin[1]];
             let mut grow = |p: [i64; 2]| {
                 bounds = Some(bounds.map_or([p[0], p[1], p[0], p[1]], |b| {
@@ -379,6 +458,7 @@ impl Engine<'_> {
                 },
             );
         }
+        self.overlaps(&list, &lines);
         self.conn_bounds = bounds;
         out
     }
@@ -398,4 +478,150 @@ fn along_fraction(rect: [i64; 4], side: Side, p: [i64; 2]) -> i64 {
         (rect[1], rect[3], p[1])
     };
     rdiv(i128::from(v - start) * 1000, i128::from(len)).clamp(0, 1000)
+}
+
+impl Engine<'_> {
+    /// A value as a coordinate on `axis` in diagram space, for a connector's waypoints and
+    /// segment pins. Fixed values and percentages are in the owning container's space.
+    fn owner_coord(
+        &mut self,
+        v: &Value,
+        axis: Axis,
+        owner: usize,
+        origin: [i64; 2],
+        s: &End,
+        e: &End,
+    ) -> i64 {
+        match v {
+            Value::Fixed(n) => origin[axis.i()] + n.thousandths(),
+            Value::Percent(p) => {
+                let size = self.content_size(owner, axis, s.node);
+                origin[axis.i()] + pct(size, p.thousandths())
+            }
+            Value::Token(t) => origin[axis.i()] + self.token(t),
+            Value::Relative { .. } => self.value_coord(s.node, v, axis),
+            Value::EndRelative {
+                end,
+                negative,
+                amount,
+            } => {
+                let base = match end {
+                    End_::Start => s.point[axis.i()],
+                    End_::End => e.point[axis.i()],
+                };
+                let by = match amount {
+                    Amount::Fixed(n) => n.thousandths(),
+                    Amount::Token(t) => self.token(t),
+                };
+                base + if *negative { -by } else { by }
+            }
+            Value::Keyword(_) => origin[axis.i()],
+        }
+    }
+}
+
+impl Engine<'_> {
+    /// Every node that is one of `nodes` or an ancestor of one.
+    fn ancestors_and_self(&self, nodes: &[usize]) -> BTreeSet<usize> {
+        let mut out = BTreeSet::new();
+        for &start in nodes {
+            let mut n = start;
+            while n != 0 && out.insert(n) {
+                n = self.parent_of(n);
+            }
+        }
+        out
+    }
+
+    /// Warns once per pair of connectors that run collinearly over a positive length (J1.1).
+    fn overlaps(&mut self, list: &[(&Id, &Connector)], lines: &[(usize, Vec<[i64; 2]>)]) {
+        // (is_horizontal, fixed coordinate) -> (connector, lo, hi)
+        let mut runs: Runs = BTreeMap::new();
+        for (i, poly) in lines {
+            for w in poly.windows(2) {
+                let [a, b] = w else { continue };
+                if a[1] == b[1] && a[0] != b[0] {
+                    runs.entry((true, a[1])).or_default().push((
+                        *i,
+                        a[0].min(b[0]),
+                        a[0].max(b[0]),
+                    ));
+                } else if a[0] == b[0] && a[1] != b[1] {
+                    runs.entry((false, a[0])).or_default().push((
+                        *i,
+                        a[1].min(b[1]),
+                        a[1].max(b[1]),
+                    ));
+                }
+            }
+        }
+        let mut pairs: BTreeSet<(usize, usize)> = BTreeSet::new();
+        for group in runs.values() {
+            for (k, (i, lo, hi)) in group.iter().enumerate() {
+                for (j, lo2, hi2) in group.iter().skip(k + 1) {
+                    if i != j && (*hi).min(*hi2) > (*lo).max(*lo2) {
+                        pairs.insert(((*i).min(*j), (*i).max(*j)));
+                    }
+                }
+            }
+        }
+        for (i, j) in pairs {
+            let (Some((a, _)), Some((b, _))) = (list.get(i), list.get(j)) else {
+                continue;
+            };
+            let d = Diagnostic::warning(
+                code::ROUTE_OVERLAP,
+                format!("Connectors '{a}' and '{b}' run along the same line."),
+            )
+            .with_hint("Attach them at different fractions, or let the ends be spaced evenly.")
+            .at(self.loc(&format!("connectors.{a}"), "route"))
+            .related(self.loc(&format!("connectors.{b}"), "route"));
+            self.diags.push(d);
+        }
+    }
+}
+
+/// Orthogonal runs keyed by `(is_horizontal, fixed coordinate)`: `(connector, lo, hi)`.
+type Runs = BTreeMap<(bool, i64), Vec<(usize, i64, i64)>>;
+
+/// A non-negative-denominator fraction.
+#[derive(Clone, Copy)]
+struct Frac(i128, i128);
+
+impl Frac {
+    fn new(n: i128, d: i128) -> Self {
+        if d < 0 { Self(-n, -d) } else { Self(n, d) }
+    }
+
+    fn lt(self, o: Self) -> bool {
+        self.0 * o.1 < o.0 * self.1
+    }
+
+    fn max(self, o: Self) -> Self {
+        if self.lt(o) { o } else { self }
+    }
+
+    fn min(self, o: Self) -> Self {
+        if o.lt(self) { o } else { self }
+    }
+}
+
+/// True when the segment `a`-`b` passes through the open interior of the box `r`.
+fn crosses(a: [i64; 2], b: [i64; 2], r: [i64; 4]) -> bool {
+    let (mut lo, mut hi) = (Frac(0, 1), Frac(1, 1));
+    for k in 0..2 {
+        let (p, d) = (i128::from(a[k]), i128::from(b[k] - a[k]));
+        let (min, max) = (i128::from(r[k]), i128::from(r[k] + r[2 + k]));
+        if d == 0 {
+            if !(min < p && p < max) {
+                return false;
+            }
+        } else {
+            let (t1, t2) = (Frac::new(min - p, d), Frac::new(max - p, d));
+            let (tl, th) = if t1.lt(t2) { (t1, t2) } else { (t2, t1) };
+            lo = lo.max(tl);
+            hi = hi.min(th);
+        }
+    }
+    lo.lt(hi)
 }

@@ -43,15 +43,15 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
     } else {
         engine.finish()
     };
-    let diags = std::mem::take(&mut engine.diags);
-    if diags.iter().any(|d| d.severity == Severity::Error) {
-        return Resolution::failed(diags);
-    }
     let connectors = if engine.aborted() {
         std::collections::BTreeMap::new()
     } else {
         engine.connectors()
     };
+    let diags = std::mem::take(&mut engine.diags);
+    if diags.iter().any(|d| d.severity == Severity::Error) {
+        return Resolution::failed(diags);
+    }
     let canvas = canvas(&engine, &elements);
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;

@@ -23,8 +23,6 @@ const NOT_YET: &[&str] = &[
     "anchor.name_collision",
     "route.marker_clearance",
     "layout.callout_no_space",
-    "route.overlap",
-    "route.crosses_element",
     "erd.duplicate_column",
     "erd.unknown_column",
     "erd.bad_cardinality",
