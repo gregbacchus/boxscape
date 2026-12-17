@@ -1,0 +1,31 @@
+---
+title: Themes and palette
+description: "The built-in themes, how to stack them, and how an agent discovers every token."
+---
+import { Code } from '@astrojs/starlight/components';
+import classes from '../../../../../examples/themes/palette-classes.boxscape.yaml?raw';
+import tokensExample from '../../../../../examples/themes/palette-tokens.boxscape.yaml?raw';
+
+A diagram that names no theme still looks finished. `boxscape/default@1` is applied first to **every** diagram: spacious padding, pastel fills, rounded corners, no outline on boxes, a faint outline on containers and rounded connector elbows. There is no switch to turn it off; to change anything, override the token or property.
+
+## Colour by name, not by hex
+
+The default theme defines seven hues: `grey` (the neutral fill every unstyled box gets), `blue`, `indigo`, `violet`, `green`, `amber` and `rose`. Each hue has a fill token and a readable ink token (`colour.fill.blue`, `colour.ink.blue`). Apply one with a class:
+
+<Code code={classes} lang="yaml" title="examples/themes/palette-classes.boxscape.yaml" />
+
+or with tokens, anywhere a colour is accepted:
+
+<Code code={tokensExample} lang="yaml" title="examples/themes/palette-tokens.boxscape.yaml" />
+
+Because the diagram refers to names, stacking a palette override recolours it with no edit.
+
+## Discover the tokens
+
+`boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name, with its kind, final value, purpose and origin (the theme that defined it). An agent should ask for the listing, then use the names it returns instead of hex values. The JSON shape is `schemas/token-listing.schema.json`. A reference to an undefined token is `ref.unknown_token`, and its hint lists the defined tokens of that namespace.
+
+## Retired themes
+
+`boxscape/light@1`, `boxscape/dark@1` and `boxscape/mono@1` were removed before any release used them. Naming one is the error `ref.retired_theme`; its hint names the replacement.
+
+The tokens, rules and palette tables of every built-in are in the [generated themes reference](/format/reference/themes/).

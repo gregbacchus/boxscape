@@ -650,7 +650,7 @@ Reported:
 
 ```text
 Error ref.unknown_token at line 6, column 13: Unknown token '$colour.nope'.
-  hint: Define the token under 'tokens:', or use one from the theme.
+  hint: Defined colour tokens: colour.canvas, colour.container.fill, colour.container.line, colour.fill.amber, colour.fill.blue, colour.fill.green, colour.fill.grey, colour.fill.indigo, colour.fill.rose, colour.fill.violet, colour.ink.amber, colour.ink.blue, colour.ink.green, colour.ink.grey, colour.ink.indigo, colour.ink.rose, colour.ink.violet, colour.line, colour.text, colour.text-muted.
 ```
 
 ### Example: `ref.retired_theme`

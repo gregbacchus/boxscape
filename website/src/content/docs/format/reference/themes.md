@@ -101,47 +101,67 @@ In `containers:` a theme sets, per kind and slot: `placement` (`top-left|top|top
 
 ## Built-in themes
 
-Immutable per version: `@1` never changes.
+Immutable per version: `@1` never changes. `boxscape/default@1` is always the first layer of every theme stack, so naming it is optional and naming it later has no effect. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.
 
 ### `boxscape/default@1`
 
-| Token | Value |
-|---|---|
-| `$colour.canvas` | `#ffffff` |
-| `$colour.container.fill` | `#f8fafc` |
-| `$colour.container.line` | `#e2e8f0` |
-| `$colour.fill.amber` | `#fef3c7` |
-| `$colour.fill.blue` | `#dbeafe` |
-| `$colour.fill.green` | `#d1fae5` |
-| `$colour.fill.grey` | `#f1f5f9` |
-| `$colour.fill.indigo` | `#e0e7ff` |
-| `$colour.fill.rose` | `#ffe4e6` |
-| `$colour.fill.violet` | `#ede9fe` |
-| `$colour.ink.amber` | `#78350f` |
-| `$colour.ink.blue` | `#1e3a8a` |
-| `$colour.ink.green` | `#065f46` |
-| `$colour.ink.grey` | `#1f2937` |
-| `$colour.ink.indigo` | `#312e81` |
-| `$colour.ink.rose` | `#881337` |
-| `$colour.ink.violet` | `#4c1d95` |
-| `$colour.line` | `#94a3b8` |
-| `$colour.text` | `#1f2937` |
-| `$colour.text-muted` | `#64748b` |
-| `$font.base` | `Inter, Helvetica, Arial, sans-serif` |
-| `$font.lg` | `18` |
-| `$font.md` | `14` |
-| `$font.sm` | `12` |
-| `$jump.md` | `8` |
-| `$marker.md` | `8` |
-| `$radius.box` | `12` |
-| `$radius.connector` | `10` |
-| `$radius.container` | `18` |
-| `$space.1` | `4` |
-| `$space.2` | `8` |
-| `$space.3` | `16` |
-| `$space.4` | `24` |
-| `$space.5` | `32` |
-| `$stroke.hairline` | `1` |
-| `$stroke.line` | `1.5` |
+| Token | Value | Purpose |
+|---|---|---|
+| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$colour.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
+| `$colour.container.line` | `#e2e8f0` | Subtle outline of containers. |
+| `$colour.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$colour.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$colour.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$colour.fill.grey` | `#f1f5f9` | Fill of the grey hue; the neutral hue is the default box fill. |
+| `$colour.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$colour.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$colour.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$colour.ink.amber` | `#78350f` | Text colour for use on the amber fill. |
+| `$colour.ink.blue` | `#1e3a8a` | Text colour for use on the blue fill. |
+| `$colour.ink.green` | `#065f46` | Text colour for use on the green fill. |
+| `$colour.ink.grey` | `#1f2937` | Text colour for use on the grey fill. |
+| `$colour.ink.indigo` | `#312e81` | Text colour for use on the indigo fill. |
+| `$colour.ink.rose` | `#881337` | Text colour for use on the rose fill. |
+| `$colour.ink.violet` | `#4c1d95` | Text colour for use on the violet fill. |
+| `$colour.line` | `#94a3b8` | Connector line colour. |
+| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
+| `$colour.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
+| `$font.base` | `Inter, Helvetica, Arial, sans-serif` | Default font family. |
+| `$font.lg` | `18` | Large text size. |
+| `$font.md` | `14` | Body text size. |
+| `$font.sm` | `12` | Small text size. |
+| `$jump.md` | `8` | Line-jump (hop) size. |
+| `$marker.md` | `8` | Connector end-marker size. |
+| `$radius.box` | `12` | Corner radius of boxes. |
+| `$radius.connector` | `10` | Radius of rounded connector bends (`route.radius`). |
+| `$radius.container` | `18` | Corner radius of containers. |
+| `$space.1` | `4` | Smallest spacing step. |
+| `$space.2` | `8` | Small spacing step. |
+| `$space.3` | `16` | Medium spacing step: padding inside boxes and slot bands. |
+| `$space.4` | `24` | Large spacing step: padding and gap inside containers. |
+| `$space.5` | `32` | Largest spacing step. |
+| `$stroke.hairline` | `1` | Thinnest line: container outlines. |
+| `$stroke.line` | `1.5` | Connector line width. |
+
+### Palette hues
+
+Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `text.colour: $colour.ink.blue`). The class is defined by the default theme, so a stack that recolours the tokens recolours every use. Every pair meets a contrast ratio of 4.5.
+
+**default**
+
+| Hue | Fill | Ink | Contrast |
+|---|---|---|---|
+| `grey` | `#f1f5f9` | `#1f2937` | 13.4 |
+| `blue` | `#dbeafe` | `#1e3a8a` | 8.5 |
+| `indigo` | `#e0e7ff` | `#312e81` | 9.3 |
+| `violet` | `#ede9fe` | `#4c1d95` | 9.2 |
+| `green` | `#d1fae5` | `#065f46` | 6.8 |
+| `amber` | `#fef3c7` | `#78350f` | 8.1 |
+| `rose` | `#ffe4e6` | `#881337` | 8.0 |
+
+### Token listing
+
+The library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`colour`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.
 
 

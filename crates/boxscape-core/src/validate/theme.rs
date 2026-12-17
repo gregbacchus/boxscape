@@ -31,10 +31,7 @@ impl Check<'_> {
             if self.resolved.tokens.contains_key(name) {
                 continue;
             }
-            let hint = nearest(self.resolved.tokens.keys().map(String::as_str), name).map_or_else(
-                || "Define the token under 'tokens:', or use one from the theme.".to_string(),
-                |n| format!("Did you mean '${n}'?"),
-            );
+            let hint = tokens::unknown_hint(self.resolved.tokens.keys().map(String::as_str), name);
             self.push(
                 Diagnostic::coded(code::REF_UNKNOWN_TOKEN, format!("Unknown token '${name}'."))
                     .with_hint(hint),

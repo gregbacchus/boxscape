@@ -1,0 +1,50 @@
+boxscape: "0.1"
+title: Palette classes
+description: Colour by class name. The default theme maps each hue class to its fill and ink tokens, so a theme override recolours the whole diagram.
+
+elements:
+  api:
+    type: box
+    class:
+      - indigo
+    text: API
+  auth:
+    type: box
+    class:
+      - violet
+    text: Auth
+  cache:
+    type: box
+    class:
+      - amber
+    text: Cache
+  db:
+    type: box
+    class:
+      - green
+    text: Database
+  plain:
+    type: box
+    text: No class
+  queue:
+    type: box
+    class:
+      - rose
+    text: Queue
+  web:
+    type: box
+    class:
+      - blue
+    text: Web
+
+connectors:
+  api-db:
+    from: api
+    to: db
+    ends:
+      to: arrow
+  web-api:
+    from: web
+    to: api
+    ends:
+      to: arrow

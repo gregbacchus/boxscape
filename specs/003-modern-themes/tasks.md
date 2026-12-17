@@ -81,10 +81,10 @@ description: "Task list for 003-modern-themes"
 
 **Goal**: agents can enumerate every token with purpose.
 
-- [ ] T026 [P] [US7] Test `crates/boxscape-core/tests/token_listing.rs`: for `[default]` the listing is sorted and complete, every palette token has a purpose, `source` set for reference-valued tokens, origin correct; Coverage test: every token any built-in defines has a catalogue entry and vice versa (INV-Q5).
-- [ ] T027 [US7] Implement `crates/boxscape-core/src/theme/catalogue.rs` (static purposes for every token of data-model.md) and `token_listing` plus `TokenInfo` (data-model.md `TokenInfo.name`, `.kind`, `.value`, `.source`, `.purpose`, `.origin`); export from `theme/mod.rs`; derive `JsonSchema` and add `schemas/token-listing.schema.json` via `xtask schemas`.
-- [ ] T028 [US7] Unknown-token diagnostic hint lists valid token names for the namespace (US7 AC4): test in `theme_values.rs`, change in `crates/boxscape-core/src/theme/` where unknown tokens are reported.
-- [ ] T029 [US7] Docs: `xtask docs` themes page lists per built-in every token with value and purpose, and a palette table with fill, ink and contrast ratio; guide `website/src/content/docs/format/themes-and-palette.mdx` (how an agent discovers and uses tokens and hue classes), executed example `examples/themes/palette-classes.boxscape.yaml`.
+- [X] T026 [P] [US7] Test `crates/boxscape-core/tests/token_listing.rs`: for `[default]` the listing is sorted and complete, every palette token has a purpose, `source` set for reference-valued tokens, origin correct; Coverage test: every token any built-in defines has a catalogue entry and vice versa (INV-Q5).
+- [X] T027 [US7] Implement `crates/boxscape-core/src/theme/catalogue.rs` (static purposes for every token of data-model.md) and `token_listing` plus `TokenInfo` (data-model.md `TokenInfo.name`, `.kind`, `.value`, `.source`, `.purpose`, `.origin`); export from `theme/mod.rs`; derive `JsonSchema` and add `schemas/token-listing.schema.json` via `xtask schemas`.
+- [X] T028 [US7] Unknown-token diagnostic hint lists valid token names for the namespace (US7 AC4): test in `theme_values.rs`, change in `crates/boxscape-core/src/theme/` where unknown tokens are reported.
+- [X] T029 [US7] Docs: `xtask docs` themes page lists per built-in every token with value and purpose, and a palette table with fill, ink and contrast ratio; guide `website/src/content/docs/format/themes-and-palette.mdx` (how an agent discovers and uses tokens and hue classes), executed example `examples/themes/palette-classes.boxscape.yaml`.
 
 ---
 

@@ -17,6 +17,7 @@ export default defineConfig({
 						{ label: 'Canonical form', slug: 'format/canonical-form' },
 						{ label: 'Layout and containers', slug: 'format/layout-and-containers' },
 						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
+						{ label: 'Themes and palette', slug: 'format/themes-and-palette' },
 						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },
 						{ label: 'Versioning', slug: 'format/versioning' },
 					],

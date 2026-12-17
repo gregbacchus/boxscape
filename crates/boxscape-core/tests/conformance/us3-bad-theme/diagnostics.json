@@ -113,7 +113,7 @@
       "code": "ref.unknown_token",
       "severity": "error",
       "message": "Unknown token '$colour.nope'.",
-      "hint": "Define the token under 'tokens:', or use one from the theme.",
+      "hint": "Defined colour tokens: colour.a, colour.b, colour.c, colour.canvas, colour.container.fill, colour.container.line, colour.fill.amber, colour.fill.blue, colour.fill.green, colour.fill.grey, colour.fill.indigo, colour.fill.rose, colour.fill.violet, colour.ink.amber, colour.ink.blue, colour.ink.green, colour.ink.grey, colour.ink.indigo, colour.ink.rose, colour.ink.violet, colour.line, colour.text, colour.text-muted.",
       "location": {
         "path": "styles.1.set.text.colour",
         "line": 20,
