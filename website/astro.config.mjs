@@ -7,6 +7,8 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'boxscape',
+			customCss: ['./src/styles/boxscape.css'],
+			components: { Hero: './src/components/HomeHero.astro' },
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/gregbacchus/boxscape' }],
 			sidebar: [
 				{
