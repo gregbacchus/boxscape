@@ -419,21 +419,29 @@ impl Rng {
     }
 }
 
-/// Randomly reorders every mapping's entries (order-significant lists are left alone).
+/// Randomly reorders every mapping's entries, except the `elements` and `children` maps, whose order is the
+/// authored order of an auto-layout and is preserved (order-significant lists are left alone too).
 pub fn shuffle(node: &mut Node, rng: &mut Rng) {
+    shuffle_in(node, rng, false);
+}
+
+fn shuffle_in(node: &mut Node, rng: &mut Rng, ordered: bool) {
     match &mut node.kind {
         Kind::Map(entries) => {
-            for i in (1..entries.len()).rev() {
-                let j = rng.below(i + 1);
-                entries.swap(i, j);
+            if !ordered {
+                for i in (1..entries.len()).rev() {
+                    let j = rng.below(i + 1);
+                    entries.swap(i, j);
+                }
             }
             for e in entries {
-                shuffle(&mut e.value, rng);
+                let keep = matches!(e.key.as_str(), "elements" | "children");
+                shuffle_in(&mut e.value, rng, keep);
             }
         }
         Kind::Seq { items, .. } => {
             for i in items {
-                shuffle(i, rng);
+                shuffle_in(i, rng, false);
             }
         }
         _ => {}
@@ -476,7 +484,7 @@ fn nest(d: &mut Diagram) {
             continue;
         };
         let child_id = ids.get(i + 1).cloned();
-        let child = child_id.as_ref().and_then(|c| d.elements.remove(c));
+        let child = child_id.as_ref().and_then(|c| d.elements.shift_remove(c));
         if let Some(el) = d.elements.get_mut(id) {
             let kind = ContainerKind::ALL[i / 3 % 4];
             let mut c = Container {

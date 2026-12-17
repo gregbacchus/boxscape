@@ -1,4 +1,5 @@
-//! Order independence: shuffled element and property order canonicalizes to identical bytes (FR-003).
+//! Order independence: shuffled property order canonicalizes to identical bytes (FR-003). The order of
+//! `elements` and `children` is the authored order and is preserved (feature 005, FR-044).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,
@@ -21,7 +22,7 @@ proptest! {
     #![proptest_config(ProptestConfig::with_cases(300))]
 
     #[test]
-    fn shuffled_input_has_identical_canonical_text(d in support::generate::diagram(), seed in 1u64..u64::MAX) {
+    fn shuffled_property_order_has_identical_canonical_text(d in support::generate::diagram(), seed in 1u64..u64::MAX) {
         let mut node = to_node(&d);
         let canonical = emit(&node);
         // `theme` and `styles` are order-significant lists; shuffle only reorders mappings and leaves lists alone.

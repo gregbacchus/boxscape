@@ -1,5 +1,6 @@
 //! Containers: kinds, layout data, slots, scoped styles, and children (data and validity only; FR-012 to FR-016).
 
+use indexmap::IndexMap;
 use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
@@ -206,8 +207,8 @@ pub struct Container {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub slots: BTreeMap<String, Slot>,
     /// The body content.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub children: BTreeMap<Id, Element>,
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub children: IndexMap<Id, Element>,
 }
 
 impl Direction {

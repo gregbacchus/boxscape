@@ -1,5 +1,6 @@
 //! The diagram root and header.
 
+use indexmap::IndexMap;
 use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
@@ -93,9 +94,9 @@ pub struct Diagram {
     /// Canvas settings.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub canvas: Option<Canvas>,
-    /// Root-space elements, keyed by id.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub elements: BTreeMap<Id, Element>,
+    /// Root-space elements, keyed by id, in authored order (the order of an auto-layout).
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub elements: IndexMap<Id, Element>,
     /// Connectors, keyed by id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub connectors: BTreeMap<Id, Connector>,
@@ -114,7 +115,7 @@ impl Diagram {
             tokens: BTreeMap::new(),
             styles: Vec::new(),
             canvas: None,
-            elements: BTreeMap::new(),
+            elements: IndexMap::new(),
             connectors: BTreeMap::new(),
         }
     }

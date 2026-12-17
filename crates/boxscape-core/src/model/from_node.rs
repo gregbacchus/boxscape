@@ -3,6 +3,7 @@
 //! Reading never stops at the first problem: every diagnostic is collected, the offending value is
 //! skipped, and reading continues, so one pass reports everything (FR-038, SC-006).
 
+use indexmap::IndexMap;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, code, nearest};
@@ -915,8 +916,8 @@ impl Rd<'_> {
         Some(CanvasSize::Fixed(nums[0], nums[1]))
     }
 
-    fn elements(&mut self, node: &Node) -> BTreeMap<Id, Element> {
-        let mut out = BTreeMap::new();
+    fn elements(&mut self, node: &Node) -> IndexMap<Id, Element> {
+        let mut out = IndexMap::new();
         let Some(entries) = self.entries(node, "a mapping of id to element") else {
             return out;
         };

@@ -37,7 +37,7 @@
       ]
     },
     "elements": {
-      "description": "Root-space elements, keyed by id.",
+      "description": "Root-space elements, keyed by id, in authored order (the order of an auto-layout).",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {

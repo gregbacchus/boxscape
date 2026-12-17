@@ -230,12 +230,15 @@ impl<'a> Engine<'a> {
         let root = Element::new(Body::Container(
             crate::model::container::Container::default(),
         ));
+        // The root lays out like an unstyled container: it takes the theme's container `gap` (never its
+        // padding, fill or stroke) so unplaced elements are spaced like a container's children.
+        let root_style = effective_style_of_chain(loaded, &[&root]);
         e.nodes.push(Node {
             id: None,
             el: Cow::Owned(root),
             path: String::new(),
             parent: None,
-            style: crate::model::theme::Style::default(),
+            style: root_style,
             slot: None,
             flow: Vec::new(),
             explicit: Vec::new(),
@@ -283,8 +286,9 @@ impl<'a> Engine<'a> {
 
     fn sort_flow(&self, v: &mut [usize]) {
         v.sort_by(|a, b| {
+            // Nodes are numbered in authored order, so the index breaks ties in document order.
             let (na, nb) = (&self.nodes[*a], &self.nodes[*b]);
-            (na.el.order, na.id).cmp(&(nb.el.order, nb.id))
+            (na.el.order, *a).cmp(&(nb.el.order, *b))
         });
     }
 
@@ -625,6 +629,15 @@ impl<'a> Engine<'a> {
         }
     }
 
+    /// `n` for a message: `'id'`, or the unquoted words "the diagram" for the root.
+    fn quoted(&self, n: usize) -> String {
+        if n == 0 {
+            "the diagram".to_string()
+        } else {
+            format!("'{}'", self.name(n))
+        }
+    }
+
     fn name(&self, n: usize) -> String {
         self.nodes
             .get(n)
@@ -664,10 +677,7 @@ impl<'a> Engine<'a> {
         if !self.cycles.insert(key) {
             return;
         }
-        let names: Vec<String> = nodes
-            .iter()
-            .map(|n| format!("'{}'", self.name(*n)))
-            .collect();
+        let names: Vec<String> = nodes.iter().map(|n| self.quoted(*n)).collect();
         let mut d = Diagnostic::coded(
             code::LAYOUT_CYCLE,
             format!(
@@ -675,7 +685,7 @@ impl<'a> Engine<'a> {
                 names.join(", ")
             ),
         )
-        .with_hint("Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A container that fits its content cannot place a child relative to the container itself or to an element outside it: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.");
+        .with_hint("Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.");
         for (i, n) in nodes.iter().enumerate() {
             let path = self
                 .nodes
@@ -1106,11 +1116,75 @@ impl<'a> Engine<'a> {
         let mut out = [None, None];
         for axis in [Axis::X, Axis::Y] {
             if !matches!(self.rule(n, axis), Rule::Fit { .. }) {
-                let s = self.size(n, axis);
+                let s = match self.fill_estimate(n, axis) {
+                    Some(e) => e,
+                    None => self.size(n, axis),
+                };
                 out[axis.i()] = Some((s - self.content_inset(n, axis)).max(0));
             }
         }
         out
+    }
+
+    /// The size a `fill` child of a `stack` or `flow` will get on `axis`, estimated without arranging
+    /// the parent (which is waiting for this child's fitted size on the other axis, so asking for the
+    /// arrangement would be circular). On the cross axis it is the parent's content size, or the largest
+    /// sibling when the parent fits; on the main axis it is an equal share of what the fixed and fitted
+    /// siblings leave. `None` for anything else, which then reads its real size.
+    fn fill_estimate(&mut self, n: usize, axis: Axis) -> Option<i64> {
+        if self.is_explicit(n) || self.is_slot(n) || !matches!(self.rule(n, axis), Rule::Fill) {
+            return None;
+        }
+        let parent = self.parent_of(n);
+        let (mode, dir, gap, ..) = self.layout_of_node(parent);
+        if !matches!(mode, LayoutMode::Stack | LayoutMode::Flow) {
+            return None;
+        }
+        let main = if dir == Direction::Row {
+            Axis::X
+        } else {
+            Axis::Y
+        };
+        let avail = if parent == 0 {
+            self.canvas
+                .map(|(w, h)| if axis == Axis::X { w } else { h })
+        } else if self.pans(parent, axis) {
+            None
+        } else {
+            Some((self.size(parent, axis) - self.content_inset(parent, axis)).max(0))
+        };
+        let siblings: Vec<usize> = self.nodes[parent].flow.clone();
+        let (m0, m1) = self.margins(n, axis);
+        let mut fixed = 0i64;
+        let mut fills = 0i64;
+        let mut widest = 0i64;
+        for &sb in &siblings {
+            if self.spend(1) {
+                break;
+            }
+            let (s0, s1) = self.margins(sb, axis);
+            let outer = match self.rule(sb, axis) {
+                Rule::Fill => {
+                    fills += 1;
+                    s0 + s1
+                }
+                Rule::Fixed(v) => v + s0 + s1,
+                Rule::Fit { .. } => self.natural(sb, axis) + s0 + s1,
+                _ => s0 + s1,
+            };
+            fixed += outer;
+            if !matches!(self.rule(sb, axis), Rule::Fill) {
+                widest = widest.max(outer);
+            }
+        }
+        let share = if axis == main {
+            let count = i64::try_from(siblings.len()).unwrap_or(1);
+            let gaps = gap * (count - 1).max(0);
+            avail.map_or(0, |a| (a - fixed - gaps).max(0) / fills.max(1))
+        } else {
+            avail.unwrap_or(widest) - m0 - m1
+        };
+        Some(if axis == main { share } else { share.max(0) })
     }
 
     /// The text layout of a box or text element, wrapped at its definite width.
@@ -2063,9 +2137,9 @@ impl<'a> Engine<'a> {
                             Diagnostic::warning(
                                 code::LAYOUT_OVERFLOW,
                                 format!(
-                                    "'{}' extends outside the content box of '{}'.",
+                                    "'{}' extends outside the content box of {}.",
                                     self.name(n),
-                                    self.name(parent)
+                                    self.quoted(parent)
                                 ),
                             )
                             .with_hint("Enlarge the container, move the child, or set 'clip: true' on the container.")

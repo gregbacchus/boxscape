@@ -16,7 +16,7 @@ A whole diagram document.
 | `canvas` | `Canvas` | no | Canvas settings. |
 | `connectors` | object | no | Connectors, keyed by id. |
 | `description` | string | no | Accessible description of the whole diagram. |
-| `elements` | object | no | Root-space elements, keyed by id. |
+| `elements` | object | no | Root-space elements, keyed by id, in authored order (the order of an auto-layout). |
 | `source` | string | no | Absolute http(s) URL of the source. |
 | `styles` | list of `Rule` | no | Diagram-level stylesheet (cascade layer 2), in source order. |
 | `theme` | list of string | no | Ordered theme `extends` list (later overrides earlier). |

@@ -37,7 +37,7 @@ The parser never infers types from scalars. A scalar is a string until the **sch
 ## Canonical form (the single byte sequence, FR-001)
 
 1. 2-space indentation, `\n` endings, exactly one final newline, no trailing spaces, no blank lines inside a mapping block; **one blank line between top-level sections** only.
-2. **Mappings keyed by id** (`elements`, `connectors`, `children`, table `rows`) are sorted ascending by id (bytewise UTF-8).
+2. **Mappings keyed by id** (`connectors`, table `rows`) are sorted ascending by id (bytewise UTF-8). `elements` and `children` keep their authored order (amended by 005-element-anchors, FR-044: the order is the auto-layout order); a document that only reorders them is a different document.
 3. **Property order** within an object is the model's declared field order (see data-model.md); absent optional properties are omitted; defaults are omitted (a property equal to its default is not written).
 4. `class` lists are sorted ascending and de-duplicated. `labels` are sorted by (`at`, `text`). Lists whose order is **semantic** keep their authored order and are documented as order-significant: `theme` (extends order), `rules` and `styles` (source order is the cascade tie-break, FR-019), `via` (waypoints). All other lists have a defined canonical order.
 5. Numbers: shortest decimal (no trailing zeros, no `+`, no leading zeros, `-0` → `0`), ≤ 3 decimals.

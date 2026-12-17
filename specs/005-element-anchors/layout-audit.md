@@ -40,3 +40,7 @@ row of unequal heights (I), plus probes P1 to P5.
 3. **D3**: resolve the filled axis first, then the fitted axis (two-step plan), or document and diagnose it.
 4. **D5**: a default wrap width for the auto canvas (a `size.canvas.wrap` token) or default the root to a column.
 5. **D6**: name the root "the diagram" in messages and give percent-in-fit its own hint.
+
+## Status
+
+D1 (FR-044), D2 (FR-045), D3 (FR-046) and D6 (FR-047) are implemented with tests (`authored_order.rs`, `geom_layout_cycles.rs`). D4 was fixed earlier. D5 is accepted as is (owner decision). D7 is unchanged.

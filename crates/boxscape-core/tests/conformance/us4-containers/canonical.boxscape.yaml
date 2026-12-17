@@ -24,16 +24,6 @@ elements:
     slots:
       header: Team
     children:
-      done:
-        type: container
-        kind: panel
-        slots:
-          subtitle: This week
-          title: Done
-        children:
-          t3:
-            type: box
-            text: Ship
       todo:
         type: container
         class:
@@ -55,3 +45,13 @@ elements:
             type: box
             text: Review
             at: [t1.right + 8, t1.top]
+      done:
+        type: container
+        kind: panel
+        slots:
+          subtitle: This week
+          title: Done
+        children:
+          t3:
+            type: box
+            text: Ship

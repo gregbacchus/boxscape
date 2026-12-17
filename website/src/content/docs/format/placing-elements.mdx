@@ -57,6 +57,12 @@ Rules:
 - `min-size` and `max-size` clamp after the bounds are taken. `layout.overflow` is never reported on a panning axis.
 - A child may use a relative `at` or size that refers to a sibling (or a sibling's descendant). A reference to the container itself, to an ancestor, or to an element outside the container on a panning axis is `layout.cycle`: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
 
+## Order, spacing and `fill` in auto-layout
+
+- Children flow in the order you wrote them (`order`, when set, takes precedence). The canonical form keeps that order, so inserting an element changes only the lines you added.
+- The diagram root lays out like an unstyled container: it takes the theme's container `gap`, so unplaced elements are spaced like a container's children. Under `canvas.size: auto` the root has no definite width, so it never wraps; set a fixed `canvas.size` to make it wrap.
+- `size: [fill, fit]` (or `[fit, fill]`) works in a `stack` or `flow`: on the cross axis the child fills the container's width (the widest sibling when the container fits its content); on the main axis it takes an equal share of what the other siblings leave.
+
 ## Room for connector labels
 
 In a `stack` or `flow` container, the gap between two neighbors grows to fit the label of a connector joining their facing sides (`a.right` to `b.left` in a row, `a.bottom` to `b.top` in a column, or bare ids). The room is the label's extent along the flow, plus both end markers, plus the `marker.size` as clearance on each side. Only the pairs that need it grow; other gaps keep `gap`.

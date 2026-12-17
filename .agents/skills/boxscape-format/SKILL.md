@@ -35,7 +35,7 @@ Validation returns every problem at once: stable `code`, `severity`, message, lo
 
 ## Canonicalize
 
-There is one canonical text per diagram: ids sorted, fixed property order, defaults omitted, comments kept. Example files must already be canonical. In tests, `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test conformance` rewrites examples and expected files; review the diff before committing.
+There is one canonical text per diagram: connectors sorted by id, `elements`/`children` in authored order (it is the auto-layout order), fixed property order, defaults omitted, comments kept. Example files must already be canonical. In tests, `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test conformance` rewrites examples and expected files; review the diff before committing.
 
 ## When you change the format
 

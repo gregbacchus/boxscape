@@ -499,7 +499,7 @@ elements:
 Reported:
 
 ```text
-Error id.duplicate at line 7, column 7: The id 'a' is defined more than once.
+Error id.duplicate at line 9, column 3: The id 'a' is defined more than once.
   hint: Ids are unique across the whole diagram; rename one of them.
 ```
 
@@ -899,10 +899,10 @@ elements:
 Reported:
 
 ```text
-Error layout.cycle at line 4, column 3: The size or position of 'card', '', 'a' depends on itself.
-  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A container that fits its content cannot place a child relative to the container itself or to an element outside it: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+Error layout.cycle at line 4, column 3: The size or position of 'card', the diagram, 'a' depends on itself.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
 Error layout.cycle at line 17, column 3: The size or position of 'panned', 'b' depends on itself.
-  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A container that fits its content cannot place a child relative to the container itself or to an element outside it: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+  hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
 ```
 
 ### Example: `layout.overflow`

@@ -94,3 +94,11 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T048 Spec FR-043 and `contracts/connector-gap.md` (owner decisions: per pair, facing sides only).
 - [x] T049 RED/GREEN `geom_connector_gap.rs` (6 tests); `connector_gap` in `geom/layout/connect.rs`, used by `plan_lines` for gaps, wrapping and cursor advance.
 - [x] T050 Example `layout/connector-room`, guide section, generated reference includes the contract.
+
+## Phase 10: Layout audit fixes (FR-044 to FR-047)
+
+- [x] T051 D1: authored order preserved (IndexMap for `elements`/`children`), canonical form and flow order follow it; 001 yaml-subset rule 2 amended; tests and conformance expected files re-blessed (reviewed).
+- [x] T052 D2: the root takes the container `gap`.
+- [x] T053 D3: `fill_estimate` breaks the fill/fit cycle in stack and flow.
+- [x] T054 D6: cycle messages and hint.
+- [x] T055 Re-audit: the visual snapshot test passes unchanged (no example relied on alphabetical order or a gapless root); scenarios A, P4 and P5 re-rendered and viewed.

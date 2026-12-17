@@ -14,16 +14,16 @@ styles:
       stroke.width: $stroke.line
 
 elements:
-  api:
-    type: box
-    text: API
-    style:
-      fill: "#223344"
   web:
     type: box
     class:
       - hot
     text: Web
+  api:
+    type: box
+    text: API
+    style:
+      fill: "#223344"
 
 connectors:
   c1:

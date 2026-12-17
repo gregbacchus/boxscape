@@ -93,6 +93,7 @@ pub enum Edges {
 /// Properties of the element types this feature ships, selected by `type`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(tag = "type", rename_all = "lowercase")]
+#[allow(clippy::large_enum_variant)] // containers hold their ordered children inline; boxes are rare to copy
 pub enum Body {
     /// A shape with optional text.
     Box {

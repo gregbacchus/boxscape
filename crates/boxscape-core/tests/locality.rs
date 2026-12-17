@@ -83,7 +83,7 @@ proptest! {
         prop_assume!(d.elements.len() >= 2);
         let removed_id = d.elements.keys().next_back().cloned().unwrap();
         let mut smaller = d.clone();
-        smaller.elements.remove(&removed_id);
+        smaller.elements.shift_remove(&removed_id);
         // Connectors that pointed at the element stay as they are; only element lines change.
         let full = canonical_text(&d);
         let less = canonical_text(&smaller);

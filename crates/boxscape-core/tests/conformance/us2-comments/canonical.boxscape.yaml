@@ -3,13 +3,13 @@ boxscape: "0.1"
 title: Commented # shown in the title bar
 
 elements:
-  api:
-    type: box
-    text: API # internal only
   web:
     # Public entry point.
     type: box
     text: Web
+  api:
+    type: box
+    text: API # internal only
 
 connectors:
   # Web calls the API.
