@@ -206,3 +206,13 @@ description: "Task list for 002-geometry-resolution"
 - **Increment 3**: US6 and US5 (markers, then jumps).
 - **Increment 4**: US7 and documentation: oracle, determinism, performance, cross-platform CI, generated and hand-written docs.
 - Spec defects found while deriving fixtures are fixed in `spec.md` and `contracts/` before the code (spec G-083).
+
+## Phase 11: Convergence
+
+- [ ] T072 Add hand-derived conformance fixtures for every built-in shape and container type (anchors on rectangle, rounded, ellipse, diamond, cylinder; group, card, panel, lane slots) to `examples/geometry/` with expected files, per G-080 (partial)
+- [ ] T073 Add a hand-derived `markers-all` fixture (every catalogue marker, four directions) and fixtures for default routes (facing, same direction, perpendicular, behind, waypoints, pinned, self-loop, curve) and jumps (overrides, merged, suppressed, hop-on-hop), per G-080 and US7/AC1 (partial)
+- [ ] T074 Add the remaining edge-case fixtures named in the spec: fill with no or negative leftover space, `min` greater than `max`, coincident ends, ends on opposite sides of one element, collinear overlap, per G-080 (partial)
+- [ ] T075 Extend the independent oracle to cubic control points, curve points and marker transforms, written from `contracts/` only, per US7/AC2 and SC-009 (partial)
+- [ ] T076 Raise `anchor.coincident` when geometry is resolved (ends within `ALIGNED_TOLERANCE` on one element through different spellings), with test-first coverage, per G-044 and the 001 diagnostic (partial)
+- [ ] T077 Run `cargo xtask metrics` against the pinned fonts and confirm no drift in `geom/metrics/`, per G-081 and T4 (missing)
+- [ ] T078 Push-dependent: confirm CI is green on Linux, macOS and Windows for `002-geometry-resolution` and fix any platform difference, per SC-004 and INV-D1 (missing)
