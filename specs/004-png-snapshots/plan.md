@@ -1,0 +1,7 @@
+# Implementation Plan: PNG rendering and image regression tests
+
+Rust 2024. Add a pure render module in boxscape-core using tiny-skia with PNG support and SIMD disabled, and ttf-parser for the exact reference glyph outlines. Keep fixed-point layout intact, converting to drawing units only at rasterization. Bound raster size and total work. Use clap for the file command and rmcp for the inline tool. Share rendering and diagnostics. Use assert_cmd to exercise real files, Insta for binary snapshot review and dify with PNG-only image support for pixel difference images.
+
+## Constitution check
+
+INV-D1/D2 use embedded fonts, ordered elements and no core I/O. INV-C2/C5 and INV-I1/I2 share results, with protocol framing at the edges. INV-S1/S4 bound files and drawing. INV-Q4 covers examples, CI and generated reference. Preserve immutable themes with new versions. Feature 004 now covers PNG, gradients remain deferred.
