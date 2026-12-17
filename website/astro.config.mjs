@@ -15,6 +15,7 @@ export default defineConfig({
 			components: { Hero: './src/components/HomeHero.astro' },
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/gregbacchus/boxscape' }],
 			sidebar: [
+				{ label: 'Install', slug: 'install' },
 				{
 					label: 'File format',
 					items: [

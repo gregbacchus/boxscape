@@ -4,6 +4,20 @@ A Rust CLI and MCP server for creating, validating, and rendering diagrams — d
 
 Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@1`. The `compact@1`, `vivid@1` and `night@1` overrides adjust spacing or color. The format is in development, so built-in themes change in place at `@1`. Gradient fills are planned.
 
+## Install
+
+```sh
+# Linux and macOS
+curl -fsSL https://gregbacchus.github.io/boxscape/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://gregbacchus.github.io/boxscape/install.ps1 | iex
+```
+
+Set `BOXSCAPE_VERSION` or `BOXSCAPE_INSTALL_DIR` to pick a release or directory. Binaries come from GitHub Releases, built by `.github/workflows/release.yml` on `v*` tags.
+
 ## Render a PNG
 
 ```sh

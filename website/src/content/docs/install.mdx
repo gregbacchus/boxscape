@@ -1,0 +1,46 @@
+---
+title: Install
+description: Install the boxscape CLI on Linux, macOS, or Windows with a one-line script.
+---
+
+The install scripts download the prebuilt `boxscape` binary for your platform from the
+[latest GitHub release](https://github.com/gregbacchus/boxscape/releases/latest), verify its
+SHA-256 checksum, and copy it into place.
+
+## Linux and macOS
+
+```sh
+curl -fsSL https://gregbacchus.github.io/boxscape/install.sh | sh
+```
+
+The binary is installed to `~/.local/bin/boxscape`. Add that directory to your `PATH` if the
+script says it is missing.
+
+## Windows (PowerShell)
+
+```powershell
+irm https://gregbacchus.github.io/boxscape/install.ps1 | iex
+```
+
+The binary is installed to `%LOCALAPPDATA%\boxscape\bin\boxscape.exe`, and that directory is added to your
+user `PATH`. Restart the terminal afterwards.
+
+## Options
+
+Both scripts read these environment variables:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BOXSCAPE_VERSION` | latest release | Release tag to install, such as `v0.1.0`. |
+| `BOXSCAPE_INSTALL_DIR` | `~/.local/bin` (Linux, macOS), `%LOCALAPPDATA%\boxscape\bin` (Windows) | Directory to install into. |
+
+```sh
+curl -fsSL https://gregbacchus.github.io/boxscape/install.sh | BOXSCAPE_VERSION=v0.1.0 sh
+```
+
+## Supported platforms
+
+Linux (x86_64, aarch64), macOS (Intel, Apple silicon), and Windows (x86_64). Anywhere else,
+build from source with `cargo install --git https://github.com/gregbacchus/boxscape boxscape-cli`.
+
+Releases are built by the `Release` workflow when a `v*` tag is pushed.
