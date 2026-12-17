@@ -128,7 +128,39 @@ pub fn check(cx: &mut Cx<'_>) {
             cx.diags.push(d);
         }
     }
+    connector_values(cx, &by_id);
     cycles_and_depth(cx, &edges);
+}
+
+fn connector_values(cx: &mut Cx<'_>, by_id: &BTreeMap<&Id, &Found<'_>>) {
+    for (cid, c) in &cx.diagram.connectors {
+        let Some(r) = &c.route else { continue };
+        let mut sites: Vec<(String, &Value)> = Vec::new();
+        for (i, p) in r.via.iter().enumerate() {
+            for (axis, v) in p.iter().enumerate() {
+                sites.push((format!("connectors.{cid}.route.via.{i}.{axis}"), v));
+            }
+        }
+        for (i, v) in &r.segments {
+            sites.push((format!("connectors.{cid}.route.segments.{i}"), v));
+        }
+        for (path, v) in sites {
+            if let Value::Relative { target, .. } = v {
+                check_target(cx, by_id, target, &path);
+            }
+            if let Some(name) = value_token(v) {
+                if !cx.tokens.contains_key(name) {
+                    let d = Diagnostic::coded(
+                        code::REF_UNKNOWN_TOKEN,
+                        format!("Unknown token '${name}'."),
+                    )
+                    .with_hint("Define the token under 'tokens:', or use one from the theme.")
+                    .at(cx.spans.location(&path, false));
+                    cx.diags.push(d);
+                }
+            }
+        }
+    }
 }
 
 fn check_target(

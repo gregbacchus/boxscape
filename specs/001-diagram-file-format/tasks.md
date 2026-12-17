@@ -178,16 +178,16 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 5
 
-- [ ] T066 [P] [US5] Write failing tests for the attachment grammar in `crates/boxscape-core/tests/attachment.rs`: `id[.target-path][.anchor][@fraction]` parse and format, `anchor.fraction_range`, `ref.unknown_anchor` per shape catalogue, `ref.unknown_slot`; row and cell paths rejected with a hint until feature 003 (contracts/anchors.md)
-- [ ] T067 [P] [US5] Write failing tests for connector route data in `crates/boxscape-core/tests/connectors.rs`: route style enum, `via` waypoints and `segments` with all four value forms, exit and enter enums, `jumps` enum, end-marker catalogue names (FR-029a), label positions (`start`, `mid`, `end`, fraction), `limit.waypoints`, `route.bad_segment`, `anchor.coincident` warning; cardinality markers rejected with a hint until feature 003
+- [X] T066 [P] [US5] Write failing tests for the attachment grammar in `crates/boxscape-core/tests/attachment.rs`: `id[.target-path][.anchor][@fraction]` parse and format, `anchor.fraction_range`, `ref.unknown_anchor` per shape catalogue, `ref.unknown_slot`; row and cell paths rejected with a hint until feature 003 (contracts/anchors.md)
+- [X] T067 [P] [US5] Write failing tests for connector route data in `crates/boxscape-core/tests/connectors.rs`: route style enum, `via` waypoints and `segments` with all four value forms, exit and enter enums, `jumps` enum, end-marker catalogue names (FR-029a), label positions (`start`, `mid`, `end`, fraction), `limit.waypoints`, `route.bad_segment`, `anchor.coincident` warning; cardinality markers rejected with a hint until feature 003
 
 ### Implementation for User Story 5
 
-- [ ] T068 [US5] Implement `Attachment` parsing and the per-shape anchor-name catalogue (rectangle, rounded, ellipse, diamond, cylinder; sides, corners, compass, centre, `ellipse@deg`, cylinder `top-centre`/`bottom-centre`) as data in `crates/boxscape-core/src/model/attachment.rs` (contracts/anchors.md; geometry is feature 002)
-- [ ] T069 [US5] Extend the connector model in `crates/boxscape-core/src/model/connector.rs` citing data-model.md `Connector.route`, `Connector.ends`, `Connector.jumps` and the end-marker catalogue enum (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`)
-- [ ] T070 [US5] Implement `crates/boxscape-core/src/validate/connectors.rs`: attachment targets exist, anchor valid for the target shape, fraction range, waypoint limit, coincident-attachment warning, route data checks
-- [ ] T071 [US5] Add fixtures `crates/boxscape-core/tests/conformance/us5-fanout/` (four connectors at `top@0.2` to `top@0.8`) and `us5-bad-anchor/` and make T066 and T067 pass
-- [ ] T072 [P] [US5] Add worked example `examples/connectors/fan-out.boxscape.yaml` (fractional attachments, waypoints, end markers, labels)
+- [X] T068 [US5] Implement `Attachment` parsing and the per-shape anchor-name catalogue (rectangle, rounded, ellipse, diamond, cylinder; sides, corners, compass, centre, `ellipse@deg`, cylinder `top-centre`/`bottom-centre`) as data in `crates/boxscape-core/src/model/attachment.rs` (contracts/anchors.md; geometry is feature 002)
+- [X] T069 [US5] Extend the connector model in `crates/boxscape-core/src/model/connector.rs` citing data-model.md `Connector.route`, `Connector.ends`, `Connector.jumps` and the end-marker catalogue enum (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`)
+- [X] T070 [US5] Implement `crates/boxscape-core/src/validate/connectors.rs`: attachment targets exist, anchor valid for the target shape, fraction range, waypoint limit, coincident-attachment warning, route data checks
+- [X] T071 [US5] Add fixtures `crates/boxscape-core/tests/conformance/us5-fanout/` (four connectors at `top@0.2` to `top@0.8`) and `us5-bad-anchor/` and make T066 and T067 pass
+- [X] T072 [P] [US5] Add worked example `examples/connectors/fan-out.boxscape.yaml` (fractional attachments, waypoints, end markers, labels)
 
 ---
 

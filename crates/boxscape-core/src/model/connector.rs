@@ -6,7 +6,7 @@ use schemars::JsonSchema;
 use serde::{Serialize, Serializer};
 
 use crate::model::theme::{Scalar, Style};
-use crate::value::{Length, Num, Ref};
+use crate::value::{Length, Num, Ref, Value};
 
 /// Where a label sits along the connector.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -117,6 +117,215 @@ fn is_centre(a: &LabelAlign) -> bool {
     *a == LabelAlign::Centre
 }
 
+/// How a connector is drawn between its ends.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum RouteStyle {
+    /// Orthogonal segments (default).
+    #[default]
+    Elbow,
+    /// A straight line.
+    Straight,
+    /// A smooth curve.
+    Curve,
+}
+
+impl RouteStyle {
+    /// All route styles.
+    pub const ALL: [Self; 3] = [Self::Elbow, Self::Straight, Self::Curve];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Elbow => "elbow",
+            Self::Straight => "straight",
+            Self::Curve => "curve",
+        }
+    }
+}
+
+/// The side of an element a route leaves from or enters at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    /// Top.
+    Top,
+    /// Right.
+    Right,
+    /// Bottom.
+    Bottom,
+    /// Left.
+    Left,
+}
+
+impl Side {
+    /// All sides.
+    pub const ALL: [Self; 4] = [Self::Top, Self::Right, Self::Bottom, Self::Left];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Right => "right",
+            Self::Bottom => "bottom",
+            Self::Left => "left",
+        }
+    }
+}
+
+/// Route controls (FR-027).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Route {
+    /// Route style (default `elbow`).
+    #[serde(skip_serializing_if = "is_elbow")]
+    pub style: RouteStyle,
+    /// Explicit waypoints, each `[x, y]` in any value form.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub via: Vec<[Value; 2]>,
+    /// The side the route leaves the start from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exit: Option<Side>,
+    /// The side the route enters the end at.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enter: Option<Side>,
+    /// Pinned segment coordinates by segment index.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub segments: BTreeMap<u32, Value>,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+fn is_elbow(s: &RouteStyle) -> bool {
+    *s == RouteStyle::Elbow
+}
+
+/// The end-marker catalogue (FR-029a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub enum Marker {
+    /// No marker.
+    #[serde(rename = "none")]
+    None,
+    /// Filled arrow.
+    #[serde(rename = "arrow")]
+    Arrow,
+    /// Open arrow.
+    #[serde(rename = "arrow-open")]
+    ArrowOpen,
+    /// Vee.
+    #[serde(rename = "vee")]
+    Vee,
+    /// Concave stealth arrow.
+    #[serde(rename = "stealth")]
+    Stealth,
+    /// Soft (rounded tip) arrow.
+    #[serde(rename = "soft")]
+    Soft,
+    /// Chevron.
+    #[serde(rename = "chevron")]
+    Chevron,
+    /// Double chevron.
+    #[serde(rename = "double-chevron")]
+    DoubleChevron,
+    /// Filled dot.
+    #[serde(rename = "dot")]
+    Dot,
+    /// Open circle.
+    #[serde(rename = "circle")]
+    Circle,
+    /// Square.
+    #[serde(rename = "square")]
+    Square,
+    /// Bar.
+    #[serde(rename = "bar")]
+    Bar,
+    /// Filled diamond.
+    #[serde(rename = "diamond")]
+    Diamond,
+    /// Open diamond.
+    #[serde(rename = "diamond-open")]
+    DiamondOpen,
+}
+
+impl Marker {
+    /// Every marker, in documentation order.
+    pub const ALL: [Self; 14] = [
+        Self::None,
+        Self::Arrow,
+        Self::ArrowOpen,
+        Self::Vee,
+        Self::Stealth,
+        Self::Soft,
+        Self::Chevron,
+        Self::DoubleChevron,
+        Self::Dot,
+        Self::Circle,
+        Self::Square,
+        Self::Bar,
+        Self::Diamond,
+        Self::DiamondOpen,
+    ];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Arrow => "arrow",
+            Self::ArrowOpen => "arrow-open",
+            Self::Vee => "vee",
+            Self::Stealth => "stealth",
+            Self::Soft => "soft",
+            Self::Chevron => "chevron",
+            Self::DoubleChevron => "double-chevron",
+            Self::Dot => "dot",
+            Self::Circle => "circle",
+            Self::Square => "square",
+            Self::Bar => "bar",
+            Self::Diamond => "diamond",
+            Self::DiamondOpen => "diamond-open",
+        }
+    }
+}
+
+/// The markers at each end of a connector.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Ends {
+    /// Marker at the start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<Marker>,
+    /// Marker at the end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<Marker>,
+}
+
+/// Line-jump behaviour at crossings (FR-028).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Jumps {
+    /// Neither hops nor is hopped.
+    None,
+    /// Hops over crossing lines.
+    Over,
+    /// Is hopped by crossing lines.
+    Under,
+}
+
+impl Jumps {
+    /// All values.
+    pub const ALL: [Self; 3] = [Self::None, Self::Over, Self::Under];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Over => "over",
+            Self::Under => "under",
+        }
+    }
+}
+
 /// A connector between two attachments.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct Connector {
@@ -128,6 +337,15 @@ pub struct Connector {
     #[serde(serialize_with = "ser_ref")]
     #[schemars(with = "String")]
     pub to: Ref,
+    /// Route controls.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub route: Option<Route>,
+    /// End markers.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ends: Option<Ends>,
+    /// Line-jump behaviour; the theme decides when absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub jumps: Option<Jumps>,
     /// Style classes, sorted and de-duplicated in canonical form.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub class: Vec<String>,
@@ -159,6 +377,9 @@ impl Connector {
         Self {
             from,
             to,
+            route: None,
+            ends: None,
+            jumps: None,
             class: Vec::new(),
             name: None,
             description: None,

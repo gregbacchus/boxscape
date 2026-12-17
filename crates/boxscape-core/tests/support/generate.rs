@@ -7,7 +7,8 @@ use boxscape_core::model::{
     Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
     LabelPos, Layout, LayoutMode, Scalar, Shape, Slot, Style,
 };
-use boxscape_core::value::{Amount, Keyword, Length, Num, Offset, Ref, Value};
+use boxscape_core::model::{Ends, Jumps, Marker, Route, RouteStyle, Side};
+use boxscape_core::value::{Amount, End, Keyword, Length, Num, Offset, Ref, Value};
 use boxscape_core::yaml::{Kind, Node};
 use proptest::prelude::*;
 
@@ -139,20 +140,22 @@ fn rules() -> impl Strategy<Value = Vec<boxscape_core::model::Rule>> {
     )
 }
 
+/// A reference every shape accepts: the element, a side (optionally with a fraction), or its centre.
 fn reference(ids: Vec<Id>) -> impl Strategy<Value = Ref> {
-    let parts = prop::collection::vec(
-        prop::sample::select(vec!["right", "left", "top", "bottom", "centre", "top-left"]),
-        0..2,
-    );
+    let anchor = prop_oneof![
+        1 => Just((Vec::<&str>::new(), false)),
+        4 => prop::sample::select(vec!["right", "left", "top", "bottom"]).prop_map(|s| (vec![s], true)),
+        1 => Just((vec!["centre"], false)),
+    ];
     (
         prop::sample::select(ids),
-        parts,
+        anchor,
         prop::option::of(0i64..=1000),
     )
-        .prop_map(|(id, parts, f)| Ref {
+        .prop_map(|(id, (parts, takes_fraction), f)| Ref {
             id,
             parts: parts.into_iter().map(str::to_string).collect(),
-            fraction: f.map(Num::from_thousandths),
+            fraction: f.filter(|_| takes_fraction).map(Num::from_thousandths),
         })
 }
 
@@ -278,6 +281,44 @@ fn label() -> impl Strategy<Value = Label> {
     )
 }
 
+/// Route data that is valid in every context: fixed and percent waypoints, in-range segments.
+fn route() -> impl Strategy<Value = (Option<Route>, Option<Ends>, Option<Jumps>)> {
+    let simple = prop_oneof![
+        non_neg().prop_map(Value::Fixed),
+        (0i64..=100_000).prop_map(|t| Value::Percent(Num::from_thousandths(t))),
+        (any::<bool>(), non_neg()).prop_map(|(neg, n)| Value::EndRelative {
+            end: if neg { End::Start } else { End::End },
+            negative: neg,
+            amount: Amount::Fixed(n),
+        }),
+    ];
+    let side = prop::sample::select(Side::ALL.to_vec());
+    let marker = prop::option::of(prop::sample::select(Marker::ALL.to_vec()));
+    let route = (
+        prop::sample::select(RouteStyle::ALL.to_vec()),
+        prop::collection::vec([simple.clone(), simple.clone()], 0..3),
+        prop::option::of(side.clone()),
+        prop::option::of(side),
+        prop::collection::btree_map(0u32..3, simple, 0..3),
+    )
+        .prop_map(|(style, via, exit, enter, segments)| Route {
+            style,
+            via,
+            exit,
+            enter,
+            segments: if style == RouteStyle::Elbow {
+                segments
+            } else {
+                BTreeMap::new()
+            },
+        });
+    (
+        prop::option::of(route),
+        prop::option::of((marker.clone(), marker).prop_map(|(from, to)| Ends { from, to })),
+        prop::option::of(prop::sample::select(Jumps::ALL.to_vec())),
+    )
+}
+
 fn connector(ids: Vec<Id>) -> impl Strategy<Value = Connector> {
     (
         reference(ids.clone()),
@@ -287,10 +328,14 @@ fn connector(ids: Vec<Id>) -> impl Strategy<Value = Connector> {
         prop::collection::vec(label(), 0..3),
         scalar_map(),
         style(),
+        route(),
     )
         .prop_map(
-            |(from, to, class, (name, description), labels, meta, style)| {
+            |(from, to, class, (name, description), labels, meta, style, (route, ends, jumps))| {
                 let mut c = Connector::new(from, to);
+                c.route = route;
+                c.ends = ends;
+                c.jumps = jumps;
                 c.class = class;
                 c.name = name;
                 c.description = description;

@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use crate::Loaded;
-use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
+use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
 use crate::model::element::{Body, Edges, Element, Shape};
@@ -253,6 +253,22 @@ fn connector_node(c: &Connector) -> Node {
         entry("from", Node::string(c.from.to_string())),
         entry("to", Node::string(c.to.to_string())),
     ];
+    if let Some(r) = &c.route {
+        m.push(entry("route", route_node(r)));
+    }
+    if let Some(e) = &c.ends {
+        let mut ends = Vec::new();
+        if let Some(f) = e.from {
+            ends.push(entry("from", Node::string(f.as_str())));
+        }
+        if let Some(t) = e.to {
+            ends.push(entry("to", Node::string(t.as_str())));
+        }
+        m.push(entry("ends", Node::map(ends)));
+    }
+    if let Some(j) = c.jumps {
+        m.push(entry("jumps", Node::string(j.as_str())));
+    }
     if !c.class.is_empty() {
         m.push(entry("class", string_list(&c.class)));
     }
@@ -269,6 +285,37 @@ fn connector_node(c: &Connector) -> Node {
     }
     if let Some(s) = &c.style {
         m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn route_node(r: &Route) -> Node {
+    let mut m = Vec::new();
+    if r.style != RouteStyle::Elbow {
+        m.push(entry("style", Node::string(r.style.as_str())));
+    }
+    if let Some(s) = r.exit {
+        m.push(entry("exit", Node::string(s.as_str())));
+    }
+    if let Some(s) = r.enter {
+        m.push(entry("enter", Node::string(s.as_str())));
+    }
+    if !r.via.is_empty() {
+        m.push(entry(
+            "via",
+            Node::seq(r.via.iter().map(value_pair).collect()),
+        ));
+    }
+    if !r.segments.is_empty() {
+        m.push(entry(
+            "segments",
+            Node::map(
+                r.segments
+                    .iter()
+                    .map(|(i, v)| entry(&i.to_string(), value_node(v)))
+                    .collect(),
+            ),
+        ));
     }
     Node::map(m)
 }

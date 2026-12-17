@@ -7,7 +7,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, code, nearest};
 use crate::limits::Limits;
-use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
+use crate::model::connector::{
+    Connector, Ends, Jumps, Label, LabelAlign, LabelPos, Marker, Route, RouteStyle, Side,
+};
 use crate::model::container::{
     Align, Container, ContainerKind, Direction, Justify, Layout, LayoutMode, Slot,
 };
@@ -138,6 +140,9 @@ const LAYOUT_FIELDS: &[&str] = &[
 const CONNECTOR_FIELDS: &[&str] = &[
     "from",
     "to",
+    "route",
+    "ends",
+    "jumps",
     "class",
     "name",
     "description",
@@ -145,6 +150,8 @@ const CONNECTOR_FIELDS: &[&str] = &[
     "meta",
     "style",
 ];
+const ROUTE_FIELDS: &[&str] = &["style", "via", "exit", "enter", "segments"];
+const ENDS_FIELDS: &[&str] = &["from", "to"];
 const LABEL_FIELDS: &[&str] = &["text", "at", "offset", "align"];
 const CANVAS_FIELDS: &[&str] = &["size", "background"];
 const RULE_FIELDS: &[&str] = &["select", "set"];
@@ -173,6 +180,8 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("layout", LAYOUT_FIELDS.to_vec()),
         ("connector", CONNECTOR_FIELDS.to_vec()),
         ("label", LABEL_FIELDS.to_vec()),
+        ("route", ROUTE_FIELDS.to_vec()),
+        ("ends", ENDS_FIELDS.to_vec()),
         ("canvas", CANVAS_FIELDS.to_vec()),
         ("rule", RULE_FIELDS.to_vec()),
         ("theme", THEME_FIELDS.to_vec()),
@@ -1155,6 +1164,13 @@ impl Rd<'_> {
                     "name" => c.name = rd.string(v),
                     "description" => c.description = rd.string(v),
                     "labels" => c.labels = rd.labels(v),
+                    "route" => c.route = rd.route(v),
+                    "ends" => c.ends = rd.ends(v),
+                    "jumps" => {
+                        let t: Vec<(&str, Jumps)> =
+                            Jumps::ALL.iter().map(|j| (j.as_str(), *j)).collect();
+                        c.jumps = rd.enumeration(v, &t);
+                    }
                     "meta" => c.meta = rd.scalar_map(v),
                     "style" => c.style = Some(rd.style(v)),
                     _ => {}
@@ -1162,6 +1178,132 @@ impl Rd<'_> {
             });
         }
         Some(c)
+    }
+
+    fn route(&mut self, node: &Node) -> Option<Route> {
+        let entries = self.entries(node, "a route mapping")?;
+        self.unknown_fields(entries, ROUTE_FIELDS);
+        let mut r = Route::default();
+        let sides: Vec<(&str, Side)> = Side::ALL.iter().map(|s| (s.as_str(), *s)).collect();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                let v = &e.value;
+                match e.key.as_str() {
+                    "style" => {
+                        let t: Vec<(&str, RouteStyle)> =
+                            RouteStyle::ALL.iter().map(|s| (s.as_str(), *s)).collect();
+                        r.style = rd.enumeration(v, &t).unwrap_or_default();
+                    }
+                    "exit" => r.exit = rd.enumeration(v, &sides),
+                    "enter" => r.enter = rd.enumeration(v, &sides),
+                    "via" => r.via = rd.waypoints(v),
+                    "segments" => r.segments = rd.segments(v),
+                    _ => {}
+                }
+            });
+        }
+        Some(r)
+    }
+
+    fn waypoints(&mut self, node: &Node) -> Vec<[Value; 2]> {
+        let Some(items) = self.items(node, "a list of [x, y] waypoints") else {
+            return Vec::new();
+        };
+        if let Some(d) = self.limits.check_waypoints(items.len()) {
+            let loc = self.loc(node.span);
+            self.diags.push(d.at(loc));
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for (i, item) in items.iter().enumerate() {
+            let p = self.at(i.to_string(), |rd| {
+                rd.record(item.span, item.span);
+                rd.value_pair(item, ValueCtx::connector())
+            });
+            out.extend(p);
+        }
+        out
+    }
+
+    fn segments(&mut self, node: &Node) -> BTreeMap<u32, Value> {
+        let mut out = BTreeMap::new();
+        let Some(entries) = self.entries(node, "a mapping of segment index to value") else {
+            return out;
+        };
+        for e in entries {
+            let v = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                rd.value(&e.value, ValueCtx::connector())
+            });
+            if let Ok(i) = e.key.parse::<u32>() {
+                if let Some(v) = v {
+                    out.insert(i, v);
+                }
+            } else {
+                let loc = self.at(e.key.clone(), |rd| rd.loc(e.key_span));
+                self.diags.push(
+                    Diagnostic::coded(
+                        code::ROUTE_BAD_SEGMENT,
+                        format!("'{}' is not a segment index.", e.key),
+                    )
+                    .with_hint("Segment indices are whole numbers starting at 0.")
+                    .at(loc),
+                );
+            }
+        }
+        out
+    }
+
+    fn ends(&mut self, node: &Node) -> Option<Ends> {
+        let entries = self.entries(node, "an ends mapping with 'from' and/or 'to'")?;
+        self.unknown_fields(entries, ENDS_FIELDS);
+        let mut ends = Ends::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                let marker = rd.marker(&e.value);
+                match e.key.as_str() {
+                    "from" => ends.from = marker,
+                    "to" => ends.to = marker,
+                    _ => {}
+                }
+            });
+        }
+        Some(ends)
+    }
+
+    fn marker(&mut self, node: &Node) -> Option<Marker> {
+        let text = self.text(node)?;
+        if let Some(m) = Marker::ALL.iter().find(|m| m.as_str() == text) {
+            return Some(*m);
+        }
+        let hint = if text.starts_with("crowfoot")
+            || matches!(text, "one" | "many" | "zero-one" | "zero-many")
+        {
+            "Cardinality markers are planned for feature 003 (tables and ERDs).".to_string()
+        } else {
+            nearest(Marker::ALL.iter().map(|m| m.as_str()), text).map_or_else(
+                || {
+                    format!(
+                        "Valid markers: {}.",
+                        Marker::ALL
+                            .iter()
+                            .map(|m| m.as_str())
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    )
+                },
+                |n| format!("Did you mean '{n}'?"),
+            )
+        };
+        self.err(
+            code::SCHEMA_BAD_ENUM,
+            node.span,
+            format!("'{text}' is not a valid end marker."),
+            hint,
+        );
+        None
     }
 
     fn labels(&mut self, node: &Node) -> Vec<Label> {

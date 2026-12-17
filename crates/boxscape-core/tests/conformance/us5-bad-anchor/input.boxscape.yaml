@@ -1,0 +1,35 @@
+boxscape: "0.1"
+title: Bad attachments
+elements:
+  box1:
+    type: box
+  oval:
+    type: box
+    shape: ellipse
+  card:
+    type: container
+    kind: card
+    slots:
+      header: H
+connectors:
+  c1:
+    from: oval.top-left
+    to: box1.rigth
+  c2:
+    from: card.heder.bottom
+    to: box1.top@1.5
+  c3:
+    from: box1.centre@0.5
+    to: box1.rows.r1.right
+    route:
+      style: straight
+      segments:
+        0: 10
+    ends:
+      to: crowfoot-one
+  c4:
+    from: box1.top
+    to: oval.ellipse@400
+  c5:
+    from: box1.top@0.5
+    to: oval.ellipse@45

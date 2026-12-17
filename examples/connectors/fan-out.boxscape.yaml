@@ -1,0 +1,58 @@
+boxscape: "0.1"
+title: Fan-out
+
+theme:
+  - boxscape/light@1
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [0, 0]
+  b:
+    type: box
+    text: B
+    at: [120, 0]
+  c:
+    type: box
+    text: C
+    at: [240, 0]
+  d:
+    type: box
+    text: D
+    at: [360, 0]
+  hub:
+    type: box
+    text: Hub
+    at: [200, 200]
+    size: [160, 60]
+
+connectors:
+  c1:
+    from: hub.top@0.2
+    to: a.bottom
+    ends:
+      to: arrow
+  c2:
+    from: hub.top@0.4
+    to: b.bottom
+    ends:
+      to: arrow
+  c3:
+    from: hub.top@0.6
+    to: c.bottom
+    ends:
+      to: arrow
+  c4:
+    from: hub.top@0.8
+    to: d.bottom
+    route:
+      via:
+        - [hub.right + 40, d.bottom + 20]
+      segments:
+        "1": 50%
+    ends:
+      to: arrow
+    labels:
+      - text: detour
+        at: "0.5"

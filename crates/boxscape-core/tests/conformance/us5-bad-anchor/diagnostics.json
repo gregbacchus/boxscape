@@ -1,0 +1,144 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "ref.unknown_anchor",
+      "severity": "error",
+      "message": "'top-left' is not an anchor of 'oval' (ellipse).",
+      "hint": "Valid anchors here: top, right, bottom, left, n, ne, e, se, s, sw, w, nw, ellipse, centre.",
+      "location": {
+        "path": "connectors.c1.from",
+        "id": "c1",
+        "line": 16,
+        "column": 11,
+        "length": 13
+      }
+    },
+    {
+      "code": "ref.unknown_anchor",
+      "severity": "error",
+      "message": "'rigth' is not an anchor of 'box1' (rectangle).",
+      "hint": "Did you mean 'right'?",
+      "location": {
+        "path": "connectors.c1.to",
+        "id": "c1",
+        "line": 17,
+        "column": 9,
+        "length": 10
+      }
+    },
+    {
+      "code": "ref.unknown_slot",
+      "severity": "error",
+      "message": "'card' has no slot 'heder'.",
+      "hint": "Did you mean 'header'?",
+      "location": {
+        "path": "connectors.c2.from",
+        "id": "c2",
+        "line": 19,
+        "column": 11,
+        "length": 17
+      }
+    },
+    {
+      "code": "anchor.fraction_range",
+      "severity": "error",
+      "message": "'@1.5' is out of range.",
+      "hint": "Use a fraction from 0 to 1.",
+      "location": {
+        "path": "connectors.c2.to",
+        "id": "c2",
+        "line": 20,
+        "column": 9,
+        "length": 12
+      }
+    },
+    {
+      "code": "schema.bad_value",
+      "severity": "error",
+      "message": "'@0.5' needs a side anchor or 'ellipse'.",
+      "hint": "Write top@0.3 (a side and a fraction) or ellipse@45 (an angle), or drop the '@' part.",
+      "location": {
+        "path": "connectors.c3.from",
+        "id": "c3",
+        "line": 22,
+        "column": 11,
+        "length": 15
+      }
+    },
+    {
+      "code": "ref.unknown_row",
+      "severity": "error",
+      "message": "'box1' has no rows or cells to attach to.",
+      "hint": "Row and cell addressing arrives with feature 003 (tables and ERDs).",
+      "location": {
+        "path": "connectors.c3.to",
+        "id": "c3",
+        "line": 23,
+        "column": 9,
+        "length": 18
+      }
+    },
+    {
+      "code": "route.bad_segment",
+      "severity": "error",
+      "message": "'segments' only applies to elbow routes, not 'straight'.",
+      "hint": "Remove 'segments', or use style: elbow.",
+      "location": {
+        "path": "connectors.c3.route.segments",
+        "id": "c3",
+        "line": 26,
+        "column": 7,
+        "length": 8
+      }
+    },
+    {
+      "code": "schema.bad_enum",
+      "severity": "error",
+      "message": "'crowfoot-one' is not a valid end marker.",
+      "hint": "Cardinality markers are planned for feature 003 (tables and ERDs).",
+      "location": {
+        "path": "connectors.c3.ends.to",
+        "id": "c3",
+        "line": 29,
+        "column": 11,
+        "length": 12
+      }
+    },
+    {
+      "code": "anchor.fraction_range",
+      "severity": "error",
+      "message": "'@400' is out of range.",
+      "hint": "Use an angle from 0 to 360 degrees.",
+      "location": {
+        "path": "connectors.c4.to",
+        "id": "c4",
+        "line": 32,
+        "column": 9,
+        "length": 16
+      }
+    },
+    {
+      "code": "anchor.coincident",
+      "severity": "warning",
+      "message": "'box1.top@0.5' is the same point as 'box1.top' on connector 'c4'.",
+      "hint": "Use different fractions to spread connectors along a side, or write the attachments identically.",
+      "location": {
+        "path": "connectors.c5.from",
+        "id": "c5",
+        "line": 34,
+        "column": 11,
+        "length": 12
+      },
+      "related": [
+        {
+          "path": "connectors.c4.from",
+          "id": "c4",
+          "line": 31,
+          "column": 11,
+          "length": 8
+        }
+      ]
+    }
+  ]
+}
