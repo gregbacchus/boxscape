@@ -214,6 +214,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-024**: Container slots MUST be placed per container type and theme; empty slots occupy no space unless the theme says otherwise.
 - **G-025**: Sizing or reference cycles and contradictory constraints MUST be detected and reported with the ids involved; if any such error is found, resolution MUST return no resolved geometry at all, only the complete list of errors, all reported in one pass.
 - **G-026**: Auto-layout MUST never produce overlapping siblings or non-finite coordinates (INV-M5); explicit positions MAY overlap.
+- **G-027**: The canvas rectangle MUST be computed deterministically: a fixed `canvas.size` gives `(0, 0, w, h)`; `auto` gives the bounds of all elements, connector paths, label boxes and marker outlines plus the `space.canvas` margin (default 16 diagram units when the token is absent).
 
 **Anchors and attachments (FR-023, FR-024, FR-024a, SC-007)**
 
@@ -279,6 +280,8 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
+
+The identifiers below are this feature's own. 001's SC-007, SC-009 and SC-011 are delivered through SC-003, SC-002 and SC-001 respectively; elsewhere in this feature's artifacts `SC-n` always means this list.
 
 - **SC-001**: Every fixture in the conformance set resolves to exactly the expected geometry: 100% of coordinates, sizes and text boxes match, with zero tolerance. (Delivers 001's SC-011.)
 - **SC-002**: An independently written second resolver, built only from the written rules, matches the primary resolver on 100% of fixtures; each disagreement found is traced to a specification fix. (Delivers 001's SC-009 and SC-011.)

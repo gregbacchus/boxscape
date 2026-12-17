@@ -16,6 +16,7 @@ A size or position that depends (directly or through children, parents, percent 
 
 For each axis, each element has one of: `fixed v`, `fit`, `fill`, or `percent p` of the parent's content box, with optional `min` and `max`.
 
+- `auto` (on a size) behaves as `fit`. Sizes are written `size: [width, height]`, with `min-size` and `max-size` giving the per-axis min and max.
 - `fit`: children extent plus padding plus reserved slot space plus explicit children's extents (FR-014a); text boxes use their measured size.
 - `percent p`: `round(parent content size × p / 100)` (P-pct); a percent of a `fit` parent is `layout.cycle`.
 - `fill`: shares the parent's remaining main-axis space (L3).
@@ -33,7 +34,7 @@ Children are ordered by (`order`, id). Excluded from flow: children with `at`, a
 ## L5. Modes
 
 - **none**: no automatic placement.
-- **stack** (`direction: row|column`): children placed in order along the main axis with `gap` between; cross-axis placement by `align`.
+- **stack** (`direction: row|column`, default `row`): children placed in order along the main axis with `gap` between; cross-axis placement by `align`. With `wrap: true` a stack behaves exactly as `flow` with the same `direction`; `wrap` has no effect in other modes.
 - **flow**: like stack on the main axis, but start a new line when `main position + child main size + margins > content main size` (strictly greater). Lines stack on the cross axis with `gap`; each line is as thick as its thickest child; `align` positions children within a line.
 - **grid** (`columns` N, default 1): children fill cells row-major in flow order; column width = widest cell in the column; row height = tallest cell in the row; `gap` between columns and rows; `align` within the cell.
 - **justify** (main axis; stack and flow lines): `start`, `centre`, `end`, `space-between`. Free space is `content main size − children − gaps`; `centre` offset = `round(free / 2)` (P-div); `space-between` shares `free` over `k − 1` gaps with the first gaps receiving the leftover thousandths one each; one child behaves as `start`. Negative free space behaves as `start`.
@@ -45,8 +46,21 @@ Positioned at `at` in the parent's content box using the value forms of 001 (fix
 
 ## L7. Slots
 
-Each container type's slots (001 `theme-rules.md`) reserve space on their placement edge (`top` for title, header, subtitle; `bottom` for footer; body fills the rest) before L5 runs, unless placement is `border`. A slot holds the content assigned to it; an empty slot reserves nothing unless the theme says so. Slot boxes are published in `slots`.
+Each container kind's slots are those fixed by 001 (`group`: title, body; `card`: header, body, footer; `panel`: title, subtitle, body; `lane`: header, body). The **theme** (001 `theme-rules.md`, `containers:` section) sets per slot `placement`, `size`, `align`, `padding`, `gap`, `direction`. Reservation happens before L5 runs, in the kind's slot order, shrinking the content box:
+
+- `placement: top` or `bottom` (and `top-left`, `top-right`, `bottom-left`, `bottom-right`): a band across the full content width on that edge; thickness = `size` if set, else the slot content's height plus `padding` on both sides (so the band is `fit`). The corner forms align the slot content to that corner horizontally; plain `top` and `bottom` centre it unless `align` says otherwise.
+- `placement: left` or `right`: a band along the full content height on that edge; thickness = `size` if set, else the slot content's width plus `padding`.
+- `placement: border`: the slot overlaps the container's border and reserves nothing.
+- Several slots on the same edge stack outward-to-inward in slot order (for example `panel` title above subtitle).
+- An empty slot reserves nothing unless the theme sets `size`.
+- The body is the remaining content box. Slot boxes are published in `slots`.
 
 ## L8. Guarantees
 
 Auto-laid-out siblings never overlap (INV-M5); no coordinate overflows (N1). Explicitly positioned overlap is permitted.
+
+## L9. Canvas (`ResolvedGeometry.canvas`)
+
+- `canvas.size: [w, h]` (fixed): the canvas rectangle is `(0, 0, w, h)` in diagram space; content is not moved.
+- `canvas.size: auto` (default): the smallest rectangle containing every element's absolute box, every connector path point (for a curve, its four control points), every label box, and every marker outline point (a circle contributes its bounding square), grown on all four sides by the token `space.canvas`. If the token is absent the margin is `16000` (constant `CANVAS_MARGIN_DEFAULT`). The rectangle's origin is its minimum corner, so coordinates can be negative.
+- An empty diagram has the canvas `(0, 0, 2 × margin, 2 × margin)` under `auto`.

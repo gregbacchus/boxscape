@@ -14,7 +14,7 @@ All lengths are `Num` (thousandths of a diagram unit), serialised as in 001 (can
 
 | Field | Type | Notes |
 |---|---|---|
-| `canvas` | Rect | the diagram bounds after resolution |
+| `canvas` | Rect | the canvas rectangle, computed per `contracts/layout.md` L9 (content bounds plus `space.canvas`, or the fixed `canvas.size`) |
 | `elements` | map id → ElementGeometry | every element |
 | `connectors` | map id → ConnectorGeometry | every connector |
 
@@ -23,7 +23,7 @@ All lengths are `Num` (thousandths of a diagram unit), serialised as in 001 (can
 | Field | Type | Notes |
 |---|---|---|
 | `box` | Rect | position in the parent's content box and size |
-| `abs` | Rect | position in canvas space |
+| `abs` | Rect | position in diagram space |
 | `content` | Rect | content box (inside padding and reserved slots) |
 | `slots` | map slot name → Rect | non-empty or reserved slots only |
 | `text` | TextBox, optional | label or text content |
@@ -53,7 +53,7 @@ Hop: `{ segment, at, size, shape, merged }`; `at` is the span start and end alon
 
 LabelBox: `{ text, box, position }`.
 
-MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in canvas space (points or centre and radius) and `base` is the point where a renderer ends the visible line.
+MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in diagram space (points or centre and radius) and `base` is the point where a renderer ends the visible line.
 
 Rect `{ x, y, w, h }`, Point `{ x, y }`.
 

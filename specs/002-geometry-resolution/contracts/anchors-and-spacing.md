@@ -43,7 +43,7 @@ An attachment without `@f` is **spaced** (A4), whether it names a side (`web.rig
 
 ## A4. Even spacing along a side (G-033, G-033a, G-033b)
 
-For each (element, side) with attached ends:
+For each **attachment target box and side** (an element's box, or a slot's box such as `card.header`, and one of its four sides) with attached ends:
 
 1. **Fixed ends**: ends with explicit `@f`. Ends with equal `f` share the point (the only way to share).
 2. **Unpositioned ends**: the `n` spaced ends. If `n = 0`, stop.

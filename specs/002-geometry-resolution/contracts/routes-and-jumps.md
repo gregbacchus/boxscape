@@ -40,7 +40,13 @@ There is no diagnostic for the number of segments: a route that is long is the r
 Only segments of orthogonal connectors (elbow, and straight lines that are exactly horizontal or vertical) take part. Curves and diagonal lines never hop and are never hopped.
 
 1. Candidate crossings: a horizontal segment of connector A and a vertical segment of a different connector B meeting at a point strictly inside both segments. T-junctions, shared endpoints and collinear overlaps are excluded; collinear overlap of two connectors raises `route.overlap` (warning).
-2. Who hops: the horizontal segment hops (default). If either connector sets `jumps: none` neither is changed by that connector's own side; per-connector `over` makes its segment hop, `under` makes the other hop. Where both want to hop or both want to stay down, the connector with the lexicographically smaller id hops. `jumps: none` on both: no hop.
+2. Who hops, per crossing of connectors A (horizontal segment) and B (vertical segment), by the `jumps` values (`auto` when unset; `auto` behaves as the default; `none`, `over`, `under`):
+   - default (both `auto`): A hops over B.
+   - Either connector `none`: no hop at this crossing (`none` means the connector neither hops nor is hopped).
+   - `over` means "my segment hops over the other"; `under` means "the other hops over mine".
+   - If exactly one side asks for a result (the other is `auto`): that request decides (A `over` or B `under` → A hops; A `under` or B `over` → B hops).
+   - If both ask and agree (A `over` with B `under`, or A `under` with B `over`): that outcome.
+   - If both ask and conflict (both `over` or both `under`): the connector with the lexicographically smaller id hops.
 3. Hop size `s = jump.size` (default 6000); shape `arc`, `gap` or `square`. The hop spans `[x − s/2, x + s/2]` where `x` is the crossing coordinate and `s/2` rounds P-div.
 4. Hops on one segment that overlap or touch **merge** into one hop from the first start to the last end.
 5. Omit a hop (no jump drawn, no warning) if its span is within `s` of a bend of the same segment's connector, within `s` of an end marker base, or overlaps a label box (L1).

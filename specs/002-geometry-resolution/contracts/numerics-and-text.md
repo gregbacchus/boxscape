@@ -31,6 +31,10 @@ Implements G-001 to G-014 (FR-011d, FR-016b).
 - Ellipse height at horizontal offset `dx` from the centre, with half-axes `a` and `b`: `y = round_sqrt(b² × (a² − dx²), a²)`.
 - `INV_SQRT2` = `0.707107`, which is `round_sqrt(1, 2)` at scale 10⁶ (that is, `round_sqrt(10¹², 2)` = 707107).
 
+## N4. Named constants and tables in code
+
+Every constant and table in these contracts has one definition in `boxscape_core::geom` that tests and the documentation generator both read: `RANGE_LIMIT` (1,000,000,000), `INV_SQRT2` (707107), `ROUNDING_POINTS` (the table in N2), `LINE_HEIGHT_DEFAULT` (1250), `ROUTE_STUB_DEFAULT` (16000), `JUMP_SIZE_DEFAULT` (6000), `CANVAS_MARGIN_DEFAULT` (16000), `CYLINDER_CAP_DIV` (6), `ALIGNED_TOLERANCE` (500), the per-shape anchor tables, and the marker table.
+
 ## T1. Font selection
 
 - Requested `font.family` is resolved: generic keywords `sans-serif`, `system-ui`, `sans` and the family name `Inter` → `sans`; `monospace`, `mono` and the monospace reference family name → `mono`; **everything else, including `serif`, → `sans`**. A substitution (anything not an exact reference name) is reported by the diagnostic `text.font_substituted` (warning, once per distinct requested family).
