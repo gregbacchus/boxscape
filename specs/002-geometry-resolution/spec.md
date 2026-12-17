@@ -262,6 +262,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-081**: Every algorithm this feature delivers (text measurement, container layout, anchors and spacing, default route, jumps, labels, markers, rounding points) MUST be finalised in this feature's contracts: every `[provisional]` value in them MUST be decided and recorded, and no value left provisional at release. The mind map (A5) and callout auto-placement (A6) algorithms stay in 001's contracts and are finalised by features 005 and 004.
 - **G-082**: Documentation MUST describe every algorithm, rounding point, anchor, marker, token and diagnostic with a worked, executed example (INV-Q4, INV-Q5), and the website MUST build.
 - **G-083**: Specification defects found while building fixtures MUST be fixed in the specification artifacts before the code (project workflow).
+- **G-084**: This feature adds two properties to the format: `max-width` (a positive length, on `text` and box-like elements; the author-set width of G-011a) and the style property `route.stub` (a positive length used by default routes, default 16 units). Each MUST be added test-first to the model, generated schemas, reference documentation and examples in the same change.
 
 ### Key Entities
 
