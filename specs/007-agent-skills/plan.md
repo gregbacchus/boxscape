@@ -73,15 +73,17 @@ crates/boxscape-core/
 
 crates/boxscape-cli/
 ├── src/main.rs (+ src/skills.rs)         # `skills` subcommands, fs effects, JSON envelopes
-└── tests/skills.rs                       # assert_cmd, insta, flags-in-skills check (R8)
+└── tests/skills.rs skills_install.rs skills_docs.rs  # assert_cmd, insta, flags-in-skills check run through the real binary (`<args> --help`)
 
 crates/boxscape-mcp/
-├── src/lib.rs + src/skills.rs            # extension handlers, get_skill, find_example, instructions
-└── tests/skills.rs                       # scripted client, parity
+├── src/lib.rs + src/skills.rs            # pure request handlers (method + params -> JSON or error code), INSTRUCTIONS const, tool input structs
+├── src/main.rs                           # wires handlers into `on_custom_request`, `list_resources`, `read_resource`, `get_skill`, `find_example`
+└── tests/skills.rs skills_docs.rs        # scripted stdio client (real binary), parity, tool-argument checks
 
 crates/xtask/src/docs.rs                  # + generated skill regions, skills guide data, errors page rows
 website/src/content/docs/skills/          # index.mdx (guide), generated reference pages
 .agents/skills/boxscape-format/SKILL.md   # reduced to a pointer (R10)
+specs/007-agent-skills/migration.md      # rule-by-rule migration record (T052)
 README.md  examples/README.md  .specify/memory/invariants.md  .github/workflows/ci.yml (skills/ in drift check)
 ```
 

@@ -117,7 +117,7 @@ A user wants Claude Code (or another Agent Skills host) to know how to draw boxs
 **Acceptance Scenarios**:
 
 1. **Given** a project directory, **When** the user runs `boxscape skills install --claude <dir>`, **Then** every skill is written under `<dir>/.claude/skills/<name>/` as plain Agent Skills folders.
-2. **Given** the same directory, **When** the user runs the command with the agents-standard target, **Then** the skills are written under `<dir>/.agents/skills/<name>/`.
+2. **Given** the same directory, **When** the user runs `boxscape skills install --agents <dir>`, **Then** the skills are written under `<dir>/.agents/skills/<name>/`.
 3. **Given** `--user --host claude` (or `--host agents`), **When** the command runs, **Then** the skills are written to that host's user-level skills directory, without needing a project directory; **When** `--host` is missing, **Then** it errors listing the valid hosts and writes nothing.
 4. **Given** skills already installed by boxscape, **When** the same version is installed again, **Then** nothing changes and the result says so (idempotent); **When** a newer version is installed, **Then** the boxscape-owned folders are updated.
 5. **Given** a target folder with the same name that boxscape did not install, **When** install runs without `--force`, **Then** it refuses with a structured error naming the folder and a hint; with `--force` it replaces it.
@@ -197,9 +197,9 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 **CLI**
 
 - **FR-011**: `boxscape skills list` MUST list every skill with name and description; with `--format json` the output is a versioned, stable structure (INV-C3, INV-I5).
-- **FR-012**: `boxscape skills show <name>` MUST print the skill's `SKILL.md`; `show <name>/<file>` MUST print a supporting file; `show <name> --files` (or equivalent) MUST list the skill's files. stdout carries only the result (INV-I1).
+- **FR-012**: `boxscape skills show <name>` MUST print the skill's `SKILL.md`; `show <name>/<file>` MUST print a supporting file; `show <name> --files` MUST list the skill's files. stdout carries only the result (INV-I1).
 - **FR-013**: `boxscape skills export <dir>` MUST write every skill as a plain folder under `<dir>`, byte-identical to the served content, with no ownership marker.
-- **FR-014**: `boxscape skills install` MUST write skills into a host skills directory selected by a target flag: `--user` (the user-level skills directory of the host named by the required `--host claude|agents`), `--claude <dir>` (`<dir>/.claude/skills`), and an agents-standard target (`<dir>/.agents/skills`). Exactly one target MUST be required; with none, it errors with the valid targets in the hint (no interactive prompt, INV-I3).
+- **FR-014**: `boxscape skills install` MUST write skills into a host skills directory selected by a target flag: `--user` (the user-level skills directory of the host named by the required `--host claude|agents`), `--claude <dir>` (`<dir>/.claude/skills`), and `--agents <dir>` (`<dir>/.agents/skills`). Exactly one target MUST be required; with none, it errors with the valid targets in the hint (no interactive prompt, INV-I3).
 - **FR-015**: Install and export MUST accept `--dry-run` (report, write nothing) and `--format json`. Install MUST accept `--force`. An optional skill-name filter MAY restrict which skills are written.
 - **FR-016**: Install MUST write only folders named after boxscape's own skills, and MUST mark each installed folder as installed by boxscape, recording the tool version and a content fingerprint, so that updates and drift are detectable: the marker is a file inside the folder holding the tool version and a sha-256 digest of every other file in it.
 - **FR-017**: Install MUST be idempotent: reinstalling identical content changes nothing and reports `unchanged`. Installing a newer version MUST update folders that are unmodified. A folder is **pristine** only if its marker is present and every file's digest matches and no file is extra or missing. A folder that is not pristine MUST NOT be overwritten without `--force`; the error names the folder and says how to proceed.
@@ -216,7 +216,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - **FR-024a**: The MCP server MUST provide a read-only `find_example` tool taking `query` (text), optional `skill`, optional `tag`, optional `limit` (default 5, a documented maximum), and optional `include_content` (default false), and returning ranked matches (skill, path, title, description, tags, score, and content when requested). Ranking is deterministic keyword matching over example metadata; equal scores are ordered by skill then path (INV-D1). `boxscape skills examples <query>` with the same options MUST return identical results (INV-C5). A query with no match returns an empty list plus a hint, not an error.
 - **FR-024b**: Every example file in a skill MUST carry metadata (title, description, tags) in a leading comment block, and tests MUST fail when it is missing or when an example is not findable by its own title.
 - **FR-025**: The server instructions MUST tell an agent that skills exist and to start with `draw-diagram`, naming both access paths.
-- **FR-026**: Serving skills MUST NOT write anything but protocol bytes to stdout (INV-I2) and MUST NOT access the filesystem or network at request time; content is embedded.
+- **FR-026**: Serving skills MUST NOT write anything but protocol bytes to stdout (INV-I2) and MUST NOT access the filesystem or network at request time; content is embedded. The skills methods MUST also work for clients that send no `_meta` on requests (older protocol revisions), always including the result fields the extension requires.
 
 **Quality**
 
@@ -232,7 +232,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 - **Example**: a diagram file in a skill's `examples/` folder, with title, description, and tags metadata; the unit `find_example` searches.
 - **Skill file**: one file within a skill, addressed by `<skill>/<relative path>` in the CLI and by a `skill://` URI in MCP; has a media type, size, and digest.
 - **Gotcha**: a documented common mistake, tied to a diagnostic code, with an avoidance and (where practical) a demonstrating example.
-- **Install target**: a host skills directory selected by a flag (`--user`, `--claude <dir>`, agents-standard `<dir>`).
+- **Install target**: a host skills directory selected by a flag (`--user --host <host>`, `--claude <dir>`, `--agents <dir>`).
 - **Ownership marker**: a record in an installed skill folder stating boxscape installed it, with tool version and content fingerprint.
 
 ## Success Criteria *(mandatory)*
@@ -240,7 +240,7 @@ A contributor looking for "how do I write a boxscape diagram" finds one place. T
 ### Measurable Outcomes
 
 - **SC-001**: An agent with only the boxscape binary can go from a plain-language request to a validated, rendered diagram using only content served by `skills list` and `skills show`, with no external documentation.
-- **SC-002**: For each of the five specialist skills, an agent following the skill to draw a representative diagram in its domain produces a diagram with zero errors, and in at least 90% of trial runs also zero layout warnings, versus a measured baseline without skills. (Trials recorded in the plan's quickstart, not part of CI.)
+- **SC-002**: For each of the five specialist skills, an agent following the skill to draw a representative diagram in its domain produces a diagram with zero errors, and in at least 90% of at least 5 trial runs per specialist also zero layout warnings, versus a measured baseline of the same runs without skills. (Trials are recorded in `trials.md`, not part of CI.)
 - **SC-003**: 100% of gotchas cite a diagnostic code or an explicit "no diagnostic", and 100% of cited codes exist, checked on every test run.
 - **SC-004**: 100% of diagram examples in skills validate and are canonical on every test run; a deliberate break of any one is caught by the suite.
 - **SC-005**: The CLI and MCP serve byte-identical content for every file of every skill, verified for the full set.

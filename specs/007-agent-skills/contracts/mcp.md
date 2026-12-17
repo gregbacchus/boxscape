@@ -2,6 +2,10 @@
 
 Extension revision pinned: `modelcontextprotocol/ext-skills` Beta spec (`specification/beta/skills.mdx`) as read 2026-12-18; base protocol `2026-07-28`. A conformance test fixes the shapes below.
 
+## Leniency
+
+Clients on protocol revisions before `2026-07-28` (for example the `2025-11-25` clients used in this repository's tests) send no `_meta` on requests. The skills methods MUST NOT require `_meta`; they read only `uri` and `cursor` and always return the full result shape (`resultType`, `ttlMs`, `cacheScope`).
+
 ## Capabilities
 
 ```json

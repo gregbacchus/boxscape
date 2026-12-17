@@ -96,8 +96,8 @@ Comments are preserved by canonical form, so a canonical file can carry them. Co
 
 - **Fenced blocks**: parse Markdown fences by hand (a tiny fence scanner; no markdown crate). Info string: language then optional `key=value` tokens.
   - ```` ```yaml ```` containing `boxscape:` as its first key: diagram. Must resolve with zero diagnostics and be canonical, unless `expect=<code>[,<code>]`, then it must produce exactly those codes (any severity) and no others.
-  - ```` ```sh ```` blocks whose lines start `boxscape `: each command is parsed with the real clap command (in the CLI crate test) so unknown flags fail.
-  - ```` ```json tool=<name> ````: the JSON must validate against that MCP tool's input schema (MCP crate test).
+  - ```` ```sh ```` blocks whose lines start `boxscape `: each command is run through the real binary with `--help` appended (clap reports an unknown flag or subcommand before it prints help; exit 0 means the command shape is valid). No lib target is needed in the CLI crate.
+  - ```` ```json tool=<name> ````: the JSON arguments are checked against that tool's input schema as reported by `tools/list` from the real MCP binary. No JSON Schema crate is added (Principle VII); the test checks the flat schemas boxscape tools use: no keys outside `properties` when `additionalProperties` is false, every `required` key present, and JSON types (`string`, `integer`, `boolean`) match.
   - Anything else is not checked.
 - **Example files** (`examples/*.boxscape.yaml`): same rules as diagram blocks, with `# expect:` taking the place of `expect=`; metadata required and unique titles.
 - **Diagnostic codes**: any code span whose text matches `^[a-z]+\.[a-z_]+$` and whose group prefix is a known group (`syntax yaml schema ref value layout route limit anchor theme text id number meta` and so on, derived from `diag::code::ALL`) MUST be in `code::ALL`. File names like `a.yaml` have a non-group prefix and are ignored.
