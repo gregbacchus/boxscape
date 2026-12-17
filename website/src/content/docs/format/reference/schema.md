@@ -130,6 +130,7 @@ A shape with optional text.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
+| `badge` | `PartsSchema` | no | Badges: decorations centered on outline points of the box. |
 | `shape` | `Shape` | no | The outline shape. |
 | `text` | string | no | Text content. |
 | `type` | string | yes |  |
@@ -247,6 +248,14 @@ The end-marker catalog (FR-029a).
 | `bar` | Bar. |
 | `diamond` | Filled diamond. |
 | `diamond-open` | Open diamond. |
+
+### `PartFullSchema`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | no |  |
+| `style` | `Style` | no |  |
+| `text` | string | yes |  |
 
 ### `Place` values
 

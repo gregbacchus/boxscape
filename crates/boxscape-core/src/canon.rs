@@ -9,7 +9,7 @@ use crate::Loaded;
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
-use crate::model::element::{Body, Edges, Element, Shape};
+use crate::model::element::{Body, Edges, Element, PartMap, Position, Shape};
 use crate::model::theme::{Rule, Scalar, Style};
 use crate::value::{Length, Value};
 use crate::yaml::{Entry, Kind, Node, emit};
@@ -106,6 +106,33 @@ fn edges_node(e: &Edges) -> Node {
     }
 }
 
+/// A `text`/`badge` value: the string when it is one plain part at the default position, otherwise
+/// a map in reading order whose plain parts are strings.
+fn parts_node(p: &PartMap, default: Position) -> Node {
+    if let Some(t) = p.only_plain(default) {
+        return Node::string(t);
+    }
+    Node::map(
+        p.0.iter()
+            .map(|(pos, part)| {
+                let value = if part.is_plain() {
+                    Node::string(part.text.clone())
+                } else {
+                    let mut m = vec![entry("text", Node::string(part.text.clone()))];
+                    if !part.class.is_empty() {
+                        m.push(entry("class", string_list(&part.class)));
+                    }
+                    if let Some(s) = &part.style {
+                        m.push(entry("style", style_node(s)));
+                    }
+                    Node::map(m)
+                };
+                entry(pos.as_str(), value)
+            })
+            .collect(),
+    )
+}
+
 fn element_node(e: &Element) -> Node {
     let mut m = vec![entry("type", Node::string(e.type_name()))];
     if !e.class.is_empty() {
@@ -114,11 +141,14 @@ fn element_node(e: &Element) -> Node {
     opt_string(&mut m, "name", e.name.as_ref());
     opt_string(&mut m, "description", e.description.as_ref());
     match &e.body {
-        Body::Box { shape, text } => {
+        Body::Box { shape, text, badge } => {
             if *shape != Shape::Rectangle {
                 m.push(entry("shape", Node::string(shape.as_str())));
             }
             opt_string(&mut m, "text", text.as_ref());
+            if let Some(b) = badge {
+                m.push(entry("badge", parts_node(b, Position::TopRight)));
+            }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
         Body::Container(c) => container_head(&mut m, c),

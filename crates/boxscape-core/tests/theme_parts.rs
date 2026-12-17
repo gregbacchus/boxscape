@@ -55,9 +55,10 @@ styles:
   - select: box
     set:
       fill: \"#111111\"
-      padding: 9
+      stroke.width: 9
       text.color: \"#222222\"
       font.size: 20
+      line.height: 1.5
   - select: box::badge
     set:
       fill: \"#333333\"
@@ -77,11 +78,14 @@ fn a_part_starts_from_inherited_text_properties_not_box_properties() {
     let l = run(DOC);
     let id = Id::parse("a").unwrap();
     let s = effective_part_style(&l, &id, "badge", &[], None);
-    // Rule fill beats nothing from the box; padding of the box does not flow into the part.
+    // Rule fill beats nothing from the box; stroke width of the box does not flow into the part.
     assert_eq!(s.0.get("fill").cloned(), text("#333333"));
-    assert_eq!(s.0.get("padding"), None);
-    // text.color inherited from the box; font.size set by the part rule.
-    assert_eq!(s.0.get("text.color").cloned(), text("#222222"));
+    assert_eq!(s.0.get("stroke.width"), None);
+    // line.height inherited from the box; font.size set by the part rule.
+    assert_eq!(
+        s.0.get("line.height"),
+        Some(&Scalar::Number(Num::from_thousandths(1_500)))
+    );
     assert_eq!(
         s.0.get("font.size"),
         Some(&Scalar::Number(Num::from_thousandths(10_000)))

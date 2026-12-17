@@ -55,6 +55,175 @@ impl Shape {
     }
 }
 
+/// A position inside or on the outline of a box: the nine anchor names, in reading order.
+///
+/// The key of a text zone or a badge (feature 006). The derived ordering is the reading order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Position {
+    /// Top-left corner.
+    TopLeft,
+    /// Top side.
+    Top,
+    /// Top-right corner.
+    TopRight,
+    /// Left side.
+    Left,
+    /// Center.
+    Center,
+    /// Right side.
+    Right,
+    /// Bottom-left corner.
+    BottomLeft,
+    /// Bottom side.
+    Bottom,
+    /// Bottom-right corner.
+    BottomRight,
+}
+
+impl Position {
+    /// All nine positions in reading order.
+    pub const ALL: [Self; 9] = [
+        Self::TopLeft,
+        Self::Top,
+        Self::TopRight,
+        Self::Left,
+        Self::Center,
+        Self::Right,
+        Self::BottomLeft,
+        Self::Bottom,
+        Self::BottomRight,
+    ];
+
+    /// The file-format name (also the anchor name).
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::TopLeft => "top-left",
+            Self::Top => "top",
+            Self::TopRight => "top-right",
+            Self::Left => "left",
+            Self::Center => "center",
+            Self::Right => "right",
+            Self::BottomLeft => "bottom-left",
+            Self::Bottom => "bottom",
+            Self::BottomRight => "bottom-right",
+        }
+    }
+}
+
+impl Shape {
+    /// The positions a badge may take on this shape: points on the drawn outline (FR-007).
+    #[must_use]
+    pub const fn badge_positions(self) -> &'static [Position] {
+        match self {
+            Self::Rectangle | Self::Rounded => &[
+                Position::TopLeft,
+                Position::Top,
+                Position::TopRight,
+                Position::Left,
+                Position::Right,
+                Position::BottomLeft,
+                Position::Bottom,
+                Position::BottomRight,
+            ],
+            Self::Ellipse | Self::Diamond | Self::Cylinder | Self::CylinderHorizontal => &[
+                Position::Top,
+                Position::Left,
+                Position::Right,
+                Position::Bottom,
+            ],
+        }
+    }
+
+    /// The positions a text zone may take on this shape (FR-003).
+    #[must_use]
+    pub const fn text_positions(self) -> &'static [Position] {
+        match self {
+            Self::Ellipse | Self::Diamond => &[Position::Center],
+            _ => &Position::ALL,
+        }
+    }
+}
+
+/// One text zone or badge: its text, and an optional class list and style of its own.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Part {
+    /// The text.
+    pub text: String,
+    /// Classes selecting theme rules for this part.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub class: Vec<String>,
+    /// Inline style for this part only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub style: Option<Style>,
+}
+
+impl Part {
+    /// A part with only text.
+    #[must_use]
+    pub fn plain(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            class: Vec::new(),
+            style: None,
+        }
+    }
+
+    /// True when the part has neither class nor style.
+    #[must_use]
+    pub fn is_plain(&self) -> bool {
+        self.class.is_empty() && self.style.is_none()
+    }
+}
+
+/// A non-empty map from position to part, ordered by position (reading order).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PartMap(pub BTreeMap<Position, Part>);
+
+impl PartMap {
+    /// The map with one plain part at `at`.
+    #[must_use]
+    pub fn single(at: Position, text: impl Into<String>) -> Self {
+        Self(BTreeMap::from([(at, Part::plain(text))]))
+    }
+
+    /// The plain text, when the map is exactly one plain part at `at`.
+    #[must_use]
+    pub fn only_plain(&self, at: Position) -> Option<&str> {
+        let mut it = self.0.iter();
+        match (it.next(), it.next()) {
+            (Some((p, part)), None) if *p == at && part.is_plain() => Some(&part.text),
+            _ => None,
+        }
+    }
+}
+
+/// The schema of a `text` or `badge` value: a string, or a map from position to a string or a part.
+#[derive(JsonSchema)]
+#[allow(dead_code)]
+#[serde(untagged)]
+enum PartsSchema {
+    Text(String),
+    Map(BTreeMap<Position, PartSchema>),
+}
+
+#[derive(JsonSchema)]
+#[allow(dead_code)]
+#[serde(untagged)]
+enum PartSchema {
+    Text(String),
+    Full(PartFullSchema),
+}
+
+#[derive(JsonSchema)]
+#[allow(dead_code)]
+struct PartFullSchema {
+    text: String,
+    class: Option<Vec<String>>,
+    style: Option<Style>,
+}
+
 /// Which point of an element is placed at its `at` position, on one axis (feature 005).
 ///
 /// `start` is left (x) or top (y), `end` is right or bottom.
@@ -108,6 +277,10 @@ pub enum Body {
         /// Text content.
         #[serde(skip_serializing_if = "Option::is_none")]
         text: Option<String>,
+        /// Badges: decorations centered on outline points of the box.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        #[schemars(with = "Option<PartsSchema>")]
+        badge: Option<PartMap>,
     },
     /// Free text with no outline.
     Text {

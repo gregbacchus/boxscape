@@ -30,6 +30,7 @@ use crate::model::theme::Scalar;
 use crate::theme::{effective_style_of_chain, tokens};
 use crate::value::{Keyword, Length, Num, Value};
 
+mod badge;
 mod connect;
 
 use super::anchors;
@@ -174,6 +175,8 @@ pub struct Engine<'a> {
     budget: Budget,
     aborted: bool,
     conn_bounds: Option<[i64; 4]>,
+    /// The badges of each node, filled by `finish`.
+    badges: BTreeMap<usize, Vec<badge::BadgeRect>>,
 }
 
 fn rdiv(a: i128, d: i128) -> i64 {
@@ -228,6 +231,7 @@ impl<'a> Engine<'a> {
             budget,
             aborted: false,
             conn_bounds: None,
+            badges: BTreeMap::new(),
         };
         let root = Element::new(Body::Container(
             crate::model::container::Container::default(),
@@ -2197,6 +2201,17 @@ impl<'a> Engine<'a> {
             }
             let text = self.text_box(n, text_content);
             let clipped = self.layout_of_node(n).6;
+            let placed = self.compute_badges(n, [ax, ay, w, h]);
+            let geometry_badges = placed
+                .iter()
+                .map(|b| (b.pos.as_str().to_string(), b.geometry()))
+                .collect();
+            if !placed.is_empty() {
+                if let Some(t) = &text {
+                    self.badge_overlaps(n, &placed, t);
+                }
+                self.badges.insert(n, placed);
+            }
             let origin = self.nodes[n].kind.is_some().then(|| Point {
                 x: Num::from_thousandths(ax + off[0] + self.pan(n, Axis::X)),
                 y: Num::from_thousandths(ay + off[1] + self.pan(n, Axis::Y)),
@@ -2212,6 +2227,7 @@ impl<'a> Engine<'a> {
                     clipped: self.nodes[n].kind.is_some() && clipped,
                     anchors: self.published_anchors(n, [ax, ay, w, h]),
                     origin,
+                    badges: geometry_badges,
                 },
             );
         }

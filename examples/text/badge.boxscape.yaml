@@ -1,0 +1,36 @@
+boxscape: "0.1"
+title: Badges
+description: A badge is a pill centered on a point of the box's outline; the default position is top-right. A class gives it a hue, and a connector that ends there stops at the pill.
+
+elements:
+  api:
+    type: box
+    text: API
+    badge: "3"
+    at: [60, 60]
+    size: [140, 56]
+  queue:
+    type: box
+    class:
+      - violet
+    text: Queue
+    badge:
+      top-right:
+        text: NEW
+        class:
+          - rose
+      bottom-left: v2
+    at: [60, 220]
+    size: [140, 56]
+  worker:
+    type: box
+    text: Worker
+    badge:
+      top-right:
+        text: "12"
+        style:
+          fill: "#be123c"
+          radius: $radius.pill
+          text.color: "#ffffff"
+    at: [60, 380]
+    size: [140, 56]

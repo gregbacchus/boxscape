@@ -386,6 +386,17 @@ impl Engine<'_> {
 
         self.coincident_ends(&list, &ends);
 
+        // 4b. An end that lands under a badge stops at the badge's outline (feature 006, FR-015).
+        for pair in ends.iter_mut().flatten() {
+            for e in pair.iter_mut() {
+                if e.slot.is_none() {
+                    if let Some(p) = self.badge_end(e.node, e.side, e.point) {
+                        e.point = p;
+                    }
+                }
+            }
+        }
+
         // 5. Routes, in the owning container's space.
         let mut out = BTreeMap::new();
         let mut bounds: Option<[i64; 4]> = None;
@@ -403,10 +414,16 @@ impl Engine<'_> {
                     .is_some_and(|nd| nd.id.is_some() && nd.kind.is_none())
             })
             .collect();
-        let obstacles: Vec<(usize, [i64; 4])> = named
+        let mut obstacles: Vec<(usize, [i64; 4], Option<&'static str>)> = named
             .into_iter()
-            .map(|n| (n, self.target_rect(n, None)))
+            .map(|n| (n, self.target_rect(n, None), None))
             .collect();
+        // A badge is an obstacle of its own element, so its element's connectors are exempt.
+        for (n, list) in &self.badges {
+            for b in list {
+                obstacles.push((*n, b.rect, Some(b.pos.as_str())));
+            }
+        }
         for (i, (id, c)) in list.iter().enumerate() {
             if self.spend(1) {
                 break;
@@ -486,7 +503,7 @@ impl Engine<'_> {
             };
             if !poly.is_empty() {
                 let skip = self.ancestors_and_self(&[s.node, e.node]);
-                for (n, r) in &obstacles {
+                for (n, r, badge) in &obstacles {
                     if skip.contains(n) {
                         continue;
                     }
@@ -495,9 +512,13 @@ impl Engine<'_> {
                         _ => false,
                     }) {
                         let name = self.name(*n);
+                        let what = badge.map_or_else(
+                            || format!("element '{name}'"),
+                            |p| format!("the {p} badge of element '{name}'"),
+                        );
                         let d = Diagnostic::warning(
                             code::ROUTE_CROSSES_ELEMENT,
-                            format!("Connector '{id}' crosses element '{name}'."),
+                            format!("Connector '{id}' crosses {what}."),
                         )
                         .with_hint(
                             "Add a waypoint under 'route.via' or pin a segment under 'route.segments' to steer around it.",

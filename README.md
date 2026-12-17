@@ -41,6 +41,8 @@ connectors:
 
 `at` is where the element's **anchor** goes; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
 
+A `box` can carry a `badge` (`badge: "3"`): a small pill centered on its top-right outline point, styled by the theme, that never changes the box's size and that connectors ending there stop at. See [Badges and text zones](website/src/content/docs/format/badges-and-text-zones.mdx).
+
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
 
 ### Resolving geometry

@@ -1,0 +1,11 @@
+boxscape: "0.1"
+title: T
+elements:
+  service:
+    type: box
+    text: API
+    badge:
+      top-right:
+        text: "3"
+        style:
+          gap: 4

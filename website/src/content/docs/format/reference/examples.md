@@ -4877,6 +4877,80 @@ connectors:
       - gapped
 ```
 
+## `examples/text/badge-connector.boxscape.yaml`
+
+![Preview of text/badge-connector](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/badge-connector.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: A connector ends at a badge
+description: A connector attached to an anchor that carries a badge ends at the badge's outline instead of running under it; the anchor itself is unchanged.
+
+elements:
+  api:
+    type: box
+    text: API
+    badge: "3"
+    at: [60, 60]
+    size: [140, 56]
+  db:
+    type: box
+    shape: cylinder
+    text: Store
+    at: [340, 60]
+    size: [120, 56]
+
+connectors:
+  writes:
+    from: api.top-right
+    to: db.left
+    ends:
+      to: arrow
+```
+
+## `examples/text/badge.boxscape.yaml`
+
+![Preview of text/badge](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/badge.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Badges
+description: A badge is a pill centered on a point of the box's outline; the default position is top-right. A class gives it a hue, and a connector that ends there stops at the pill.
+
+elements:
+  api:
+    type: box
+    text: API
+    badge: "3"
+    at: [60, 60]
+    size: [140, 56]
+  queue:
+    type: box
+    class:
+      - violet
+    text: Queue
+    badge:
+      top-right:
+        text: NEW
+        class:
+          - rose
+      bottom-left: v2
+    at: [60, 220]
+    size: [140, 56]
+  worker:
+    type: box
+    text: Worker
+    badge:
+      top-right:
+        text: "12"
+        style:
+          fill: "#be123c"
+          radius: $radius.pill
+          text.color: "#ffffff"
+    at: [60, 380]
+    size: [140, 56]
+```
+
 ## `examples/themed/architecture-default.boxscape.yaml`
 
 ![Preview of themed/architecture-default](../../../../../../crates/boxscape-cli/tests/snapshots/default/themed/architecture-default.snap.png)

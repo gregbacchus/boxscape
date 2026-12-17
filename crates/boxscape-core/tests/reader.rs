@@ -37,7 +37,9 @@ fn minimal_document_loads() {
     let d = l.diagram.unwrap();
     assert_eq!(d.title.as_deref(), Some("T"));
     let a = d.elements.values().next().unwrap();
-    assert!(matches!(&a.body, Body::Box { shape: Shape::Rectangle, text: Some(t) } if t == "A"));
+    assert!(
+        matches!(&a.body, Body::Box { shape: Shape::Rectangle, text: Some(t), .. } if t == "A")
+    );
 }
 
 #[test]

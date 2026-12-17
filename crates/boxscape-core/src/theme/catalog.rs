@@ -41,6 +41,10 @@ const FIXED: &[(&str, &str)] = &[
     ("radius.box", "Corner radius of boxes."),
     ("radius.container", "Corner radius of containers."),
     (
+        "radius.pill",
+        "Corner radius of a badge: larger than half its height, so the ends are fully round.",
+    ),
+    (
         "radius.connector",
         "Radius of rounded connector bends (`route.radius`).",
     ),

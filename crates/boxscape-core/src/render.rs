@@ -12,7 +12,7 @@ use crate::{
         result::{Point, Rect, ResolvedGeometry},
     },
     model::{Body, Element, Scalar, Shape, Slot, Style},
-    theme::{effective_connector_style, effective_style_of_chain},
+    theme::{effective_connector_style, effective_part_style, effective_style_of_chain},
     value::Num,
 };
 use tiny_skia::{
@@ -372,6 +372,7 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
     let mut elements = doc.walk_elements();
     elements.sort_by_key(|e| (e.ancestors.len(), e.element.z));
     let mut clips = std::collections::BTreeMap::new();
+    let mut badged: Vec<(&crate::model::Id, &Element, Option<Rect>)> = Vec::new();
     for e in elements {
         let Some(id) = e.id else { continue };
         let Some(geo) = g.elements.get(id.as_str()) else {
@@ -389,6 +390,9 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         }
         if let Some(bounds) = clip {
             canvas.clip_to(bounds)?;
+        }
+        if !geo.badges.is_empty() {
+            badged.push((id, e.element, clip));
         }
         if geo.clipped {
             clips.insert(std::ptr::from_ref(e.element), geo.content);
@@ -432,7 +436,44 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
             canvas.connector(c, g, &s)?;
         }
     }
+    canvas.badges(l, g, &badged)?;
     Ok(canvas.image)
+}
+
+impl Canvas {
+    /// Paints the badges last, above every element and connector (FR-014a), in reading order.
+    fn badges(
+        &mut self,
+        l: &Loaded,
+        g: &ResolvedGeometry,
+        badged: &[(&crate::model::Id, &Element, Option<Rect>)],
+    ) -> Result<(), Diagnostic> {
+        for (id, element, clip) in badged.iter().copied() {
+            let Some(geo) = g.elements.get(id.as_str()) else {
+                continue;
+            };
+            let Body::Box {
+                badge: Some(parts), ..
+            } = &element.body
+            else {
+                continue;
+            };
+            self.clip = None;
+            if let Some(bounds) = clip {
+                self.clip_to(bounds)?;
+            }
+            for (position, part) in &parts.0 {
+                let Some(b) = geo.badges.get(position.as_str()) else {
+                    continue;
+                };
+                let style = effective_part_style(l, id, "badge", &part.class, part.style.as_ref());
+                self.spend(area(b.r#box))?;
+                self.shape(b.r#box, Shape::Rounded, &style)?;
+                self.text(&b.text, &style)?;
+            }
+        }
+        Ok(())
+    }
 }
 
 fn area(r: Rect) -> u64 {

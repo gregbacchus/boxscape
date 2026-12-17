@@ -28,13 +28,13 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 |---|---|
 | `syntax.*` | `syntax.tab`, `syntax.bom` (w), `syntax.crlf` (w), `syntax.indent`, `syntax.unterminated_string`, `syntax.bad_escape`, `syntax.encoding` |
 | `yaml.*` | `yaml.anchor`, `yaml.alias`, `yaml.merge`, `yaml.tag`, `yaml.flow`, `yaml.multidoc`, `yaml.directive`, `yaml.duplicate_key`, `yaml.complex_key`, `yaml.folded` |
-| `schema.*` | `schema.unknown_property`, `schema.missing_property`, `schema.wrong_type`, `schema.bad_enum`, `schema.bad_value` |
+| `schema.*` | `schema.unknown_property`, `schema.missing_property`, `schema.wrong_type`, `schema.bad_enum`, `schema.bad_value`, `schema.unsupported_position`, `schema.unsupported_property` |
 | `version.*` | `version.missing`, `version.unsupported`, `version.unknown_property` (w) |
 | `id.*` | `id.invalid`, `id.duplicate` |
 | `ref.*` | `ref.unknown_element`, `ref.unknown_slot`, `ref.unknown_row`, `ref.unknown_anchor`, `ref.unknown_class` (w), `ref.unknown_token`, `ref.unknown_theme`, `ref.retired_theme`, `ref.unknown_icon`, `ref.unresolved_external` |
 | `value.*` | `value.bad_form`, `value.cycle`, `value.unresolvable`, `value.axis`, `number.precision`, `number.range` |
 | `anchor.*` | `anchor.fraction_range`, `anchor.empty_slot`, `anchor.name_collision`, `anchor.coincident` (w) |
-| `layout.*` | `layout.cycle`, `layout.overflow` (w), `layout.text_overflow` (w), `layout.callout_no_space` (w) |
+| `layout.*` | `layout.cycle`, `layout.overflow` (w), `layout.text_overflow` (w), `layout.badge_overlap` (w), `layout.callout_no_space` (w) |
 | `slot.*` | `slot.unknown` |
 | `route.*` | `route.overlap` (w), `route.crosses_element` (w), `route.bad_segment`, `route.marker_clearance` (w) |
 | `resolve.*` | `resolve.overflow` |

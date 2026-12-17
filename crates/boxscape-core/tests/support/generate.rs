@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use boxscape_core::model::{
     Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
-    LabelPos, Layout, LayoutMode, Place, Scalar, Shape, Slot, Style,
+    LabelPos, Layout, LayoutMode, PartMap, Place, Scalar, Shape, Slot, Style,
 };
 use boxscape_core::model::{Ends, Jumps, Marker, Route, RouteStyle, Side};
 use boxscape_core::value::{Amount, End, Keyword, Length, Num, Offset, Ref, Value};
@@ -187,6 +187,10 @@ fn size_value(ids: Vec<Id>) -> impl Strategy<Value = Value> {
     ]
 }
 
+fn badge_text() -> impl Strategy<Value = String> {
+    "[A-Za-z0-9]{1,6}"
+}
+
 fn length() -> impl Strategy<Value = Length> {
     prop_oneof![
         num().prop_map(Length::Fixed),
@@ -205,9 +209,16 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
     let body = prop_oneof![
         (
             prop::sample::select(Shape::ALL.to_vec()),
-            prop::option::of(text())
+            prop::option::of(text()),
+            prop::option::of(badge_text()),
         )
-            .prop_map(|(shape, text)| Body::Box { shape, text }),
+            .prop_map(|(shape, text, badge)| {
+                let badge = badge.map(|b| {
+                    let at = *shape.badge_positions().first().unwrap();
+                    PartMap::single(at, b)
+                });
+                Body::Box { shape, text, badge }
+            }),
         text().prop_map(|text| Body::Text { text }),
     ];
     let pair = |s: BoxedStrategy<Value>| (s.clone(), s).prop_map(|(a, b)| [a, b]);

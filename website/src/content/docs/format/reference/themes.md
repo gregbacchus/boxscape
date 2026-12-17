@@ -29,7 +29,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 ```
 
 - A compound needs a type or at least one class. `container` may be qualified by `kind` as a class (`.card`, `.panel`, `.lane`, `.group`).
-- `::slot` targets a container slot (`::title`, `::header`, `::footer`, `::subtitle`, `::icon`).
+- `::slot` targets a container slot (`::title`, `::header`, `::footer`, `::subtitle`, `::icon`), or a part of a box (`box::badge`, `box::zone`; feature 006).
 - **Excluded**: attribute selectors, pseudo-classes, sibling combinators, `*`, `:not`, `!important`, expressions (`calc()`), `var()` (tokens use `$name`).
 - **Implicit classes** the format assigns: `depth-N` (nesting depth, mind map topics and containers), `side-left`, `side-right` (mind map branches), `kind-*` for container kinds, `shape-*` for the shape of a box (`shape-cylinder`, `shape-diamond`, and so on).
 
@@ -137,6 +137,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$radius.box` | `14` | Corner radius of boxes. |
 | `$radius.connector` | `10` | Radius of rounded connector bends (`route.radius`). |
 | `$radius.container` | `20` | Corner radius of containers. |
+| `$radius.pill` | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
 | `$space.1` | `4` | Smallest spacing step. |
@@ -156,6 +157,14 @@ Rules, in order:
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
 | `container` | `fill: $color.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
 | `text` | `font.family: $font.base`, `font.size: $font.md`, `text.color: $color.text` |
+| `box::badge` | `fill: $color.text`, `font.family: $font.base`, `font.size: $font.sm`, `font.weight: bold`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `radius: $radius.pill`, `stroke: none`, `text.color: $color.canvas` |
+| `.gray::badge` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
+| `.blue::badge` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
+| `.indigo::badge` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
+| `.violet::badge` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
+| `.green::badge` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
+| `.amber::badge` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
+| `.rose::badge` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `label.padding: $space.1`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
 | `.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |

@@ -500,6 +500,17 @@
           "description": "A shape with optional text.",
           "type": "object",
           "properties": {
+            "badge": {
+              "description": "Badges: decorations centered on outline points of the box.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartsSchema"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "shape": {
               "description": "The outline shape.",
               "$ref": "#/$defs/Shape"
@@ -877,6 +888,60 @@
       "maximum": 10000000,
       "minimum": -10000000,
       "multipleOf": 0.001
+    },
+    "PartFullSchema": {
+      "type": "object",
+      "properties": {
+        "class": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "PartSchema": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/PartFullSchema"
+        }
+      ]
+    },
+    "PartsSchema": {
+      "description": "The schema of a `text` or `badge` value: a string, or a map from position to a string or a part.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PartSchema"
+          }
+        }
+      ]
     },
     "Place": {
       "description": "Which point of an element is placed at its `at` position, on one axis (feature 005).\n\n`start` is left (x) or top (y), `end` is right or bottom.",
