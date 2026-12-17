@@ -3,6 +3,7 @@ title: "Placing elements: anchors and panning"
 description: "Where `at` puts an element (the element anchor), default box sizes, and containers that pan to wrap their content."
 ---
 import { Code } from '@astrojs/starlight/components';
+import tinted from '../../../../../examples/containers/tinted-groups.boxscape.yaml?raw';
 import nine from '../../../../../examples/geometry/anchor-all-nine.boxscape.yaml?raw';
 import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
 import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
@@ -42,6 +43,12 @@ A box with no `size` takes its size per axis from two theme tokens, `size.box.wi
 <Code code={sizes} lang="yaml" title="examples/layout/default-box-sizes.boxscape.yaml" />
 
 `text` elements and containers are `fit` on both axes.
+
+## Boxes on a tinted container
+
+An unclassed box inside a container that carries a color class (`gray`, `blue`, `indigo`, `violet`, `green`, `amber` or `rose`) is drawn as a surface-colored card, so it stands out from the tint. A box that names a color class keeps it, and boxes in unclassed containers stay blue.
+
+<Code code={tinted} lang="yaml" title="examples/containers/tinted-groups.boxscape.yaml" />
 
 ## Diamonds
 

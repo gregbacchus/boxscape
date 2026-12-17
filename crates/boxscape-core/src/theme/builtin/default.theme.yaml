@@ -102,6 +102,62 @@ rules:
     set:
       fill: $color.fill.rose
       text.color: $color.ink.rose
+  - select: .gray box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .blue box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .indigo box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .violet box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .green box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .amber box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .rose box
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: container box.gray
+    set:
+      fill: $color.fill.gray
+      text.color: $color.ink.gray
+  - select: container box.blue
+    set:
+      fill: $color.fill.blue
+      text.color: $color.ink.blue
+  - select: container box.indigo
+    set:
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
+  - select: container box.violet
+    set:
+      fill: $color.fill.violet
+      text.color: $color.ink.violet
+  - select: container box.green
+    set:
+      fill: $color.fill.green
+      text.color: $color.ink.green
+  - select: container box.amber
+    set:
+      fill: $color.fill.amber
+      text.color: $color.ink.amber
+  - select: container box.rose
+    set:
+      fill: $color.fill.rose
+      text.color: $color.ink.rose
 containers:
   group:
     title:

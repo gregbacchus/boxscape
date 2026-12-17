@@ -1531,6 +1531,32 @@ Error limit.string at line 95, column 13: string length (bytes) 17 exceeds the l
   hint: Reduce the size of the input, or split the diagram.
 Error limit.string at line 99, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 133, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 137, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 141, column 13: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 143, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 144, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 145, column 13: string length (bytes) 20 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 147, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 148, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 149, column 13: string length (bytes) 19 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 151, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 153, column 13: string length (bytes) 19 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 155, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 157, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
 ```
 
 ### Example: `limit.waypoints`
@@ -1587,7 +1613,7 @@ Reported:
 ```text
 Error limit.rules at line 4, column 1: rule count 3 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.rules at line 43, column 1: rule count 11 exceeds the limit of 2.
+Error limit.rules at line 43, column 1: rule count 25 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
 ```
 

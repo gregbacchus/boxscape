@@ -620,6 +620,52 @@ elements:
             size: [110, 40]
 ```
 
+## `examples/containers/tinted-groups.boxscape.yaml`
+
+![Preview of containers/tinted-groups](../../../../../../crates/boxscape-cli/tests/snapshots/default/containers/tinted-groups.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Boxes on tinted groups
+description: An unclassed box on a container with a color class is a surface-colored card; a box that names a class keeps it.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  storage:
+    type: container
+    class:
+      - blue
+    slots:
+      title: Storage
+    children:
+      db:
+        type: box
+        shape: cylinder
+        text: Database
+        size: [120, 60]
+      cache:
+        type: box
+        text: Cache
+        size: [120, 60]
+      hot:
+        type: box
+        class:
+          - rose
+        text: Hot path
+        size: [120, 60]
+  plain:
+    type: container
+    slots:
+      title: Unclassed
+    children:
+      svc:
+        type: box
+        text: Service
+        size: [120, 60]
+```
+
 ## `examples/geometry/anchor-all-nine.boxscape.yaml`
 
 ![Preview of geometry/anchor-all-nine](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-all-nine.snap.png)

@@ -162,6 +162,20 @@ Rules, in order:
 | `.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
+| `.gray box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.blue box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.indigo box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.violet box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.green box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.amber box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `.rose box` | `fill: $color.canvas`, `text.color: $color.text` |
+| `container box.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
+| `container box.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
+| `container box.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
+| `container box.violet` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
+| `container box.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
+| `container box.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
+| `container box.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 
 Container slot layouts:
 

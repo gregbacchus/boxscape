@@ -377,6 +377,15 @@ For `shape: diamond` the text area is the inscribed rectangle: `width / 2` by `h
 
 Other shapes are unchanged.
 
+### D7. Boxes on a tinted container
+
+The base theme adds, for each color class `H`:
+
+- `.H box` sets `fill: $color.canvas` and `text.color: $color.text`, so an unclassed box on a container with class `H` (at any depth) is a surface-colored card;
+- `container box.H` sets that class's own fill and ink again, so a box that names a color class wins over the rule above.
+
+Boxes in unclassed containers, and boxes outside containers, are unchanged (blue). The pairs are already covered by the contrast test (`color.text` on `color.canvas`).
+
 ## Room for Connector Labels in Auto-Layout
 
 
