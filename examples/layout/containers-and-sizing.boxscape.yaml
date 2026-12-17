@@ -1,0 +1,153 @@
+boxscape: "0.1"
+title: Containers, layout modes and sizing
+description: Every layout mode, container kind, alignment, and the sizing and ordering properties.
+source: https://example.com/boxscape/examples/layout
+
+theme:
+  - boxscape/light@1
+
+canvas:
+  size: [900, 700]
+  background: transparent
+
+elements:
+  column:
+    type: container
+    name: Stack column
+    kind: panel
+    layout:
+      mode: stack
+      direction: column
+      gap: 4
+      align: centre
+      justify: centre
+    at: [640, 0]
+    size: [240, 160]
+    slots:
+      subtitle: subtitle text
+      title: mode stack, direction column
+    children:
+      bottom:
+        type: text
+        text: bottom label
+        size: [auto, auto]
+      top:
+        type: box
+        text: top
+        size: [100, 30]
+  flowing:
+    type: container
+    name: Flow
+    kind: lane
+    layout:
+      mode: flow
+      direction: row
+      gap: 6
+      align: start
+      justify: start
+    at: [0, 200]
+    size: [400, 200]
+    slots:
+      header: mode flow
+    children:
+      f1:
+        type: box
+        text: f1
+        size: [100, 40]
+      f2:
+        type: box
+        text: f2
+        size: [100, 40]
+      f3:
+        type: box
+        text: f3
+        size: [100, 40]
+  free:
+    type: container
+    name: Free placement
+    layout:
+      mode: none
+    at: [0, 0]
+    size: [300, 160]
+    slots:
+      title: mode none
+    children:
+      one:
+        type: box
+        text: one
+        at: [10, 10]
+        size: [80, 40]
+        z: 2
+      two:
+        type: box
+        text: two
+        at: [50, 30]
+        size: [80, 40]
+        z: 1
+        meta:
+          note: drawn below one
+          reviewed: true
+  grid:
+    type: container
+    name: Grid
+    layout:
+      mode: grid
+      gap: 4
+      align: end
+      justify: end
+      columns: 3
+    padding: 12
+    clip: true
+    at: [440, 200]
+    size: [440, 200]
+    slots:
+      title:
+        type: text
+        text: mode grid
+    children:
+      g1:
+        type: box
+        text: g1
+        size: [50%, 30]
+      g2:
+        type: box
+        text: g2
+      g3:
+        type: box
+        text: g3
+  row:
+    type: container
+    name: Stack row
+    kind: card
+    layout:
+      mode: stack
+      direction: row
+      gap: 8
+      align: stretch
+      justify: space-between
+      wrap: true
+    padding: [8, 8, 8, 8]
+    at: [320, 0]
+    size: [300, 160]
+    slots:
+      footer: footer text
+      header: mode stack, direction row
+    children:
+      first:
+        type: box
+        text: first
+        size: [80, fill]
+        margin: 4
+        order: 2
+      second:
+        type: box
+        text: second
+        size: [fit, fit]
+        min-size: [60, 30]
+        max-size: [140, 80]
+        order: 1
+  sized:
+    type: box
+    text: percentage size
+    at: [25%, 450]
+    size: [30%, 60]

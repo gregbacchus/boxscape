@@ -1,0 +1,6 @@
+boxscape: "0.1"
+title: T
+styles:
+  - select: "box >"
+    set:
+      fill: "#ffffff"

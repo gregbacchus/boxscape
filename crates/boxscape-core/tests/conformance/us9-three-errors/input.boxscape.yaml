@@ -1,0 +1,18 @@
+boxscape: "0.1"
+title: Three mistakes
+theme:
+  - boxscape/light@1
+elements:
+  web:
+    type: box
+    shape: rounded
+    at: [0, 0]
+    size: [fit, "12px"]
+  db:
+    type: box
+    shpe: cylinder
+    at: [200, 0]
+connectors:
+  c1:
+    from: web
+    to: dbb

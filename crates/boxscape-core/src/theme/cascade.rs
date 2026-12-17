@@ -1,0 +1,139 @@
+//! The cascade (FR-019, FR-020b): layers L1 (themes) < L2 (diagram styles) < L3 (container-scoped
+//! styles, outermost first) < L4 (inline style), then inheritance and token resolution.
+
+use std::collections::BTreeMap;
+
+use crate::Loaded;
+use crate::model::element::Element;
+use crate::model::id::Id;
+use crate::model::theme::{Rule, Scalar, Style};
+use crate::theme::selector::{Selector, Subject};
+use crate::theme::style::INHERITED;
+use crate::theme::tokens;
+
+/// The subject a rule is matched against for `el` at nesting depth `depth`.
+#[must_use]
+pub fn subject_of(el: &Element, depth: usize) -> Subject {
+    let mut classes = el.class.clone();
+    classes.push(format!("depth-{depth}"));
+    if let Some(c) = el.container() {
+        classes.push(c.kind.as_str().to_string());
+        classes.push(format!("kind-{}", c.kind.as_str()));
+    }
+    Subject::from_owned(el.type_name(), classes)
+}
+
+fn apply_layer(
+    out: &mut BTreeMap<String, Scalar>,
+    rules: &[Rule],
+    subject: &Subject,
+    ancestors: &[Subject],
+) {
+    let mut matched: Vec<(_, usize, &Rule)> = rules
+        .iter()
+        .enumerate()
+        .filter_map(|(i, r)| {
+            let sel = Selector::parse(&r.select).ok()?;
+            sel.matches(subject, ancestors)
+                .then(|| (sel.specificity(), i, r))
+        })
+        .collect();
+    matched.sort_by_key(|(spec, i, _)| (*spec, *i));
+    for (_, _, r) in matched {
+        for (k, v) in &r.set.0 {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+}
+
+/// Layers L1 to L4 for the element at the end of `chain` (outermost first), without inheritance.
+fn own_cascade(
+    loaded: &Loaded,
+    chain: &[&Element],
+    subjects: &[Subject],
+) -> BTreeMap<String, Scalar> {
+    let mut out = BTreeMap::new();
+    let (Some(el), Some(subject)) = (chain.last(), subjects.last()) else {
+        return out;
+    };
+    let k = chain.len() - 1;
+    let ancestors = subjects.get(..k).unwrap_or_default();
+    apply_layer(&mut out, &loaded.themes.rules, subject, ancestors);
+    if let Some(d) = &loaded.diagram {
+        apply_layer(&mut out, &d.styles, subject, ancestors);
+    }
+    for (j, anc) in chain.iter().take(k).enumerate() {
+        if let Some(c) = anc.container() {
+            let scope = subjects.get(j..k).unwrap_or_default();
+            apply_layer(&mut out, &c.styles, subject, scope);
+        }
+    }
+    if let Some(s) = &el.style {
+        for (name, v) in &s.0 {
+            out.insert(name.clone(), v.clone());
+        }
+    }
+    out
+}
+
+/// The effective style of the element or connector `id`: every layer applied, inheritable
+/// properties inherited, tokens resolved.
+///
+/// Returns an empty style when the diagram is absent or has no such id.
+#[must_use]
+pub fn effective_style(loaded: &Loaded, id: &Id) -> Style {
+    let Some(d) = &loaded.diagram else {
+        return Style::default();
+    };
+    let mut out = if let Some(f) = d.walk_elements().into_iter().find(|f| f.id == Some(id)) {
+        let mut chain: Vec<&Element> = f.ancestors.clone();
+        chain.push(f.element);
+        let subjects: Vec<Subject> = chain
+            .iter()
+            .enumerate()
+            .map(|(i, e)| subject_of(e, i))
+            .collect();
+        let mut inherited: BTreeMap<String, Scalar> = BTreeMap::new();
+        let mut last = BTreeMap::new();
+        for k in 0..chain.len() {
+            let c = chain.get(..=k).unwrap_or_default();
+            let s = subjects.get(..=k).unwrap_or_default();
+            let mut own = own_cascade(loaded, c, s);
+            for name in INHERITED {
+                if !own.contains_key(*name) {
+                    if let Some(v) = inherited.get(*name) {
+                        own.insert((*name).to_string(), v.clone());
+                    }
+                }
+            }
+            inherited = own
+                .iter()
+                .filter(|(n, _)| INHERITED.contains(&n.as_str()))
+                .map(|(n, v)| (n.clone(), v.clone()))
+                .collect();
+            last = own;
+        }
+        last
+    } else if let Some(c) = d.connectors.get(id) {
+        let subject = Subject::from_owned("connector", {
+            let mut cl = c.class.clone();
+            cl.push("depth-0".to_string());
+            cl
+        });
+        let mut out = BTreeMap::new();
+        apply_layer(&mut out, &loaded.themes.rules, &subject, &[]);
+        apply_layer(&mut out, &d.styles, &subject, &[]);
+        if let Some(s) = &c.style {
+            for (name, v) in &s.0 {
+                out.insert(name.clone(), v.clone());
+            }
+        }
+        out
+    } else {
+        return Style::default();
+    };
+    for v in out.values_mut() {
+        *v = tokens::substitute(&loaded.themes.tokens, v);
+    }
+    Style(out)
+}

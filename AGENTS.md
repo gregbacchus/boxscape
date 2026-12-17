@@ -26,6 +26,7 @@ Rules:
 crates/boxscape-core   pure model, validation, layout, rendering (no I/O)
 crates/boxscape-cli    `boxscape` binary, thin adapter
 crates/boxscape-mcp    MCP server, thin adapter
+crates/xtask           `cargo xtask schemas|docs` generators (repo automation, not published)
 schemas/               generated JSON Schemas (never hand-edit; CI drift check)
 examples/              sample diagrams shared by tests and docs
 website/               Astro Starlight docs site (npm; separate from Cargo)
@@ -37,6 +38,7 @@ specs/                 speckit feature specs
 Governing documents: `.specify/memory/constitution.md` (principles) and `.specify/memory/invariants.md` (numbered, testable guarantees such as INV-D1). Cite invariant IDs in specs, plans, and tests; never weaken one without amending the constitution.
 
 ## Documentation Is Part of Done
+- **The file format must be documented exhaustively, with examples (constitution Principle VIII, INV-Q5).** Every element, property, value form, enum value, token, anchor, algorithm, and diagnostic code needs a reference entry and a working example, updated in the same change. Examples live in `examples/`, are executed by tests, and feed the website.
 - Any change to user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) updates `README.md`, the relevant `website/` pages, and `examples/` **in the same change**. Not "later".
 - Every feature's `tasks.md` includes a documentation task; a feature isn't complete without it.
 - Prefer generated reference (help text, schemas, error codes) over hand-written copies; hand-written pages cover concepts and guides.
@@ -119,6 +121,7 @@ Also run `cargo deny check` and `cargo audit` when dependencies change. Never re
 | Skill | Use when |
 |---|---|
 | `speckit-*` | Spec-driven development workflow (see above) |
+| `boxscape-format` | Authoring, validating, and canonicalising `*.boxscape.yaml` diagrams |
 | `rust-quality` | Writing/reviewing Rust; running the quality gates; setting up lints |
 | `mcp-tool-design` | Adding or changing an MCP tool/resource/prompt |
 | `agent-cli-design` | Adding or changing a CLI command, flag, output format, or error |

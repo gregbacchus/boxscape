@@ -1,0 +1,14 @@
+boxscape: "0.1"
+title: T
+elements:
+  card:
+    type: container
+    kind: card
+    slots:
+      header: Heading
+  a:
+    type: box
+connectors:
+  c1:
+    from: a
+    to: card.heder.bottom

@@ -1,0 +1,34 @@
+boxscape: "0.1"
+title: Web application
+
+elements:
+  api:
+    type: box
+    shape: rounded
+    text: API
+    at: [240, 40]
+    size: [120, 60]
+  db:
+    type: box
+    shape: cylinder
+    text: Database
+    at: [440, 40]
+    size: [120, 60]
+  web:
+    type: box
+    text: Web server
+    at: [40, 40]
+    size: [120, 60]
+
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+    labels:
+      - text: HTTP
+  c2:
+    from: api.right
+    to: db.left
+    labels:
+      - text: SQL
+        at: end

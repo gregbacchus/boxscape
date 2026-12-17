@@ -1,0 +1,10 @@
+{
+  "limits": {
+    "extends_depth": 1
+  },
+  "themes": {
+    "./t0.theme.yaml": "theme: t0\nextends:\n  - ./t1.theme.yaml\n",
+    "./t1.theme.yaml": "theme: t1\nextends:\n  - ./t2.theme.yaml\n",
+    "./t2.theme.yaml": "theme: t2\n"
+  }
+}

@@ -1,0 +1,47 @@
+---
+title: Layout and containers
+description: "Units, coordinates, value forms and nesting."
+---
+import { Code } from '@astrojs/starlight/components';
+import cards from '../../../../../examples/containers/nested-cards.boxscape.yaml?raw';
+import layout from '../../../../../examples/layout/containers-and-sizing.boxscape.yaml?raw';
+
+## Units and coordinates
+
+- The unit is the **diagram unit**; 1 unit is 1 pixel at 100 %. Space is Y-down.
+- Numbers have at most three decimals (`number.precision`) and magnitude up to 10 million (`number.range`).
+- An element's `at` is measured in its **parent's content box**. A connector's coordinates are measured in its owning container's space.
+- The file never stores resolved positions. Everything computed lives in the renderer.
+
+## Value forms
+
+Any position or size can be written as:
+
+| Form | Example | Meaning |
+|---|---|---|
+| fixed | `120` | Exactly that many units |
+| percent | `"50%"` | A share of the parent's span |
+| relative | `"web.right + 16"` | An element edge plus an offset |
+| end-relative | `"start + 20"`, `"end - 8"` | Connector coordinates only |
+| keyword | `fit`, `fill`, `auto` | Sizes only |
+
+Relative values may use tokens: `"web.right + $space.4"`. A reference cycle is `value.cycle`. See [Value forms](/format/reference/value-forms/).
+
+## Containers
+
+`type: container` groups children. Its `kind` selects its slots:
+
+| Kind | Slots |
+|---|---|
+| `group` | `title` |
+| `card` | `header`, `footer` |
+| `panel` | `title`, `subtitle` |
+| `lane` | `header` |
+
+`layout` is optional: leave it out when the children carry their own `at`. Slot content is text, or an element mapping without an id. `layout.mode` is `none`, `stack`, `flow` or `grid`. `grid` needs `columns`; `direction` applies to `stack` and `flow`; `wrap` applies to `stack`.
+
+<Code code={cards} lang="yaml" title="examples/containers/nested-cards.boxscape.yaml" />
+
+Every layout mode, kind, alignment and sizing property in one file:
+
+<Code code={layout} lang="yaml" title="examples/layout/containers-and-sizing.boxscape.yaml" />

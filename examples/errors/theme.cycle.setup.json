@@ -1,0 +1,6 @@
+{
+  "themes": {
+    "./a.theme.yaml": "theme: a\nextends:\n  - ./b.theme.yaml\n",
+    "./b.theme.yaml": "theme: b\nextends:\n  - ./a.theme.yaml\n"
+  }
+}

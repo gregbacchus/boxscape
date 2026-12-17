@@ -1,0 +1,138 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "ref.unknown_theme",
+      "severity": "error",
+      "message": "Unknown theme 'boxscape/lght@1'.",
+      "hint": "Did you mean 'boxscape/light@1'?",
+      "location": {
+        "path": "theme.0",
+        "line": 4,
+        "column": 5,
+        "length": 15
+      }
+    },
+    {
+      "code": "ref.unresolved_external",
+      "severity": "error",
+      "message": "Theme file './missing.theme.yaml' could not be loaded.",
+      "hint": "Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/light@1'.",
+      "location": {
+        "path": "theme.1",
+        "line": 5,
+        "column": 5,
+        "length": 20
+      }
+    },
+    {
+      "code": "theme.token_cycle",
+      "severity": "error",
+      "message": "Tokens refer to each other in a loop: colour.a -> colour.b.",
+      "hint": "Give one of these tokens a literal value.",
+      "location": {
+        "path": "tokens.colour.a",
+        "line": 7,
+        "column": 13,
+        "length": 9
+      }
+    },
+    {
+      "code": "schema.wrong_type",
+      "severity": "error",
+      "message": "Token 'colour.c' expects a colour (#rgb, #rrggbb, #rrggbbaa, none, or transparent).",
+      "hint": "Write a colour (#rgb, #rrggbb, #rrggbbaa, none, or transparent), or a $reference to another token.",
+      "location": {
+        "path": "tokens.colour.c",
+        "line": 9,
+        "column": 13,
+        "length": 3
+      }
+    },
+    {
+      "code": "schema.bad_value",
+      "severity": "error",
+      "message": "'nonsense' is not a valid token name.",
+      "hint": "Token names look like 'colour.surface': a namespace (colour, font, space, stroke, radius, marker, jump, slot), a dot, then a-z, 0-9, '.' or '-'.",
+      "location": {
+        "path": "tokens.nonsense",
+        "line": 10,
+        "column": 3,
+        "length": 8
+      }
+    },
+    {
+      "code": "theme.bad_selector",
+      "severity": "error",
+      "message": "Bad selector 'box >': a '>' needs a selector on its right",
+      "hint": "Use `[type][.class]...[::slot]`, joined by a space (descendant) or ` > ` (direct child).",
+      "location": {
+        "path": "styles.0.select",
+        "line": 12,
+        "column": 13,
+        "length": 5
+      }
+    },
+    {
+      "code": "schema.unknown_property",
+      "severity": "error",
+      "message": "Unknown style property 'fil'.",
+      "hint": "Did you mean 'fill'?",
+      "location": {
+        "path": "styles.1.set.fil",
+        "line": 17,
+        "column": 7,
+        "length": 3
+      }
+    },
+    {
+      "code": "theme.unsafe_value",
+      "severity": "error",
+      "message": "Value 'url(http://example.com/x)' contains 'url(', which is not allowed in styles.",
+      "hint": "Styles may not reference URLs, scripts, or external resources; use plain values and tokens.",
+      "location": {
+        "path": "styles.1.set.stroke",
+        "line": 18,
+        "column": 15,
+        "length": 25
+      }
+    },
+    {
+      "code": "schema.wrong_type",
+      "severity": "error",
+      "message": "'opacity' expects a number from 0 to 1, found 3.",
+      "hint": "Write a number from 0 to 1.",
+      "location": {
+        "path": "styles.1.set.opacity",
+        "line": 19,
+        "column": 16,
+        "length": 1
+      }
+    },
+    {
+      "code": "ref.unknown_token",
+      "severity": "error",
+      "message": "Unknown token '$colour.nope'.",
+      "hint": "Define the token under 'tokens:', or use one from the theme.",
+      "location": {
+        "path": "styles.1.set.text.colour",
+        "line": 20,
+        "column": 20,
+        "length": 12
+      }
+    },
+    {
+      "code": "schema.wrong_type",
+      "severity": "error",
+      "message": "'fill' expects a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token, found 'blue'.",
+      "hint": "Write a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token.",
+      "location": {
+        "path": "elements.a.style.fill",
+        "id": "a",
+        "line": 25,
+        "column": 13,
+        "length": 4
+      }
+    }
+  ]
+}

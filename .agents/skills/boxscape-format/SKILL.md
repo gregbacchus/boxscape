@@ -1,0 +1,36 @@
+---
+name: boxscape-format
+description: Write, validate, and canonicalise boxscape diagram files (*.boxscape.yaml). Use when creating or editing a diagram, theme, or example, or when interpreting boxscape diagnostics.
+---
+
+# Authoring boxscape diagrams
+
+Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (generated). Working examples: `examples/` (all executed by tests). Schemas: `schemas/`.
+
+## Write
+
+1. First line: `boxscape: "0.1"`. Then `title`, `theme: [boxscape/light@1]`, `elements`, `connectors`.
+2. Block-style YAML only, 2-space indent. No anchors, aliases, tags, merge keys, folded scalars. Flow style only for 2 to 4 scalars (`at: [10, 20]`) and empty collections.
+3. Quote strings YAML might retype (`"yes"`, `"1e3"`, `"50%"`, `"web.right + 16"`). Scalars are never implicitly typed.
+4. Every element and connector has an id (key): `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique across the whole diagram.
+5. Element types today: `box` (shapes `rectangle|rounded|ellipse|diamond|cylinder`), `text`, `container` (kinds `group|card|panel|lane`). Others are planned and rejected with a hint.
+6. Position and size: `at: [x, y]`, `size: [w, h]` in diagram units (Y down). Values: `120`, `"50%"`, `"web.right + 16"`, and for sizes `fit|fill|auto`.
+7. Connectors: `from`/`to` are `id.anchor[@fraction]` (fraction only on `top|right|bottom|left`). Route with `route.style` (`elbow|straight|curve`), `via`, `exit`, `enter`; ends with `ends.from|to`; `jumps: none|over|under`.
+8. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$colour.line`, `$space.2`, and so on.
+
+## Validate
+
+Validation returns every problem at once: stable `code`, `severity`, message, location (path, line, column) and usually a `hint` (nearest valid name or the valid list). Fix all errors in one pass, then re-validate. Warnings do not make a document invalid. Code table: `format/reference/errors`.
+
+- Misspelled property or id: use the hint's "Did you mean".
+- `ref.unknown_anchor`: the hint lists anchors valid for that shape.
+- `value.cycle`: two relative values depend on each other; make one fixed.
+- `limit.*`: shrink or split the diagram (limits are in `format/reference/limits`).
+
+## Canonicalise
+
+There is one canonical text per diagram: ids sorted, fixed property order, defaults omitted, comments kept. Example files must already be canonical. In tests, `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test conformance` rewrites examples and expected files; review the diff before committing.
+
+## When you change the format
+
+Update, in the same change: the model and schema (`cargo xtask schemas`), the generated reference (`cargo xtask docs`), at least one example per new property/value (`tests/doc_coverage.rs` enforces this), the guides, and `README.md`. Then run `cd website && npm run build`.

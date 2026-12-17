@@ -20,7 +20,7 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-M2 | A diagram that passes validation can always be rendered; rendering never fails for validity reasons. | prop |
 | INV-M3 | Every diagram has a `version` field; unknown major versions are rejected with a structured error. | unit |
 | INV-M4 | Element IDs are unique within a diagram; edges reference only existing elements. | prop |
-| INV-M5 | Layout never places two nodes overlapping and never produces NaN/∞ coordinates. | prop |
+| INV-M5 | Auto-layout never overlaps sibling elements and never produces NaN/∞ coordinates. Explicitly positioned overlap is permitted and reported as a warning. | prop |
 
 ## C — Contracts & Compatibility
 
@@ -47,7 +47,7 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 
 | ID | Invariant | Enforced by |
 |---|---|---|
-| INV-S1 | Resource limits (bytes, depth, nodes, edges, wall time) are enforced; exceeding one yields a `limit_exceeded` error, never a hang/OOM/panic. | prop, unit |
+| INV-S1 | Resource limits are enforced and exceeding one yields a `limit.*` error, never a hang, OOM, or panic: bytes, depth, nodes, and edges, plus a deterministic work budget in the pure core (`limit.work`, standing in for time because the core has no clock) and wall-clock timeouts in the CLI/MCP frontends. | prop, unit |
 | INV-S2 | Arbitrary bytes as input never cause a panic (fuzz-clean parser). | prop (+ cargo-fuzz) |
 | INV-S3 | All user-supplied text is escaped in rendered output (SVG/HTML); no script or external-resource injection. | snap, unit |
 | INV-S4 | File access is restricted to explicitly permitted paths; no traversal via `..` or symlinks escaping the root. | unit, mcp |
@@ -61,3 +61,4 @@ Legend for **Enforced by**: `unit`, `prop` (proptest), `snap` (insta), `cli` (as
 | INV-Q2 | Website builds without errors and its generated reference matches the binary (`--help`, schemas, error codes). | ci |
 | INV-Q3 | Every public item is documented. | lint |
 | INV-Q4 | Docs match behaviour: every user-visible change updates README, website pages, and examples in the same change; documented examples are executed in tests so they cannot rot. | ci, review |
+| INV-Q5 | Format documentation is exhaustive: every model property, enum value, value form, diagnostic code, built-in theme token, anchor, and algorithm has a reference entry and at least one example; a coverage test fails when the generated schema or code catalogue contains an item with no documentation entry. | ci |

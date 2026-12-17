@@ -2,6 +2,92 @@
 //!
 //! This crate performs no I/O and reads no clock, environment, or RNG (INV-D2).
 
+// `Diagnostic` is the error type throughout; boxing it everywhere would only add noise.
+#![allow(clippy::result_large_err)]
+
+pub mod canon;
+pub mod diag;
+pub mod error_example;
+pub mod limits;
+pub mod model;
+pub mod resolver;
+pub mod schema;
+pub mod theme;
+pub mod validate;
+pub mod value;
+pub mod yaml;
+
+pub use limits::{Budget, Limits};
+pub use model::diagram::Diagram;
+pub use model::from_node::SpanTable;
+pub use resolver::Resolver;
+pub use yaml::{Parsed, parse};
+
+use diag::{Diagnostic, sort_diagnostics};
+use yaml::Node;
+
+/// The result of [`load`]: the model (when interpretable), every diagnostic, and source positions.
+#[derive(Debug, Clone)]
+pub struct Loaded {
+    /// The diagram; `None` when the document could not be interpreted at all (for example an
+    /// unsupported version). When diagnostics contain errors the diagram is best-effort only.
+    pub diagram: Option<Diagram>,
+    /// Every diagnostic from parsing, reading, and validation, in deterministic order.
+    pub diagnostics: Vec<Diagnostic>,
+    /// Source positions by property path.
+    pub spans: SpanTable,
+    /// The parsed document tree, with comments.
+    pub root: Node,
+    /// The resolved themes: layer L1 rules and the merged token table.
+    pub themes: theme::Resolved,
+}
+
+impl Loaded {
+    /// True when no diagnostic has error severity.
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        self.diagnostics
+            .iter()
+            .all(|d| d.severity != diag::Severity::Error)
+    }
+}
+
+/// Parses, reads, and validates a document, reporting every problem found in one pass.
+#[must_use]
+pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
+    let mut budget = Budget::new(limits.work);
+    let parsed = yaml::parse_with(bytes, limits, &mut budget);
+    let mut diagnostics = parsed.diagnostics;
+    let read = model::from_node::read(&parsed.node, limits);
+    diagnostics.extend(read.diagnostics);
+    let mut spans = read.spans;
+    let mut themes = theme::Resolved::default();
+    if let Some(d) = &read.diagram {
+        let (merged, theme_diags, theme_spans) =
+            theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
+        diagnostics.extend(theme_diags);
+        spans.extend(theme_spans);
+        diagnostics.extend(validate::validate(
+            d,
+            &spans,
+            &read.skipped_ids,
+            &mut budget,
+            limits,
+            &merged.tokens,
+        ));
+        diagnostics.extend(validate::theme::check(d, &merged, &spans));
+        themes = merged;
+    }
+    sort_diagnostics(&mut diagnostics);
+    Loaded {
+        diagram: read.diagram,
+        diagnostics,
+        spans,
+        root: parsed.node,
+        themes,
+    }
+}
+
 /// Crate version, exposed for `--version` and MCP server info.
 #[must_use]
 pub const fn version() -> &'static str {

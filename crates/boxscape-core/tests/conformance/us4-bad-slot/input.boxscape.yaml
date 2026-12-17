@@ -1,0 +1,22 @@
+boxscape: "0.1"
+title: Bad slots and layouts
+elements:
+  a:
+    type: container
+    kind: card
+    slots:
+      title: Wrong
+      icon: star
+    layout:
+      mode: grid
+  b:
+    type: container
+    kind: octagon
+  c:
+    type: container
+    layout:
+      mode: stack
+      columns: 2
+    children:
+      a:
+        type: box

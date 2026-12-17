@@ -1,0 +1,25 @@
+boxscape: "0.1"
+title: Bad theme usage
+theme:
+  - boxscape/lght@1
+  - ./missing.theme.yaml
+tokens:
+  colour.a: $colour.b
+  colour.b: $colour.a
+  colour.c: red
+  nonsense: 1
+styles:
+  - select: box >
+    set:
+      fill: "#fff"
+  - select: box.ghost
+    set:
+      fil: "#fff"
+      stroke: "url(http://example.com/x)"
+      opacity: 3
+      text.colour: $colour.nope
+elements:
+  a:
+    type: box
+    style:
+      fill: blue

@@ -1,0 +1,78 @@
+//! Validation: every problem reported in one pass, in deterministic order (INV-I4).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::diag::{Diagnostic, sort_diagnostics};
+use crate::limits::{Budget, Limits};
+use crate::model::diagram::Diagram;
+use crate::model::from_node::SpanTable;
+use crate::model::id::Id;
+use crate::model::theme::Scalar;
+
+mod connectors;
+mod containers;
+mod meta;
+mod references;
+mod structure;
+pub mod theme;
+mod values;
+
+/// Shared state for validation passes.
+pub struct Cx<'a> {
+    /// The diagram under validation.
+    pub diagram: &'a Diagram,
+    /// Source positions for locating diagnostics.
+    pub spans: &'a SpanTable,
+    /// Ids dropped by the reader because of an error.
+    pub skipped: &'a BTreeSet<Id>,
+    /// Collected diagnostics.
+    pub diags: Vec<Diagnostic>,
+    /// The limits in force.
+    pub limits: &'a Limits,
+    /// The merged token table (themes, then the diagram).
+    pub tokens: &'a BTreeMap<String, Scalar>,
+    budget: &'a mut Budget,
+    exhausted: bool,
+}
+
+impl Cx<'_> {
+    /// Spends `n` units of the work budget; returns true when the budget is exhausted and the pass must stop.
+    pub fn spend(&mut self, n: u64) -> bool {
+        if let Some(d) = self.budget.spend(n) {
+            self.diags.push(d);
+            self.exhausted = true;
+        }
+        self.exhausted || self.budget.exhausted()
+    }
+}
+
+/// Validates a diagram and returns all diagnostics, sorted.
+#[must_use]
+pub fn validate(
+    diagram: &Diagram,
+    spans: &SpanTable,
+    skipped: &BTreeSet<Id>,
+    budget: &mut Budget,
+    limits: &Limits,
+    tokens: &BTreeMap<String, Scalar>,
+) -> Vec<Diagnostic> {
+    let mut cx = Cx {
+        diagram,
+        spans,
+        skipped,
+        diags: Vec::new(),
+        limits,
+        tokens,
+        budget,
+        exhausted: false,
+    };
+    references::check(&mut cx);
+    structure::check(&mut cx);
+    meta::check(&mut cx);
+    containers::check(&mut cx);
+    connectors::check(&mut cx);
+    values::check(&mut cx);
+    let mut diags = cx.diags;
+    sort_diagnostics(&mut diags);
+    diags
+}

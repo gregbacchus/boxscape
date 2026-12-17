@@ -1,0 +1,28 @@
+---
+title: The boxscape file format
+description: "A text format for diagrams that agents can write, diff and validate."
+---
+import { Code } from '@astrojs/starlight/components';
+
+A boxscape diagram is a plain-text file (`*.boxscape.yaml`) written in a strict, restricted subset of YAML. It describes *what* is in the diagram and how things relate; it never stores computed positions or sizes.
+
+Design goals, in order:
+
+1. **Agent-writable.** Block style only, no anchors, tags or implicit typing, so a model can produce it reliably.
+2. **Diff-friendly.** There is exactly one canonical text for a given diagram, so a one-line change is a one-line diff.
+3. **Self-checking.** Validation reports *every* problem at once, each with a stable code, a location and a hint.
+4. **Restylable.** Appearance lives in themes; switching theme never edits the diagram.
+
+## Where to go next
+
+- [Your first diagram](/format/first-diagram/): the smallest useful file.
+- [Canonical form](/format/canonical-form/): why diffs stay small and how merges behave.
+- [Layout and containers](/format/layout-and-containers/): units, coordinates, value forms and nesting.
+- [Styling and themes](/format/styling-and-themes/): classes, rules, tokens and the cascade.
+- [Connectors and anchors](/format/connectors-and-anchors/): where lines attach and how they route.
+- [Versioning](/format/versioning/): how the format evolves.
+- [Reference](/format/reference/schema/): every property, value, anchor, token, limit and diagnostic code.
+
+## What this version covers
+
+Format version `0.1`: boxes (five shapes), text, containers (`group`, `card`, `panel`, `lane`), connectors, themes and styles, and the validation and canonical-form rules. Tables, entity diagrams, callouts, mind maps, icons and SVG are planned for later versions and are rejected today with a hint naming the version that adds them. Rendering is also a later feature; this version defines the file, not the picture.

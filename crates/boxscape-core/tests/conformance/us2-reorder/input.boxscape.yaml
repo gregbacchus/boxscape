@@ -1,0 +1,36 @@
+connectors:
+  c2:
+    to: db.left
+    labels:
+      - at: end
+        text: SQL
+      - text: query
+        at: start
+    from: api.right
+  c1:
+    labels:
+      - text: HTTP
+    to: api.left
+    from: web.right
+elements:
+  web:
+    size: [120, 60]
+    at: [40, 40]
+    class:
+      - tier
+      - edge
+      - tier
+    text: Web server
+    type: box
+  db:
+    text: Database
+    type: box
+    shape: cylinder
+    size: [120, 60]
+    z: 0
+  api:
+    type: box
+    text: API
+    size: [120, 60]
+title: Reordered
+boxscape: "0.1"

@@ -1,0 +1,34 @@
+---
+title: Your first diagram
+description: "Write, validate and read back the smallest useful diagram."
+---
+import { Code } from '@astrojs/starlight/components';
+import three from '../../../../../examples/basic/three-boxes.boxscape.yaml?raw';
+
+A diagram is a mapping with a required `boxscape` version and, in practice, `elements` and `connectors`:
+
+<Code code={three} lang="yaml" title="examples/basic/three-boxes.boxscape.yaml" />
+
+What to notice:
+
+- `boxscape: "0.1"` must be present. Without it nothing else is read (`version.missing`).
+- Every element and connector has an **id**: the key of its entry. Ids match `^[A-Za-z][A-Za-z0-9_-]{0,63}$` and are unique across the whole diagram, including nested elements.
+- `at: [x, y]` and `size: [w, h]` place and size an element in diagram units. Y points down; the origin is the top-left of the parent.
+- A connector attaches to an element with `id.anchor`, such as `web.right`. See [Connectors and anchors](/format/connectors-and-anchors/).
+- A `title` is recommended; without one you get the warning `meta.no_title`.
+
+## Validation
+
+Validation never stops at the first problem. Misspell a property and a reference and you get both, each with a code, a line and column, and a hint:
+
+```json
+{
+  "code": "schema.unknown_property",
+  "severity": "error",
+  "message": "Unknown property 'shpe'.",
+  "hint": "Did you mean 'shape'?",
+  "location": { "path": "elements.db.shpe", "id": "db", "line": 12, "column": 5, "length": 4 }
+}
+```
+
+Errors make the document invalid. Warnings (such as `meta.no_title` or `ref.unknown_class`) do not. The full list is in [Diagnostics](/format/reference/errors/).

@@ -1,0 +1,58 @@
+---
+title: Styling and themes
+description: "Classes, rules, tokens and the cascade."
+---
+import { Code } from '@astrojs/starlight/components';
+import light from '../../../../../examples/themed/architecture-light.boxscape.yaml?raw';
+import dark from '../../../../../examples/themed/architecture-dark.boxscape.yaml?raw';
+import styleProps from '../../../../../examples/styling/properties-and-tokens.boxscape.yaml?raw';
+import scoped from '../../../../../examples/styling/container-scoped.boxscape.yaml?raw';
+import acme from '../../../../../examples/themes/acme.theme.yaml?raw';
+
+Appearance is separate from structure. Elements carry `class` names; **rules** decide what a class looks like.
+
+## The cascade
+
+Four layers, the more local layer wins:
+
+1. Themes (`theme:` list, later entries override earlier ones)
+2. The diagram's own `styles:`
+3. A container's `styles:`, scoped to that container's descendants
+4. An element's inline `style:`
+
+Within a layer, higher specificity wins, then source order. `font.*`, `line.height` and `text.*` properties are inherited.
+
+## Selectors
+
+`[type][.class]...[::slot]`, joined by a space (descendant) or ` > ` (direct child), for example `box.datastore` or `container::header`.
+
+## Tokens
+
+Tokens are named values written `$namespace.name`: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](/format/reference/themes/)) or under the diagram's own `tokens:`. Using `$colour.brand` without defining it is `ref.unknown_token`.
+
+## Switching theme
+
+The same diagram in two built-in themes differs by one line:
+
+<Code code={light} lang="yaml" title="examples/themed/architecture-light.boxscape.yaml" />
+<Code code={dark} lang="yaml" title="examples/themed/architecture-dark.boxscape.yaml" />
+
+## Container-scoped styles
+
+A container's own `styles:` list uses the same rules, but they apply only to that container's descendants. Here the group's `box` rule styles `api` and `worker` but not `other`:
+
+<Code code={scoped} lang="yaml" title="examples/styling/container-scoped.boxscape.yaml" />
+
+A container-scoped rule that matches nothing inside that container gets the warning `theme.no_effect`.
+
+## Every property and token
+
+<Code code={styleProps} lang="yaml" title="examples/styling/properties-and-tokens.boxscape.yaml" />
+
+## A custom theme
+
+A theme file extends other themes, sets tokens and rules, and positions container slots. Paths starting `./` are resolved by the caller; `..` is not allowed.
+
+<Code code={acme} lang="yaml" title="examples/themes/acme.theme.yaml" />
+
+See [Themes, selectors and the cascade](/format/reference/themes/) and [Style properties](/format/reference/properties/).

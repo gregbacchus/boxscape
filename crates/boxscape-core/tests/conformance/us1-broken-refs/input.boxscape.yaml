@@ -1,0 +1,18 @@
+boxscape: "0.1"
+title: Broken references
+
+elements:
+  api:
+    type: box
+    text: API
+  web:
+    type: box
+    text: Web server
+
+connectors:
+  api:
+    from: web
+    to: api
+  c1:
+    from: web
+    to: webb
