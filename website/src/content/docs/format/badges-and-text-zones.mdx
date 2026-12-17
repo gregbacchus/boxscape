@@ -4,6 +4,8 @@ description: "A badge is a pill centered on a box's outline; text zones put seve
 ---
 import { Code } from '@astrojs/starlight/components';
 import badge from '../../../../../examples/text/badge.boxscape.yaml?raw';
+import zones from '../../../../../examples/text/zones.boxscape.yaml?raw';
+import zonesFit from '../../../../../examples/text/zones-fit.boxscape.yaml?raw';
 import badgeConnector from '../../../../../examples/text/badge-connector.boxscape.yaml?raw';
 
 ## Badges
@@ -53,3 +55,41 @@ The badge starts from the box's inherited text properties (font, text color), th
 If a badge covers the box's own text, `layout.badge_overlap` is raised (a warning) naming the box and the position. A connector attached to an anchor that carries a badge **ends at the badge's outline**, on the side it approaches from, instead of running under it; the published attachment (side, fraction) and the box's anchors are unchanged. A connector that crosses another element's badge raises `route.crosses_element`, like crossing a box.
 
 <Code code={badgeConnector} lang="yaml" title="examples/text/badge-connector.boxscape.yaml" />
+
+## Text zones
+
+A box's `text` is a string (the text at `center`, as it always was) or a **map from position to text**, so one box carries a title, a caption and a version tag at once:
+
+```yaml
+text:
+  top-left: Orders
+  center: Order service
+  bottom-right:
+    text: v2.4
+    class: [muted, small]
+```
+
+Positions are the same nine names as for badges (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`); anything else, including `start`/`end`, is `schema.bad_enum` and the hint lists the nine. `rectangle`, `rounded` and both cylinders accept all nine (a cylinder's zones lie in its body); `diamond` and `ellipse` accept only `center` and answer `schema.unsupported_position` with the valid list. An empty map, or an empty value inside a map, is `schema.bad_value`; a plain `text: ""` is unchanged.
+
+A zone value is a string or `{text, class, style}`. `class` selects theme rules (for a zone: `box::zone`, `.muted::zone`, …); `style` accepts only text properties: `font.family`, `font.size`, `font.weight`, `line.height`, `text.color`, `opacity` (anything else is `schema.unsupported_property`). A zone looks like the box's own text unless its class or style changes that, and it is measured and fitted at its own size. The built-in classes **`muted`** (`$color.text-muted`) and **`small`** (`$font.sm`, one step below the default text size) work on a zone, a badge or any element.
+
+**Canonical form.** A map holding only a plain `center` is written as the string, so `text: Foo` and `text: {center: Foo}` are the same document. Other maps are written in reading order (the order of the positions above), each entry a string when it has no class or style, else a mapping with `text`, `class`, `style` in that order.
+
+<Code code={zones} lang="yaml" title="examples/text/zones.boxscape.yaml" />
+
+### Placement and fit sizing
+
+Each zone sits at its position inside the content area (inside the padding): left-column texts are left-aligned, `center` texts centered, right-column texts right-aligned; the top row sits at the top, the bottom row at the bottom, the middle row in the middle. A zone wraps at its row's width less the other texts in the row and the gaps. `size: fit` makes the box hold every zone plus the padding and the gap `text.gap` (a length of at least 0, default `$space.2`) between texts that share a row or column:
+
+| Row | Width needed |
+|---|---|
+| a lone `center` | its width |
+| `center` with `left` and/or `right` | `center + 2 × (max(left, right) + gap)`: the center stays centered |
+| `left` and `right` only | `left + gap + right` |
+| a lone `left` or `right` | its width `+ gap` |
+
+Heights work the same way over the top, middle and bottom rows: top and bottom only need `top + gap + bottom`; a middle row with top or bottom rows needs `middle + 2 × (max(top, bottom) + gap)`; a lone top or bottom row needs `row + gap`. A text that is not centered on an axis therefore reserves one gap on the opposite side, so a box whose only text is `top-left` has extra room to its right and below it. That uneven padding is expected. On a fixed axis the existing `layout.text_overflow` warning applies to any zone that does not fit.
+
+<Code code={zonesFit} lang="yaml" title="examples/text/zones-fit.boxscape.yaml" />
+
+Geometry publishes `texts` (position → text block, `center` included) for any box whose `text` is not a plain string; `text` keeps the center text, so documents that use a plain string resolve exactly as before.

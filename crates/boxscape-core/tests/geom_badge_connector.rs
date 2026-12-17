@@ -2,7 +2,7 @@
 //!
 //! Setup: box `a` 160 x 40 at the origin with a `top-right` badge "3": a 10 x 16.5 pill (radius 5)
 //! centered on the corner (160, 0), so it spans x 155 to 165 and y -8.25 to 8.25.
-#![allow(clippy::unwrap_used, clippy::pedantic)]
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::pedantic)]
 
 mod geom_common;
 

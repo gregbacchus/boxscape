@@ -409,9 +409,7 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, &style)?;
         }
-        if let Some(text) = &geo.text {
-            canvas.text(text, &style)?;
-        }
+        canvas.box_text(l, id, e.element, geo, &style)?;
         if let Body::Container(c) = &e.element.body {
             for (name, slot) in &geo.slots {
                 let Some(t) = &slot.text else { continue };
@@ -438,6 +436,43 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
     }
     canvas.badges(l, g, &badged)?;
     Ok(canvas.image)
+}
+
+impl Canvas {
+    /// Draws the text of a box or text element: one text, or the zones of a `text` map in reading
+    /// order, each in its own style (feature 006).
+    fn box_text(
+        &mut self,
+        l: &Loaded,
+        id: &crate::model::Id,
+        element: &Element,
+        geo: &geom::result::ElementGeometry,
+        style: &Style,
+    ) -> Result<(), Diagnostic> {
+        if let (
+            false,
+            Body::Box {
+                text: Some(parts), ..
+            },
+        ) = (geo.texts.is_empty(), &element.body)
+        {
+            for (position, part) in &parts.0 {
+                let Some(t) = geo.texts.get(position.as_str()) else {
+                    continue;
+                };
+                if part.is_plain() && *position == crate::model::Position::Center {
+                    self.text(t, style)?;
+                } else {
+                    let zone =
+                        effective_part_style(l, id, "zone", &part.class, part.style.as_ref());
+                    self.text(t, &zone)?;
+                }
+            }
+        } else if let Some(text) = &geo.text {
+            self.text(text, style)?;
+        }
+        Ok(())
+    }
 }
 
 impl Canvas {

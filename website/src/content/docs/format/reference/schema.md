@@ -132,7 +132,7 @@ A shape with optional text.
 |---|---|---|---|
 | `badge` | `PartsSchema` | no | Badges: decorations centered on outline points of the box. |
 | `shape` | `Shape` | no | The outline shape. |
-| `text` | string | no | Text content. |
+| `text` | `PartsSchema` | no | Text content: one text at `center`, or texts at several positions. |
 | `type` | string | yes |  |
 
 #### `type: text`

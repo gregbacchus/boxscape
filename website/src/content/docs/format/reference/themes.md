@@ -152,7 +152,7 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
-| `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue` |
+| `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
 | `container` | `fill: $color.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
@@ -166,6 +166,12 @@ Rules, in order:
 | `.amber::badge` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `.rose::badge` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `label.padding: $space.1`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
+| `.muted` | `text.color: $color.text-muted` |
+| `.muted::zone` | `text.color: $color.text-muted` |
+| `.muted::badge` | `text.color: $color.text-muted` |
+| `.small` | `font.size: $font.sm` |
+| `.small::zone` | `font.size: $font.sm` |
+| `.small::badge` | `font.size: $font.sm` |
 | `.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
 | `.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |

@@ -152,7 +152,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - **FR-002**: A position key MUST be one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Any other key, including `start`/`end` forms, MUST be a validation error that lists the nine names.
 - **FR-003**: Which positions a shape accepts for `text` MUST be: all nine for `rectangle`, `rounded`, `cylinder` and `cylinder-horizontal` (the zones lie inside the body, per the cylinder text rule); `center` only for `diamond` and `ellipse`. A position the shape does not accept MUST be a validation error with the valid list in its hint.
 - **FR-004**: A map whose only entry is `center` with a plain string (or a mapping with only `text`) MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form. In the canonical form the entries of a map are written in reading order: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`.
-- **FR-005**: An empty map, or an empty string value, MUST be a validation error with a hint.
+- **FR-005**: An empty map, or an empty string value inside a map or a badge, MUST be a validation error with a hint. A plain `text: ""` keeps the meaning it always had (no visible text) so existing documents are unchanged (SC-005).
 
 **Badges (Phase 1, map form Phase 2)**
 

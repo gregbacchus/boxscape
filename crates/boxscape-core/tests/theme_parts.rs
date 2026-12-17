@@ -119,3 +119,33 @@ fn a_zone_without_rules_looks_like_the_boxes_text() {
     assert_eq!(s.0.get("text.color").cloned(), text("#222222"));
     assert_eq!(s.0.get("fill"), None);
 }
+
+#[test]
+fn the_built_in_muted_and_small_classes_style_zones_badges_and_elements() {
+    let l = run(
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    class:\n      - muted\n",
+    );
+    let id = Id::parse("a").unwrap();
+    let muted = vec!["muted".to_string()];
+    let small = vec!["small".to_string()];
+    for slot in ["zone", "badge"] {
+        let m = effective_part_style(&l, &id, slot, &muted, None);
+        assert_eq!(
+            m.0.get("text.color").cloned(),
+            text("$color.text-muted").map(|_| Scalar::Text("#64748b".into())),
+            "{slot}"
+        );
+        let s = effective_part_style(&l, &id, slot, &small, None);
+        assert_eq!(
+            s.0.get("font.size"),
+            Some(&Scalar::Number(Num::from_thousandths(12_000))),
+            "{slot}"
+        );
+    }
+    // On the element itself.
+    let own = boxscape_core::theme::effective_style(&l, &id);
+    assert_eq!(
+        own.0.get("text.color").cloned(),
+        Some(Scalar::Text("#64748b".into()))
+    );
+}

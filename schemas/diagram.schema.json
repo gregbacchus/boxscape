@@ -516,10 +516,14 @@
               "$ref": "#/$defs/Shape"
             },
             "text": {
-              "description": "Text content.",
-              "type": [
-                "string",
-                "null"
+              "description": "Text content: one text at `center`, or texts at several positions.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PartsSchema"
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "type": {

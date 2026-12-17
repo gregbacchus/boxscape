@@ -4951,6 +4951,95 @@ elements:
     size: [140, 56]
 ```
 
+## `examples/text/zones-fit.boxscape.yaml`
+
+![Preview of text/zones-fit](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/zones-fit.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Zones and fit sizing
+description: With size fit (the default height) a box holds every text plus padding and text.gap between texts that share a row or column; a text that is not centered also keeps one gap on the opposite side, so a lone corner text leaves extra room to its right and below.
+
+elements:
+  lone:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+  pair:
+    type: box
+    text:
+      top-left: Title
+      bottom: A longer caption
+    size: [fit, fit]
+  row:
+    type: box
+    text:
+      left: left
+      center: centered
+      right: right
+    size: [fit, fit]
+  tight:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+    style:
+      text.gap: 0
+```
+
+## `examples/text/zones.boxscape.yaml`
+
+![Preview of text/zones](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/zones.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Text zones
+description: A box's text can be a map from position to text, so one box carries a title, a caption and a muted version tag. A zone takes {text, class, style}; the built-in muted and small classes are a ready-made secondary look.
+
+elements:
+  service:
+    type: box
+    text:
+      top-left: Orders
+      center: Order service
+      bottom-right:
+        text: v2.4
+        class:
+          - muted
+          - small
+    at: [40, 40]
+    size: [260, 110]
+  store:
+    type: box
+    shape: cylinder
+    text:
+      center: Orders DB
+      bottom:
+        text: postgres
+        class:
+          - muted
+          - small
+    at: [340, 40]
+    size: [180, 150]
+  worker:
+    type: box
+    class:
+      - violet
+    shape: rounded
+    text:
+      top-left: Worker
+      top-right:
+        text: 3 pods
+        style:
+          font.size: 11
+          font.weight: bold
+      bottom-left: queue.orders
+      bottom-right: idle
+    at: [40, 190]
+    size: [260, 110]
+```
+
 ## `examples/themed/architecture-default.boxscape.yaml`
 
 ![Preview of themed/architecture-default](../../../../../../crates/boxscape-cli/tests/snapshots/default/themed/architecture-default.snap.png)

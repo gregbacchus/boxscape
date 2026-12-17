@@ -24,14 +24,15 @@ use crate::limits::Budget;
 use crate::model::connector::Side;
 use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMode, Slot};
 use crate::model::diagram::CanvasSize;
-use crate::model::element::{Body, Edges, Element, Place, Shape};
+use crate::model::element::{Body, Edges, Element, Place, Position, Shape};
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
-use crate::theme::{effective_style_of_chain, tokens};
+use crate::theme::{effective_part_style, effective_style_of_chain, tokens};
 use crate::value::{Keyword, Length, Num, Value};
 
 mod badge;
 mod connect;
+mod zones;
 
 use super::anchors;
 use super::num::{CANVAS_MARGIN_DEFAULT, LINE_HEIGHT_DEFAULT, RANGE_LIMIT};
@@ -133,6 +134,10 @@ struct Node<'a> {
     explicit: Vec<usize>,
     slots: Vec<SlotSpec>,
     text: Option<TextSpec>,
+    /// The texts of a box's `text` map other than `center` (the center is `text`), in reading order.
+    zones: Vec<(Position, TextSpec)>,
+    /// True when the `text` map is published as `texts` (anything but a plain center).
+    texts_published: bool,
     pad: [i64; 4],
     margin: [i64; 4],
     kind: Option<ContainerKind>,
@@ -177,6 +182,7 @@ pub struct Engine<'a> {
     conn_bounds: Option<[i64; 4]>,
     /// The badges of each node, filled by `finish`.
     badges: BTreeMap<usize, Vec<badge::BadgeRect>>,
+    zone_cache: HashMap<usize, Rc<Vec<zones::ZoneLayout>>>,
 }
 
 fn rdiv(a: i128, d: i128) -> i64 {
@@ -232,6 +238,7 @@ impl<'a> Engine<'a> {
             aborted: false,
             conn_bounds: None,
             badges: BTreeMap::new(),
+            zone_cache: HashMap::new(),
         };
         let root = Element::new(Body::Container(
             crate::model::container::Container::default(),
@@ -250,6 +257,8 @@ impl<'a> Engine<'a> {
             explicit: Vec::new(),
             slots: Vec::new(),
             text: None,
+            zones: Vec::new(),
+            texts_published: false,
             pad: [0; 4],
             margin: [0; 4],
             kind: None,
@@ -432,6 +441,8 @@ impl<'a> Engine<'a> {
             explicit: Vec::new(),
             slots: Vec::new(),
             text: None,
+            zones: Vec::new(),
+            texts_published: false,
             pad: [0; 4],
             margin,
             kind: None,
@@ -446,8 +457,30 @@ impl<'a> Engine<'a> {
             }
             Body::Box { text, .. } => {
                 node.pad = Self::style_edges(&node.style, "padding");
-                if let Some(t) = text {
-                    node.text = Some(self.text_spec(&node.style, t, true, &path));
+                if let Some(map) = text {
+                    node.texts_published = map.only_plain(Position::Center).is_none();
+                    for (pos, part) in &map.0 {
+                        // A plain center keeps the box's own text style, so a string `text` resolves
+                        // as before; every other part is styled as a zone (feature 006).
+                        let style = match id {
+                            Some(id) if !(part.is_plain() && *pos == Position::Center) => {
+                                effective_part_style(
+                                    self.loaded,
+                                    id,
+                                    "zone",
+                                    &part.class,
+                                    part.style.as_ref(),
+                                )
+                            }
+                            _ => node.style.clone(),
+                        };
+                        let spec = self.text_spec(&style, &part.text, true, &path);
+                        if *pos == Position::Center {
+                            node.text = Some(spec);
+                        } else {
+                            node.zones.push((*pos, spec));
+                        }
+                    }
                 }
             }
             Body::Text { text } => {
@@ -1083,13 +1116,20 @@ impl<'a> Engine<'a> {
         };
         let t = self.text_layout(n);
         let turned = self.turned(n);
-        let tv = t.map_or(0, |t| {
-            // Turned text swaps its width and height (contracts/swim-lanes.md S1).
-            if (axis == Axis::X) == turned {
-                t.height.thousandths()
-            } else {
-                t.width.thousandths()
-            }
+        let tv = if self.nodes[n].zones.is_empty() {
+            None
+        } else {
+            Some(self.zone_need(n, axis))
+        };
+        let tv = tv.unwrap_or_else(|| {
+            t.map_or(0, |t| {
+                // Turned text swaps its width and height (contracts/swim-lanes.md S1).
+                if (axis == Axis::X) == turned {
+                    t.height.thousandths()
+                } else {
+                    t.width.thousandths()
+                }
+            })
         });
         let mut raw = tv + inset;
         if self.shape_of(n).0 == Shape::Diamond {
@@ -1255,17 +1295,13 @@ impl<'a> Engine<'a> {
         r
     }
 
-    fn text_layout_uncached(&mut self, n: usize) -> Option<Rc<TextLayout>> {
-        let (t, pad, maxw) = {
+    /// The width available to the text of box or text node `n`: the fixed width or the `max-width`,
+    /// less the horizontal padding, in the shape's text area. `None` when neither is set.
+    fn text_avail(&mut self, n: usize) -> Option<i64> {
+        let (pad, maxw) = {
             let node = self.nodes.get(n)?;
-            (node.text.as_ref()?, node.pad, node.el.max_width.clone())
+            (node.pad, node.el.max_width.clone())
         };
-        let (font, size, lh, align, text_s) =
-            (t.font, t.size, t.line_height, t.align, t.text.clone());
-        let chars = text_s.chars().count() as u64;
-        if self.spend(chars) {
-            return None;
-        }
         let inset = pad[1] + pad[3];
         // A diamond's text area is its inscribed rectangle: half the width (contract D6).
         let diamond = self.shape_of(n).0 == Shape::Diamond;
@@ -1293,6 +1329,26 @@ impl<'a> Engine<'a> {
             let m = area(self.length(&m)) - inset;
             avail = Some(avail.map_or(m, |a| a.min(m)));
         }
+        avail
+    }
+
+    fn text_layout_uncached(&mut self, n: usize) -> Option<Rc<TextLayout>> {
+        if !self.nodes.get(n)?.zones.is_empty() {
+            // With several zones the center wraps with its row (feature 006).
+            let all = self.zone_layouts(n);
+            return all
+                .iter()
+                .find(|z| z.pos == Position::Center)
+                .map(|z| Rc::clone(&z.layout));
+        }
+        let t = self.nodes.get(n)?.text.as_ref()?;
+        let (font, size, lh, align, text_s) =
+            (t.font, t.size, t.line_height, t.align, t.text.clone());
+        let chars = text_s.chars().count() as u64;
+        if self.spend(chars) {
+            return None;
+        }
+        let avail = self.text_avail(n);
         let l = text::layout(
             &text_s,
             font,
@@ -2199,7 +2255,28 @@ impl<'a> Engine<'a> {
                 }
                 None => {}
             }
-            let text = self.text_box(n, text_content);
+            let (text, texts) = if self.nodes[n].zones.is_empty() {
+                let t = self.text_box(n, text_content);
+                let published = self.nodes[n].texts_published;
+                let texts = match (&t, published) {
+                    (Some(t), true) => {
+                        BTreeMap::from([(Position::Center.as_str().to_string(), t.clone())])
+                    }
+                    _ => BTreeMap::new(),
+                };
+                (t, texts)
+            } else {
+                let boxes = self.zone_boxes(n, text_content);
+                let center = boxes
+                    .iter()
+                    .find(|(p, _)| *p == Position::Center)
+                    .map(|(_, b)| b.clone());
+                let texts = boxes
+                    .into_iter()
+                    .map(|(p, b)| (p.as_str().to_string(), b))
+                    .collect();
+                (center, texts)
+            };
             let clipped = self.layout_of_node(n).6;
             let placed = self.compute_badges(n, [ax, ay, w, h]);
             let geometry_badges = placed
@@ -2224,6 +2301,7 @@ impl<'a> Engine<'a> {
                     content: Self::rect(content[0], content[1], content[2], content[3]),
                     slots,
                     text,
+                    texts,
                     clipped: self.nodes[n].kind.is_some() && clipped,
                     anchors: self.published_anchors(n, [ax, ay, w, h]),
                     origin,
@@ -2277,31 +2355,36 @@ impl<'a> Engine<'a> {
                 }
             }
             // Text that does not fit.
-            if self.nodes[n].text.is_some() {
-                if let Some(l) = self.text_layout(n) {
-                    let pad = self.nodes[n].pad;
-                    let height = self.size(n, Axis::Y);
-                    let height = if self.shape_of(n).0 == Shape::Diamond {
-                        height / 2
-                    } else if self.cap_axis(n) == Some(Axis::Y) {
-                        height - 2 * self.cylinder_cap_of(n)
-                    } else {
-                        height
-                    };
-                    let ch = (height - pad[0] - pad[2]).max(0);
-                    let tall = !matches!(self.rule(n, Axis::Y), Rule::Fit { .. })
-                        && l.height.thousandths() > ch;
-                    if l.overflow || tall {
-                        let path = self.nodes[n].path.clone();
-                        self.diags.push(
-                            Diagnostic::warning(
-                                code::LAYOUT_TEXT_OVERFLOW,
-                                format!("The text of '{}' does not fit its box.", self.name(n)),
-                            )
-                            .with_hint("Widen or heighten the box, shorten the text, or lower the font size.")
-                            .at(self.loaded.spans.location(&path, true)),
-                        );
-                    }
+            if self.nodes[n].text.is_some() || !self.nodes[n].zones.is_empty() {
+                let pad = self.nodes[n].pad;
+                let height = self.size(n, Axis::Y);
+                let height = if self.shape_of(n).0 == Shape::Diamond {
+                    height / 2
+                } else if self.cap_axis(n) == Some(Axis::Y) {
+                    height - 2 * self.cylinder_cap_of(n)
+                } else {
+                    height
+                };
+                let ch = (height - pad[0] - pad[2]).max(0);
+                let fit_y = matches!(self.rule(n, Axis::Y), Rule::Fit { .. });
+                let overflow = if self.nodes[n].zones.is_empty() {
+                    self.text_layout(n)
+                        .is_some_and(|l| l.overflow || (!fit_y && l.height.thousandths() > ch))
+                } else {
+                    self.zones_overflow(n, (!fit_y).then_some(ch))
+                };
+                if overflow {
+                    let path = self.nodes[n].path.clone();
+                    self.diags.push(
+                        Diagnostic::warning(
+                            code::LAYOUT_TEXT_OVERFLOW,
+                            format!("The text of '{}' does not fit its box.", self.name(n)),
+                        )
+                        .with_hint(
+                            "Widen or heighten the box, shorten the text, or lower the font size.",
+                        )
+                        .at(self.loaded.spans.location(&path, true)),
+                    );
                 }
             }
         }

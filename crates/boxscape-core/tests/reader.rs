@@ -38,7 +38,7 @@ fn minimal_document_loads() {
     assert_eq!(d.title.as_deref(), Some("T"));
     let a = d.elements.values().next().unwrap();
     assert!(
-        matches!(&a.body, Body::Box { shape: Shape::Rectangle, text: Some(t), .. } if t == "A")
+        matches!(&a.body, Body::Box { shape: Shape::Rectangle, text: Some(t), .. } if t.only_plain(boxscape_core::model::Position::Center) == Some("A"))
     );
 }
 

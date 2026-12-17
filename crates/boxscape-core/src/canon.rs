@@ -145,7 +145,9 @@ fn element_node(e: &Element) -> Node {
             if *shape != Shape::Rectangle {
                 m.push(entry("shape", Node::string(shape.as_str())));
             }
-            opt_string(&mut m, "text", text.as_ref());
+            if let Some(t) = text {
+                m.push(entry("text", parts_node(t, Position::Center)));
+            }
             if let Some(b) = badge {
                 m.push(entry("badge", parts_node(b, Position::TopRight)));
             }

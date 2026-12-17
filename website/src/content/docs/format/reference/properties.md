@@ -31,6 +31,7 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `stroke.width` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `text.align` | one of start, center, end | yes |
 | `text.color` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | yes |
+| `text.gap` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `text.valign` | one of top, middle, bottom | no |
 
 ## Slot placements

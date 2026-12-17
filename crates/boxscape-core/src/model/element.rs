@@ -274,9 +274,10 @@ pub enum Body {
         /// The outline shape.
         #[serde(default, skip_serializing_if = "is_default_shape")]
         shape: Shape,
-        /// Text content.
+        /// Text content: one text at `center`, or texts at several positions.
         #[serde(skip_serializing_if = "Option::is_none")]
-        text: Option<String>,
+        #[schemars(with = "Option<PartsSchema>")]
+        text: Option<PartMap>,
         /// Badges: decorations centered on outline points of the box.
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schemars(with = "Option<PartsSchema>")]

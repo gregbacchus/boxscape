@@ -3,7 +3,7 @@
 //! Hand derivation with the test theme (mono, size 10): a glyph is 6 wide, a line 12.5 high, the badge
 //! padding is 2 on every side, so a one-glyph badge is a pill of 6 + 4 = 10 by 12.5 + 4 = 16.5, centered
 //! on its outline point: origin = point - (5, 8.25) (8.25 is half of 16.5, exact).
-#![allow(clippy::unwrap_used, clippy::pedantic)]
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::pedantic)]
 
 mod geom_common;
 

@@ -50,6 +50,7 @@ rules:
       font.family: $font.base
       font.size: $font.md
       text.color: $color.ink.blue
+      text.gap: $space.2
   - select: box.shape-cylinder
     set:
       padding: $space.2
@@ -120,6 +121,24 @@ rules:
       jump.size: $jump.md
       label.padding: $space.1
       text.color: $color.text-muted
+  - select: .muted
+    set:
+      text.color: $color.text-muted
+  - select: .muted::zone
+    set:
+      text.color: $color.text-muted
+  - select: .muted::badge
+    set:
+      text.color: $color.text-muted
+  - select: .small
+    set:
+      font.size: $font.sm
+  - select: .small::zone
+    set:
+      font.size: $font.sm
+  - select: .small::badge
+    set:
+      font.size: $font.sm
   - select: .gray
     set:
       fill: $color.fill.gray

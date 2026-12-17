@@ -316,6 +316,13 @@
               "type": "null"
             }
           ]
+        },
+        "texts": {
+          "description": "Every text of a box whose `text` is not a plain string, by position, `center` included\n(feature 006). `text` keeps the center text.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TextBox"
+          }
         }
       },
       "required": [
@@ -323,6 +330,7 @@
         "abs",
         "content",
         "slots",
+        "texts",
         "clipped",
         "anchors",
         "badges"

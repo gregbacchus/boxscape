@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use boxscape_core::model::{
     Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
-    LabelPos, Layout, LayoutMode, PartMap, Place, Scalar, Shape, Slot, Style,
+    LabelPos, Layout, LayoutMode, PartMap, Place, Position, Scalar, Shape, Slot, Style,
 };
 use boxscape_core::model::{Ends, Jumps, Marker, Route, RouteStyle, Side};
 use boxscape_core::value::{Amount, End, Keyword, Length, Num, Offset, Ref, Value};
@@ -213,6 +213,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
             prop::option::of(badge_text()),
         )
             .prop_map(|(shape, text, badge)| {
+                let text = text.map(|t| PartMap::single(Position::Center, t));
                 let badge = badge.map(|b| {
                     let at = *shape.badge_positions().first().unwrap();
                     PartMap::single(at, b)
@@ -520,7 +521,10 @@ fn nest(d: &mut Diagram) {
             }
             let name = el.name.clone();
             let text = match &el.body {
-                Body::Box { text, .. } => text.clone(),
+                Body::Box { text, .. } => text
+                    .as_ref()
+                    .and_then(|t| t.only_plain(Position::Center))
+                    .map(str::to_string),
                 _ => None,
             };
             el.body = Body::Container(c);

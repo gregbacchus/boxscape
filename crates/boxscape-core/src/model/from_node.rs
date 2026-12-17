@@ -129,7 +129,6 @@ const BOX_FIELDS: &[&str] = &["shape", "text", "badge", "max-width"];
 /// Whether a position map is a `text` or a `badge`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PartKind {
-    #[allow(dead_code)] // read by the `text` map form (phase 2)
     Text,
     Badge,
 }
@@ -1084,6 +1083,7 @@ impl Rd<'_> {
         let mut cont = Container::default();
         let mut shape = Shape::Rectangle;
         let mut text: Option<String> = None;
+        let mut text_node: Option<&Node> = None;
         let mut badge_node: Option<&Node> = None;
         let mut el = Element::new(Body::Text {
             text: String::new(),
@@ -1103,6 +1103,7 @@ impl Rd<'_> {
                             Shape::ALL.iter().map(|s| (s.as_str(), *s)).collect();
                         shape = rd.enumeration(v, &table).unwrap_or(shape);
                     }
+                    "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
                     "badge" if is_box => badge_node = Some(v),
                     "at" => el.at = rd.value_pair(v, ValueCtx::element_position()),
@@ -1135,12 +1136,18 @@ impl Rd<'_> {
                 }
             });
         }
+        let text_parts =
+            text_node.and_then(|n| self.at("text", |rd| rd.parts(n, shape, PartKind::Text)));
         let badge =
             badge_node.and_then(|n| self.at("badge", |rd| rd.parts(n, shape, PartKind::Badge)));
         el.body = if kind == ElKind::Container {
             Body::Container(cont)
         } else if is_box {
-            Body::Box { shape, text, badge }
+            Body::Box {
+                shape,
+                text: text_parts,
+                badge,
+            }
         } else {
             let Some(t) = text else {
                 self.err(
@@ -1162,7 +1169,12 @@ impl Rd<'_> {
         let valid = kind.positions(shape);
         match &node.kind {
             Kind::Scalar { value, .. } => {
-                let part = self.part_text(node, value, kind)?;
+                // A plain `text: ""` stays valid, as it always was (FR-005 exception).
+                let part = if kind == PartKind::Text && value.is_empty() {
+                    Part::plain("")
+                } else {
+                    self.part_text(node, value, kind)?
+                };
                 let at = kind.default_position();
                 if !valid.contains(&at) {
                     self.unsupported_position(node.span, at.as_str(), shape, kind);

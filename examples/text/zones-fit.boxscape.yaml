@@ -1,0 +1,30 @@
+boxscape: "0.1"
+title: Zones and fit sizing
+description: With size fit (the default height) a box holds every text plus padding and text.gap between texts that share a row or column; a text that is not centered also keeps one gap on the opposite side, so a lone corner text leaves extra room to its right and below.
+
+elements:
+  lone:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+  pair:
+    type: box
+    text:
+      top-left: Title
+      bottom: A longer caption
+    size: [fit, fit]
+  row:
+    type: box
+    text:
+      left: left
+      center: centered
+      right: right
+    size: [fit, fit]
+  tight:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+    style:
+      text.gap: 0

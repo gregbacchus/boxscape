@@ -119,6 +119,10 @@ pub struct ElementGeometry {
     /// Label or text content.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextBox>,
+    /// Every text of a box whose `text` is not a plain string, by position, `center` included
+    /// (feature 006). `text` keeps the center text.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub texts: BTreeMap<String, TextBox>,
     /// True when `clip` is set.
     pub clipped: bool,
     /// Published anchors, by name.
