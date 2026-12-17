@@ -248,3 +248,43 @@ fn well_separated_fractions_do_not_warn() {
     let r = resolution(&coincident_doc("0.25", "0.75"));
     assert!(r.diagnostics.iter().all(|d| d.code != "anchor.coincident"));
 }
+
+// A connector never ends inside a shape: a cylinder's cap-center anchor lands where the cap meets the
+// outline, on the side it names (feature 005, contracts/cylinders.md C4). The anchor itself, used in an
+// `at`, is still the center of the cap ellipse. Cap half-size is round(min(100, 60) / 6) = 10.
+fn cylinder_doc(shape: &str, from: &str, to: &str) -> String {
+    format!(
+        "elements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [100, 60]\n  h:\n    type: box\n    shape: {shape}\n    at: [200, 0]\n    size: [100, 60]\n  z:\n    type: box\n    at: [400, 0]\n    size: [100, 60]\nconnectors:\n  c:\n    from: {from}\n    to: {to}\n"
+    )
+}
+
+#[test]
+fn a_horizontal_cylinder_cap_center_ends_on_the_outline() {
+    let g = geo(&cylinder_doc(
+        "cylinder-horizontal",
+        "a.right",
+        "h.left-center",
+    ));
+    assert_eq!(pt(&g.connectors["c"].end.point), (200_000, 30_000));
+    let g = geo(&cylinder_doc(
+        "cylinder-horizontal",
+        "h.right-center",
+        "z.left",
+    ));
+    assert_eq!(pt(&g.connectors["c"].start.point), (300_000, 30_000));
+}
+
+#[test]
+fn a_vertical_cylinder_cap_center_ends_on_the_outline() {
+    let doc = "elements:\n  v:\n    type: box\n    shape: cylinder\n    at: [0, 100]\n    size: [100, 60]\n  t:\n    type: box\n    at: [0, 0]\n    size: [100, 30]\n  b:\n    type: box\n    at: [0, 260]\n    size: [100, 30]\nconnectors:\n  up:\n    from: t.bottom\n    to: v.top-center\n  down:\n    from: v.bottom-center\n    to: b.top\n";
+    let g = geo(doc);
+    assert_eq!(pt(&g.connectors["up"].end.point), (50_000, 100_000));
+    assert_eq!(pt(&g.connectors["down"].start.point), (50_000, 160_000));
+}
+
+#[test]
+fn the_cap_center_anchor_is_still_inside_the_shape_for_at() {
+    let doc = "elements:\n  h:\n    type: box\n    shape: cylinder-horizontal\n    at: [0, 0]\n    size: [100, 60]\n  m:\n    type: box\n    at: [h.left-center, 100]\n    size: [10, 10]\n";
+    let g = geo(doc);
+    assert_eq!(bx(&g, "m").0, 10_000);
+}

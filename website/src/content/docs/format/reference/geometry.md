@@ -432,6 +432,10 @@ For a box `[x0, y0, w, h]`: `left-center = (x0 + ry, cy)` and `right-center = (x
 
 The body is one closed contour (upper cap arc, straight side, lower cap arc, straight side). The **end face** (the top ellipse of a `cylinder`, the left ellipse of a `cylinder-horizontal`) is drawn over it with white at 40% opacity, or black at 7% when the fill is near white (luminance above 0.97), scaled by the element's `opacity`, then stroked when the element has a stroke. The body must not be drawn with a second contour in the same fill, which cancels under the winding rule.
 
+### C4. Connector ends on a cap center
+
+The cap centers are inside the shape. A connector end written on one of them (`top-center`, `bottom-center`, `left-center`, `right-center`) attaches at `side@0.5` of the side the name gives (`top-center` is `top`, `left-center` is `left`, and so on), so the line and its marker end on the visible outline. Everywhere else, including `at` and relative values, the anchor is the center of the cap ellipse (C1, C2).
+
 ## Anchors and Connector End Spacing
 
 **Worked, executed examples:** `examples/geometry/anchors-all-shapes.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
