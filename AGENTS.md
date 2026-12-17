@@ -4,7 +4,9 @@ boxscape is a Rust CLI **and** MCP server for creating, editing, and rendering d
 
 ## Workflow: Spec-Driven (Speckit)
 
-All non-trivial work flows through speckit. Do not jump straight to code for a new feature.
+Use Speckit for new, independently scoped features. Do not jump straight to code for a new feature.
+
+Treat user feedback, corrections and refinements on work already in progress as part of that work. Continue on the same branch and use the existing spec, plan and tasks. Update only the artifacts affected by the feedback before changing code. Start a separate Speckit flow only when the user requests one or asks for a distinct feature outside the active scope. Small fixes and chores may use the existing exception below.
 
 1. `/speckit-constitution` — project principles (`.specify/memory/constitution.md`). The constitution is the source of truth; if it conflicts with this file, the constitution wins.
 2. `/speckit-specify` — *what* and *why* only. No tech choices.
