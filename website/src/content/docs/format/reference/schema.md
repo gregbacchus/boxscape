@@ -114,6 +114,7 @@ A diagram element.
 | `description` | string | no | Accessible description; never affects geometry. |
 | `margin` | `Edges` | no | Outer margin. |
 | `max-size` | list of `Value` | no | Maximum width and height. |
+| `max-width` | `Length` | no | Author-set maximum width for text; makes wrapping happen (box and text elements only). |
 | `meta` | object | no | Free-form metadata; never affects rendering. |
 | `min-size` | list of `Value` | no | Minimum width and height. |
 | `name` | string | no | Human-readable name. |

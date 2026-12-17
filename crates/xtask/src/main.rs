@@ -2,6 +2,7 @@
 //!
 
 mod docs;
+mod metrics;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -51,8 +52,23 @@ fn main() -> ExitCode {
             }
         },
         Some("metrics") => {
-            eprintln!("xtask metrics: not implemented yet");
-            ExitCode::from(1)
+            let args: Vec<String> = std::env::args().skip(2).collect();
+            let fonts = match args.as_slice() {
+                [flag, dir] if flag == "--fonts" => PathBuf::from(dir),
+                _ => {
+                    eprintln!(
+                        "usage: cargo xtask metrics --fonts <dir with the four pinned font files>"
+                    );
+                    return ExitCode::from(2);
+                }
+            };
+            match metrics::run(&repo_root(), &fonts) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("xtask metrics: {e}");
+                    ExitCode::from(1)
+                }
+            }
         }
         _ => {
             eprintln!("usage: cargo xtask <schemas|docs|metrics>");

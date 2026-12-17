@@ -52,3 +52,12 @@ cd website && npm ci && npm run build
 | `website/` | Astro Starlight docs site |
 | `specs/` | Speckit feature specs |
 | `.specify/`, `.agents/` | Speckit config; agent skills |
+
+## Notices
+
+The text measurement tables in `crates/boxscape-core/src/geom/metrics/` are derived from the advance widths of two open-licensed fonts. The fonts themselves are not distributed with boxscape; only the numbers are. Both fonts are licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>).
+
+- Inter 4.0, Copyright (c) 2016 The Inter Project Authors (<https://github.com/rsms/inter>).
+- JetBrains Mono 2.304, Copyright 2020 The JetBrains Mono Project Authors (<https://github.com/JetBrains/JetBrainsMono>).
+
+`cargo xtask metrics --fonts <dir>` regenerates the tables from the pinned font files; the checksums are in `specs/002-geometry-resolution/research.md` (R3).

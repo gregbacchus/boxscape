@@ -119,6 +119,9 @@ pub struct Element {
     /// Maximum width and height.
     #[serde(rename = "max-size", skip_serializing_if = "Option::is_none")]
     pub max_size: Option<[Value; 2]>,
+    /// Author-set maximum width for text; makes wrapping happen (box and text elements only).
+    #[serde(rename = "max-width", skip_serializing_if = "Option::is_none")]
+    pub max_width: Option<Length>,
     /// Outer margin.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub margin: Option<Edges>,
@@ -149,6 +152,7 @@ impl Element {
             size: None,
             min_size: None,
             max_size: None,
+            max_width: None,
             margin: None,
             order: 0,
             z: 0,
