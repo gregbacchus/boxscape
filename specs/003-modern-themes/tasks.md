@@ -140,3 +140,9 @@ MVP is Phase 2 (green repository, new default look) plus Phase 3 (rounded elbows
 ## Phase 9: Convergence
 
 - [X] T044 Generated themes reference lists every rule (selector and properties) and every container slot layout of each built-in, and `doc_coverage.rs` fails when a built-in rule or slot layout has no entry, per SC-006 and FR-014 (partial)
+
+## Phase 10: Convergence
+
+- [ ] T045 Exercise the quickstart default-look example in the style assertions per SC-001 (partial)
+- [ ] T046 Compare resolved rounding fixtures and quadratic samples with the independent oracle per SC-004 and T020 (partial)
+- [ ] T047 Compute hop clearance in linear work across segments and hops per plan VI and INV-S1 (partial)
