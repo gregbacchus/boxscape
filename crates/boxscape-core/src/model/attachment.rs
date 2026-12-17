@@ -51,11 +51,15 @@ pub enum Anchor {
     Topcenter,
     /// Center of a cylinder's bottom ellipse.
     Bottomcenter,
+    /// Center of a horizontal cylinder's left end ellipse.
+    Leftcenter,
+    /// Center of a horizontal cylinder's right end ellipse.
+    Rightcenter,
 }
 
 impl Anchor {
     /// Every anchor name.
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 22] = [
         Self::Top,
         Self::Right,
         Self::Bottom,
@@ -76,6 +80,8 @@ impl Anchor {
         Self::Ellipse,
         Self::Topcenter,
         Self::Bottomcenter,
+        Self::Leftcenter,
+        Self::Rightcenter,
     ];
 
     /// The file-format name.
@@ -102,6 +108,8 @@ impl Anchor {
             Self::Ellipse => "ellipse",
             Self::Topcenter => "top-center",
             Self::Bottomcenter => "bottom-center",
+            Self::Leftcenter => "left-center",
+            Self::Rightcenter => "right-center",
         }
     }
 
@@ -121,8 +129,8 @@ impl Anchor {
     #[must_use]
     pub fn for_shape(shape: Shape) -> Vec<Self> {
         use Anchor::{
-            BottomLeft, BottomRight, Bottomcenter, Center, E, Ellipse, N, Ne, Nw, S, Se, Sw,
-            TopLeft, TopRight, Topcenter, W,
+            BottomLeft, BottomRight, Bottomcenter, Center, E, Ellipse, Leftcenter, N, Ne, Nw,
+            Rightcenter, S, Se, Sw, TopLeft, TopRight, Topcenter, W,
         };
         let sides = [Self::Top, Self::Right, Self::Bottom, Self::Left];
         let corners = [TopLeft, TopRight, BottomLeft, BottomRight];
@@ -138,6 +146,10 @@ impl Anchor {
             Shape::Cylinder => {
                 v.extend(corners);
                 v.extend([Topcenter, Bottomcenter]);
+            }
+            Shape::CylinderHorizontal => {
+                v.extend(corners);
+                v.extend([Leftcenter, Rightcenter]);
             }
         }
         v.push(Center);

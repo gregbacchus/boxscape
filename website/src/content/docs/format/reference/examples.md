@@ -4297,6 +4297,55 @@ connectors:
     to: db-5.left
 ```
 
+## `examples/shapes/cylinders.boxscape.yaml`
+
+![Preview of shapes/cylinders](../../../../../../crates/boxscape-cli/tests/snapshots/default/shapes/cylinders.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Vertical and horizontal cylinders
+description: A cylinder has its caps top and bottom; a horizontal cylinder has them left and right, for queues and pipes.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  db:
+    type: box
+    shape: cylinder
+    text: Database
+    at: [0, 0]
+    anchor: [start, start]
+    size: [140, 100]
+  queue:
+    type: box
+    class:
+      - amber
+    shape: cylinder-horizontal
+    text: Queue
+    at: [db.right + 80, db]
+    anchor: [start, center]
+    size: [160, 60]
+  worker:
+    type: box
+    text: Worker
+    at: [queue.right + 80, queue]
+    anchor: [start, center]
+    size: [120, 60]
+
+connectors:
+  read:
+    from: queue.right-center
+    to: worker.left
+    ends:
+      to: arrow
+  write:
+    from: db.right
+    to: queue.left-center
+    ends:
+      to: arrow
+```
+
 ## `examples/shapes/diamond-fit.boxscape.yaml`
 
 ![Preview of shapes/diamond-fit](../../../../../../crates/boxscape-cli/tests/snapshots/default/shapes/diamond-fit.snap.png)

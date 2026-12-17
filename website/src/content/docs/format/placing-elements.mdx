@@ -4,6 +4,7 @@ description: "Where `at` puts an element (the element anchor), default box sizes
 ---
 import { Code } from '@astrojs/starlight/components';
 import tinted from '../../../../../examples/containers/tinted-groups.boxscape.yaml?raw';
+import cylinders from '../../../../../examples/shapes/cylinders.boxscape.yaml?raw';
 import nine from '../../../../../examples/geometry/anchor-all-nine.boxscape.yaml?raw';
 import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
 import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
@@ -49,6 +50,12 @@ A box with no `size` takes its size per axis from two theme tokens, `size.box.wi
 An unclassed box inside a container that carries a color class (`gray`, `blue`, `indigo`, `violet`, `green`, `amber` or `rose`) is drawn as a surface-colored card, so it stands out from the tint. A box that names a color class keeps it, and boxes in unclassed containers stay blue.
 
 <Code code={tinted} lang="yaml" title="examples/containers/tinted-groups.boxscape.yaml" />
+
+## Cylinders
+
+`cylinder` has its caps on the top and bottom; `cylinder-horizontal` lies on its side with the caps left and right, which suits queues and pipes. Its extra anchors are `left-center` and `right-center` (the centers of the end ellipses), and a connector to `left-center` meets the visible end face.
+
+<Code code={cylinders} lang="yaml" title="examples/shapes/cylinders.boxscape.yaml" />
 
 ## Diamonds
 

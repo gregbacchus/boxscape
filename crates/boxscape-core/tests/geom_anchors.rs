@@ -91,6 +91,27 @@ fn cylinder_adds_cap_centers() {
 }
 
 #[test]
+fn horizontal_cylinder_has_its_caps_left_and_right() {
+    // R is 100 x 60, so the cap half-width is round(60 / 6) = 10 and the cap centers are 10 in
+    // from each end; the corners are the box corners, as for the upright cylinder.
+    let s = Shape::CylinderHorizontal;
+    assert_eq!(a(s, 0, "left-center"), Some((20_000, 50_000)));
+    assert_eq!(a(s, 0, "right-center"), Some((100_000, 50_000)));
+    assert_eq!(a(s, 0, "top"), Some((60_000, 20_000)));
+    assert_eq!(a(s, 0, "bottom"), Some((60_000, 80_000)));
+    assert_eq!(a(s, 0, "left"), Some((10_000, 50_000)));
+    assert_eq!(a(s, 0, "right"), Some((110_000, 50_000)));
+    assert_eq!(a(s, 0, "top-left"), Some((10_000, 20_000)));
+    assert_eq!(a(s, 0, "top-right"), Some((110_000, 20_000)));
+    assert_eq!(a(s, 0, "bottom-left"), Some((10_000, 80_000)));
+    assert_eq!(a(s, 0, "bottom-right"), Some((110_000, 80_000)));
+    assert_eq!(a(s, 0, "center"), Some((60_000, 50_000)));
+    // the vertical names do not apply
+    assert_eq!(a(s, 0, "top-center"), None);
+    assert_eq!(a(Shape::Cylinder, 0, "left-center"), None);
+}
+
+#[test]
 fn a_slot_box_uses_the_rectangle_family() {
     let slot = [0, 0, 80_000, 20_000];
     let p = anchor(Shape::Rectangle, slot, 0, "bottom").unwrap();

@@ -43,6 +43,7 @@ Rounding is half away from zero and happens only here.
 | `Ellipse` | `top`, `right`, `bottom`, `left`, `ne`, `se`, `sw`, `nw`, `center`, `n`, `e`, `s`, `w` |
 | `Diamond` | `top`, `right`, `bottom`, `left`, `ne`, `se`, `sw`, `nw`, `center` |
 | `Cylinder` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`, `top-center`, `bottom-center` |
+| `CylinderHorizontal` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`, `left-center`, `right-center` |
 
 ## Marker catalog at size 1 (from the code)
 
@@ -408,6 +409,28 @@ A connector joins them with facing sides when one end addresses `a` and the othe
 - In `flow` the grown gap counts when deciding where a line wraps.
 - `grid` is unchanged. Explicit (`at`) children are not in the flow and are not affected.
 - `justify: space-between` distributes the free space on top of the grown gaps.
+
+## Cylinders
+
+
+Implements FR-050 and FR-051. Amends 001 `contracts/anchors.md` (shape catalog) and 002 `contracts/anchors-and-spacing.md` (A1, A2).
+
+### C1. Shapes
+
+| Shape | Caps | Extra anchors |
+|---|---|---|
+| `cylinder` | top and bottom | `top-center`, `bottom-center` |
+| `cylinder-horizontal` | left and right | `left-center`, `right-center` |
+
+Both publish `top right bottom left top-left top-right bottom-left bottom-right center` (the rectangle family on the bounding box). The cap half-size is `ry = round(min(w, h) / 6)`, at most half the cap-axis length.
+
+### C2. Horizontal anchors
+
+For a box `[x0, y0, w, h]`: `left-center = (x0 + ry, cy)` and `right-center = (x1 - ry, cy)`. The horizontal cylinder is the upright cylinder on the transposed box with x and y swapped; its anchors and `side@f` points are derived that way (`top`↔`left`, `right`↔`bottom`, `top-right`↔`bottom-left`, `left-center`↔`top-center`, `right-center`↔`bottom-center`). So `top@f` and `bottom@f` run along the straight edge (clamped to `[x0 + ry, x1 - ry]`), and `left@f` and `right@f` follow the end ellipses.
+
+### C3. Rendering
+
+The body is one closed contour (upper cap arc, straight side, lower cap arc, straight side). The **end face** (the top ellipse of a `cylinder`, the left ellipse of a `cylinder-horizontal`) is drawn over it with white at 40% opacity, or black at 7% when the fill is near white (luminance above 0.97), scaled by the element's `opacity`, then stroked when the element has a stroke. The body must not be drawn with a second contour in the same fill, which cancels under the winding rule.
 
 ## Anchors and Connector End Spacing
 

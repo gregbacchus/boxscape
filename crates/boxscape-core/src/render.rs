@@ -110,6 +110,55 @@ fn color(s: &str, opacity: f32) -> Option<Color> {
 fn rect(r: Rect) -> Option<tiny_skia::Rect> {
     tiny_skia::Rect::from_xywh(px(r.x), px(r.y), px(r.w), px(r.h))
 }
+/// The visible end face of a cylinder: the top ellipse, or the left one for a horizontal cylinder.
+fn face(r: Rect, shape: Shape) -> Option<Path> {
+    let horizontal = match shape {
+        Shape::Cylinder => false,
+        Shape::CylinderHorizontal => true,
+        _ => return None,
+    };
+    cylinder(rect(r)?, horizontal).map(|(_, face)| face)
+}
+
+/// A cylinder's body outline (one closed contour) and its end face, drawn upright and then transposed
+/// when `horizontal`. The cap half-height is `min(w, h) / 6`, as in the anchors.
+fn cylinder(bounds: tiny_skia::Rect, horizontal: bool) -> Option<(Path, Path)> {
+    let (x, y) = (bounds.left(), bounds.top());
+    let (uw, uh) = if horizontal {
+        (bounds.height(), bounds.width())
+    } else {
+        (bounds.width(), bounds.height())
+    };
+    let cap = uw.min(uh) / geom::num::CYLINDER_CAP_DIV as f32;
+    let delta = cap * 4. / 3.;
+    let (top, base) = (cap, uh - cap);
+    // (u, v) are across and along the upright cylinder.
+    let map = |u: f32, v: f32| {
+        if horizontal {
+            (x + v, y + u)
+        } else {
+            (x + u, y + v)
+        }
+    };
+    let mut body = PathBuilder::new();
+    let (px, py) = map(0., top);
+    body.move_to(px, py);
+    let (c1, c2, to) = (map(0., top - delta), map(uw, top - delta), map(uw, top));
+    body.cubic_to(c1.0, c1.1, c2.0, c2.1, to.0, to.1);
+    let to = map(uw, base);
+    body.line_to(to.0, to.1);
+    let (c1, c2, to) = (map(uw, base + delta), map(0., base + delta), map(0., base));
+    body.cubic_to(c1.0, c1.1, c2.0, c2.1, to.0, to.1);
+    body.close();
+    let mut face = PathBuilder::new();
+    face.move_to(px, py);
+    let (c1, c2, to) = (map(0., top - delta), map(uw, top - delta), map(uw, top));
+    face.cubic_to(c1.0, c1.1, c2.0, c2.1, to.0, to.1);
+    let (c1, c2, to) = (map(uw, top + delta), map(0., top + delta), map(0., top));
+    face.cubic_to(c1.0, c1.1, c2.0, c2.1, to.0, to.1);
+    face.close();
+    Some((body.finish()?, face.finish()?))
+}
 fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
     let bounds = rect(r)?;
     let (x, y, right, bottom) = (bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
@@ -123,18 +172,8 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
             path.line_to(x + w / 2., bottom);
             path.line_to(x, y + h / 2.);
         }
-        Shape::Cylinder => {
-            let cap = w.min(h) / geom::num::CYLINDER_CAP_DIV as f32;
-            let delta = cap * 4. / 3.;
-            let (top, base) = (y + cap, bottom - cap);
-            path.move_to(x, top);
-            path.cubic_to(x, top - delta, right, top - delta, right, top);
-            path.line_to(right, base);
-            path.cubic_to(right, base + delta, x, base + delta, x, base);
-            path.close();
-            path.move_to(x, top);
-            path.cubic_to(x, top + delta, right, top + delta, right, top);
-            return path.finish();
+        Shape::Cylinder | Shape::CylinderHorizontal => {
+            return cylinder(bounds, shape == Shape::CylinderHorizontal).map(|(body, _)| body);
         }
         Shape::Rectangle | Shape::Rounded => {
             let r = radius.min(w.min(h) / 2.);
@@ -167,6 +206,32 @@ struct Canvas {
 impl Canvas {
     fn spend(&mut self, work: u64) -> Result<(), Diagnostic> {
         self.budget.spend(work).map_or(Ok(()), Err)
+    }
+    /// Fills and strokes one box outline; a cylinder also gets its end face.
+    fn shape(&mut self, r: Rect, shape: Shape, style: &Style) -> Result<(), Diagnostic> {
+        if let Some(path) = outline(r, shape, number(style, "radius", 0.)) {
+            if let Some(c) = color(word(style, "fill", "none"), number(style, "opacity", 1.)) {
+                self.fill(&path, c);
+            }
+            self.stroke(&path, style, false)?;
+            // A cylinder's end face is highlighted so it reads even without a stroke; a fill that is
+            // already near white is shaded instead.
+            if let Some(end) = face(r, shape) {
+                if let Some(base) = color(word(style, "fill", "none"), 1.) {
+                    let luma = 0.2126 * base.red() + 0.7152 * base.green() + 0.0722 * base.blue();
+                    let (tone, alpha) = if luma > 0.97 {
+                        ("#000000", 0.07)
+                    } else {
+                        ("#ffffff", 0.4)
+                    };
+                    if let Some(c) = color(tone, alpha * number(style, "opacity", 1.)) {
+                        self.fill(&end, c);
+                    }
+                }
+                self.stroke(&end, style, false)?;
+            }
+        }
+        Ok(())
     }
     fn fill(&mut self, path: &Path, c: Color) {
         let mut paint = Paint::default();
@@ -300,11 +365,8 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
             Body::Container(_) => Some(Shape::Rectangle),
             Body::Text { .. } => None,
         };
-        if let Some(path) = shape.and_then(|s| outline(geo.abs, s, number(&style, "radius", 0.))) {
-            if let Some(c) = color(word(&style, "fill", "none"), number(&style, "opacity", 1.)) {
-                canvas.fill(&path, c);
-            }
-            canvas.stroke(&path, &style, false)?;
+        if let Some(shape) = shape {
+            canvas.shape(geo.abs, shape, &style)?;
         }
         if let Some(text) = &geo.text {
             canvas.text(text, &style)?;
@@ -352,4 +414,43 @@ fn intersect(a: Rect, b: Rect) -> Rect {
     let (x, w) = axis(a.x, a.w, b.x, b.w);
     let (y, h) = axis(a.y, a.h, b.y, b.h);
     Rect { x, y, w, h }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::cast_possible_truncation)]
+    use super::*;
+    use tiny_skia::PathSegment;
+
+    fn contours(path: &Path) -> usize {
+        path.segments()
+            .filter(|s| matches!(s, PathSegment::MoveTo(_)))
+            .count()
+    }
+
+    fn rect_of(w: f64, h: f64) -> Rect {
+        Rect {
+            x: Num::from_thousandths(0),
+            y: Num::from_thousandths(0),
+            w: Num::from_thousandths((w * 1000.) as i64),
+            h: Num::from_thousandths((h * 1000.) as i64),
+        }
+    }
+
+    #[test]
+    fn a_cylinder_fills_as_one_contour() {
+        // A second contour (the front lip of the top ellipse) wound the other way cancels the fill and
+        // left a hole at the top.
+        for shape in [Shape::Cylinder, Shape::CylinderHorizontal] {
+            let path = outline(rect_of(120., 60.), shape, 0.).unwrap();
+            assert_eq!(contours(&path), 1, "{shape:?}");
+        }
+    }
+
+    #[test]
+    fn a_cylinder_has_a_separate_end_face() {
+        let end = face(rect_of(120., 60.), Shape::Cylinder).unwrap();
+        assert_eq!(contours(&end), 1);
+        assert!(face(rect_of(120., 60.), Shape::Rectangle).is_none());
+    }
 }

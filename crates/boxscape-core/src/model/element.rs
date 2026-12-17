@@ -23,18 +23,22 @@ pub enum Shape {
     Ellipse,
     /// Diamond.
     Diamond,
-    /// Cylinder (database).
+    /// Cylinder (database), caps on top and bottom.
     Cylinder,
+    /// Cylinder lying on its side, caps left and right (queue, pipe).
+    #[serde(rename = "cylinder-horizontal")]
+    CylinderHorizontal,
 }
 
 impl Shape {
     /// All shapes, in documentation order.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Rectangle,
         Self::Rounded,
         Self::Ellipse,
         Self::Diamond,
         Self::Cylinder,
+        Self::CylinderHorizontal,
     ];
 
     /// The file-format name.
@@ -46,6 +50,7 @@ impl Shape {
             Self::Ellipse => "ellipse",
             Self::Diamond => "diamond",
             Self::Cylinder => "cylinder",
+            Self::CylinderHorizontal => "cylinder-horizontal",
         }
     }
 }

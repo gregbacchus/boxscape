@@ -24,7 +24,7 @@ The anchors each shape publishes, and the formulae for ellipse, diamond and cyli
 
 ## Every shape
 
-The five shapes publish different anchor sets (rounded corners are arc midpoints; ellipse `ne` and friends sit at 0.707107 of the half-axes; diamond `ne` is an edge midpoint; cylinders add cap centers):
+The shapes publish different anchor sets (rounded corners are arc midpoints; ellipse `ne` and friends sit at 0.707107 of the half-axes; diamond `ne` is an edge midpoint; cylinders add cap centers: `top-center` and `bottom-center`, or `left-center` and `right-center` for `cylinder-horizontal`):
 
 <Code code={shapes} lang="yaml" title="examples/geometry/anchors-all-shapes.boxscape.yaml" />
 

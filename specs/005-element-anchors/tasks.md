@@ -113,3 +113,8 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T058 RED `theme_surface.rs`: unclassed box on a classed container, explicit class kept, unclassed container unchanged, nested depth.
 - [x] T059 GREEN base-theme rules (D7); recompute pinned theme hashes; review every changed snapshot.
 - [x] T060 Docs: guide paragraph, example `containers/tinted-groups`, re-grep for statements that say boxes are always blue.
+
+## Phase 13: Cylinders (FR-050, FR-051)
+
+- [x] T061 RED/GREEN `geom_anchors`, `geom_side_fraction`, `render::tests` (one-contour fill, end face); shape `cylinder-horizontal` by transposing the upright cylinder; `Anchor::{Leftcenter, Rightcenter}`.
+- [x] T062 Contract `cylinders.md`, example `shapes/cylinders`, docs and skill text; review every changed snapshot (five existing cylinder images change: the hole at the top is gone).

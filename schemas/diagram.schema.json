@@ -1038,9 +1038,14 @@
           "const": "diamond"
         },
         {
-          "description": "Cylinder (database).",
+          "description": "Cylinder (database), caps on top and bottom.",
           "type": "string",
           "const": "cylinder"
+        },
+        {
+          "description": "Cylinder lying on its side, caps left and right (queue, pipe).",
+          "type": "string",
+          "const": "cylinder-horizontal"
         }
       ]
     },

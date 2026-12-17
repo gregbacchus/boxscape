@@ -84,3 +84,18 @@ fn cylinder_has_curved_caps_and_straight_sides() {
     assert_eq!(p(s, 0, Side::Left, 0), (10_000, 30_000));
     assert_eq!(p(s, 0, Side::Right, 1000), (110_000, 70_000));
 }
+
+#[test]
+fn horizontal_cylinder_has_curved_ends_and_straight_top_and_bottom() {
+    let s = Shape::CylinderHorizontal;
+    // cap half-width 10; the straight run is x 20..100
+    assert_eq!(p(s, 0, Side::Top, 300), (40_000, 20_000));
+    assert_eq!(p(s, 0, Side::Bottom, 300), (40_000, 80_000));
+    assert_eq!(p(s, 0, Side::Top, 0), (20_000, 20_000));
+    assert_eq!(p(s, 0, Side::Bottom, 1000), (100_000, 80_000));
+    // left end, 18 down: dy = -12, sqrt(10^2 (30^2 - 12^2) / 30^2) = 9.165
+    assert_eq!(p(s, 0, Side::Left, 300), (10_835, 38_000));
+    assert_eq!(p(s, 0, Side::Right, 300), (109_165, 38_000));
+    assert_eq!(p(s, 0, Side::Left, 500), (10_000, 50_000));
+    assert_eq!(p(s, 0, Side::Right, 500), (110_000, 50_000));
+}

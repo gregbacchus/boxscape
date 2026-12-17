@@ -103,6 +103,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "panning.md",
         "default-size.md",
         "connector-gap.md",
+        "cylinders.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
         "connector-rounding.md",
@@ -114,7 +115,11 @@ fn geometry(root: &Path) -> std::io::Result<String> {
             root.join("specs/003-modern-themes/contracts")
         } else if matches!(
             name,
-            "element-anchor.md" | "panning.md" | "default-size.md" | "connector-gap.md"
+            "element-anchor.md"
+                | "panning.md"
+                | "default-size.md"
+                | "connector-gap.md"
+                | "cylinders.md"
         ) {
             root.join("specs/005-element-anchors/contracts")
         } else {
@@ -208,6 +213,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         Shape::Ellipse,
         Shape::Diamond,
         Shape::Cylinder,
+        Shape::CylinderHorizontal,
     ] {
         let names: Vec<String> = anchors::anchor_names(shape)
             .iter()
@@ -570,6 +576,7 @@ fn anchors_catalog() -> String {
         Shape::Ellipse,
         Shape::Diamond,
         Shape::Cylinder,
+        Shape::CylinderHorizontal,
     ] {
         let names: Vec<String> = Anchor::for_shape(shape)
             .iter()

@@ -14,7 +14,7 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 2. Block-style YAML only, 2-space indent. No anchors, aliases, tags, merge keys, folded scalars. Flow style only for 2 to 4 scalars (`at: [10, 20]`) and empty collections.
 3. Quote strings YAML might retype (`"yes"`, `"1e3"`, `"50%"`, `"web.right + 16"`). Scalars are never implicitly typed.
 4. Every element and connector has an id (key): `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique across the whole diagram.
-5. Element types today: `box` (shapes `rectangle|rounded|ellipse|diamond|cylinder`), `text`, `container` (kinds `group|card|panel|lane`). Others are planned and rejected with a hint.
+5. Element types today: `box` (shapes `rectangle|rounded|ellipse|diamond|cylinder|cylinder-horizontal`), `text`, `container` (kinds `group|card|panel|lane`). Others are planned and rejected with a hint.
 6. Position and size: `at: [x, y]`, `size: [w, h]` in diagram units (Y down). Values: `120`, `"50%"`, `"web.right + 16"`, and for sizes `fit|fill|auto`.
 7. Connectors: `from`/`to` are `id.anchor[@fraction]` (fraction only on `top|right|bottom|left`). Route with `route.style` (`elbow|straight|curve`), `via`, `exit`, `enter`; ends with `ends.from|to`; `jumps: none|over|under`.
 8. Connector ends on one side of an element are **spaced evenly** automatically (bare `a`, `a.right`). To share one point on purpose, give the ends the same explicit fraction (`a.right@0.5`). Declaration order never changes the result.

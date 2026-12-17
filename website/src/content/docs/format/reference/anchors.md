@@ -75,6 +75,7 @@ Fractions let up to eight connectors attach to one side at distinct points; two 
 | `Ellipse` | `top`, `right`, `bottom`, `left`, `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `ellipse`, `center` |
 | `Diamond` | `top`, `right`, `bottom`, `left`, `ne`, `se`, `sw`, `nw`, `center` |
 | `Cylinder` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `top-center`, `bottom-center`, `center` |
+| `CylinderHorizontal` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `left-center`, `right-center`, `center` |
 
 Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1.
 
@@ -100,6 +101,8 @@ Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1
 - `ellipse`
 - `top-center`
 - `bottom-center`
+- `left-center`
+- `right-center`
 
 ## Route styles
 

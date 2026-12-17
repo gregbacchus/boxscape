@@ -301,7 +301,8 @@ The built-in box shapes (FR-008a).
 | `rounded` | Rectangle with rounded corners. |
 | `ellipse` | Ellipse. |
 | `diamond` | Diamond. |
-| `cylinder` | Cylinder (database). |
+| `cylinder` | Cylinder (database), caps on top and bottom. |
+| `cylinder-horizontal` | Cylinder lying on its side, caps left and right (queue, pipe). |
 
 ### `Side` values
 

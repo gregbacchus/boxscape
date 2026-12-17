@@ -385,7 +385,7 @@ Reported:
 
 ```text
 Error schema.bad_enum at line 6, column 12: 'hexagon' is not a valid value here.
-  hint: Valid values: rectangle, rounded, ellipse, diamond, cylinder.
+  hint: Valid values: rectangle, rounded, ellipse, diamond, cylinder, cylinder-horizontal.
 ```
 
 ### Example: `schema.bad_value`
