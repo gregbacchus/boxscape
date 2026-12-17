@@ -156,3 +156,8 @@ website/src/content/docs/format/   # format reference (generated pieces + concep
 3. **Element ordering model** (R7): maps keyed by id with explicit `order`/`z`, versus authored sequence order. Chosen: maps + explicit properties (FR-003); costs some agent ergonomics.
 4. ~~Branching~~ **Done**: spec commits moved to branch `001-diagram-file-format`; local `main` reset to `origin/main`.
 5. Provisional constants in `contracts/algorithms.md` are confirmed during feature 002.
+
+## Implementation notes
+
+- **Version handling lives in the reader** (`model/from_node.rs`: the header parse and the unknown-property downgrade for newer minor versions), not in a separate `validate/version.rs` as task T078 names it. The behaviour is covered by `tests/version.rs`; the split was not worth a second module because the version decision must be made before any other property is read.
+- **Executed error examples**: each diagnostic code this version raises has `examples/errors/<code>.invalid.yaml` (plus an optional `.setup.json`), run through `boxscape_core::error_example`, shared by `tests/error_catalogue.rs` and `cargo xtask docs`.

@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use boxscape_core::diag::{Severity, code};
+use boxscape_core::error_example;
 use boxscape_core::limits::Limits;
 use boxscape_core::model::attachment::Anchor;
 use boxscape_core::model::connector::{Jumps, Marker, RouteStyle, Side};
@@ -39,7 +40,7 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
             .join("\n"))
     };
     Ok(vec![
-        ("errors.md", errors()),
+        ("errors.md", errors(root)?),
         ("schema.md", schema_page()),
         ("properties.md", properties()),
         (
@@ -91,14 +92,16 @@ fn page(title: &str, description: &str, body: &str) -> String {
     format!("---\ntitle: \"{title}\"\ndescription: \"{description}\"\n---\n{BANNER}{body}\n")
 }
 
-fn errors() -> String {
+fn errors(root: &Path) -> std::io::Result<String> {
     let mut s = String::new();
     s.push_str("Every diagnostic has a stable `code`, a `severity`, a `message`, a `hint` where a fix is known, and a location (path, line, column, length). Codes are never reused or renamed.\n\n");
-    s.push_str("Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet.\n\n");
+    s.push_str("Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet. Every other code is followed by an executed example: the document, and what the tool reports for it.\n\n");
     let mut group = "";
+    let mut pending: Vec<&str> = Vec::new();
     for (c, sev) in code::ALL {
         let g = c.split('.').next().unwrap_or("");
         if g != group {
+            flush_examples(root, &mut pending, &mut s)?;
             group = g;
             let _ = write!(
                 s,
@@ -114,12 +117,66 @@ fn errors() -> String {
         };
         let status = if reserved { " *(reserved)*" } else { "" };
         let _ = writeln!(s, "| `{c}` | {sev} | {meaning}{status} |");
+        pending.push(c);
     }
-    page(
+    flush_examples(root, &mut pending, &mut s)?;
+    Ok(page(
         "Diagnostics and error codes",
         "Every diagnostic code with its severity and meaning.",
         &s,
-    )
+    ))
+}
+
+/// Writes an executed example for each code in `codes` that has one under `examples/errors/`.
+fn flush_examples(root: &Path, codes: &mut Vec<&str>, out: &mut String) -> std::io::Result<()> {
+    let dir = root.join("examples/errors");
+    for c in codes.drain(..) {
+        let Ok(text) = std::fs::read_to_string(dir.join(format!("{c}.invalid.yaml"))) else {
+            continue;
+        };
+        let setup_text =
+            std::fs::read_to_string(dir.join(format!("{c}.setup.json"))).unwrap_or_default();
+        let setup = error_example::Setup::parse(&setup_text).map_err(|e| {
+            std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{c}: {e}"))
+        })?;
+        let _ = writeln!(out, "\n### Example: `{c}`\n");
+        let mut notes = setup.notes.clone();
+        if text.starts_with('\u{feff}') {
+            notes.push("the file starts with a byte-order mark".to_string());
+        }
+        if text.contains('\r') {
+            notes.push("the file uses CRLF line endings".to_string());
+        }
+        if text.contains('\t') {
+            notes.push("the indentation is a tab character".to_string());
+        }
+        if !notes.is_empty() {
+            let _ = writeln!(out, "Setup: {}.\n", notes.join("; "));
+        }
+        let shown = text.trim_start_matches('\u{feff}').replace('\r', "");
+        let _ = writeln!(out, "```yaml\n{shown}```\n");
+        for (name, t) in &setup.themes {
+            let _ = writeln!(out, "With the theme file `{name}`:\n\n```yaml\n{t}```\n");
+        }
+        let loaded = error_example::run(&text, &setup);
+        out.push_str("Reported:\n\n```text\n");
+        for d in loaded.diagnostics.iter().filter(|d| d.code == c) {
+            let at = d
+                .location
+                .as_ref()
+                .map_or_else(String::new, |l| match (l.line, l.column) {
+                    (Some(a), Some(b)) => format!(" at line {a}, column {b}"),
+                    (Some(a), None) => format!(" at line {a}"),
+                    _ => String::new(),
+                });
+            let _ = writeln!(out, "{:?} {}{at}: {}", d.severity, d.code, d.message);
+            if let Some(h) = &d.hint {
+                let _ = writeln!(out, "  hint: {h}");
+            }
+        }
+        out.push_str("```\n");
+    }
+    Ok(())
 }
 
 fn type_of(v: &Value) -> String {

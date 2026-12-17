@@ -1,0 +1,12 @@
+boxscape: "0.1"
+title: T
+styles:
+  - select: .c0
+    set:
+      fill: "#ffffff"
+  - select: .c1
+    set:
+      fill: "#ffffff"
+  - select: .c2
+    set:
+      fill: "#ffffff"

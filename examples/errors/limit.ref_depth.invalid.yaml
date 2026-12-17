@@ -1,0 +1,18 @@
+boxscape: "0.1"
+title: T
+elements:
+  e0:
+    type: box
+    at: [0, 0]
+  e1:
+    type: box
+    at: ["e0.right", 0]
+  e2:
+    type: box
+    at: ["e1.right", 0]
+  e3:
+    type: box
+    at: ["e2.right", 0]
+  e4:
+    type: box
+    at: ["e3.right", 0]

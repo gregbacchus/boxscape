@@ -106,6 +106,26 @@ fn every_diagnostic_code_has_a_reference_entry() {
 }
 
 #[test]
+fn every_raised_diagnostic_code_has_an_executed_example_on_the_errors_page() {
+    let page =
+        std::fs::read_to_string(root().join("website/src/content/docs/format/reference/errors.md"))
+            .unwrap();
+    let missing: Vec<&str> = code::ALL
+        .iter()
+        .map(|(c, _)| *c)
+        .filter(|c| {
+            let d = code::describe(c).unwrap_or("");
+            let reserved = d.contains("Reserved for") || d.contains("arrive in a later");
+            !reserved && !page.contains(&format!("### Example: `{c}`"))
+        })
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "codes without an example section: {missing:?}; run `cargo xtask docs`"
+    );
+}
+
+#[test]
 fn every_schema_property_and_value_is_referenced() {
     let r = reference();
     let (mut props, mut enums) = (BTreeSet::new(), BTreeSet::new());

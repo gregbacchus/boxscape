@@ -1,0 +1,8 @@
+boxscape: "0.1"
+title: T
+elements:
+  g:
+    type: container
+    layout:
+      mode: stack
+      columns: 2

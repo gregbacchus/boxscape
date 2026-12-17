@@ -1,0 +1,4 @@
+boxscape: "0.1"
+title: T
+theme:
+  - ./t0.theme.yaml

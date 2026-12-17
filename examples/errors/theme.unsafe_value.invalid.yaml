@@ -1,0 +1,9 @@
+boxscape: "0.1"
+title: T
+styles:
+  - select: box
+    set:
+      fill: url(http://example.com/x)
+elements:
+  a:
+    type: box

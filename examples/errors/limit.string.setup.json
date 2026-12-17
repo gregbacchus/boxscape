@@ -1,0 +1,5 @@
+{
+  "limits": {
+    "string_bytes": 16
+  }
+}

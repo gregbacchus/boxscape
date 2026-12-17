@@ -17,7 +17,6 @@ schemars.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-insta.workspace = true
 proptest.workspace = true
 saphyr-parser.workspace = true
 diffy.workspace = true

@@ -1,0 +1,14 @@
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: box
+  b:
+    type: box
+connectors:
+  c1:
+    from: a
+    to: b
+  c2:
+    from: a
+    to: b

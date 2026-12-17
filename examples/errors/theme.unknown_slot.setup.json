@@ -1,0 +1,5 @@
+{
+  "themes": {
+    "./t.theme.yaml": "theme: t\ncontainers:\n  card:\n    sidebar:\n      placement: left\n"
+  }
+}

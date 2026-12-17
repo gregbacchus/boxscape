@@ -12,9 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use boxscape_core::diag::{Severity, code};
-use boxscape_core::limits::Limits;
-use boxscape_core::load;
-use boxscape_core::resolver::InMemoryResolver;
+use boxscape_core::error_example::{self, Setup};
 
 /// Codes reserved for later features (002 to 005); the format reserves them now so they are never reused.
 const NOT_YET: &[&str] = &[
@@ -125,273 +123,67 @@ fn the_not_yet_list_names_only_real_codes() {
     }
 }
 
-/// Every conformance fixture's expected diagnostics, plus the inline documents in
-/// `tests/support/triggers.rs`, must between them raise every code this feature owns.
-#[test]
-fn every_owned_code_is_triggered_somewhere() {
-    let mut seen: BTreeSet<String> = BTreeSet::new();
-    for (_, doc, lim, res) in triggers() {
-        let l = load(&doc, &lim, &res);
-        seen.extend(l.diagnostics.iter().map(|d| d.code.clone()));
-    }
-    let missing: Vec<&str> = code::ALL
-        .iter()
-        .map(|(c, _)| *c)
-        .filter(|c| !NOT_YET.contains(c) && !seen.contains(*c))
-        .collect();
-    assert!(
-        missing.is_empty(),
-        "owned codes never triggered: {missing:?}"
-    );
-}
-
-#[test]
-fn every_trigger_raises_the_code_it_claims() {
-    for (want, doc, lim, res) in triggers() {
-        let l = load(&doc, &lim, &res);
-        assert!(
-            l.diagnostics.iter().any(|d| d.code == want),
-            "{want} not raised by:\n{}",
-            String::from_utf8_lossy(&doc)
-        );
-    }
-}
-
-fn triggers() -> Vec<Trig> {
-    let mut v: Vec<Trig> = Vec::new();
-    // Conformance fixtures: pair each expected code with its input.
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/conformance");
-    let mut dirs: Vec<_> = std::fs::read_dir(root)
+/// Every owned code has a documented example under `examples/errors/<code>.invalid.yaml`
+/// (with an optional `<code>.setup.json`), and each example actually raises its code.
+fn examples() -> Vec<(String, String, Setup)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/errors");
+    let mut out = Vec::new();
+    let mut paths: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(Result::ok)
         .map(|e| e.path())
-        .filter(|p| p.is_dir())
         .collect();
-    dirs.sort();
-    for d in dirs {
-        let input = std::fs::read_to_string(d.join("input.boxscape.yaml")).unwrap();
-        let exp = std::fs::read_to_string(d.join("diagnostics.json")).unwrap_or_default();
-        for (c, _) in code::ALL {
-            if exp.contains(&format!("\"code\": \"{c}\"")) {
-                v.push((
-                    c,
-                    input.clone().into_bytes(),
-                    Limits::default(),
-                    InMemoryResolver::new(),
-                ));
-            }
+    paths.sort();
+    for p in paths {
+        let name = p.file_name().unwrap().to_string_lossy().to_string();
+        let Some(c) = name.strip_suffix(".invalid.yaml") else {
+            continue;
+        };
+        let text = std::fs::read_to_string(&p).unwrap();
+        let setup =
+            std::fs::read_to_string(dir.join(format!("{c}.setup.json"))).unwrap_or_default();
+        out.push((c.to_string(), text, Setup::parse(&setup).unwrap()));
+    }
+    out
+}
+
+#[test]
+fn every_example_raises_the_code_it_is_named_for() {
+    let mut bad = Vec::new();
+    for (c, text, setup) in examples() {
+        let l = error_example::run(&text, &setup);
+        if !l.diagnostics.iter().any(|d| d.code == c) {
+            let got: Vec<_> = l.diagnostics.iter().map(|d| d.code.as_str()).collect();
+            bad.push(format!("{c} (got {got:?})"));
         }
     }
-    v.extend(inline());
-    v.extend(limit_triggers());
-    v
-}
-
-type Trig = (&'static str, Vec<u8>, Limits, InMemoryResolver);
-
-fn plain(c: &'static str, doc: String) -> Trig {
-    (
-        c,
-        doc.into_bytes(),
-        Limits::default(),
-        InMemoryResolver::new(),
-    )
-}
-
-fn limit_triggers() -> Vec<Trig> {
-    let l = Limits::default;
-    let mut elements = format!("{H}elements:\n");
-    for i in 0..6 {
-        elements.push_str(&format!("  e{i}:\n    type: box\n"));
-    }
-    let mut refs = format!("{H}elements:\n  e0:\n    type: box\n    at: [0, 0]\n");
-    for i in 1..8 {
-        refs.push_str(&format!(
-            "  e{i}:\n    type: box\n    at: [\"e{}.right\", 0]\n",
-            i - 1
-        ));
-    }
-    let mut conns =
-        format!("{H}elements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n");
-    for i in 0..3 {
-        conns.push_str(&format!("  c{i}:\n    from: a\n    to: b\n"));
-    }
-    let mut via = format!(
-        "{H}elements:\n  a:\n    type: box\n  b:\n    type: box\nconnectors:\n  c:\n    from: a\n    to: b\n    route:\n      via:\n"
+    assert!(
+        bad.is_empty(),
+        "examples that do not raise their code: {bad:#?}"
     );
-    for i in 0..4 {
-        via.push_str(&format!("        - [{i}, {i}]\n"));
-    }
-    let mut rules = format!("{H}styles:\n");
-    for i in 0..4 {
-        rules.push_str(&format!(
-            "  - select: .c{i}\n    set:\n      fill: \"#ffffff\"\n"
-        ));
-    }
-    let mut deep = format!("{H}elements:\n");
-    for i in 0..8 {
-        deep.push_str(&format!("{}e{i}:\n", "  ".repeat(i + 1)));
-    }
-    let chain = InMemoryResolver::new()
-        .with_theme("./t0.yaml", "theme: t0\nextends:\n  - ./t1.yaml\n")
-        .with_theme("./t1.yaml", "theme: t1\nextends:\n  - ./t2.yaml\n")
-        .with_theme("./t2.yaml", "theme: t2\n");
-    let none = InMemoryResolver::new;
-    vec![
-        (
-            "limit.size",
-            format!("{H}{}", "# pad\n".repeat(40)).into_bytes(),
-            Limits {
-                size_bytes: 64,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.depth",
-            deep.into_bytes(),
-            Limits { depth: 4, ..l() },
-            none(),
-        ),
-        (
-            "limit.elements",
-            elements.clone().into_bytes(),
-            Limits { elements: 3, ..l() },
-            none(),
-        ),
-        (
-            "limit.connectors",
-            conns.into_bytes(),
-            Limits {
-                connectors: 1,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.string",
-            format!("{H}description: {}\n", "x".repeat(40)).into_bytes(),
-            Limits {
-                string_bytes: 16,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.waypoints",
-            via.into_bytes(),
-            Limits {
-                waypoints: 2,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.rules",
-            rules.into_bytes(),
-            Limits {
-                rules_per_layer: 2,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.extends_depth",
-            format!("{H}theme:\n  - ./t0.yaml\n").into_bytes(),
-            Limits {
-                extends_depth: 1,
-                ..l()
-            },
-            chain,
-        ),
-        (
-            "limit.ref_depth",
-            refs.into_bytes(),
-            Limits {
-                ref_depth: 3,
-                ..l()
-            },
-            none(),
-        ),
-        (
-            "limit.work",
-            elements.into_bytes(),
-            Limits { work: 5, ..l() },
-            none(),
-        ),
-        (
-            "syntax.encoding",
-            b"boxscape: \"0.1\"\ntitle: \xff\xfe\n".to_vec(),
-            l(),
-            none(),
-        ),
-        (
-            "theme.cycle",
-            format!("{H}theme:\n  - ./a.theme.yaml\n").into_bytes(),
-            l(),
-            InMemoryResolver::new()
-                .with_theme("./a.theme.yaml", "theme: a\nextends:\n  - ./b.theme.yaml\n")
-                .with_theme("./b.theme.yaml", "theme: b\nextends:\n  - ./a.theme.yaml\n"),
-        ),
-        (
-            "theme.unknown_slot",
-            format!("{H}theme:\n  - ./t.theme.yaml\n").into_bytes(),
-            l(),
-            InMemoryResolver::new().with_theme(
-                "./t.theme.yaml",
-                "theme: t\ncontainers:\n  card:\n    sidebar:\n      placement: left\n",
-            ),
-        ),
-        plain(
-            "theme.no_effect",
-            h_doc(
-                "elements:\n  g:\n    type: container\n    kind: group\n    styles:\n      - select: box\n        set:\n          fill: \"#ffffff\"\n    children:\n      t:\n        type: text\n        text: hi\n",
-            ),
-        ),
-    ]
 }
 
-fn h_doc(rest: &str) -> String {
-    format!("{H}{rest}")
-}
-
-const H: &str = "boxscape: \"0.1\"\ntitle: T\n";
-
-fn inline() -> Vec<Trig> {
-    let h = |rest: &str| format!("{H}{rest}");
-    let el = |props: &str| h(&format!("elements:\n  a:\n    type: box\n{props}"));
-    let raw: Vec<(&'static str, String)> = vec![
-        ("syntax.tab", h("elements:\n\ta:\n")),
-        ("syntax.bom", format!("\u{feff}{H}")),
-        ("syntax.crlf", H.replace('\n', "\r\n")),
-        (
-            "syntax.indent",
-            h("elements:\n  a:\n     type: box\n    x: 1\n"),
-        ),
-        ("syntax.unterminated_string", h("description: \"abc\n")),
-        ("syntax.bad_escape", h("description: \"a\\qb\"\n")),
-        ("yaml.anchor", h("description: &x y\n")),
-        ("yaml.alias", h("description: *x\n")),
-        ("yaml.merge", h("elements:\n  <<: *x\n")),
-        ("yaml.tag", h("description: !!str y\n")),
-        ("yaml.flow", h("elements: {a: {type: box}}\n")),
-        ("yaml.multidoc", format!("{H}---\nx: 1\n")),
-        ("yaml.directive", format!("%YAML 1.2\n---\n{H}")),
-        ("yaml.duplicate_key", h("description: a\ndescription: b\n")),
-        ("yaml.complex_key", h("? a\n: b\n")),
-        ("yaml.folded", h("description: >\n  text\n")),
-        ("version.missing", "title: T\n".to_string()),
-        ("version.unsupported", "boxscape: \"9.0\"\n".to_string()),
-        (
-            "version.unknown_property",
-            "boxscape: \"0.9\"\ntitle: T\nfuture: 1\n".to_string(),
-        ),
-        ("id.invalid", h("elements:\n  1bad:\n    type: box\n")),
-        ("value.bad_form", el("    at: [\"web.right+16\", 0]\n")),
-        ("number.precision", el("    at: [1.2345, 0]\n")),
-        ("number.range", el("    at: [999999999999, 0]\n")),
-        ("meta.no_title", "boxscape: \"0.1\"\n".to_string()),
-        ("meta.bad_source", format!("{H}source: nope\n")),
-    ];
-    raw.into_iter().map(|(c, d)| plain(c, d)).collect()
+#[test]
+fn every_owned_code_has_an_example() {
+    let have: BTreeSet<String> = examples().into_iter().map(|(c, _, _)| c).collect();
+    let missing: Vec<&str> = code::ALL
+        .iter()
+        .map(|(c, _)| *c)
+        .filter(|c| !NOT_YET.contains(c) && !have.contains(*c))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "owned codes without an example in examples/errors: {missing:?}"
+    );
+    let known: BTreeSet<&str> = code::ALL.iter().map(|(c, _)| *c).collect();
+    for c in &have {
+        assert!(
+            known.contains(c.as_str()),
+            "{c}: example for an unknown code"
+        );
+        assert!(
+            !NOT_YET.contains(&c.as_str()),
+            "{c}: reserved codes have no example yet"
+        );
+    }
 }

@@ -298,9 +298,9 @@ Task: "Implement basic connector in crates/boxscape-core/src/model/connector.rs"
 
 ## Phase 10: Convergence
 
-- [ ] T093 CRITICAL: Give every diagnostic code owned by this feature a working example in the generated errors reference page (a minimal triggering document and its diagnostic), sourced from one shared set of trigger documents that `tests/error_catalogue.rs` also executes, and extend `tests/doc_coverage.rs` to fail when an owned code lacks one; reserved codes stay marked reserved per Constitution VIII / INV-Q5 (partial)
-- [ ] T094 Run `cargo audit` (not installed or run so far) after the lockfile change that added `serde_json` to `xtask`, and fix or document findings per AGENTS.md quality gates (missing)
+- [X] T093 CRITICAL: Give every diagnostic code owned by this feature a working example in the generated errors reference page (a minimal triggering document and its diagnostic), sourced from one shared set of trigger documents that `tests/error_catalogue.rs` also executes, and extend `tests/doc_coverage.rs` to fail when an owned code lacks one; reserved codes stay marked reserved per Constitution VIII / INV-Q5 (partial)
+- [X] T094 Run `cargo audit` (not installed or run so far) after the lockfile change that added `serde_json` to `xtask`, and fix or document findings per AGENTS.md quality gates (missing)
 - [ ] T095 Confirm the pushed branch is green in CI, in particular the new `cargo xtask schemas && git diff --exit-code schemas/` step and the website job, and fix any failure per INV-C1 / INV-Q2 (partial)
-- [ ] T096 Update `examples/README.md`, which still says each example "should have a matching snapshot test", to describe the conformance harness that actually runs them, per Constitution VIII "docs describe only what exists" (partial)
-- [ ] T097 Resolve the unused `insta` dev-dependency in `crates/boxscape-core/Cargo.toml`: use it for a snapshot test of the JSON validation report or remove it, per AGENTS.md "no speculative dependencies" (unrequested)
-- [ ] T098 Record in `plan.md` (or `research.md`) that version handling lives in the reader rather than `validate/version.rs` as T078 names it, so the artifacts match the code per FR-006 (partial)
+- [X] T096 Update `examples/README.md`, which still says each example "should have a matching snapshot test", to describe the conformance harness that actually runs them, per Constitution VIII "docs describe only what exists" (partial)
+- [X] T097 Resolve the unused `insta` dev-dependency in `crates/boxscape-core/Cargo.toml`: use it for a snapshot test of the JSON validation report or remove it, per AGENTS.md "no speculative dependencies" (unrequested)
+- [X] T098 Record in `plan.md` (or `research.md`) that version handling lives in the reader rather than `validate/version.rs` as T078 names it, so the artifacts match the code per FR-006 (partial)

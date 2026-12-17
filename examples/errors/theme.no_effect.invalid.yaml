@@ -1,0 +1,14 @@
+boxscape: "0.1"
+title: T
+elements:
+  g:
+    type: container
+    kind: group
+    styles:
+      - select: box
+        set:
+          fill: "#ffffff"
+    children:
+      t:
+        type: text
+        text: hi
