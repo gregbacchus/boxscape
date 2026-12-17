@@ -6,11 +6,11 @@
 
 ## Phase 0: Baseline and part infrastructure
 
-- [ ] T001 Record baseline: run all gates and note test, fixture and snapshot counts at the top of `migration.md`; list in it every `Body::Box` construction/match site (grep) so the model change in T007 is complete.
-- [ ] T002 RED: selector tests: `::badge` and `::zone` parse, a slotted rule matches only a subject with that slot, `box` rules never match a part subject (FR-010, 003 rules). GREEN: add `badge`, `zone` to `SLOTS` in `theme/selector.rs`.
-- [ ] T003 RED then GREEN: cascade test for a part subject: effective style starts from the box's inherited text properties, then rules, then the part's inline style; non-inherited box properties (fill, padding, radius) do not flow in (contract part-styling). Implement `part_style(box_style, part_subject, inline)` in the theme cascade; no behavior change for existing elements.
-- [ ] T004 [P] RED then GREEN: `text.gap` style property (length at least 0, default `$space.2`, not inherited): property catalog, parse, validation, reference entry, doc-coverage red until T031. Token `radius.pill` = 999 in the default theme (`catalog.rs` purpose).
-- [ ] T005 [P] RED then GREEN: diagnostics `schema.unsupported_position`, `schema.unsupported_property`, `layout.badge_overlap` registered with message, hint and example slots in `diag.rs`; error-reference generator lists them; example files in `examples/errors/` are added by the tasks that raise them.
+- [x] T001 Record baseline: run all gates and note test, fixture and snapshot counts at the top of `migration.md`; list in it every `Body::Box` construction/match site (grep) so the model change in T007 is complete.
+- [x] T002 RED: selector tests: `::badge` and `::zone` parse, a slotted rule matches only a subject with that slot, `box` rules never match a part subject (FR-010, 003 rules). GREEN: add `badge`, `zone` to `SLOTS` in `theme/selector.rs`.
+- [x] T003 RED then GREEN: cascade test for a part subject: effective style starts from the box's inherited text properties, then rules, then the part's inline style; non-inherited box properties (fill, padding, radius) do not flow in (contract part-styling). Implement `part_style(box_style, part_subject, inline)` in the theme cascade; no behavior change for existing elements.
+- [x] T004 [P] (done with its first user: `radius.pill` in T009, `text.gap` in T027, because doc-coverage demands an example per property and token) RED then GREEN: `text.gap` style property (length at least 0, default `$space.2`, not inherited): property catalog, parse, validation, reference entry, doc-coverage red until T031. Token `radius.pill` = 999 in the default theme (`catalog.rs` purpose).
+- [x] T005 [P] (each code is registered by the task that raises it: T008, T014, T020, because the error catalog demands an example per code) RED then GREEN: diagnostics `schema.unsupported_position`, `schema.unsupported_property`, `layout.badge_overlap` registered with message, hint and example slots in `diag.rs`; error-reference generator lists them; example files in `examples/errors/` are added by the tasks that raise them.
 
 **Checkpoint**: parts exist in the cascade; nothing user-visible changed (SC-005: all fixtures and snapshots unchanged).
 

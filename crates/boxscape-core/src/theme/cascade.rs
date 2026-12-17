@@ -115,6 +115,67 @@ pub fn effective_style_of_chain(loaded: &Loaded, chain: &[&Element]) -> Style {
     Style(last)
 }
 
+/// The effective style of a part (`slot` is `badge` or `zone`) of the box `id`.
+///
+/// It starts from the box's inherited text properties, then applies every rule that selects the part
+/// (a subject of the box's type with the part's slot and `classes`), then the part's own `inline`
+/// style; tokens are resolved. Box properties such as `fill` and `padding` do not flow into a part.
+///
+/// Returns an empty style when the diagram is absent or has no such element.
+#[must_use]
+pub fn effective_part_style(
+    loaded: &Loaded,
+    id: &Id,
+    slot: &str,
+    classes: &[String],
+    inline: Option<&Style>,
+) -> Style {
+    let Some(d) = &loaded.diagram else {
+        return Style::default();
+    };
+    let Some(f) = d.walk_elements().into_iter().find(|f| f.id == Some(id)) else {
+        return Style::default();
+    };
+    let mut chain: Vec<&Element> = f.ancestors.clone();
+    chain.push(f.element);
+    let boxed = effective_style_of_chain(loaded, &chain);
+    let mut subjects: Vec<Subject> = chain
+        .iter()
+        .enumerate()
+        .map(|(i, e)| subject_of(e, i))
+        .collect();
+    let Some(own) = subjects.pop() else {
+        return Style::default();
+    };
+    let mut part_classes = classes.to_vec();
+    part_classes.extend(own.implicit_classes());
+    let part = Subject::from_owned(own.type_name(), part_classes).with_slot(slot);
+    let mut out: BTreeMap<String, Scalar> = boxed
+        .0
+        .iter()
+        .filter(|(n, _)| INHERITED.contains(&n.as_str()))
+        .map(|(n, v)| (n.clone(), v.clone()))
+        .collect();
+    apply_layer(&mut out, &loaded.themes.rules, &part, &subjects);
+    apply_layer(&mut out, &d.styles, &part, &subjects);
+    let k = chain.len() - 1;
+    for (j, anc) in chain.iter().take(k).enumerate() {
+        if let Some(c) = anc.container() {
+            let scope = subjects.get(j..k).unwrap_or_default();
+            apply_layer(&mut out, &c.styles, &part, scope);
+        }
+    }
+    if let Some(s) = inline {
+        for (name, v) in &s.0 {
+            out.insert(name.clone(), v.clone());
+        }
+    }
+    for v in out.values_mut() {
+        *v = tokens::substitute(&loaded.themes.tokens, v);
+    }
+    Style(out)
+}
+
 /// The effective style of the element or connector `id`: every layer applied, inheritable
 /// properties inherited, tokens resolved.
 ///

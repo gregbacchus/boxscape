@@ -23,7 +23,9 @@ pub const TYPES: &[&str] = &[
 ];
 
 /// Slot names a selector may target with `::slot`.
-pub const SLOTS: &[&str] = &["title", "header", "footer", "subtitle", "icon"];
+pub const SLOTS: &[&str] = &[
+    "title", "header", "footer", "subtitle", "icon", "badge", "zone",
+];
 
 /// How a compound relates to the one on its left.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,6 +66,22 @@ impl Subject {
     pub fn with_slot(mut self, slot: &str) -> Self {
         self.slot = Some(slot.to_string());
         self
+    }
+
+    /// The element type of the subject.
+    #[must_use]
+    pub fn type_name(&self) -> &str {
+        &self.ty
+    }
+
+    /// The implicit classes of the subject (`depth-N`, `shape-*`, `kind-*`): those the cascade adds.
+    pub fn implicit_classes(&self) -> impl Iterator<Item = String> + '_ {
+        self.classes
+            .iter()
+            .filter(|c| {
+                c.starts_with("depth-") || c.starts_with("shape-") || c.starts_with("kind-")
+            })
+            .cloned()
     }
 
     /// A subject built from owned class names.
