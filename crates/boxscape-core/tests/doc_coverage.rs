@@ -287,3 +287,77 @@ fn geometry_reference_and_fixtures_are_documented() {
         }
     }
 }
+
+/// INV-Q4/INV-Q5 (feature 002): every property that changes resolved geometry is used in the code of
+/// at least one executed geometry fixture (comments do not count) and named in a guide page.
+#[test]
+fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
+    let mut fixtures = String::new();
+    for e in std::fs::read_dir(root().join("examples/geometry")).unwrap() {
+        let p = e.unwrap().path();
+        if p.to_string_lossy().ends_with(".boxscape.yaml") {
+            for l in std::fs::read_to_string(p).unwrap().lines() {
+                if !l.trim_start().starts_with('#') {
+                    fixtures.push_str(l);
+                    fixtures.push('\n');
+                }
+            }
+        }
+    }
+    let mut guides = String::new();
+    for e in std::fs::read_dir(root().join("website/src/content/docs/format")).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_some_and(|x| x == "mdx") {
+            guides.push_str(&std::fs::read_to_string(p).unwrap());
+        }
+    }
+    // (fixture spelling, guide spelling)
+    let required: &[(&str, &str)] = &[
+        ("font.family", "font.family"),
+        ("font.size", "font.size"),
+        ("font.weight", "font.weight"),
+        ("line.height", "line.height"),
+        ("text.align", "text.align"),
+        ("max-width", "max-width"),
+        ("marker.size", "marker.size"),
+        ("jump.size", "jump.size"),
+        ("jump.shape", "jump.shape"),
+        ("route.stub", "route.stub"),
+        ("via:", "route.via"),
+        ("segments:", "route.segments"),
+        ("exit:", "route.exit"),
+        ("enter:", "route.enter"),
+        ("style: curve", "curve"),
+        ("style: straight", "straight"),
+        ("jumps:", "jumps"),
+        ("mode: stack", "stack"),
+        ("mode: flow", "flow"),
+        ("mode: grid", "grid"),
+        ("gap:", "gap"),
+        ("justify:", "justify"),
+        ("align:", "align"),
+        ("direction:", "direction"),
+        ("columns:", "columns"),
+        ("padding:", "padding"),
+        ("min-size", "min-size"),
+        ("max-size", "max-size"),
+        ("order:", "order"),
+        ("clip:", "clip"),
+        ("kind:", "slots"),
+        ("slots:", "slots"),
+        ("canvas:", "canvas"),
+        ("offset:", "offset"),
+        ("labels:", "labels"),
+        ("ends:", "marker"),
+    ];
+    for (in_fixture, in_guide) in required {
+        assert!(
+            fixtures.contains(in_fixture),
+            "no geometry fixture uses `{in_fixture}`"
+        );
+        assert!(
+            guides.contains(in_guide),
+            "no guide page mentions `{in_guide}`"
+        );
+    }
+}

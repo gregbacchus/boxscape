@@ -94,7 +94,8 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
 fn geometry(root: &Path) -> std::io::Result<String> {
     use boxscape_core::geom::{anchors, markers, metrics, num};
     let dir = root.join("specs/002-geometry-resolution/contracts");
-    let mut body = String::new();
+    let fixtures = geometry_fixtures(root)?;
+    let mut contracts = String::new();
     for name in [
         "numerics-and-text.md",
         "layout.md",
@@ -112,15 +113,34 @@ fn geometry(root: &Path) -> std::io::Result<String> {
             .unwrap_or(name)
             .trim_start_matches("Contract: ")
             .to_string();
-        let _ = writeln!(body, "\n## {title}\n");
+        let _ = writeln!(contracts, "\n## {title}\n");
+        let mine: Vec<&str> = fixtures
+            .iter()
+            .filter(|(_, refs)| refs.iter().any(|r| r == name))
+            .map(|(f, _)| f.as_str())
+            .collect();
+        if !mine.is_empty() {
+            let list: Vec<String> = mine
+                .iter()
+                .map(|f| format!("`examples/geometry/{f}.boxscape.yaml`"))
+                .collect();
+            let _ = writeln!(
+                contracts,
+                "**Worked, executed examples:** {}. Each opens with its hand derivation and has an expected `.geometry.json` beside it.\n",
+                list.join(", ")
+            );
+        }
         for line in text.lines().skip_while(|l| l.starts_with("# ")) {
             if line.starts_with('#') {
-                body.push('#');
+                contracts.push('#');
             }
-            body.push_str(line);
-            body.push('\n');
+            contracts.push_str(line);
+            contracts.push('\n');
         }
     }
+    let mut body = String::from(
+        "This page is the complete rulebook for turning a valid document into numbers. It opens with the constants, rounding points, anchors and markers read straight from the code, then gives each contract in resolution order with the fixtures that exercise it. The guides explain the ideas; this page is the reference.\n",
+    );
     body.push_str("\n## Constants and defaults (from the code)\n\n| Name | Value | Meaning |\n|---|---|---|\n");
     for (name, value, what) in [
         (
@@ -201,11 +221,47 @@ fn geometry(root: &Path) -> std::io::Result<String> {
     for (name, table) in metrics::TABLES {
         let _ = writeln!(body, "| `{name}` | {} |", table.len());
     }
+    body.push_str(&contracts);
     Ok(page(
         "Geometry resolution",
         "Exactly how a diagram is resolved to numbers: units, rounding, layout, anchors, routes, jumps and markers.",
         &body,
     ))
+}
+
+/// Each geometry fixture's name with the contract files its header comment cites.
+fn geometry_fixtures(root: &Path) -> std::io::Result<Vec<(String, Vec<String>)>> {
+    let dir = root.join("examples/geometry");
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir)? {
+        let p = e?.path();
+        let Some(name) = p
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.strip_suffix(".boxscape.yaml"))
+        else {
+            continue;
+        };
+        let text = std::fs::read_to_string(&p)?;
+        let header: String = text
+            .lines()
+            .take_while(|l| l.starts_with('#'))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let refs = header
+            .split("contracts/")
+            .skip(1)
+            .map(|r| {
+                r.chars()
+                    .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '.')
+                    .collect::<String>()
+            })
+            .map(|r| r.trim_end_matches('.').to_string())
+            .collect();
+        out.push((name.to_string(), refs));
+    }
+    out.sort();
+    Ok(out)
 }
 
 fn page(title: &str, description: &str, body: &str) -> String {

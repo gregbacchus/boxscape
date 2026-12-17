@@ -1,0 +1,55 @@
+# Hand derivation (contracts/layout.md L4): three 100 x 40 stack rows, children a (20 x 10) and b (20 x 20), gap 5 where given.
+# c1: justify centre, align centre, gap 5. Main extent 20 + 5 + 20 = 45, free space 55, offset round(55 / 2) = 27.5. a at x 27.5, b at 27.5 + 25 = 52.5.
+#  Cross axis: a y = (40 - 10) / 2 = 15, b y = (40 - 20) / 2 = 10.
+# c2: justify end, align end, gap 5. a at x 100 - 45 = 55, b at 80; y: a 40 - 10 = 30, b 40 - 20 = 20.
+# c3: justify space-between, no gap. Free space 100 - 40 = 60 goes between the two: a at x 0, b at 80.
+boxscape: "0.1"
+title: layout-justify-align
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: stack
+      gap: 5
+      align: centre
+      justify: centre
+    at: [0, 0]
+    size: [100, 40]
+    children:
+      a1:
+        type: box
+        size: [20, 10]
+      b1:
+        type: box
+        size: [20, 20]
+  c2:
+    type: container
+    layout:
+      mode: stack
+      gap: 5
+      align: end
+      justify: end
+    at: [0, 100]
+    size: [100, 40]
+    children:
+      a2:
+        type: box
+        size: [20, 10]
+      b2:
+        type: box
+        size: [20, 20]
+  c3:
+    type: container
+    layout:
+      mode: stack
+      justify: space-between
+    at: [0, 200]
+    size: [100, 40]
+    children:
+      a3:
+        type: box
+        size: [20, 10]
+      b3:
+        type: box
+        size: [20, 20]

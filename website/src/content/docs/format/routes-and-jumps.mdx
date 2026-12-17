@@ -3,6 +3,11 @@ title: Routes, jumps and labels
 description: "Default routes, waypoints, curves, hops and label placement."
 ---
 import { Code } from '@astrojs/starlight/components';
+import rse from '../../../../../examples/geometry/route-stub-exit-straight.boxscape.yaml?raw';
+import rp from '../../../../../examples/geometry/route-pins.boxscape.yaml?raw';
+import rw from '../../../../../examples/geometry/route-waypoints.boxscape.yaml?raw';
+import jsh from '../../../../../examples/geometry/jump-shapes.boxscape.yaml?raw';
+import la from '../../../../../examples/geometry/label-align.boxscape.yaml?raw';
 import rf from '../../../../../examples/geometry/route-facing.boxscape.yaml?raw';
 import rs from '../../../../../examples/geometry/route-same-direction.boxscape.yaml?raw';
 import rb from '../../../../../examples/geometry/route-behind.boxscape.yaml?raw';
@@ -72,3 +77,33 @@ A request overrides the default (here the vertical connector hops), hops that to
 Two connectors on the same line raise `route.overlap`; one passing through an unrelated element raises `route.crosses_element`:
 
 <Code code={ec} lang="yaml" title="examples/geometry/edge-collinear-overlap.boxscape.yaml" />
+
+## Waypoints
+
+`route.via` waypoints are passed through exactly; between them each leg is an L whose first segment is perpendicular to the previous one:
+
+<Code code={rw} lang="yaml" title="examples/geometry/route-waypoints.boxscape.yaml" />
+
+## Pinning segments
+
+`route.segments` moves an interior segment of an elbow route. The five value forms below are a fixed number, a percent of the owner's width, a relative reference, `start + n` and `end - n`:
+
+<Code code={rp} lang="yaml" title="examples/geometry/route-pins.boxscape.yaml" />
+
+## Hop shapes and sizes
+
+`jump.shape` is `arc`, `gap` or `square`; `jump.size` sets the span. Both are recorded on each hop for a renderer:
+
+<Code code={jsh} lang="yaml" title="examples/geometry/jump-shapes.boxscape.yaml" />
+
+## Label alignment and offset
+
+`align` puts the label's centre (default), left edge midpoint (`start`) or right edge midpoint (`end`) on the point; `offset` moves it:
+
+<Code code={la} lang="yaml" title="examples/geometry/label-align.boxscape.yaml" />
+
+## Stub, exit, enter and straight
+
+`route.stub` is a style property (default 16) for the minimum run out of an anchor; `route.exit` and `route.enter` choose the sides; `route.style: straight` draws one segment, diagonal if need be:
+
+<Code code={rse} lang="yaml" title="examples/geometry/route-stub-exit-straight.boxscape.yaml" />

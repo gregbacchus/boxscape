@@ -3,6 +3,7 @@ title: Markers
 description: "End marker outlines."
 ---
 import { Code } from '@astrojs/starlight/components';
+import ms from '../../../../../examples/geometry/marker-size.boxscape.yaml?raw';
 import arrow from '../../../../../examples/geometry/connector-arrow.boxscape.yaml?raw';
 import arrowOut from '../../../../../examples/geometry/connector-arrow.geometry.json?raw';
 import short from '../../../../../examples/geometry/edge-short-final-segment.boxscape.yaml?raw';
@@ -25,3 +26,9 @@ The table of every marker's coordinates is in the [geometry reference](/format/r
 ## Every marker, every direction
 
 `examples/geometry/markers-all.boxscape.yaml` has all 13 markers pointing right, down, left and up (52 connectors); `examples/geometry/markers-all.geometry.json` holds each outline. Each of the 52 outlines was checked against the catalogue table in the contract.
+
+## Marker size
+
+`marker.size` (default 8) scales every coordinate of the catalogue:
+
+<Code code={ms} lang="yaml" title="examples/geometry/marker-size.boxscape.yaml" />

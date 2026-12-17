@@ -1,0 +1,249 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 132,
+      "h": 192
+    },
+    "elements": {
+      "e": {
+        "box": {
+          "x": 0,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 60,
+          "w": 100,
+          "h": 40
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 88,
+            "y": 72.5
+          },
+          "lines": [
+            {
+              "text": "AB",
+              "x": 0,
+              "y": 0,
+              "width": 12
+            }
+          ],
+          "width": 12,
+          "height": 15,
+          "font": "mono",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 100
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 100
+          },
+          "bottom-right": {
+            "x": 100,
+            "y": 100
+          },
+          "centre": {
+            "x": 50,
+            "y": 80
+          },
+          "left": {
+            "x": 0,
+            "y": 80
+          },
+          "right": {
+            "x": 100,
+            "y": 80
+          },
+          "top": {
+            "x": 50,
+            "y": 60
+          },
+          "top-left": {
+            "x": 0,
+            "y": 60
+          },
+          "top-right": {
+            "x": 100,
+            "y": 60
+          }
+        }
+      },
+      "s": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 40
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 0,
+            "y": 12.5
+          },
+          "lines": [
+            {
+              "text": "AB",
+              "x": 0,
+              "y": 0,
+              "width": 12
+            }
+          ],
+          "width": 12,
+          "height": 15,
+          "font": "mono",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 100,
+            "y": 40
+          },
+          "centre": {
+            "x": 50,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 100,
+            "y": 20
+          },
+          "top": {
+            "x": 50,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 100,
+            "y": 0
+          }
+        }
+      },
+      "w": {
+        "box": {
+          "x": 0,
+          "y": 120,
+          "w": 100,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 120,
+          "w": 100,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 120,
+          "w": 100,
+          "h": 40
+        },
+        "slots": {},
+        "text": {
+          "at": {
+            "x": 44,
+            "y": 132.5
+          },
+          "lines": [
+            {
+              "text": "AB",
+              "x": 0,
+              "y": 0,
+              "width": 12
+            }
+          ],
+          "width": 12,
+          "height": 15,
+          "font": "mono-bold",
+          "substituted": false
+        },
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 50,
+            "y": 160
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 160
+          },
+          "bottom-right": {
+            "x": 100,
+            "y": 160
+          },
+          "centre": {
+            "x": 50,
+            "y": 140
+          },
+          "left": {
+            "x": 0,
+            "y": 140
+          },
+          "right": {
+            "x": 100,
+            "y": 140
+          },
+          "top": {
+            "x": 50,
+            "y": 120
+          },
+          "top-left": {
+            "x": 0,
+            "y": 120
+          },
+          "top-right": {
+            "x": 100,
+            "y": 120
+          }
+        }
+      }
+    },
+    "connectors": {}
+  },
+  "diagnostics": []
+}

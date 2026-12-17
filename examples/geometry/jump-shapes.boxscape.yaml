@@ -1,0 +1,106 @@
+# Hand derivation (contracts/routes-and-jumps.md J1): four copies of the jump-crossing layout, 200 apart vertically. In each, h runs (20, y + 50) -> (180, y + 50)
+# and v runs (100, y + 20) -> (100, y + 100); they cross at (100, y + 50), so the horizontal connector hops (default).
+# arc, gap, square: jump.shape is recorded on the hop; the default size 6 gives the span [97, 103].
+# big: jump.size 10 gives the span 100 +- 5 = [95, 105], shape arc (default).
+boxscape: "0.1"
+title: jump-shapes
+
+elements:
+  arcl:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  arcm:
+    type: box
+    at: [90, 100]
+    size: [20, 20]
+  arcr:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  arct:
+    type: box
+    at: [90, 0]
+    size: [20, 20]
+  bigl:
+    type: box
+    at: [0, 640]
+    size: [20, 20]
+  bigm:
+    type: box
+    at: [90, 700]
+    size: [20, 20]
+  bigr:
+    type: box
+    at: [180, 640]
+    size: [20, 20]
+  bigt:
+    type: box
+    at: [90, 600]
+    size: [20, 20]
+  gapl:
+    type: box
+    at: [0, 240]
+    size: [20, 20]
+  gapm:
+    type: box
+    at: [90, 300]
+    size: [20, 20]
+  gapr:
+    type: box
+    at: [180, 240]
+    size: [20, 20]
+  gapt:
+    type: box
+    at: [90, 200]
+    size: [20, 20]
+  sql:
+    type: box
+    at: [0, 440]
+    size: [20, 20]
+  sqm:
+    type: box
+    at: [90, 500]
+    size: [20, 20]
+  sqr:
+    type: box
+    at: [180, 440]
+    size: [20, 20]
+  sqt:
+    type: box
+    at: [90, 400]
+    size: [20, 20]
+
+connectors:
+  arch:
+    from: arcl.right@0.5
+    to: arcr.left@0.5
+    style:
+      jump.shape: arc
+  arcv:
+    from: arct.bottom@0.5
+    to: arcm.top@0.5
+  bigh:
+    from: bigl.right@0.5
+    to: bigr.left@0.5
+    style:
+      jump.size: 10
+  bigv:
+    from: bigt.bottom@0.5
+    to: bigm.top@0.5
+  gaph:
+    from: gapl.right@0.5
+    to: gapr.left@0.5
+    style:
+      jump.shape: gap
+  gapv:
+    from: gapt.bottom@0.5
+    to: gapm.top@0.5
+  sqh:
+    from: sql.right@0.5
+    to: sqr.left@0.5
+    style:
+      jump.shape: square
+  sqv:
+    from: sqt.bottom@0.5
+    to: sqm.top@0.5

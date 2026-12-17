@@ -3,6 +3,11 @@ title: Layout in depth
 description: "Stack, flow and grid layout, fill sizing, overflow and canvas."
 ---
 import { Code } from '@astrojs/starlight/components';
+import lfo from '../../../../../examples/geometry/layout-flow-order.boxscape.yaml?raw';
+import lja from '../../../../../examples/geometry/layout-justify-align.boxscape.yaml?raw';
+import fmm from '../../../../../examples/geometry/fill-min-max.boxscape.yaml?raw';
+import slotsTheme from '../../../../../examples/geometry/slots.theme.yaml?raw';
+import cs from '../../../../../examples/geometry/container-slots.boxscape.yaml?raw';
 import fn from '../../../../../examples/geometry/edge-fill-none.boxscape.yaml?raw';
 import col from '../../../../../examples/geometry/stack-column.boxscape.yaml?raw';
 import fill from '../../../../../examples/geometry/fill-remainder.boxscape.yaml?raw';
@@ -36,10 +41,35 @@ A `fit` container with no children and no padding is 0 × 0:
 
 ## Failures
 
-`layout.cycle` reports `fit` and `fill` sizes that depend on each other; `layout.overflow` reports a child that lies outside the content box of a parent that does not clip; resolution then returns every problem and no geometry. See the [geometry reference](/format/reference/geometry/) for the exact order of resolution.
+`layout.cycle` reports `fit` and `fill` sizes that depend on each other; resolution then returns every problem and no geometry. `layout.overflow` is only a warning: it reports a child that lies outside the content box of a parent that does not `clip`, and the geometry is still produced. See the [geometry reference](/format/reference/geometry/) for the exact order of resolution.
 
 ## No space left
 
 When fixed siblings use all the space, a `fill` child is 0 wide and sits at the end:
 
 <Code code={fn} lang="yaml" title="examples/geometry/edge-fill-none.boxscape.yaml" />
+
+## justify and align
+
+`justify` distributes children along the main axis (`start`, `centre`, `end`, `space-between`); `align` places them on the cross axis (`start`, `centre`, `end`, `stretch`). Half units round away from zero, so centring 45 units in 100 puts the first child at 27.5:
+
+<Code code={lja} lang="yaml" title="examples/geometry/layout-justify-align.boxscape.yaml" />
+
+## fill with min and max
+
+A fill child that would end up over its `max-size` or under its `min-size` is frozen at that bound and the rest is shared again among the others:
+
+<Code code={fmm} lang="yaml" title="examples/geometry/fill-min-max.boxscape.yaml" />
+
+## Container kinds and slots
+
+A container kind (`group`, `card`, `panel`, `lane`) has slots (title, header, footer, subtitle). The **theme** places each slot (`placement`, `size`, `padding`) and the band it needs is subtracted from the content box before the children are laid out. This example uses the theme below; slot and content boxes are published in diagram space.
+
+<Code code={slotsTheme} lang="yaml" title="examples/geometry/slots.theme.yaml" />
+<Code code={cs} lang="yaml" title="examples/geometry/container-slots.boxscape.yaml" />
+
+## Flow, order and clip
+
+`flow` wraps onto a new line only when the next child would end strictly past the content width. Children are placed by `order` (default 0), then id. `clip: true` hides what leaves the content box and silences `layout.overflow` for it:
+
+<Code code={lfo} lang="yaml" title="examples/geometry/layout-flow-order.boxscape.yaml" />

@@ -1,0 +1,35 @@
+# Hand derivation (contracts/layout.md L4): c1 is a 100 wide flow with gap 10 and three 40 x 20 children. Children are ordered by `order` (default 0), then id: here b, d, then a (order 2).
+# b at (0, 0); d after it: 40 + 10 = 50, 50 + 40 = 90 <= 100 fits, at (50, 0); a would end at 100 + 10 + 40 = 140 > 100, so it wraps: (0, 20 + 10) = (0, 30).
+# c2 has clip: true, size 50 x 50, and a child e (30 x 10) at (40, 0) that extends past the content box: clipped is true and there is no layout.overflow warning.
+boxscape: "0.1"
+title: layout-flow-order
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: flow
+      gap: 10
+    at: [0, 0]
+    size: [100, 60]
+    children:
+      a:
+        type: box
+        size: [40, 20]
+        order: 2
+      b:
+        type: box
+        size: [40, 20]
+      d:
+        type: box
+        size: [40, 20]
+  c2:
+    type: container
+    clip: true
+    at: [200, 0]
+    size: [50, 50]
+    children:
+      e:
+        type: box
+        at: [40, 0]
+        size: [30, 10]

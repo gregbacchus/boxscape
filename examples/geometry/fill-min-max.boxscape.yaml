@@ -1,0 +1,41 @@
+# Hand derivation (contracts/layout.md L3): two 100 wide stack rows with three fill children each.
+# c1: a has max-size [20, 100]. Equal shares would be 33.334, so a is frozen at its maximum 20 and the other 80 is shared: b = c = 40. x: a 0, b 20, c 60.
+# c2: a has min-size [50, 0]. 33.334 is under the minimum, so a is frozen at 50 and the other 50 is shared: b = c = 25. x: a 0, b 50, c 75.
+boxscape: "0.1"
+title: fill-min-max
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: stack
+    at: [0, 0]
+    size: [100, 20]
+    children:
+      a:
+        type: box
+        size: [fill, 10]
+        max-size: [20, 100]
+      b:
+        type: box
+        size: [fill, 10]
+      c:
+        type: box
+        size: [fill, 10]
+  c2:
+    type: container
+    layout:
+      mode: stack
+    at: [0, 100]
+    size: [100, 20]
+    children:
+      d:
+        type: box
+        size: [fill, 10]
+        min-size: [50, 0]
+      e:
+        type: box
+        size: [fill, 10]
+      f:
+        type: box
+        size: [fill, 10]

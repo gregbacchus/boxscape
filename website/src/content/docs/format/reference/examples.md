@@ -635,7 +635,7 @@ connectors:
 ## `examples/geometry/connector-straight.boxscape.yaml`
 
 ```yaml
-# Hand derivation (contracts/anchors.md A4, contracts/routes.md R1): a is 40 x 40 at (0, 0), b is 40 x 40 at (100, 0).
+# Hand derivation (contracts/anchors.md A4, contracts/routes-and-jumps.md R1): a is 40 x 40 at (0, 0), b is 40 x 40 at (100, 0).
 # The other end lies to the right, so a exits on its right side and b is entered on its left side.
 # One end per side -> fraction 0.5: a.right = (40, 20), b.left = (100, 20). Same y, so one straight segment.
 boxscape: "0.1"
@@ -655,6 +655,70 @@ connectors:
   ab:
     from: a
     to: b
+```
+
+## `examples/geometry/container-slots.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/layout.md L7), with the theme slots.theme.yaml (mono 10: text height 12.5):
+# card c1 (100 x 100): header band top, padding 4: 12.5 + 8 = 20.5; footer band bottom, padding 2: 12.5 + 4 = 16.5. Header (0,0,100,20.5), footer (0, 100 - 16.5 = 83.5, 100, 16.5), content (0, 20.5, 100, 100 - 37 = 63).
+# panel c2 (100 x 100): title top, padding 4: 20.5; subtitle top, padding 2: 16.5, stacked inward: title (0,0,100,20.5), subtitle (0,20.5,100,16.5), content (0, 37, 100, 63).
+# lane c3 (200 x 100): header on the left with size 40: header (0,0,40,100), content (40, 0, 160, 100).
+# group c4 (100 x 100): title top-left, padding 3: 12.5 + 6 = 18.5, full width: title (0,0,100,18.5), content (0, 18.5, 100, 81.5).
+# Slot and content boxes are published in diagram space, so c2 (at x = 200), c3 (x = 400) and c4 (x = 700) add their x: c2 title (200,0,100,20.5), subtitle (200,20.5,100,16.5), content (200,37,100,63); c3 header (400,0,40,100), content (440,0,160,100); c4 title (700,0,100,18.5), content (700,18.5,100,81.5).
+# Each body child b fills its content box.
+boxscape: "0.1"
+title: container-slots
+
+theme:
+  - ./slots.theme.yaml
+
+elements:
+  c1:
+    type: container
+    kind: card
+    at: [0, 0]
+    size: [100, 100]
+    slots:
+      footer: F
+      header: H
+    children:
+      b1:
+        type: box
+        size: [fill, fill]
+  c2:
+    type: container
+    kind: panel
+    at: [200, 0]
+    size: [100, 100]
+    slots:
+      subtitle: S
+      title: T
+    children:
+      b2:
+        type: box
+        size: [fill, fill]
+  c3:
+    type: container
+    kind: lane
+    at: [400, 0]
+    size: [200, 100]
+    slots:
+      header: L
+    children:
+      b3:
+        type: box
+        size: [fill, fill]
+  c4:
+    type: container
+    at: [700, 0]
+    size: [100, 100]
+    slots:
+      title: G
+    children:
+      b4:
+        type: box
+        size: [fill, fill]
 ```
 
 ## `examples/geometry/edge-coincident-ends.boxscape.yaml`
@@ -824,6 +888,52 @@ connectors:
       to: arrow
 ```
 
+## `examples/geometry/fill-min-max.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/layout.md L3): two 100 wide stack rows with three fill children each.
+# c1: a has max-size [20, 100]. Equal shares would be 33.334, so a is frozen at its maximum 20 and the other 80 is shared: b = c = 40. x: a 0, b 20, c 60.
+# c2: a has min-size [50, 0]. 33.334 is under the minimum, so a is frozen at 50 and the other 50 is shared: b = c = 25. x: a 0, b 50, c 75.
+boxscape: "0.1"
+title: fill-min-max
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: stack
+    at: [0, 0]
+    size: [100, 20]
+    children:
+      a:
+        type: box
+        size: [fill, 10]
+        max-size: [20, 100]
+      b:
+        type: box
+        size: [fill, 10]
+      c:
+        type: box
+        size: [fill, 10]
+  c2:
+    type: container
+    layout:
+      mode: stack
+    at: [0, 100]
+    size: [100, 20]
+    children:
+      d:
+        type: box
+        size: [fill, 10]
+        min-size: [50, 0]
+      e:
+        type: box
+        size: [fill, 10]
+      f:
+        type: box
+        size: [fill, 10]
+```
+
 ## `examples/geometry/fill-remainder.boxscape.yaml`
 
 ```yaml
@@ -885,7 +995,7 @@ elements:
 ## `examples/geometry/jump-crossing.boxscape.yaml`
 
 ```yaml
-# Hand derivation (contracts/jumps.md J1): four 20 x 20 boxes. h runs l.right@0.5 = (20, 50) to r.left@0.5 = (180, 50).
+# Hand derivation (contracts/routes-and-jumps.md J1): four 20 x 20 boxes. h runs l.right@0.5 = (20, 50) to r.left@0.5 = (180, 50).
 # v runs t.bottom@0.5 = (100, 20) to m.top@0.5 = (100, 100). They cross at (100, 50), strictly inside both segments.
 # Neither requests a hop, so the horizontal connector (h) hops. jump.size defaults to 6, so the span is 100 +- 3 = [97, 103].
 boxscape: "0.1"
@@ -1000,6 +1110,117 @@ connectors:
     jumps: over
 ```
 
+## `examples/geometry/jump-shapes.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md J1): four copies of the jump-crossing layout, 200 apart vertically. In each, h runs (20, y + 50) -> (180, y + 50)
+# and v runs (100, y + 20) -> (100, y + 100); they cross at (100, y + 50), so the horizontal connector hops (default).
+# arc, gap, square: jump.shape is recorded on the hop; the default size 6 gives the span [97, 103].
+# big: jump.size 10 gives the span 100 +- 5 = [95, 105], shape arc (default).
+boxscape: "0.1"
+title: jump-shapes
+
+elements:
+  arcl:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  arcm:
+    type: box
+    at: [90, 100]
+    size: [20, 20]
+  arcr:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  arct:
+    type: box
+    at: [90, 0]
+    size: [20, 20]
+  bigl:
+    type: box
+    at: [0, 640]
+    size: [20, 20]
+  bigm:
+    type: box
+    at: [90, 700]
+    size: [20, 20]
+  bigr:
+    type: box
+    at: [180, 640]
+    size: [20, 20]
+  bigt:
+    type: box
+    at: [90, 600]
+    size: [20, 20]
+  gapl:
+    type: box
+    at: [0, 240]
+    size: [20, 20]
+  gapm:
+    type: box
+    at: [90, 300]
+    size: [20, 20]
+  gapr:
+    type: box
+    at: [180, 240]
+    size: [20, 20]
+  gapt:
+    type: box
+    at: [90, 200]
+    size: [20, 20]
+  sql:
+    type: box
+    at: [0, 440]
+    size: [20, 20]
+  sqm:
+    type: box
+    at: [90, 500]
+    size: [20, 20]
+  sqr:
+    type: box
+    at: [180, 440]
+    size: [20, 20]
+  sqt:
+    type: box
+    at: [90, 400]
+    size: [20, 20]
+
+connectors:
+  arch:
+    from: arcl.right@0.5
+    to: arcr.left@0.5
+    style:
+      jump.shape: arc
+  arcv:
+    from: arct.bottom@0.5
+    to: arcm.top@0.5
+  bigh:
+    from: bigl.right@0.5
+    to: bigr.left@0.5
+    style:
+      jump.size: 10
+  bigv:
+    from: bigt.bottom@0.5
+    to: bigm.top@0.5
+  gaph:
+    from: gapl.right@0.5
+    to: gapr.left@0.5
+    style:
+      jump.shape: gap
+  gapv:
+    from: gapt.bottom@0.5
+    to: gapm.top@0.5
+  sqh:
+    from: sql.right@0.5
+    to: sqr.left@0.5
+    style:
+      jump.shape: square
+  sqv:
+    from: sqt.bottom@0.5
+    to: sqm.top@0.5
+```
+
 ## `examples/geometry/jump-suppressed.boxscape.yaml`
 
 ```yaml
@@ -1035,6 +1256,191 @@ connectors:
   v:
     from: t.bottom@0.5
     to: m.top@0.5
+```
+
+## `examples/geometry/label-align.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md L1): a is 40 x 40 at the origin, b at (200, 0). The path is (40,20) -> (200,20), length 160; fraction 0.5 is the point (120, 20).
+# The label "Hi" in mono 10 is 12 x 12.5. centre: the box centre is on the point: x = 120 - 6 = 114, y = 20 - 6.25 = 13.75.
+# start: the left edge midpoint is on the point: x = 120, y = 13.75. end: the right edge midpoint is: x = 120 - 12 = 108.
+# offset [0, -10] with centre: y = 13.75 - 10 = 3.75.
+boxscape: "0.1"
+title: label-align
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    labels:
+      - text: Hi
+        at: "0.5"
+      - text: Hi
+        at: "0.5"
+        align: start
+      - text: Hi
+        at: "0.5"
+        align: end
+      - text: Hi
+        at: "0.5"
+        offset: [0, -10]
+    style:
+      font.family: mono
+      font.size: 10
+```
+
+## `examples/geometry/layout-flow-order.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/layout.md L4): c1 is a 100 wide flow with gap 10 and three 40 x 20 children. Children are ordered by `order` (default 0), then id: here b, d, then a (order 2).
+# b at (0, 0); d after it: 40 + 10 = 50, 50 + 40 = 90 <= 100 fits, at (50, 0); a would end at 100 + 10 + 40 = 140 > 100, so it wraps: (0, 20 + 10) = (0, 30).
+# c2 has clip: true, size 50 x 50, and a child e (30 x 10) at (40, 0) that extends past the content box: clipped is true and there is no layout.overflow warning.
+boxscape: "0.1"
+title: layout-flow-order
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: flow
+      gap: 10
+    at: [0, 0]
+    size: [100, 60]
+    children:
+      a:
+        type: box
+        size: [40, 20]
+        order: 2
+      b:
+        type: box
+        size: [40, 20]
+      d:
+        type: box
+        size: [40, 20]
+  c2:
+    type: container
+    clip: true
+    at: [200, 0]
+    size: [50, 50]
+    children:
+      e:
+        type: box
+        at: [40, 0]
+        size: [30, 10]
+```
+
+## `examples/geometry/layout-justify-align.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/layout.md L4): three 100 x 40 stack rows, children a (20 x 10) and b (20 x 20), gap 5 where given.
+# c1: justify centre, align centre, gap 5. Main extent 20 + 5 + 20 = 45, free space 55, offset round(55 / 2) = 27.5. a at x 27.5, b at 27.5 + 25 = 52.5.
+#  Cross axis: a y = (40 - 10) / 2 = 15, b y = (40 - 20) / 2 = 10.
+# c2: justify end, align end, gap 5. a at x 100 - 45 = 55, b at 80; y: a 40 - 10 = 30, b 40 - 20 = 20.
+# c3: justify space-between, no gap. Free space 100 - 40 = 60 goes between the two: a at x 0, b at 80.
+boxscape: "0.1"
+title: layout-justify-align
+
+elements:
+  c1:
+    type: container
+    layout:
+      mode: stack
+      gap: 5
+      align: centre
+      justify: centre
+    at: [0, 0]
+    size: [100, 40]
+    children:
+      a1:
+        type: box
+        size: [20, 10]
+      b1:
+        type: box
+        size: [20, 20]
+  c2:
+    type: container
+    layout:
+      mode: stack
+      gap: 5
+      align: end
+      justify: end
+    at: [0, 100]
+    size: [100, 40]
+    children:
+      a2:
+        type: box
+        size: [20, 10]
+      b2:
+        type: box
+        size: [20, 20]
+  c3:
+    type: container
+    layout:
+      mode: stack
+      justify: space-between
+    at: [0, 200]
+    size: [100, 40]
+    children:
+      a3:
+        type: box
+        size: [20, 10]
+      b3:
+        type: box
+        size: [20, 20]
+```
+
+## `examples/geometry/marker-size.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/markers.md M1, M2): marker.size 12 on an arrow: a is 40 x 40 at the origin, b at (200, 0). The tip is b.left = (200, 20).
+# Coordinates are scaled by 12: (0,0) -> (200,20); (-1000,-500) -> (-12,-6) -> (188,14); (-1000,500) -> (188,26); base (188,20).
+# Second pair at y = 100 with a circle marker of size 20: the tip is (200, 120); the centre is (-500) x 20 / 1000 = -10 from it: (190, 120), radius 500 x 20 / 1000 = 10, base (180, 120).
+boxscape: "0.1"
+title: marker-size
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [200, 0]
+    size: [40, 40]
+  c:
+    type: box
+    at: [0, 100]
+    size: [40, 40]
+  d:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+
+connectors:
+  big:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+    style:
+      marker.size: 12
+  ring:
+    from: c.right
+    to: d.left
+    ends:
+      to: circle
+    style:
+      marker.size: 20
 ```
 
 ## `examples/geometry/markers-all.boxscape.yaml`
@@ -1826,6 +2232,93 @@ connectors:
     to: a.left
 ```
 
+## `examples/geometry/route-pins.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md R1 rule 1, R4): the canvas is 400 wide. Pair i has a (0, 200 i, 100 x 60) and b (200, 200 i + 100, 100 x 60);
+# the route leaves a.right (100, 200 i + 30) and enters b.left (200, 200 i + 130). The default Z has its vertical segment (index 1) at x = 150.
+# fixed `120`: x = 120. pct `30%`: 30% of the 400 wide owner (root) = 120. rel `bI.left - 30`: 200 - 30 = 170. start `start + 20`: 100 + 20 = 120. end `end - 30`: 200 - 30 = 170.
+boxscape: "0.1"
+title: route-pins
+
+canvas:
+  size: [400, 1000]
+
+elements:
+  a0:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  a1:
+    type: box
+    at: [0, 200]
+    size: [100, 60]
+  a2:
+    type: box
+    at: [0, 400]
+    size: [100, 60]
+  a3:
+    type: box
+    at: [0, 600]
+    size: [100, 60]
+  a4:
+    type: box
+    at: [0, 800]
+    size: [100, 60]
+  b0:
+    type: box
+    at: [200, 100]
+    size: [100, 60]
+  b1:
+    type: box
+    at: [200, 300]
+    size: [100, 60]
+  b2:
+    type: box
+    at: [200, 500]
+    size: [100, 60]
+  b3:
+    type: box
+    at: [200, 700]
+    size: [100, 60]
+  b4:
+    type: box
+    at: [200, 900]
+    size: [100, 60]
+
+connectors:
+  end:
+    from: a4.right
+    to: b4.left
+    route:
+      segments:
+        "1": end - 30
+  fixed:
+    from: a0.right
+    to: b0.left
+    route:
+      segments:
+        "1": 120
+  pct:
+    from: a1.right
+    to: b1.left
+    route:
+      segments:
+        "1": 30%
+  rel:
+    from: a2.right
+    to: b2.left
+    route:
+      segments:
+        "1": b2.left - 30
+  start:
+    from: a3.right
+    to: b3.left
+    route:
+      segments:
+        "1": start + 20
+```
+
 ## `examples/geometry/route-same-direction.boxscape.yaml`
 
 ```yaml
@@ -1870,6 +2363,136 @@ connectors:
   loop:
     from: a.right
     to: a.right
+```
+
+## `examples/geometry/route-stub-exit-straight.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md R1, R5): every box is 40 x 40.
+# u: a1 (0,0) and b1 (200,100), a1.right -> b1.right with route.stub 24: both leave right (a U). S = (40,20), E = (240,120); X = larger x 240 + stub 24 = 264.
+#  Path (40,20) -> (264,20) -> (264,120) -> (240,120).
+# l: a2 (0,300) and b2 (200,400): exit bottom, enter left. S = a2.bottom = (20,340) leaving down; E = b2.left = (200,420) entered from the left. Perpendicular: C = (S.x, E.y) = (20,420)
+#  is ahead of S (420 > 340) and ahead of E (20 < 200): an L. Path (20,340) -> (20,420) -> (200,420).
+# s: a3 (0,600) and b3 (200,700), style straight: one segment from a3.right = (40,620) to b3.left = (200,720).
+boxscape: "0.1"
+title: route-stub-exit-straight
+
+elements:
+  a1:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  a2:
+    type: box
+    at: [0, 300]
+    size: [40, 40]
+  a3:
+    type: box
+    at: [0, 600]
+    size: [40, 40]
+  b1:
+    type: box
+    at: [200, 100]
+    size: [40, 40]
+  b2:
+    type: box
+    at: [200, 400]
+    size: [40, 40]
+  b3:
+    type: box
+    at: [200, 700]
+    size: [40, 40]
+
+connectors:
+  l:
+    from: a2
+    to: b2.left
+    route:
+      exit: bottom
+      enter: left
+  s:
+    from: a3.right
+    to: b3.left
+    route:
+      style: straight
+  u:
+    from: a1.right
+    to: b1.right
+    style:
+      route.stub: 24
+```
+
+## `examples/geometry/route-waypoints.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/routes-and-jumps.md R4): a is 40 x 40 at the origin and b is 40 x 40 at (300, 200). S = a.right = (40, 20); E = b.left = (300, 220); one waypoint (150, 100).
+# First leg: S -> W is not aligned, so an L whose first segment runs along dS (right): (40,20) -> (150,20) -> (150,100).
+# Second leg: the first segment is perpendicular to the previous (vertical) one, so horizontal: (150,100) -> (300,100), then (300,100) -> (300,220) arrives at E.
+# Path (40,20) -> (150,20) -> (150,100) -> (300,100) -> (300,220).
+boxscape: "0.1"
+title: route-waypoints
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [300, 200]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.left
+    route:
+      via:
+        - [150, 100]
+```
+
+## `examples/geometry/slots.theme.yaml`
+
+```yaml
+# Theme for the slot fixtures: mono 10 text (6 wide per glyph, 12.5 line height) and fixed slot bands.
+theme: t
+version: 1
+rules:
+  - select: text
+    set:
+      font.family: mono
+      font.size: 10
+  - select: box
+    set:
+      font.family: mono
+      font.size: 10
+  - select: connector
+    set:
+      font.family: mono
+      font.size: 10
+containers:
+  group:
+    title:
+      placement: top-left
+      padding: 3
+  card:
+    header:
+      placement: top
+      padding: 4
+    footer:
+      placement: bottom
+      padding: 2
+  panel:
+    title:
+      placement: top
+      padding: 4
+    subtitle:
+      placement: top
+      padding: 2
+  lane:
+    header:
+      placement: left
+      size: 40
 ```
 
 ## `examples/geometry/stack-column.boxscape.yaml`
@@ -1924,10 +2547,52 @@ elements:
         size: [40, 10]
 ```
 
+## `examples/geometry/text-align-weight.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/numerics-and-text.md T2, T3, layout.md text in boxes): mono 10 is 6 wide per glyph; "AB" is 12 wide. The mono bold table has the same advances.
+# line.height 1.5 makes a line round(10 x 1.5) = 15 high. Each box is 100 x 40 and the text is vertically middle: y = box.y + (40 - 15) / 2 = box.y + 12.5.
+# s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default centre: x = (100 - 12) / 2 = 44.
+boxscape: "0.1"
+title: text-align-weight
+
+elements:
+  e:
+    type: box
+    text: AB
+    at: [0, 60]
+    size: [100, 40]
+    style:
+      font.family: mono
+      font.size: 10
+      line.height: 1.5
+      text.align: end
+  s:
+    type: box
+    text: AB
+    at: [0, 0]
+    size: [100, 40]
+    style:
+      font.family: mono
+      font.size: 10
+      line.height: 1.5
+      text.align: start
+  w:
+    type: box
+    text: AB
+    at: [0, 120]
+    size: [100, 40]
+    style:
+      font.family: mono
+      font.size: 10
+      font.weight: 700
+      line.height: 1.5
+```
+
 ## `examples/geometry/text-measure.boxscape.yaml`
 
 ```yaml
-# Hand derivation (contracts/text.md): font mono, size 10 -> 6 units per glyph, line height 12.5.
+# Hand derivation (contracts/numerics-and-text.md): font mono, size 10 -> 6 units per glyph, line height 12.5.
 #   hello  "Hello"   5 glyphs -> text block 30 x 12.5
 #   centred  box 100 x 40 at (0, 30), text "AB" -> 12 x 12.5, centred: x = (100 - 12) / 2 = 44, y = 30 + (40 - 12.5) / 2 = 43.75
 boxscape: "0.1"
@@ -1946,6 +2611,44 @@ elements:
     type: box
     text: Hello
     at: [0, 0]
+    style:
+      font.family: mono
+      font.size: 10
+```
+
+## `examples/geometry/text-wrap.boxscape.yaml`
+
+```yaml
+# Hand derivation (contracts/numerics-and-text.md T3, layout.md text in boxes): mono 10 is 6 wide per glyph, 12.5 high per line.
+# t: "ab cd ef" at max-width 30 wraps at the spaces: "ab cd" is 5 x 6 = 30 <= 30, then "ef". Box 30 x 25.
+# p: a box with padding 5 and max-width 40 has 40 - 10 = 30 available, so the same two lines; the box is 40 wide and 25 + 10 = 35 high.
+# long: the word "abcdefgh" is 48 wide, wider than max-width 30: it gets its own line and overflows; max-width caps the box at 30, so the box is 30 x 12.5 and layout.text_overflow warns.
+boxscape: "0.1"
+title: text-wrap
+
+elements:
+  long:
+    type: text
+    text: abcdefgh
+    at: [0, 140]
+    max-width: 30
+    style:
+      font.family: mono
+      font.size: 10
+  p:
+    type: box
+    text: ab cd ef
+    at: [0, 60]
+    max-width: 40
+    style:
+      font.family: mono
+      font.size: 10
+      padding: 5
+  t:
+    type: text
+    text: ab cd ef
+    at: [0, 0]
+    max-width: 30
     style:
       font.family: mono
       font.size: 10

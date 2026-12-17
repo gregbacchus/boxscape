@@ -30,7 +30,7 @@ Resolution is a library capability: `boxscape_core::geom::resolve(&loaded, &limi
 
 ## All or nothing
 
-If resolution finds any error (`layout.cycle`, `layout.overflow`, `resolve.overflow`, or an invalid document), `geometry` is absent and `diagnostics` lists **every** problem found, not just the first. Warnings (`route.crosses_element`, `route.overlap`, `route.marker_clearance`, `layout.text_overflow`, `text.font_substituted`) accompany a successful result.
+If resolution finds any error (`layout.cycle`, `resolve.overflow`, a `limit.*` error, or an invalid document), `geometry` is absent and `diagnostics` lists **every** problem found, not just the first. Warnings (`layout.overflow`, `route.crosses_element`, `route.overlap`, `route.marker_clearance`, `layout.text_overflow`, `text.font_substituted`) accompany a successful result.
 
 ## An example
 

@@ -1,0 +1,375 @@
+{
+  "schema_version": "1",
+  "geometry": {
+    "canvas": {
+      "x": -16,
+      "y": -16,
+      "w": 272,
+      "h": 172
+    },
+    "elements": {
+      "a": {
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 40
+          },
+          "centre": {
+            "x": 20,
+            "y": 20
+          },
+          "left": {
+            "x": 0,
+            "y": 20
+          },
+          "right": {
+            "x": 40,
+            "y": 20
+          },
+          "top": {
+            "x": 20,
+            "y": 0
+          },
+          "top-left": {
+            "x": 0,
+            "y": 0
+          },
+          "top-right": {
+            "x": 40,
+            "y": 0
+          }
+        }
+      },
+      "b": {
+        "box": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 200,
+          "y": 0,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 220,
+            "y": 40
+          },
+          "bottom-left": {
+            "x": 200,
+            "y": 40
+          },
+          "bottom-right": {
+            "x": 240,
+            "y": 40
+          },
+          "centre": {
+            "x": 220,
+            "y": 20
+          },
+          "left": {
+            "x": 200,
+            "y": 20
+          },
+          "right": {
+            "x": 240,
+            "y": 20
+          },
+          "top": {
+            "x": 220,
+            "y": 0
+          },
+          "top-left": {
+            "x": 200,
+            "y": 0
+          },
+          "top-right": {
+            "x": 240,
+            "y": 0
+          }
+        }
+      },
+      "c": {
+        "box": {
+          "x": 0,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 0,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 0,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 20,
+            "y": 140
+          },
+          "bottom-left": {
+            "x": 0,
+            "y": 140
+          },
+          "bottom-right": {
+            "x": 40,
+            "y": 140
+          },
+          "centre": {
+            "x": 20,
+            "y": 120
+          },
+          "left": {
+            "x": 0,
+            "y": 120
+          },
+          "right": {
+            "x": 40,
+            "y": 120
+          },
+          "top": {
+            "x": 20,
+            "y": 100
+          },
+          "top-left": {
+            "x": 0,
+            "y": 100
+          },
+          "top-right": {
+            "x": 40,
+            "y": 100
+          }
+        }
+      },
+      "d": {
+        "box": {
+          "x": 200,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "abs": {
+          "x": 200,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "content": {
+          "x": 200,
+          "y": 100,
+          "w": 40,
+          "h": 40
+        },
+        "slots": {},
+        "clipped": false,
+        "anchors": {
+          "bottom": {
+            "x": 220,
+            "y": 140
+          },
+          "bottom-left": {
+            "x": 200,
+            "y": 140
+          },
+          "bottom-right": {
+            "x": 240,
+            "y": 140
+          },
+          "centre": {
+            "x": 220,
+            "y": 120
+          },
+          "left": {
+            "x": 200,
+            "y": 120
+          },
+          "right": {
+            "x": 240,
+            "y": 120
+          },
+          "top": {
+            "x": 220,
+            "y": 100
+          },
+          "top-left": {
+            "x": 200,
+            "y": 100
+          },
+          "top-right": {
+            "x": 240,
+            "y": 100
+          }
+        }
+      }
+    },
+    "connectors": {
+      "big": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 20
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "end": {
+          "point": {
+            "x": 200,
+            "y": 20
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 20
+            },
+            "to": {
+              "x": 200,
+              "y": 20
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {
+          "end": {
+            "marker": "arrow",
+            "parts": [
+              {
+                "kind": "polygon",
+                "points": [
+                  {
+                    "x": 200,
+                    "y": 20
+                  },
+                  {
+                    "x": 188,
+                    "y": 14
+                  },
+                  {
+                    "x": 188,
+                    "y": 26
+                  }
+                ],
+                "fill": "line"
+              }
+            ],
+            "base": {
+              "x": 188,
+              "y": 20
+            }
+          }
+        },
+        "labels": []
+      },
+      "ring": {
+        "owner": "root",
+        "start": {
+          "point": {
+            "x": 40,
+            "y": 120
+          },
+          "side": "right",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "end": {
+          "point": {
+            "x": 200,
+            "y": 120
+          },
+          "side": "left",
+          "fraction": 0.5,
+          "spaced": true
+        },
+        "path": [
+          {
+            "from": {
+              "x": 40,
+              "y": 120
+            },
+            "to": {
+              "x": 200,
+              "y": 120
+            }
+          }
+        ],
+        "hops": [],
+        "markers": {
+          "end": {
+            "marker": "circle",
+            "parts": [
+              {
+                "kind": "circle",
+                "centre": {
+                  "x": 190,
+                  "y": 120
+                },
+                "radius": 10,
+                "fill": "none"
+              }
+            ],
+            "base": {
+              "x": 180,
+              "y": 120
+            }
+          }
+        },
+        "labels": []
+      }
+    }
+  },
+  "diagnostics": []
+}

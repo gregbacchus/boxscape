@@ -37,9 +37,22 @@ fn expected(input: &Path) -> PathBuf {
     )
 }
 
+/// Every `*.theme.yaml` beside the fixtures, keyed `./<file name>`.
+fn themes() -> InMemoryResolver {
+    let mut r = InMemoryResolver::new();
+    for e in std::fs::read_dir(dir()).unwrap().filter_map(Result::ok) {
+        let p = e.path();
+        if p.to_string_lossy().ends_with(".theme.yaml") {
+            let name = p.file_name().unwrap().to_string_lossy().to_string();
+            r = r.with_theme(format!("./{name}"), std::fs::read_to_string(&p).unwrap());
+        }
+    }
+    r
+}
+
 fn render(input: &Path) -> String {
     let bytes = std::fs::read(input).unwrap();
-    let loaded = boxscape_core::load(&bytes, &Limits::default(), &InMemoryResolver::new());
+    let loaded = boxscape_core::load(&bytes, &Limits::default(), &themes());
     assert!(
         loaded.is_valid(),
         "{} does not load cleanly: {:#?}",
@@ -61,7 +74,7 @@ fn render(input: &Path) -> String {
 
 #[test]
 fn there_are_geometry_fixtures() {
-    assert!(inputs().len() >= 24, "fixtures went missing");
+    assert!(inputs().len() >= 30, "fixtures went missing");
 }
 
 #[test]
