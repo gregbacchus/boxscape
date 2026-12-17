@@ -1,7 +1,7 @@
 //! `boxscape skills ...`: list, read, search and install the skills shipped in the binary.
 use std::io::{self, Write};
 
-use boxscape_core::skills::{self, SkillsError, view};
+use boxscape_core::skills::{self, SkillsError, examples, view};
 use clap::{Subcommand, ValueEnum};
 
 /// Output format of the skills commands.
@@ -21,6 +21,33 @@ pub enum SkillsCommand {
     /// `--format json` adds file and example counts.
     #[command(after_help = "Example: boxscape skills list --format json")]
     List {
+        /// text (default) or json.
+        #[arg(long, value_enum, default_value = "text")]
+        format: Format,
+    },
+    /// Search the worked examples in all skills by what they show.
+    ///
+    /// Use it when you know what you want to draw ("decision diamond", "swim lane", "badge") but
+    /// not which skill has an example. Prints ranked matches; `--content` includes each file so
+    /// you can copy and adapt it. No match is not an error: the hint lists the available tags.
+    #[command(
+        after_help = "Example: boxscape skills examples \"swim lane with labeled connectors\" --content"
+    )]
+    Examples {
+        /// Words describing the diagram, 1 to 200 characters.
+        query: String,
+        /// Only examples of this skill.
+        #[arg(long)]
+        skill: Option<String>,
+        /// Only examples with this tag.
+        #[arg(long)]
+        tag: Option<String>,
+        /// Most matches to return, 1 to 20.
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        /// Include each example's full file content.
+        #[arg(long)]
+        content: bool,
         /// text (default) or json.
         #[arg(long, value_enum, default_value = "text")]
         format: Format,
@@ -73,6 +100,31 @@ pub fn run(command: SkillsCommand) -> io::Result<u8> {
             }
             Format::Json => print_json(&view::list_value()),
         },
+        SkillsCommand::Examples {
+            query,
+            skill,
+            tag,
+            limit,
+            content,
+            format,
+        } => {
+            let options = examples::FindOptions {
+                skill,
+                tag,
+                limit,
+                include_content: content,
+            };
+            match examples::find(&query, &options) {
+                Ok(result) if format == Format::Json => {
+                    print_json(&examples::result_value(&result))
+                }
+                Ok(result) => {
+                    io::stdout().write_all(examples::result_text(&result).as_bytes())?;
+                    Ok(0)
+                }
+                Err(err) => emit_error(&err, format),
+            }
+        }
         SkillsCommand::Show {
             target,
             files,

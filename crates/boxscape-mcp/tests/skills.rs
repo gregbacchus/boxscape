@@ -307,6 +307,57 @@ fn get_skill_tool_lists_reads_and_rejects() {
 }
 
 #[test]
+fn find_example_tool_matches_the_cli_json_and_validates_input() {
+    let (mut c, _) = Client::start("2025-11-25");
+    let tools = c.call("tools/list", json!({}))["result"]["tools"].clone();
+    let tool = tools
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "find_example")
+        .expect("find_example tool");
+    assert_eq!(tool["annotations"]["readOnlyHint"], true);
+    assert_eq!(tool["inputSchema"]["additionalProperties"], false);
+    assert_eq!(tool["inputSchema"]["required"], json!(["query"]));
+    let r = c.tool("find_example", json!({"query":"starter"}));
+    let want = boxscape_core::skills::examples::find("starter", &Default::default()).unwrap();
+    assert_eq!(
+        r["structuredContent"],
+        boxscape_core::skills::examples::result_value(&want)
+    );
+    assert!(
+        r["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("/examples/")
+    );
+    let with = c.tool(
+        "find_example",
+        json!({"query":"starter","include_content":true,"limit":1}),
+    );
+    assert!(
+        with["structuredContent"]["matches"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("boxscape:")
+    );
+    for bad in [
+        json!({}),
+        json!({"query":""}),
+        json!({"query":"x","limit":0}),
+        json!({"query":"x","limit":21}),
+        json!({"query":"x","extra":1}),
+    ] {
+        let r = c.tool("find_example", bad.clone());
+        assert_eq!(r["isError"], true, "{bad}: {r}");
+        assert!(
+            r["structuredContent"]["error"]["code"].is_string(),
+            "{bad}: {r}"
+        );
+    }
+}
+
+#[test]
 fn skills_code_never_touches_the_filesystem_or_stdout() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = vec![root.join("src/skills.rs")];

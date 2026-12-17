@@ -181,3 +181,67 @@ fn help_points_agents_at_the_skills() {
         assert!(out.contains(word), "{word}");
     }
 }
+
+#[test]
+fn examples_search_matches_the_core_ranking() {
+    let v = json(&["skills", "examples", "starter", "--format", "json"]);
+    assert_eq!(v["schema_version"], "1");
+    assert_eq!(v["query"], "starter");
+    let want = boxscape_core::skills::examples::find("starter", &Default::default()).unwrap();
+    assert_eq!(v, boxscape_core::skills::examples::result_value(&want));
+    assert!(v["matches"][0]["content"].is_null());
+    let with_content = json(&[
+        "skills",
+        "examples",
+        "starter",
+        "--content",
+        "--format",
+        "json",
+    ]);
+    assert!(
+        with_content["matches"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains("boxscape:")
+    );
+    let limited = json(&[
+        "skills", "examples", "starter", "--limit", "1", "--format", "json",
+    ]);
+    assert_eq!(limited["matches"].as_array().unwrap().len(), 1);
+    let none = json(&[
+        "skills", "examples", "starter", "--skill", "nope", "--format", "json",
+    ]);
+    assert!(none["matches"].as_array().unwrap().is_empty());
+    assert!(none["hint"].as_str().unwrap().contains("Available tags"));
+}
+
+#[test]
+fn examples_text_lists_score_path_title() {
+    let out = String::from_utf8(
+        cli(&["skills", "examples", "starter"])
+            .success()
+            .get_output()
+            .stdout
+            .clone(),
+    )
+    .unwrap();
+    let first = out.lines().next().unwrap();
+    let mut parts = first.splitn(3, ' ');
+    assert!(parts.next().unwrap().parse::<u32>().is_ok(), "{first}");
+    assert!(parts.next().unwrap().contains("/examples/"), "{first}");
+}
+
+#[test]
+fn examples_usage_errors_exit_2() {
+    error_of(
+        &["skills", "examples", "x", "--limit", "0"],
+        2,
+        "skills.example_query",
+    );
+    error_of(
+        &["skills", "examples", "x", "--limit", "21"],
+        2,
+        "skills.example_query",
+    );
+    error_of(&["skills", "examples", "   "], 2, "skills.example_query");
+}

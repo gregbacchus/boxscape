@@ -186,3 +186,39 @@ pub fn get_skill_tool(input: &GetSkillInput) -> Result<(serde_json::Value, Strin
         }
     }
 }
+
+/// Input of the `find_example` tool.
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FindExampleInput {
+    /// Words describing the diagram, 1 to 200 characters, for example `swim lane with labeled connectors`.
+    pub query: String,
+    /// Only examples of this skill.
+    pub skill: Option<String>,
+    /// Only examples with this tag.
+    pub tag: Option<String>,
+    /// Most matches to return, 1 to 20 (default 5).
+    pub limit: Option<usize>,
+    /// Include each match's full file content (default false).
+    pub include_content: Option<bool>,
+}
+
+/// The structured result and text for the `find_example` tool.
+///
+/// # Errors
+/// The [`SkillsError`] to report as a structured tool error.
+pub fn find_example_tool(
+    input: &FindExampleInput,
+) -> Result<(serde_json::Value, String), SkillsError> {
+    let options = skills::examples::FindOptions {
+        skill: input.skill.clone(),
+        tag: input.tag.clone(),
+        limit: input.limit.unwrap_or(skills::examples::DEFAULT_LIMIT),
+        include_content: input.include_content.unwrap_or(false),
+    };
+    let result = skills::examples::find(&input.query, &options)?;
+    Ok((
+        skills::examples::result_value(&result),
+        skills::examples::result_text(&result),
+    ))
+}

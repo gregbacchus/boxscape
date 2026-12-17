@@ -103,6 +103,34 @@ impl Server {
             Err(err) => CallToolResult::structured_error(err.envelope()),
         }
     }
+
+    #[tool(
+        description = "Find a worked boxscape example diagram by what it shows, for example 'swim lane with labeled connectors' or 'badge on a box'. Returns ranked matches (skill, path, title, tags). Set include_content to get the full YAML to adapt. No match returns an empty list and a hint listing the available tags. Example: {\"query\":\"decision diamond\",\"include_content\":true}",
+        input_schema = rmcp::model::object(json!(schemars::schema_for!(skills::FindExampleInput))),
+        annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
+    )]
+    fn find_example(arguments: JsonObject) -> CallToolResult {
+        let input: skills::FindExampleInput = match serde_json::from_value(Value::Object(arguments))
+        {
+            Ok(input) => input,
+            Err(err) => {
+                return CallToolResult::structured_error(
+                    boxscape_core::skills::SkillsError::ExampleQuery {
+                        reason: err.to_string(),
+                    }
+                    .envelope(),
+                );
+            }
+        };
+        match skills::find_example_tool(&input) {
+            Ok((value, text)) => {
+                let mut result = CallToolResult::structured(value);
+                result.content = vec![ContentBlock::text(text)];
+                result
+            }
+            Err(err) => CallToolResult::structured_error(err.envelope()),
+        }
+    }
 }
 
 #[allow(clippy::unused_async_trait_impl)] // rmcp generates async trait methods.
