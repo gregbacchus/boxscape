@@ -2,12 +2,12 @@ boxscape: "0.1"
 title: Containers, slots and relative values
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@2
 
 styles:
   - select: .accent
     set:
-      stroke: $colour.accent
+      stroke: $colour.ink.blue
 
 elements:
   board:
@@ -20,7 +20,7 @@ elements:
       align: start
     padding: [8, 12, 8, 12]
     clip: true
-    size: [600, fit]
+    size: [600, 200]
     slots:
       header: Team
     children:
@@ -42,10 +42,11 @@ elements:
         layout:
           mode: grid
           columns: 2
+        size: [300, 180]
         slots:
           footer:
             type: text
-            text: 3 items
+            text: 2 items
           header: To do
         children:
           t1:

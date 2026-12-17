@@ -10,14 +10,14 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
 use crate::geom::result::{
-    Attachment as Att, ConnectorGeometry, Curve, Hop, LabelBox, MarkerFill, MarkerOutline,
+    Attachment as Att, ConnectorGeometry, Corner, Curve, Hop, LabelBox, MarkerFill, MarkerOutline,
     MarkerPart, Markers, Point, Rect, Segment,
 };
 use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
-use crate::geom::{jumps, labels, markers, text};
+use crate::geom::{corners, jumps, labels, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
-use crate::model::connector::{Connector, RouteStyle, Side};
+use crate::model::connector::{Connector, Marker, RouteStyle, Side};
 use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
@@ -301,6 +301,7 @@ impl Engine<'_> {
         let mut lines: Vec<(usize, Vec<[i64; 2]>)> = Vec::new();
         let mut jump_inputs: Vec<jumps::Input<'_>> = Vec::new();
         let mut jump_owner: Vec<(String, [i64; 2])> = Vec::new();
+        let mut round_inputs: Vec<(i64, i64, i64)> = Vec::new();
         let mut all_labels: Vec<[i64; 4]> = Vec::new();
         let named: Vec<usize> = (1..self.nodes.len())
             .filter(|n| self.nodes.get(*n).is_some_and(|nd| nd.id.is_some()))
@@ -616,6 +617,24 @@ impl Engine<'_> {
                 bases,
             });
             jump_owner.push((id.to_string(), origin));
+            let radius = match cstyle.0.get("route.radius") {
+                Some(Scalar::Number(n)) => n.thousandths(),
+                _ => 0,
+            };
+            let clear = |marker: Option<Marker>| {
+                marker.map_or(0, |m| {
+                    let size = match cstyle.0.get("marker.size") {
+                        Some(Scalar::Number(n)) => n.thousandths(),
+                        _ => 8000,
+                    };
+                    markers::extent(m, size)
+                })
+            };
+            let (start_clear, end_clear) = c
+                .ends
+                .as_ref()
+                .map_or((0, 0), |e| (clear(e.from), clear(e.to)));
+            round_inputs.push((radius, start_clear, end_clear));
             out.insert(
                 id.to_string(),
                 ConnectorGeometry {
@@ -629,6 +648,7 @@ impl Engine<'_> {
                     path,
                     curve,
                     hops: Vec::new(),
+                    corners: Vec::new(),
                     markers: marker_outlines,
                     labels: label_boxes,
                 },
@@ -651,6 +671,41 @@ impl Engine<'_> {
                     ));
                 }
             }
+        }
+        for ((id, _), (radius, start_clear, end_clear)) in jump_owner.iter().zip(&round_inputs) {
+            let Some(g) = out.get_mut(id) else { continue };
+            if g.curve.is_some() || *radius <= 0 {
+                continue;
+            }
+            let mut poly: Vec<[i64; 2]> = g
+                .path
+                .first()
+                .map(|s| [s.from.x.thousandths(), s.from.y.thousandths()])
+                .into_iter()
+                .collect();
+            poly.extend(
+                g.path
+                    .iter()
+                    .map(|s| [s.to.x.thousandths(), s.to.y.thousandths()]),
+            );
+            let spans: Vec<corners::HopSpan> = g
+                .hops
+                .iter()
+                .map(|h| corners::HopSpan {
+                    segment: h.segment,
+                    lo: h.from.thousandths().min(h.to.thousandths()),
+                    hi: h.from.thousandths().max(h.to.thousandths()),
+                })
+                .collect();
+            g.corners = corners::corners_for(&poly, &spans, *radius, *start_clear, *end_clear)
+                .into_iter()
+                .map(|b| Corner {
+                    bend: b.bend,
+                    from: pt(b.from),
+                    control: pt(b.control),
+                    to: pt(b.to),
+                })
+                .collect();
         }
         self.overlaps(&list, &lines);
         self.conn_bounds = bounds;

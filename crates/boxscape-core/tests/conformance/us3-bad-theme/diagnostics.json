@@ -4,20 +4,20 @@
     {
       "code": "ref.unknown_theme",
       "severity": "error",
-      "message": "Unknown theme 'boxscape/lght@1'.",
-      "hint": "Did you mean 'boxscape/light@1'?",
+      "message": "Unknown theme 'boxscape/defalt@1'.",
+      "hint": "Did you mean 'boxscape/default@1'?",
       "location": {
         "path": "theme.0",
         "line": 4,
         "column": 5,
-        "length": 15
+        "length": 17
       }
     },
     {
       "code": "ref.unresolved_external",
       "severity": "error",
       "message": "Theme file './missing.theme.yaml' could not be loaded.",
-      "hint": "Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/light@1'.",
+      "hint": "Check that the file exists next to the diagram, or use a built-in theme such as 'boxscape/default@1'.",
       "location": {
         "path": "theme.1",
         "line": 5,
@@ -53,7 +53,7 @@
       "code": "schema.bad_value",
       "severity": "error",
       "message": "'nonsense' is not a valid token name.",
-      "hint": "Token names look like 'colour.surface': a namespace (colour, font, space, stroke, radius, marker, jump, slot), a dot, then a-z, 0-9, '.' or '-'.",
+      "hint": "Token names look like 'colour.fill.grey': a namespace (colour, font, space, stroke, radius, marker, jump, slot), a dot, then a-z, 0-9, '.' or '-'.",
       "location": {
         "path": "tokens.nonsense",
         "line": 10,
@@ -113,7 +113,7 @@
       "code": "ref.unknown_token",
       "severity": "error",
       "message": "Unknown token '$colour.nope'.",
-      "hint": "Define the token under 'tokens:', or use one from the theme.",
+      "hint": "Defined colour tokens: colour.a, colour.b, colour.c, colour.canvas, colour.container.fill, colour.container.line, colour.fill.amber, colour.fill.blue, colour.fill.green, colour.fill.grey, colour.fill.indigo, colour.fill.rose, colour.fill.violet, colour.ink.amber, colour.ink.blue, colour.ink.green, colour.ink.grey, colour.ink.indigo, colour.ink.rose, colour.ink.violet, colour.line, colour.text, colour.text-muted.",
       "location": {
         "path": "styles.1.set.text.colour",
         "line": 20,

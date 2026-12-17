@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: text-align-weight
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   e:
     type: box

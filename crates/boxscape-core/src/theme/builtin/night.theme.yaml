@@ -1,0 +1,23 @@
+theme: boxscape/night
+version: 1
+tokens:
+  colour.canvas: "#0f172a"
+  colour.text: "#e5e7eb"
+  colour.text-muted: "#94a3b8"
+  colour.line: "#64748b"
+  colour.container.fill: "#1e293b"
+  colour.container.line: "#334155"
+  colour.fill.grey: "#334155"
+  colour.ink.grey: "#f1f5f9"
+  colour.fill.blue: "#1e3a5f"
+  colour.ink.blue: "#dbeafe"
+  colour.fill.indigo: "#2e2f6b"
+  colour.ink.indigo: "#e0e7ff"
+  colour.fill.violet: "#3f2d6b"
+  colour.ink.violet: "#ede9fe"
+  colour.fill.green: "#14463a"
+  colour.ink.green: "#d1fae5"
+  colour.fill.amber: "#5a4410"
+  colour.ink.amber: "#fef3c7"
+  colour.fill.rose: "#5c1f2e"
+  colour.ink.rose: "#ffe4e6"

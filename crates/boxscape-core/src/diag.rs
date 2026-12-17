@@ -295,6 +295,8 @@ pub mod code {
     pub const REF_UNKNOWN_CLASS: &str = "ref.unknown_class";
     /// `ref.unknown_token`
     pub const REF_UNKNOWN_TOKEN: &str = "ref.unknown_token";
+    /// `ref.retired_theme`
+    pub const REF_RETIRED_THEME: &str = "ref.retired_theme";
     /// `ref.unknown_theme`
     pub const REF_UNKNOWN_THEME: &str = "ref.unknown_theme";
     /// `ref.unknown_icon`
@@ -536,6 +538,10 @@ pub mod code {
             "A `$token` reference names a token that no theme or diagram defines.",
         ),
         (
+            "ref.retired_theme",
+            "A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement.",
+        ),
+        (
             "ref.unknown_theme",
             "A `theme` entry is neither a built-in theme nor a resolvable `./` path.",
         ),
@@ -752,6 +758,7 @@ pub mod code {
         (REF_UNKNOWN_ANCHOR, Severity::Error),
         (REF_UNKNOWN_CLASS, Severity::Warning),
         (REF_UNKNOWN_TOKEN, Severity::Error),
+        (REF_RETIRED_THEME, Severity::Error),
         (REF_UNKNOWN_THEME, Severity::Error),
         (REF_UNKNOWN_ICON, Severity::Error),
         (REF_UNRESOLVED_EXTERNAL, Severity::Error),

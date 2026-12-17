@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Short final segment
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

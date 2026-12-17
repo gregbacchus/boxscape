@@ -141,10 +141,10 @@ fn vocabulary_accepts_valid_values() {
         ("fill", text("#11223344")),
         ("fill", text("none")),
         ("fill", text("transparent")),
-        ("fill", text("$colour.surface")),
+        ("fill", text("$colour.fill.grey")),
         ("stroke", text("#000")),
         ("stroke.width", num(2)),
-        ("stroke.width", text("$stroke.thin")),
+        ("stroke.width", text("$stroke.hairline")),
         ("stroke.style", text("dashed")),
         ("radius", num(0)),
         ("opacity", Scalar::Number(Num::from_thousandths(500))),
@@ -270,4 +270,17 @@ fn unsafe_values_are_flagged() {
     }
     assert!(check_unsafe(&text("Inter, sans-serif")).is_none());
     assert!(check_unsafe(&Scalar::List(vec![text("javascript:1")])).is_some());
+}
+
+#[test]
+fn route_radius_is_a_non_negative_length() {
+    for ok in [num(0), num(10), text("$radius.connector")] {
+        check_property("route.radius", &ok).unwrap_or_else(|e| panic!("{ok:?}: {e:?}"));
+    }
+    for bad in [num(-1), text("x"), text("$colour.line")] {
+        assert_eq!(
+            code(check_property("route.radius", &bad)),
+            "schema.wrong_type"
+        );
+    }
 }

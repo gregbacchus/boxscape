@@ -46,6 +46,7 @@ SlotGeometry: `{ box, text? }` where `box` is the band rectangle in diagram spac
 | `hops` | list of Hop | on orthogonal segments only |
 | `markers` | `{ start?, end? }` of MarkerOutline | |
 | `labels` | list of LabelBox | |
+| `corners` | list of Corner, optional | feature 003: `{ bend, from, control, to }` per rounded bend; omitted when empty; `schema_version` stays `"1"` |
 
 Attachment: `point`, `side` (`top|right|bottom|left`), `fraction` (resolved, after spacing), `spaced` (bool: placed by even spacing).
 

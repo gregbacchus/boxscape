@@ -205,7 +205,7 @@
       "location": {
         "path": "connectors.c.ends",
         "id": "c",
-        "line": 21,
+        "line": 24,
         "column": 1,
         "length": 1
       }

@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Connector label
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

@@ -4,7 +4,7 @@ description: Every layout mode, container kind, alignment, and the sizing and or
 source: https://example.com/boxscape/examples/layout
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@2
 
 canvas:
   size: [900, 700]

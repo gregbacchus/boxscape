@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Stack column
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   c:
     type: container

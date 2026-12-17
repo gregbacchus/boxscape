@@ -5,6 +5,9 @@
 boxscape: "0.1"
 title: label-align
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

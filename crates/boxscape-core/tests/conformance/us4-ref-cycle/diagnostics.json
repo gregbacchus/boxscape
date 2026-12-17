@@ -60,7 +60,7 @@
       "code": "ref.unknown_token",
       "severity": "error",
       "message": "Unknown token '$space.nope'.",
-      "hint": "Define the token under 'tokens:', or use one from the theme.",
+      "hint": "Defined space tokens: space.1, space.2, space.3, space.4, space.5.",
       "location": {
         "path": "elements.f.size.0",
         "id": "f",

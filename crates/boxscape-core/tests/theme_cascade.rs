@@ -102,14 +102,14 @@ fn specificity_beats_source_order_within_a_layer() {
 
 #[test]
 fn tokens_resolve_after_layering() {
-    let d = "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/light@1\ntokens:\n  colour.surface: \"#abcdef\"\nelements:\n  a:\n    type: box\n";
+    let d = "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\ntokens:\n  colour.fill.grey: \"#abcdef\"\nelements:\n  a:\n    type: box\n";
     let l = run(d);
-    // The built-in rule says fill: $colour.surface; the diagram redefines the token, so the rule picks it up.
+    // The built-in rule says fill: $colour.fill.grey; the diagram redefines the token, so the rule picks it up.
     assert_eq!(prop(&l, "a", "fill"), text("#abcdef"));
 }
 
 #[test]
-fn no_theme_means_no_style() {
+fn no_theme_means_the_default_style() {
     let l = run("boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n");
-    assert!(effective_style(&l, &Id::parse("a").unwrap()).0.is_empty());
+    assert_eq!(prop(&l, "a", "fill"), text("#f1f5f9"));
 }

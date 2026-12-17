@@ -18,7 +18,7 @@ use boxscape_core::resolver::InMemoryResolver;
 #[ignore = "performance check; run in release mode"]
 fn five_thousand_elements_load_in_under_two_seconds() {
     let mut doc =
-        String::from("boxscape: \"0.1\"\ntitle: Big\ntheme:\n  - boxscape/light@1\nelements:\n");
+        String::from("boxscape: \"0.1\"\ntitle: Big\ntheme:\n  - boxscape/default@1\nelements:\n");
     for i in 0..5000 {
         doc.push_str(&format!("  e{i}:\n    type: box\n    text: Element {i}\n"));
         // Chains of at most 50 keep the reference depth well under the limit.

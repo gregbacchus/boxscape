@@ -2,7 +2,10 @@ boxscape: "0.1"
 title: Fan-out
 
 theme:
-  - boxscape/light@1
+  - boxscape/default@2
+
+canvas:
+  size: [460, 300]
 
 elements:
   a:

@@ -31,7 +31,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 | `schema.*` | `schema.unknown_property`, `schema.missing_property`, `schema.wrong_type`, `schema.bad_enum`, `schema.bad_value` |
 | `version.*` | `version.missing`, `version.unsupported`, `version.unknown_property` (w) |
 | `id.*` | `id.invalid`, `id.duplicate` |
-| `ref.*` | `ref.unknown_element`, `ref.unknown_slot`, `ref.unknown_row`, `ref.unknown_anchor`, `ref.unknown_class` (w), `ref.unknown_token`, `ref.unknown_theme`, `ref.unknown_icon`, `ref.unresolved_external` |
+| `ref.*` | `ref.unknown_element`, `ref.unknown_slot`, `ref.unknown_row`, `ref.unknown_anchor`, `ref.unknown_class` (w), `ref.unknown_token`, `ref.unknown_theme`, `ref.retired_theme`, `ref.unknown_icon`, `ref.unresolved_external` |
 | `value.*` | `value.bad_form`, `value.cycle`, `value.unresolvable`, `value.axis`, `number.precision`, `number.range` |
 | `anchor.*` | `anchor.fraction_range`, `anchor.empty_slot`, `anchor.name_collision`, `anchor.coincident` (w) |
 | `layout.*` | `layout.cycle`, `layout.overflow` (w), `layout.text_overflow` (w), `layout.callout_no_space` (w) |

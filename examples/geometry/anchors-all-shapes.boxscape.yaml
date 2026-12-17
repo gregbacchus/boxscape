@@ -7,6 +7,9 @@
 boxscape: "0.1"
 title: anchors-all-shapes
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   cyl:
     type: box

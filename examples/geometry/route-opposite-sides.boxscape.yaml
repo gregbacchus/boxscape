@@ -5,6 +5,9 @@
 boxscape: "0.1"
 title: route-opposite-sides
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

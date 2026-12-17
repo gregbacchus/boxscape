@@ -16,7 +16,7 @@ The point of the feature is agreement: two independent implementations that foll
 
 The algorithms are already drafted in `specs/001-diagram-file-format/contracts/algorithms.md` and `anchors.md`, several with values marked provisional. This feature finalises them, makes them testable, and delivers them as code, fixtures and exhaustive documentation (Constitution Principle VIII).
 
-Out of scope: rendering to images, new element types (tables, callouts, mind maps, icons and custom SVG belong to 003 to 005), obstacle-avoiding routing, and any CLI or MCP surface (resolved geometry is a library capability here; frontends come later).
+Out of scope: rounded connector bends (added by feature 003 as the optional `corners` result field and the `route.radius` property), rendering to images, new element types (tables, callouts, mind maps, icons and custom SVG belong to 003 to 005), obstacle-avoiding routing, and any CLI or MCP surface (resolved geometry is a library capability here; frontends come later).
 
 ## Clarifications
 

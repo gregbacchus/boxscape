@@ -7,6 +7,9 @@
 boxscape: "0.1"
 title: route-stub-exit-straight
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a1:
     type: box

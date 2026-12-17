@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: route-same-direction
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

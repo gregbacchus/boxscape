@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: Straight connector
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

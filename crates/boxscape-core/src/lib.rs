@@ -11,6 +11,7 @@ pub mod error_example;
 pub mod geom;
 pub mod limits;
 pub mod model;
+pub mod render;
 pub mod resolver;
 pub mod schema;
 pub mod theme;
@@ -56,10 +57,24 @@ impl Loaded {
 /// Parses, reads, and validates a document, reporting every problem found in one pass.
 #[must_use]
 pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
+    load_with_theme(bytes, limits, resolver, false)
+}
+
+fn load_with_theme(
+    bytes: &[u8],
+    limits: &Limits,
+    resolver: &dyn Resolver,
+    default_theme: bool,
+) -> Loaded {
     let mut budget = Budget::new(limits.work);
     let parsed = yaml::parse_with(bytes, limits, &mut budget);
     let mut diagnostics = parsed.diagnostics;
-    let read = model::from_node::read(&parsed.node, limits);
+    let mut read = model::from_node::read(&parsed.node, limits);
+    if default_theme {
+        if let Some(doc) = &mut read.diagram {
+            doc.theme.clear();
+        }
+    }
     diagnostics.extend(read.diagnostics);
     let mut spans = read.spans;
     let mut themes = theme::Resolved::default();

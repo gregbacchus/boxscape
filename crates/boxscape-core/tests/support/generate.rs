@@ -362,14 +362,7 @@ pub fn diagram() -> impl Strategy<Value = Diagram> {
                 (
                     prop::option::of(text()),
                     prop::option::of(text()),
-                    prop::collection::vec(
-                        prop::sample::select(vec![
-                            "boxscape/light@1",
-                            "boxscape/dark@1",
-                            "boxscape/mono@1",
-                        ]),
-                        0..3,
-                    ),
+                    prop::collection::vec(prop::sample::select(vec!["boxscape/default@1"]), 0..3),
                 ),
                 token_map(),
                 rules(),

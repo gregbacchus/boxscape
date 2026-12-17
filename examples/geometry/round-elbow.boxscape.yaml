@@ -1,0 +1,26 @@
+# Hand derivation (specs/003-modern-themes/contracts/connector-rounding.md): a is 100 x 40 at (0, 0) and b is 100 x 40 at (200, 100).
+# The route leaves a.right@0.5 = (100, 20) and enters b.top@0.5 = (250, 100): (100, 20) -> (250, 20) -> (250, 100), one bend at (250, 20).
+# route.radius 16: the segments are 150 and 80 long, half of each is 75 and 40, so d = min(16, 75, 40) = 16.
+# Corner: from = (250 - 16, 20) = (234, 20), control = (250, 20), to = (250, 20 + 16) = (250, 36).
+boxscape: "0.1"
+title: Round elbow
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 40]
+  b:
+    type: box
+    at: [200, 100]
+    size: [100, 40]
+
+connectors:
+  c:
+    from: a.right@0.5
+    to: b.top@0.5
+    style:
+      route.radius: 16

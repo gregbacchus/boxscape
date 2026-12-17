@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TokenListing",
+  "description": "The serialisable token listing: what a frontend returns to an agent.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "description": "Listing format version, `\"1\"`.",
+      "type": "string",
+      "default": "1"
+    },
+    "tokens": {
+      "description": "Every token, sorted by name.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TokenInfo"
+      }
+    }
+  },
+  "required": [
+    "tokens"
+  ],
+  "$defs": {
+    "Num": {
+      "type": "number",
+      "maximum": 10000000,
+      "minimum": -10000000,
+      "multipleOf": 0.001
+    },
+    "Scalar": {
+      "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
+      "anyOf": [
+        {
+          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "type": "string"
+        },
+        {
+          "description": "A number.",
+          "$ref": "#/$defs/Num"
+        },
+        {
+          "description": "A boolean.",
+          "type": "boolean"
+        },
+        {
+          "description": "A list of scalars (for example `padding: [8, 12, 8, 12]`).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Scalar"
+          }
+        }
+      ]
+    },
+    "TokenInfo": {
+      "description": "One token of a theme stack.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What kind of value it holds.",
+          "$ref": "#/$defs/TokenKind"
+        },
+        "name": {
+          "description": "The token name without `$`, such as `colour.fill.blue`.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "The theme that defined it (`boxscape/default@1`, `./acme.theme.yaml`) or `diagram`.",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "What the token is for; absent for tokens the authors of a diagram or custom theme define.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "The token it was written as, when it is a reference to another token.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "The final value, with references followed.",
+          "$ref": "#/$defs/Scalar"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "value",
+        "origin"
+      ]
+    },
+    "TokenKind": {
+      "description": "What kind of value a token holds, from its namespace and value.",
+      "oneOf": [
+        {
+          "description": "A colour.",
+          "type": "string",
+          "const": "colour"
+        },
+        {
+          "description": "A length in diagram units.",
+          "type": "string",
+          "const": "length"
+        },
+        {
+          "description": "A plain number (font sizes).",
+          "type": "string",
+          "const": "number"
+        },
+        {
+          "description": "Text (font families, slot content).",
+          "type": "string",
+          "const": "text"
+        }
+      ]
+    }
+  }
+}

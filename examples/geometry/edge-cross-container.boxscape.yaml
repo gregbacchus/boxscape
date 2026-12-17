@@ -3,6 +3,9 @@
 boxscape: "0.1"
 title: Connector between containers
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   p:
     type: container

@@ -89,7 +89,7 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
     ])
 }
 
-/// The geometry resolution reference: the 002 contracts followed by tables read from the code.
+/// The geometry resolution reference: the 002 contracts (and 003's connector rounding) followed by tables read from the code.
 #[allow(clippy::too_many_lines)]
 fn geometry(root: &Path) -> std::io::Result<String> {
     use boxscape_core::geom::{anchors, markers, metrics, num};
@@ -101,11 +101,17 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "layout.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
+        "connector-rounding.md",
         "markers.md",
         "resolved-geometry.md",
         "diagnostics.md",
     ] {
-        let text = std::fs::read_to_string(dir.join(name))?;
+        let from = if name == "connector-rounding.md" {
+            root.join("specs/003-modern-themes/contracts")
+        } else {
+            dir.clone()
+        };
+        let text = std::fs::read_to_string(from.join(name))?;
         // Demote each contract's headings by one level under a per-contract section.
         let title = text
             .lines()
@@ -589,19 +595,139 @@ fn anchors_catalogue() -> String {
 }
 
 fn themes_catalogue() -> String {
-    let mut s =
-        String::from("\n## Built-in themes\n\nImmutable per version: `@1` never changes.\n\n");
+    let purposes = theme::token_catalogue();
+    let mut s = String::from(
+        "\n## Built-in themes\n\nImmutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@2`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
+    );
     for (reference, _) in theme::BUILTIN {
         let _ = writeln!(s, "### `{reference}`\n");
         let doc = format!("boxscape: \"0.1\"\ntitle: x\ntheme:\n  - {reference}\n");
         let loaded =
             boxscape_core::load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
-        s.push_str("| Token | Value |\n|---|---|\n");
-        for (k, v) in &loaded.themes.tokens {
-            let _ = writeln!(s, "| `${k}` | `{}` |", scalar(v));
+        s.push_str("| Token | Value | Purpose |\n|---|---|---|\n");
+        let own = loaded
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *reference)
+            .map(|t| &t.doc.tokens);
+        for (k, v) in own.into_iter().flatten() {
+            let purpose = purposes
+                .iter()
+                .find(|(n, _)| n == k)
+                .map_or("", |(_, p)| p.as_str());
+            let _ = writeln!(s, "| `${k}` | `{}` | {purpose} |", scalar(v));
+        }
+        s.push('\n');
+        let doc_of = loaded
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *reference);
+        if let Some(t) = doc_of.filter(|t| !t.doc.rules.is_empty()) {
+            s.push_str("Rules, in order:\n\n| Selector | Sets |\n|---|---|\n");
+            for r in &t.doc.rules {
+                let sets: Vec<String> = r
+                    .set
+                    .0
+                    .iter()
+                    .map(|(k, v)| format!("`{k}: {}`", scalar(v)))
+                    .collect();
+                let _ = writeln!(s, "| `{}` | {} |", r.select, sets.join(", "));
+            }
+            s.push('\n');
+        }
+        if let Some(t) = doc_of.filter(|t| !t.doc.containers.is_empty()) {
+            s.push_str("Container slot layouts:\n\n| Container | Slot | Layout |\n|---|---|---|\n");
+            for (kind, slots) in &t.doc.containers {
+                for (slot, layout) in slots {
+                    let l: Vec<String> = layout
+                        .0
+                        .iter()
+                        .map(|(k, v)| format!("`{k}: {}`", scalar(v)))
+                        .collect();
+                    let _ = writeln!(s, "| `{kind}` | `{slot}` | {} |", l.join(", "));
+                }
+            }
+            s.push('\n');
+        }
+    }
+    s.push_str(&palette_table());
+    s
+}
+
+/// Relative luminance of `#rrggbb`, per WCAG 2.
+fn luminance(hex: &str) -> f64 {
+    let h = hex.trim_start_matches('#');
+    let channel = |i: usize| {
+        let v =
+            f64::from(u8::from_str_radix(h.get(i..i + 2).unwrap_or("00"), 16).unwrap_or(0)) / 255.0;
+        if v <= 0.039_28 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
+}
+
+fn contrast(a: &str, b: &str) -> f64 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// The palette hues of each palette-bearing theme with their fill, ink and contrast ratio.
+fn palette_table() -> String {
+    let mut s = String::from(
+        "### Palette hues\n\nUse a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `text.colour: $colour.ink.blue`). The class is defined by the default theme, so a stack that recolours the tokens recolours every use. Every pair meets a contrast ratio of 4.5.\n\n",
+    );
+    for (title, stack) in [
+        ("default", vec![]),
+        ("default + vivid", vec!["boxscape/vivid@1"]),
+        ("default + night", vec!["boxscape/night@1"]),
+    ] {
+        if !stack
+            .iter()
+            .all(|r| theme::BUILTIN.iter().any(|(n, _)| n == r))
+        {
+            continue;
+        }
+        let list = stack.iter().fold(String::new(), |mut acc, r| {
+            let _ = writeln!(acc, "  - {r}");
+            acc
+        });
+        let head = if stack.is_empty() {
+            String::new()
+        } else {
+            format!("theme:\n{list}")
+        };
+        let doc = format!("boxscape: \"0.1\"\ntitle: x\n{head}");
+        let loaded =
+            boxscape_core::load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+        let _ = writeln!(
+            s,
+            "**{title}**\n\n| Hue | Fill | Ink | Contrast |\n|---|---|---|---|"
+        );
+        for hue in theme::HUES {
+            let get = |n: String| loaded.themes.tokens.get(&n).map(scalar).unwrap_or_default();
+            let (fill, ink) = (
+                get(format!("colour.fill.{hue}")),
+                get(format!("colour.ink.{hue}")),
+            );
+            let _ = writeln!(
+                s,
+                "| `{hue}` | `{fill}` | `{ink}` | {:.1} |",
+                contrast(&fill, &ink)
+            );
         }
         s.push('\n');
     }
+    s.push_str("### Retired themes\n\nNaming one of these is the error `ref.retired_theme`; its hint names the replacement.\n\n| Theme | Replacement |\n|---|---|\n");
+    for (name, hint) in theme::RETIRED {
+        let _ = writeln!(s, "| `{name}` | {hint} |");
+    }
+    s.push('\n');
+    s.push_str("### Token listing\n\nThe library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`colour`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.\n\n");
     s
 }
 
@@ -730,7 +856,7 @@ fn examples(root: &Path) -> std::io::Result<String> {
     let mut files = Vec::new();
     collect(&base, &mut files)?;
     let mut s = String::from(
-        "Every example below is checked by the test suite: it loads without errors and is already in canonical form.\n\n",
+        "Every example loads without errors and is in canonical form. The test suite compares each diagram with a PNG written by Boxscape. Geometry fixtures include intentional edge cases such as zero-sized elements.\n\n",
     );
     for f in files {
         let rel = f
@@ -738,11 +864,22 @@ fn examples(root: &Path) -> std::io::Result<String> {
             .unwrap_or(&f)
             .to_string_lossy()
             .replace('\\', "/");
-        let _ = writeln!(
-            s,
-            "## `{rel}`\n\n```yaml\n{}```\n",
-            std::fs::read_to_string(&f)?
-        );
+        let _ = writeln!(s, "## `{rel}`\n");
+        if let Some(name) = rel
+            .strip_prefix("examples/")
+            .and_then(|p| p.strip_suffix(".boxscape.yaml"))
+        {
+            let snapshots = "crates/boxscape-cli/tests/snapshots";
+            let authored = format!("{snapshots}/authored/{name}.snap.png");
+            let baseline = format!("{snapshots}/default/{name}.snap.png");
+            let preview = if root.join(&authored).is_file() {
+                &authored
+            } else {
+                &baseline
+            };
+            let _ = writeln!(s, "![Preview of {name}](../../../../../../{preview})\n");
+        }
+        let _ = writeln!(s, "```yaml\n{}```\n", std::fs::read_to_string(&f)?);
     }
     Ok(page(
         "Examples",

@@ -1,0 +1,36 @@
+boxscape: "0.1"
+title: Three-tier architecture
+description: A three-tier architecture in the default theme, with one class rule.
+
+theme:
+  - boxscape/default@2
+
+styles:
+  - select: box.datastore
+    set:
+      stroke: $colour.line
+      stroke.style: dashed
+
+elements:
+  api:
+    type: box
+    text: API
+    at: [145, 0]
+  db:
+    type: box
+    class:
+      - datastore
+    text: Database
+    at: [290, 0]
+  web:
+    type: box
+    text: Web
+    at: [0, 0]
+
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+  c2:
+    from: api.right
+    to: db.left

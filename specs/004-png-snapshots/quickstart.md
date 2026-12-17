@@ -1,0 +1,1 @@
+Run `cargo run -p boxscape-cli -- render examples/basic/three-boxes.boxscape.yaml -o /tmp/boxes.png` and `cargo test -p boxscape-cli --test visual`. Edit a fill, inspect the highlighted diff and restore it to verify failure and recovery.

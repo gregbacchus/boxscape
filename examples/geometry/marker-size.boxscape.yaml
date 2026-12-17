@@ -4,6 +4,9 @@
 boxscape: "0.1"
 title: marker-size
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   a:
     type: box

@@ -5,6 +5,9 @@
 boxscape: "0.1"
 title: text-wrap
 
+theme:
+  - ./plain.theme.yaml
+
 elements:
   long:
     type: text

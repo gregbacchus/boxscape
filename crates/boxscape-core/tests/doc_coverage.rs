@@ -217,6 +217,58 @@ fn builtin_theme_tokens_are_documented_and_exemplified() {
     assert!(ex.is_empty(), "tokens no example uses: {ex:?}");
 }
 
+/// INV-Q5 (feature 003): every built-in theme has a reference entry and an executed example, the
+/// retirement diagnostic is documented, and `corners` is documented.
+#[test]
+fn builtin_themes_and_feature_003_additions_are_documented_and_exemplified() {
+    let (r, e) = (reference(), examples());
+    for (name, _) in theme::BUILTIN {
+        assert!(r.contains(name), "{name} has no reference entry");
+        if *name != "boxscape/default@1" {
+            assert!(e.contains(name), "no example uses {name}");
+        }
+    }
+    for retired in theme::RETIRED {
+        assert!(r.contains(retired.0), "retired {} undocumented", retired.0);
+    }
+    for (name, _) in theme::BUILTIN {
+        let doc = format!("boxscape: \"0.1\"\ntitle: x\ntheme:\n  - {name}\n");
+        let l = boxscape_core::load(
+            doc.as_bytes(),
+            &Default::default(),
+            &boxscape_core::resolver::InMemoryResolver::new(),
+        );
+        let t = l
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *name)
+            .unwrap();
+        for rule in &t.doc.rules {
+            assert!(
+                r.contains(&format!("| `{}` |", rule.select)),
+                "{name}: rule {} undocumented",
+                rule.select
+            );
+        }
+        for (kind, slots) in &t.doc.containers {
+            for slot in slots.keys() {
+                assert!(
+                    r.contains(&format!("| `{kind}` | `{slot}` |")),
+                    "{name}: slot {kind}.{slot} undocumented"
+                );
+            }
+        }
+    }
+    assert!(r.contains("ref.retired_theme"));
+    assert!(r.contains("route.radius"));
+    let geometry = std::fs::read_to_string(
+        root().join("website/src/content/docs/format/reference/geometry.md"),
+    )
+    .unwrap();
+    assert!(geometry.contains("corners"));
+}
+
 #[test]
 fn the_generated_reference_is_up_to_date() {
     // `cargo xtask docs` output is committed; this fails when the committed pages lag the code.
@@ -323,6 +375,8 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         ("jump.size", "jump.size"),
         ("jump.shape", "jump.shape"),
         ("route.stub", "route.stub"),
+        ("route.radius", "route.radius"),
+        ("route.radius:", "corners"),
         ("via:", "route.via"),
         ("segments:", "route.segments"),
         ("exit:", "route.exit"),

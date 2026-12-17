@@ -41,6 +41,29 @@ pub fn references(v: &Scalar) -> Vec<&str> {
     }
 }
 
+/// The hint for a `$name` that no theme or diagram defines: the nearest defined name, and the defined
+/// names of the same namespace so an agent can pick one (feature 003, US7).
+#[must_use]
+pub fn unknown_hint<'a>(defined: impl Iterator<Item = &'a str> + Clone, name: &str) -> String {
+    let mut parts = Vec::new();
+    if let Some(n) = crate::diag::nearest(defined.clone(), name) {
+        parts.push(format!("Did you mean '${n}'?"));
+    }
+    if let Some((ns, _)) = name.split_once('.') {
+        let same: Vec<&str> = defined
+            .filter(|d| d.split_once('.').is_some_and(|(n, _)| n == ns))
+            .take(40)
+            .collect();
+        if !same.is_empty() {
+            parts.push(format!("Defined {ns} tokens: {}.", same.join(", ")));
+        }
+    }
+    if parts.is_empty() {
+        parts.push("Define the token under 'tokens:', or use one from the theme.".to_string());
+    }
+    parts.join(" ")
+}
+
 /// Checks a token definition's name and value type against its namespace.
 ///
 /// # Errors
@@ -52,7 +75,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             format!("'{name}' is not a valid token name."),
         )
         .with_hint(format!(
-            "Token names look like 'colour.surface': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
+            "Token names look like 'colour.fill.grey': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
             NAMESPACES.join(", ")
         )));
     }
