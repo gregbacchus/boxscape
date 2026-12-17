@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Open for planning (not blockers): standalone vs layered `dark`; exact property and error-code names.
+- Open for planning (not blockers): exact property and error-code names.

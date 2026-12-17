@@ -78,15 +78,15 @@ An author wants denser diagrams. They add a `compact` override to the theme list
 **Acceptance Scenarios**:
 
 1. **Given** the default plus `compact`, **When** styles are resolved, **Then** only spacing, radius and font-size properties differ from the default.
-2. **Given** `[compact, default]` (reversed), **When** resolved, **Then** the later entry wins, as the existing `extends` rules already state, and the result is documented as the default look.
+2. **Given** `[compact, default]` (reversed), **When** resolved, **Then** the result equals `[default, compact]`: the default theme is always applied first, so naming it later does nothing, and the documentation says so.
 3. **Given** the default plus `compact` plus `vivid`, **When** resolved, **Then** both overrides apply and neither undoes the other.
 4. **Given** an override listed alone with no base, **When** resolved, **Then** the result equals the default theme plus that override.
 
 ---
 
-### User Story 4 - Vivid and dark palettes (Priority: P2)
+### User Story 4 - Vivid and night palettes (Priority: P2)
 
-An author wants stronger colour or a dark background. `vivid` replaces the pastel palette with saturated fills and white text, leaving geometry alone. A dark pastel theme provides deep tinted fills on a slate background with light text.
+An author wants stronger colour or a dark background. `vivid` replaces the pastel palette with saturated fills and white text, leaving geometry alone. `night` provides deep tinted fills on a slate background with light text.
 
 **Why this priority**: Useful and cheap once the default exists, but the default is useful without them.
 
@@ -95,8 +95,8 @@ An author wants stronger colour or a dark background. `vivid` replaces the paste
 **Acceptance Scenarios**:
 
 1. **Given** the default plus `vivid`, **When** styles are resolved, **Then** only colour properties differ from the default.
-2. **Given** the dark theme, **When** text colour is compared with each fill, **Then** the contrast ratio is at least 4.5:1.
-3. **Given** `vivid` listed with the dark theme, **When** resolved, **Then** the result is valid and every text/fill pair still meets 4.5:1 or the documentation says which combination does not.
+2. **Given** the `night` theme, **When** text colour is compared with each fill, **Then** the contrast ratio is at least 4.5:1.
+3. **Given** `vivid` listed with `night`, **When** resolved, **Then** the result is valid and every text/fill pair still meets 4.5:1 or the documentation says which combination does not.
 
 ---
 
@@ -164,14 +164,14 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 
 ### Functional Requirements
 
-- **FR-001**: The format MUST provide exactly these built-in themes: `default`, `compact`, `vivid`, `dark`, each versioned like existing built-ins (`boxscape/<name>@1`); `gradient` is added only if User Story 6 ships. The existing `light`, `dark` and `mono` built-ins MUST be removed; the new `dark` is a different theme under a new version line, so it is a new document, not a continuation of the old one. (Whether it is a standalone base or an override layer is decided in planning.)
+- **FR-001**: The format MUST provide exactly these built-in themes: `default`, `compact`, `vivid`, `night` (the dark pastel theme; named `night` so the retired `dark@1` is never reused with different content), each versioned like existing built-ins (`boxscape/<name>@1`); `gradient` is added only if User Story 6 ships. The existing `light`, `dark` and `mono` built-ins MUST be removed. `compact`, `vivid` and `night` are overrides that change tokens only (see research R2).
 - **FR-002**: A diagram that names no theme MUST use the default theme.
 - **FR-003**: The default theme MUST give boxes a muted pastel fill, rounded corners and no outline; give containers rounded corners larger than boxes and a 1-unit low-contrast outline; and give connectors rounded elbows.
 - **FR-004**: The default theme MUST use larger spacing than the retired themes: container padding, sibling gap and margins each at least 1.5 times the retired values.
-- **FR-005**: `compact` MUST override only spacing, margin, padding, gap, radius and font-size properties. `vivid` MUST override only colour properties. `dark` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test).
+- **FR-005**: `compact` MUST override only spacing, margin, padding, gap, radius and font-size properties. `vivid` MUST override only colour properties. `night` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test).
 - **FR-005a**: Themes MUST define named palette tokens: a set of distinct fill hues (at least six) each with a paired readable text colour, plus neutral, line and container tokens, so authors reference named colours rather than literal values. The set is the same names in every palette-bearing built-in; overrides change values, not names.
 - **FR-005b**: The tokens of any theme stack MUST be queryable from the core library as a deterministic, versioned listing: name, kind, resolved value, purpose and defining theme. The listing is also published in the generated reference. (CLI and MCP exposure follows in a later frontend feature; the listing is shaped so they can serve it unchanged.)
-- **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win; no new composition mechanism is added.
+- **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win over earlier ones, and the default theme is always the implicit first layer; no new composition mechanism is added.
 - **FR-007**: Every text/fill and text/container pairing produced by a built-in theme or documented combination MUST have a contrast ratio of at least 4.5:1, verified by a test.
 - **FR-008**: A new connector corner-radius style property MUST exist. It is a length; 0 (the default when unset) means sharp corners and preserves all current output byte for byte. It MAY be set in a theme, rule, container-scoped rule or on a single connector.
 - **FR-009**: With a radius r, each bend MUST be drawn as a smooth curve that starts and ends at the same distance from the bend point along its two segments. That distance is r, clamped to half the length of each adjacent segment (and to the free distance before any line jump), so adjacent rounded bends never overlap and rounding never touches a jump.
@@ -212,6 +212,6 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - The retired themes have no users, so no deprecation period or compatibility shim is needed; only a clear error.
 - Rendering is a later feature. This feature defines styles and derived geometry; it does not draw pixels. Mock-ups of the intended look exist only as a design aid.
 - Property and diagnostic names (for example `corner.radius`), token names, exact palette values and pixel values are decided in planning; the spec fixes the behaviour and the relative values above.
-- New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/dark@1`.
+- New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/night@1`.
 - This feature is stacked on `002-geometry-resolution` (PR #2 unmerged) because it extends resolved route geometry and updates 002 fixtures that reference the retired themes. It rebases onto `main` after PR #2 merges.
 - Gradient fills (FR-016, FR-017) can be deferred to a later feature without blocking anything else.
