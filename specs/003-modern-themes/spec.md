@@ -23,6 +23,7 @@ Out of scope: rendering to images (a later feature consumes the result), new ele
 ### Session 2026-12-17
 
 - Q: What curve shape should a rounded bend use? → A: Author-facing setting is just one radius; the curve is a quadratic Bézier from start trim point to end trim point with the original bend corner as control point (integer arithmetic only). No extra author-visible options.
+- Q: What happens when an override theme is listed alone? → A: Valid. Unset properties fall back to the engine defaults, and the engine defaults are the same values as the default theme, so `[compact]` alone equals `[default, compact]`. No warning or error.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -76,7 +77,7 @@ An author wants denser diagrams. They add a `compact` override to the theme list
 1. **Given** the default plus `compact`, **When** styles are resolved, **Then** only spacing, radius and font-size properties differ from the default.
 2. **Given** `[compact, default]` (reversed), **When** resolved, **Then** the later entry wins, as the existing `extends` rules already state, and the result is documented as the default look.
 3. **Given** the default plus `compact` plus `vivid`, **When** resolved, **Then** both overrides apply and neither undoes the other.
-4. **Given** any override listed alone with no base, **When** loaded, **Then** the existing diagnostics for missing properties apply, or the override is rejected with a hint to list a base theme first (to be settled in planning).
+4. **Given** an override listed alone with no base, **When** resolved, **Then** the result equals the default theme plus that override.
 
 ---
 

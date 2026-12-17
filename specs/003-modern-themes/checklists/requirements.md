@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Open for planning (not blockers): standalone vs layered `dark`; whether an override loaded without a base is rejected (US3 AC4); exact property and error-code names.
+- Open for planning (not blockers): standalone vs layered `dark`; exact property and error-code names.
