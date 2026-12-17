@@ -1,0 +1,186 @@
+# Feature Specification: Modern Built-in Themes
+
+**Feature Branch**: `003-modern-themes`
+
+**Created**: 2026-12-17
+
+**Status**: Draft
+
+**Input**: User description: "Replace the built-in themes (light, dark, mono) with a modern, Miro-like family: a spacious pastel default with rounded corners (boxes, containers, connector elbows), no box outlines and subtle container outlines; a `compact` override; a `vivid` override; a dark pastel variant; composition through multiple `extends` entries. A connector corner-radius style property is required. A gradient fill value and `gradient` override theme are nice-to-have (P3)."
+
+## Overview
+
+Feature 001 shipped three built-in themes (`light`, `dark`, `mono`) that look like engineering drafts: hard outlines, square corners, tight spacing. Nobody depends on them yet. This feature replaces them with a family of built-in themes that looks like a modern whiteboard tool: roomy, soft and quiet, so that a diagram written by an agent looks presentable with no styling at all.
+
+The family is built from small, composable pieces. One **default** theme defines the look. **Overrides** change one aspect only (spacing, palette) and are stacked with the existing multi-entry `extends` mechanism, so authors combine them instead of choosing from a grid of pre-made variants.
+
+Two capabilities are missing from the format and are added here: a **connector corner radius** (elbow bends drawn as smooth curves) and, as a lower-priority extra, a **gradient fill**.
+
+Out of scope: rendering to images (a later feature consumes the result), new element types, user-selectable palettes beyond the built-ins, and any CLI or MCP surface.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A good-looking default with no styling (Priority: P1)
+
+An author (usually an AI agent) writes a diagram that names no theme, or names the default theme. Boxes, containers and connectors take on a spacious, soft look: muted pastel fills, generous padding and gaps, rounded corners, no outline on boxes, a faint outline on containers.
+
+**Why this priority**: Most diagrams are never styled. The default is the product's first impression.
+
+**Independent Test**: Resolve a diagram with no styling and check the effective style of a box, a container and a connector against the documented default values.
+
+**Acceptance Scenarios**:
+
+1. **Given** a diagram that names no theme, **When** styles are resolved, **Then** the default theme applies.
+2. **Given** the default theme, **When** the effective style of a box is read, **Then** it has a pastel fill, rounded corners, and no visible outline.
+3. **Given** the default theme, **When** the effective style of a container is read, **Then** it has a larger corner radius than a box and a 1-unit low-contrast outline.
+4. **Given** the default theme, **When** two boxes sit in a container, **Then** the container padding and the gap between boxes are larger than in the retired themes.
+5. **Given** the default theme, **When** text colour is compared with its box fill, **Then** the contrast ratio is at least 4.5:1.
+
+---
+
+### User Story 2 - Rounded connector elbows (Priority: P1)
+
+An author asks for connector bends to be rounded by setting one style property, in a theme or on a single connector. Elbow and multi-segment routes then turn through smooth curves of that radius instead of sharp corners. The default theme turns this on.
+
+**Why this priority**: Required by the owner; the whole modern look depends on it, and it cannot be achieved with the current property set.
+
+**Independent Test**: Resolve a connector with a three-segment route at several radii and check the published corner points and curve against fixtures.
+
+**Acceptance Scenarios**:
+
+1. **Given** a connector with a bend and radius 0, **When** resolved, **Then** the route and its drawn outline are identical to today's output (sharp corners).
+2. **Given** a bend with segments longer than twice the radius, **When** the radius is r, **Then** the curve starts and ends exactly r from the bend point along each adjacent segment.
+3. **Given** a bend where an adjacent segment is shorter than the radius, **When** resolved, **Then** the radius used at that bend is reduced so neighbouring bends never overlap, and the reduction rule is documented and fixture-tested.
+4. **Given** a bend next to a line jump, **When** resolved, **Then** the rounding never moves into or over the jump.
+5. **Given** a straight route, **When** a radius is set, **Then** nothing changes.
+6. **Given** any radius, **When** the route is resolved, **Then** the exact polyline points (anchors, bends, jumps) are unchanged; rounding adds only derived data.
+
+---
+
+### User Story 3 - Compact variant and stackable overrides (Priority: P1)
+
+An author wants denser diagrams. They add a `compact` override to the theme list. It reduces padding, gaps, margins, radii and font size and changes nothing else. Overrides stack in order: `extends: [boxscape/default@1, boxscape/compact@1]`.
+
+**Why this priority**: Density is the most common need (large diagrams) and proves the composable-override design.
+
+**Independent Test**: Resolve the same diagram with default and with default plus compact; compare every property that differs.
+
+**Acceptance Scenarios**:
+
+1. **Given** the default plus `compact`, **When** styles are resolved, **Then** only spacing, radius and font-size properties differ from the default.
+2. **Given** `[compact, default]` (reversed), **When** resolved, **Then** the later entry wins, as the existing `extends` rules already state, and the result is documented as the default look.
+3. **Given** the default plus `compact` plus `vivid`, **When** resolved, **Then** both overrides apply and neither undoes the other.
+4. **Given** any override listed alone with no base, **When** loaded, **Then** the existing diagnostics for missing properties apply, or the override is rejected with a hint to list a base theme first (to be settled in planning).
+
+---
+
+### User Story 4 - Vivid and dark palettes (Priority: P2)
+
+An author wants stronger colour or a dark background. `vivid` replaces the pastel palette with saturated fills and white text, leaving geometry alone. A dark pastel theme provides deep tinted fills on a slate background with light text.
+
+**Why this priority**: Useful and cheap once the default exists, but the default is useful without them.
+
+**Independent Test**: Resolve one diagram under each palette and compare against the documented token tables; check text/fill contrast.
+
+**Acceptance Scenarios**:
+
+1. **Given** the default plus `vivid`, **When** styles are resolved, **Then** only colour properties differ from the default.
+2. **Given** the dark theme, **When** text colour is compared with each fill, **Then** the contrast ratio is at least 4.5:1.
+3. **Given** `vivid` listed with the dark theme, **When** resolved, **Then** the result is valid and every text/fill pair still meets 4.5:1 or the documentation says which combination does not.
+
+---
+
+### User Story 5 - Old built-ins retired cleanly (Priority: P1)
+
+The `light`, `dark` and `mono` built-ins no longer exist. Every example, fixture, test, schema, guide and generated reference that used them now uses the new family. Naming a retired theme gives a clear diagnostic that names the replacement.
+
+**Why this priority**: The repository must stay consistent and green; stale references would break documentation and examples.
+
+**Independent Test**: Search the repository for the retired names; run the full gate, the example tests and the website build.
+
+**Acceptance Scenarios**:
+
+1. **Given** a diagram that references a retired theme, **When** loaded, **Then** it fails with a stable error code whose hint names the replacement.
+2. **Given** the repository, **When** it is searched for the retired names, **Then** the only matches are the retirement diagnostic, its documentation, and the changelog or migration note.
+3. **Given** the published JSON Schema, **When** regenerated, **Then** it matches the committed copy.
+
+---
+
+### User Story 6 - Gradient fills (Priority: P3, nice to have)
+
+An author gives a fill as a two-colour linear gradient with an angle, in a theme or on an element. A `gradient` override theme turns every pastel fill into a gradient from that colour to a slightly deeper tint.
+
+**Why this priority**: Decoration only; can ship later without affecting the rest. If planning shows it is large, it is split into its own feature.
+
+**Independent Test**: Resolve fills with gradient values and check parsed stops, angle and the diagnostics for invalid forms.
+
+**Acceptance Scenarios**:
+
+1. **Given** a fill written as a gradient, **When** loaded, **Then** it round-trips unchanged through canonical form.
+2. **Given** a gradient with fewer than two stops or an invalid angle, **When** loaded, **Then** every problem is reported at once with locations and hints.
+3. **Given** the default plus `gradient`, **When** styles are resolved, **Then** only fill properties differ from the default.
+4. **Given** text over a gradient, **When** contrast is checked, **Then** the worst stop is used.
+
+---
+
+### Edge Cases
+
+- Radius larger than the shortest adjacent segment: clamped per User Story 2.
+- Radius on a self-loop, on a route with waypoints or pins, and on a curve-shaped route: each defined in the contract (a curve route is unaffected).
+- Negative, non-numeric or out-of-range radius: rejected with the existing range and type diagnostics.
+- Zero-length segments produced by coincident bends: no division by zero, no NaN, output stays integer fixed point.
+- A theme list that names the same override twice: allowed, idempotent.
+- A theme list that names a retired theme alongside a new one: the retirement error is reported together with all other problems.
+- `stroke.width` of 0 or an absent stroke on boxes: must mean "no outline" everywhere, including marker and label geometry that currently reads the stroke width.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The format MUST provide exactly these built-in themes: `default`, `compact`, `vivid`, `dark`, each versioned like existing built-ins (`boxscape/<name>@1`); `gradient` is added only if User Story 6 ships. The existing `light`, `dark` and `mono` built-ins MUST be removed; the new `dark` is a different theme under a new version line, so it is a new document, not a continuation of the old one. (Whether it is a standalone base or an override layer is decided in planning.)
+- **FR-002**: A diagram that names no theme MUST use the default theme.
+- **FR-003**: The default theme MUST give boxes a muted pastel fill, rounded corners and no outline; give containers rounded corners larger than boxes and a 1-unit low-contrast outline; and give connectors rounded elbows.
+- **FR-004**: The default theme MUST use larger spacing than the retired themes: container padding, sibling gap and margins each at least 1.5 times the retired values.
+- **FR-005**: `compact` MUST override only spacing, margin, padding, gap, radius and font-size properties. `vivid` MUST override only colour properties. `dark` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test).
+- **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win; no new composition mechanism is added.
+- **FR-007**: Every text/fill and text/container pairing produced by a built-in theme or documented combination MUST have a contrast ratio of at least 4.5:1, verified by a test.
+- **FR-008**: A new connector corner-radius style property MUST exist. It is a length; 0 (the default when unset) means sharp corners and preserves all current output byte for byte. It MAY be set in a theme, rule, container-scoped rule or on a single connector.
+- **FR-009**: With a radius r, each bend MUST be drawn as a smooth curve that starts and ends at the same distance from the bend point along its two segments. That distance is r, clamped to half the length of each adjacent segment (and to the free distance before any line jump), so adjacent rounded bends never overlap and rounding never touches a jump.
+- **FR-010**: Rounding MUST NOT change the resolved route polyline (anchors, bends, waypoints, jumps). It adds derived per-bend data (trim points and curve control points) to the resolved geometry, computed in exact fixed-point arithmetic with the documented rounding rules, so that two implementations agree to the last digit (002 INV-G1 style guarantee).
+- **FR-011**: Arrow marker direction and clearance MUST be computed from the final straight segment as today; rounding MUST NOT rotate or move an end marker.
+- **FR-012**: A connector `route.curve` style (if present in the format) MUST be unaffected by the corner radius, and the contract MUST say so.
+- **FR-013**: Referencing a retired built-in MUST produce a stable error code, with a hint naming the replacement, reported alongside all other diagnostics.
+- **FR-014**: All examples, fixtures, tests, snapshots, schemas, README, AGENTS.md, skills, specs that describe current behaviour, and website pages MUST be updated to the new family in the same change. The generated theme reference MUST list every token and rule of every built-in with an executed example (Constitution Principle VIII; INV-Q4, INV-Q5).
+- **FR-015**: Built-in theme files MUST stay pinned: a test fails when their content changes without a version bump (existing behaviour, extended to the new files).
+- **FR-016** (P3): If delivered, the fill property MUST accept a linear gradient of two or more colour stops and an angle, expressed in the canonical syntax and round-tripping losslessly; invalid forms are reported with locations and hints; contrast uses the worst stop.
+- **FR-017** (P3): If delivered, a `gradient` override theme MUST change fill properties only.
+
+### Key Entities
+
+- **Built-in theme**: A named, versioned, pinned theme document shipped with the tool.
+- **Override theme**: A built-in intended to be listed after a base; changes one aspect only (spacing, palette, fill style).
+- **Connector corner radius**: A length style property on connectors controlling bend rounding.
+- **Rounded bend**: Derived geometry for one bend: where the curve starts, where it ends, and its control point.
+- **Retired theme**: A removed built-in name that now yields a migration diagnostic.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A diagram with no theme or styling resolves to the pastel, rounded, outline-free default; every property in FR-003 is checked by an executed example.
+- **SC-002**: Resolving the same diagram with `[default, compact]` yields a bounding area at most 70% of the default's for a diagram of three nested containers with at least ten boxes.
+- **SC-003**: With radius 0 or unset, all existing geometry fixtures from features 001 and 002 pass unchanged.
+- **SC-004**: For every bend in the fixture set, the rounded-bend data reproduces byte for byte in two independent implementations (the resolver and the test oracle).
+- **SC-005**: A text search of the repository for the retired theme names finds only the retirement diagnostic, its documentation, and the migration note.
+- **SC-006**: The built-in theme reference documents 100% of tokens, rules and containers of each built-in, and a coverage test fails if any is missing.
+- **SC-007**: All built-in text/fill pairs meet a 4.5:1 contrast ratio.
+- **SC-008**: Full quality gates, generated-artifact drift checks and the website build pass.
+
+## Assumptions
+
+- The retired themes have no users, so no deprecation period or compatibility shim is needed; only a clear error.
+- Rendering is a later feature. This feature defines styles and derived geometry; it does not draw pixels. Mock-ups of the intended look exist only as a design aid.
+- Property and diagnostic names (for example `corner.radius`), token names, exact palette values and pixel values are decided in planning; the spec fixes the behaviour and the relative values above.
+- New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/dark@1`.
+- This feature is stacked on `002-geometry-resolution` (PR #2 unmerged) because it extends resolved route geometry and updates 002 fixtures that reference the retired themes. It rebases onto `main` after PR #2 merges.
+- Gradient fills (FR-016, FR-017) can be deferred to a later feature without blocking anything else.
