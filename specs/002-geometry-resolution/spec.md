@@ -24,6 +24,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 
 - Q: Which fonts form the reference metrics set? → A: One open-licensed sans-serif family (Inter) plus one open-licensed monospace family; metrics tables committed and redistributable. Fonts outside the set map to these by a documented rule.
 - Q: How is the "independent second implementation" of SC-002 satisfied? → A: Hand-derived expected values for most fixtures, plus a small independent oracle in the repository for rounding, curves and markers.
+- Q: Must geometry use integer arithmetic only, or may it use the platform's floating-point maths library? → A: Integer arithmetic only, with an exact integer square root and no trigonometry; curve and marker outlines are defined by integer formulas or tables.
 - Q: Where do requirements for this feature come from? → A: The 001 spec's feature table assigns FR-011 to FR-014a (resolution halves), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry), SC-007, SC-009 and SC-011 to this feature. Their wording in 001 is the source of truth and is not restated here except where this feature adds detail.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -174,8 +175,8 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Numerics and coordinates (FR-011d)**
 
-- **G-001**: All geometry MUST use the format's fixed-precision numbers (thousandths of a diagram unit). Resolution MUST NOT use binary floating point for any value that affects output.
-- **G-002**: Every arithmetic step that can lose precision (division, percent, proportional scaling, trigonometry for curves and markers) MUST have a documented rounding rule and a documented rounding point; results MUST be identical across platforms.
+- **G-001**: All geometry MUST use the format's fixed-precision numbers (thousandths of a diagram unit) and integer arithmetic only. Resolution MUST NOT use binary floating point, and MUST NOT call a platform maths library (including sine, cosine and square root), for any value that affects output.
+- **G-002**: Every arithmetic step that can lose precision (division, percent, proportional scaling, square roots for ellipse and rounded-corner points) MUST have a documented rounding rule and a documented rounding point; square roots MUST be exact integer square roots with a stated rounding rule; curve and marker geometry MUST be defined by integer formulas or tables, with no trigonometry. Results MUST be identical across platforms.
 - **G-003**: Arithmetic that would exceed the representable range MUST produce a structured error naming the element and property, never wrap, saturate silently or panic.
 - **G-004**: Positions MUST be interpreted in the parent container's content box (elements) or the owning container's space (connector coordinates and waypoints), Y-down, origin top-left, as FR-011d states.
 
