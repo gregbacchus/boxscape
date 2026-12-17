@@ -337,6 +337,12 @@ pub mod code {
     pub const ROUTE_CROSSES_ELEMENT: &str = "route.crosses_element";
     /// `route.bad_segment`
     pub const ROUTE_BAD_SEGMENT: &str = "route.bad_segment";
+    /// `route.marker_clearance`
+    pub const ROUTE_MARKER_CLEARANCE: &str = "route.marker_clearance";
+    /// `resolve.overflow`
+    pub const RESOLVE_OVERFLOW: &str = "resolve.overflow";
+    /// `text.font_substituted`
+    pub const TEXT_FONT_SUBSTITUTED: &str = "text.font_substituted";
     /// `theme.cycle`
     pub const THEME_CYCLE: &str = "theme.cycle";
     /// `theme.token_cycle`
@@ -438,6 +444,18 @@ pub mod code {
         (
             "yaml.flow",
             "Flow style (`[...]`, `{...}`) is only allowed for pairs of two to four scalars and for empty collections.",
+        ),
+        (
+            "resolve.overflow",
+            "Reserved for geometry resolution (feature 002), not raised yet. A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution.",
+        ),
+        (
+            "route.marker_clearance",
+            "Reserved for geometry resolution (feature 002), not raised yet. The final segment of a connector is shorter than its end marker.",
+        ),
+        (
+            "text.font_substituted",
+            "Reserved for geometry resolution (feature 002), not raised yet. The requested font family is not a reference family; a reference family was used for measurement.",
         ),
         ("yaml.multidoc", "More than one YAML document in the file."),
         (
@@ -755,6 +773,9 @@ pub mod code {
         (ROUTE_OVERLAP, Severity::Warning),
         (ROUTE_CROSSES_ELEMENT, Severity::Warning),
         (ROUTE_BAD_SEGMENT, Severity::Error),
+        (ROUTE_MARKER_CLEARANCE, Severity::Warning),
+        (RESOLVE_OVERFLOW, Severity::Error),
+        (TEXT_FONT_SUBSTITUTED, Severity::Warning),
         (THEME_CYCLE, Severity::Error),
         (THEME_TOKEN_CYCLE, Severity::Error),
         (THEME_BAD_SELECTOR, Severity::Error),

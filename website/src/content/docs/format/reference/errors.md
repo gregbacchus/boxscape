@@ -879,6 +879,7 @@ Error slot.unknown at line 8, column 7: A 'group' container has no slot 'header'
 | `route.overlap` | warning | Two routes overlap. Reserved for the layout feature. *(reserved)* |
 | `route.crosses_element` | warning | A route passes through an element. Reserved for the layout feature. *(reserved)* |
 | `route.bad_segment` | error | A segment index is out of range for the route, or segments are set on a non-elbow route. |
+| `route.marker_clearance` | warning | Reserved for geometry resolution (feature 002), not raised yet. The final segment of a connector is shorter than its end marker. *(reserved)* |
 
 ### Example: `route.bad_segment`
 
@@ -902,9 +903,21 @@ connectors:
 Reported:
 
 ```text
-Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this route has at most 3 segments.
-  hint: Use an index from 0 to 2; each waypoint adds up to 3 segments.
+Error route.bad_segment at line 14, column 9: Segment 9 does not exist; this route has at most 5 segments.
+  hint: Use an index from 0 to 4; each waypoint adds up to 5 segments.
 ```
+
+## `resolve.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `resolve.overflow` | error | Reserved for geometry resolution (feature 002), not raised yet. A length or intermediate result left the permitted range of 1,000,000 diagram units during geometry resolution. *(reserved)* |
+
+## `text.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `text.font_substituted` | warning | Reserved for geometry resolution (feature 002), not raised yet. The requested font family is not a reference family; a reference family was used for measurement. *(reserved)* |
 
 ## `theme.*`
 

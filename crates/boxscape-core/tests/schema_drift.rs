@@ -37,14 +37,15 @@ fn generation_is_deterministic() {
 }
 
 #[test]
-fn the_three_schemas_exist_with_stable_names() {
+fn the_four_schemas_exist_with_stable_names() {
     let names: Vec<_> = schema::all().into_iter().map(|(n, _)| n).collect();
     assert_eq!(
         names,
         [
             "diagram.schema.json",
             "theme.schema.json",
-            "diagnostic.schema.json"
+            "diagnostic.schema.json",
+            "geometry.schema.json"
         ]
     );
 }

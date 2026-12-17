@@ -1,0 +1,700 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resolution",
+  "description": "The outcome of resolution: geometry on success, or the complete list of errors (all or nothing).",
+  "type": "object",
+  "properties": {
+    "diagnostics": {
+      "description": "Warnings on success; every error on failure.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      }
+    },
+    "geometry": {
+      "description": "The geometry; absent when resolution failed.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResolvedGeometry"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "description": "Result format version, `\"1\"`.",
+      "type": "string",
+      "default": "1"
+    }
+  },
+  "required": [
+    "diagnostics"
+  ],
+  "$defs": {
+    "Attachment": {
+      "description": "Where a connector end attaches.",
+      "type": "object",
+      "properties": {
+        "fraction": {
+          "description": "Position along the side after spacing, in thousandths of the side length.",
+          "$ref": "#/$defs/Num"
+        },
+        "point": {
+          "description": "The attachment point.",
+          "$ref": "#/$defs/Point"
+        },
+        "side": {
+          "description": "The side it sits on.",
+          "$ref": "#/$defs/Side"
+        },
+        "spaced": {
+          "description": "True when placed by even spacing rather than authored.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "point",
+        "side",
+        "fraction",
+        "spaced"
+      ]
+    },
+    "ConnectorGeometry": {
+      "description": "One connector's resolved geometry.",
+      "type": "object",
+      "properties": {
+        "curve": {
+          "description": "The curve, for curve connectors.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Curve"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end": {
+          "description": "End attachment.",
+          "$ref": "#/$defs/Attachment"
+        },
+        "hops": {
+          "description": "Hops on orthogonal segments.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hop"
+          }
+        },
+        "labels": {
+          "description": "Label boxes.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LabelBox"
+          }
+        },
+        "markers": {
+          "description": "End markers.",
+          "$ref": "#/$defs/Markers"
+        },
+        "owner": {
+          "description": "Owning container id, or `root`.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Straight or orthogonal segments (empty when `curve` is set).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Segment"
+          }
+        },
+        "start": {
+          "description": "Start attachment.",
+          "$ref": "#/$defs/Attachment"
+        }
+      },
+      "required": [
+        "owner",
+        "start",
+        "end",
+        "path",
+        "hops",
+        "markers",
+        "labels"
+      ]
+    },
+    "Curve": {
+      "description": "An exact cubic Bézier.",
+      "type": "object",
+      "properties": {
+        "p0": {
+          "description": "Start.",
+          "$ref": "#/$defs/Point"
+        },
+        "p1": {
+          "description": "First control point.",
+          "$ref": "#/$defs/Point"
+        },
+        "p2": {
+          "description": "Second control point.",
+          "$ref": "#/$defs/Point"
+        },
+        "p3": {
+          "description": "End.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "p0",
+        "p1",
+        "p2",
+        "p3"
+      ]
+    },
+    "Diagnostic": {
+      "description": "One located, coded problem with an optional fix hint.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Stable machine code, e.g. `ref.unknown_element`.",
+          "type": "string"
+        },
+        "hint": {
+          "description": "How to fix it, when a likely fix exists.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "description": "Primary location.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "description": "Human-readable message.",
+          "type": "string"
+        },
+        "related": {
+          "description": "Related locations.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Location"
+          }
+        },
+        "severity": {
+          "description": "Severity.",
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ]
+    },
+    "ElementGeometry": {
+      "description": "One element's resolved geometry.",
+      "type": "object",
+      "properties": {
+        "abs": {
+          "description": "Position in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "anchors": {
+          "description": "Published anchors, by name.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "box": {
+          "description": "Position in the parent's content box, and size.",
+          "$ref": "#/$defs/Rect"
+        },
+        "clipped": {
+          "description": "True when `clip` is set.",
+          "type": "boolean"
+        },
+        "content": {
+          "description": "Content box (inside padding and reserved slots).",
+          "$ref": "#/$defs/Rect"
+        },
+        "slots": {
+          "description": "Non-empty or reserved slots, by name.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Rect"
+          }
+        },
+        "text": {
+          "description": "Label or text content.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "box",
+        "abs",
+        "content",
+        "slots",
+        "clipped",
+        "anchors"
+      ]
+    },
+    "Hop": {
+      "description": "A hop where one connector crosses another.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Span start along the segment.",
+          "$ref": "#/$defs/Num"
+        },
+        "merged": {
+          "description": "True when several crossings were merged into this hop.",
+          "type": "boolean"
+        },
+        "segment": {
+          "description": "Index of the path segment that hops.",
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "shape": {
+          "description": "Hop shape name.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Hop size.",
+          "$ref": "#/$defs/Num"
+        },
+        "to": {
+          "description": "Span end along the segment.",
+          "$ref": "#/$defs/Num"
+        }
+      },
+      "required": [
+        "segment",
+        "from",
+        "to",
+        "size",
+        "shape",
+        "merged"
+      ]
+    },
+    "LabelBox": {
+      "description": "A connector label's box.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "Its box in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "position": {
+          "description": "Where on the path it sits.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The label text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "box",
+        "position"
+      ]
+    },
+    "Location": {
+      "description": "Where a diagnostic applies.",
+      "type": "object",
+      "properties": {
+        "column": {
+          "description": "1-based column (characters).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "id": {
+          "description": "Element or connector id, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length": {
+          "description": "Length in characters.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "line": {
+          "description": "1-based line, when the diagnostic came from text.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "path": {
+          "description": "Document property path, e.g. `connectors.c1.to`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "MarkerOutline": {
+      "description": "A marker at one end.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "description": "Where a renderer ends the visible line.",
+          "$ref": "#/$defs/Point"
+        },
+        "marker": {
+          "description": "Marker name.",
+          "type": "string"
+        },
+        "parts": {
+          "description": "Primitives.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MarkerPart"
+          }
+        }
+      },
+      "required": [
+        "marker",
+        "parts",
+        "base"
+      ]
+    },
+    "MarkerPart": {
+      "description": "One primitive of a marker outline, in diagram space.",
+      "oneOf": [
+        {
+          "description": "A closed polygon.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "polygon"
+            },
+            "points": {
+              "description": "Vertices.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "points"
+          ]
+        },
+        {
+          "description": "An open polyline.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "polyline"
+            },
+            "points": {
+              "description": "Vertices.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "points"
+          ]
+        },
+        {
+          "description": "A circle.",
+          "type": "object",
+          "properties": {
+            "centre": {
+              "description": "Centre.",
+              "$ref": "#/$defs/Point"
+            },
+            "kind": {
+              "type": "string",
+              "const": "circle"
+            },
+            "radius": {
+              "description": "Radius.",
+              "$ref": "#/$defs/Num"
+            }
+          },
+          "required": [
+            "kind",
+            "centre",
+            "radius"
+          ]
+        }
+      ]
+    },
+    "Markers": {
+      "description": "The markers at either end.",
+      "type": "object",
+      "properties": {
+        "end": {
+          "description": "At the end.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerOutline"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "description": "At the start.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerOutline"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Num": {
+      "type": "number",
+      "maximum": 10000000,
+      "minimum": -10000000,
+      "multipleOf": 0.001
+    },
+    "Point": {
+      "description": "A point.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "Horizontal position.",
+          "$ref": "#/$defs/Num"
+        },
+        "y": {
+          "description": "Vertical position.",
+          "$ref": "#/$defs/Num"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    },
+    "Rect": {
+      "description": "An axis-aligned rectangle.",
+      "type": "object",
+      "properties": {
+        "h": {
+          "description": "Height.",
+          "$ref": "#/$defs/Num"
+        },
+        "w": {
+          "description": "Width.",
+          "$ref": "#/$defs/Num"
+        },
+        "x": {
+          "description": "Left edge.",
+          "$ref": "#/$defs/Num"
+        },
+        "y": {
+          "description": "Top edge.",
+          "$ref": "#/$defs/Num"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ]
+    },
+    "ResolvedGeometry": {
+      "description": "The resolved diagram.",
+      "type": "object",
+      "properties": {
+        "canvas": {
+          "description": "The canvas rectangle.",
+          "$ref": "#/$defs/Rect"
+        },
+        "connectors": {
+          "description": "Every connector, by id.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ConnectorGeometry"
+          }
+        },
+        "elements": {
+          "description": "Every element, by id.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ElementGeometry"
+          }
+        }
+      },
+      "required": [
+        "canvas",
+        "elements",
+        "connectors"
+      ]
+    },
+    "Segment": {
+      "description": "An axis-aligned or straight segment.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Start.",
+          "$ref": "#/$defs/Point"
+        },
+        "to": {
+          "description": "End.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "Severity": {
+      "description": "Diagnostic severity.",
+      "oneOf": [
+        {
+          "description": "The document is invalid.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "The document is valid but suspect.",
+          "type": "string",
+          "const": "warning"
+        },
+        {
+          "description": "Informational.",
+          "type": "string",
+          "const": "info"
+        }
+      ]
+    },
+    "Side": {
+      "description": "The side of an element a route leaves from or enters at.",
+      "oneOf": [
+        {
+          "description": "Top.",
+          "type": "string",
+          "const": "top"
+        },
+        {
+          "description": "Right.",
+          "type": "string",
+          "const": "right"
+        },
+        {
+          "description": "Bottom.",
+          "type": "string",
+          "const": "bottom"
+        },
+        {
+          "description": "Left.",
+          "type": "string",
+          "const": "left"
+        }
+      ]
+    },
+    "TextBox": {
+      "description": "Measured and wrapped text.",
+      "type": "object",
+      "properties": {
+        "font": {
+          "description": "Resolved reference family: `sans` or `mono`.",
+          "type": "string"
+        },
+        "height": {
+          "description": "Total height.",
+          "$ref": "#/$defs/Num"
+        },
+        "lines": {
+          "description": "Lines in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextLine"
+          }
+        },
+        "substituted": {
+          "description": "True when the requested family was mapped to a reference family.",
+          "type": "boolean"
+        },
+        "width": {
+          "description": "Widest line.",
+          "$ref": "#/$defs/Num"
+        }
+      },
+      "required": [
+        "lines",
+        "width",
+        "height",
+        "font",
+        "substituted"
+      ]
+    },
+    "TextLine": {
+      "description": "One laid-out line of text.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The line's text.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Measured width.",
+          "$ref": "#/$defs/Num"
+        },
+        "x": {
+          "description": "Left edge of the line.",
+          "$ref": "#/$defs/Num"
+        },
+        "y": {
+          "description": "Top edge of the line.",
+          "$ref": "#/$defs/Num"
+        }
+      },
+      "required": [
+        "text",
+        "x",
+        "y",
+        "width"
+      ]
+    }
+  }
+}

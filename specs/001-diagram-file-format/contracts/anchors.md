@@ -20,6 +20,8 @@ If `anchor` is omitted the **default anchor** is chosen deterministically from t
 
 ## Fraction on a side (FR-024, FR-024a)
 
+A bare side name (`web.right`) means "this side, auto-spaced among the other ends on it"; only `side@f` is an explicit position, and equal explicit fractions share a point (feature 002, `contracts/anchors-and-spacing.md`).
+
 `side@f`: move along the bounding-box side by fraction `f` from the **start** of the side, then project perpendicular to that side onto the outline, taking the outline point nearest the side. Side start points: `top` from left to right, `right` from top to bottom, `bottom` from left to right, `left` from top to bottom. `f=0` or `1` give the corner-side points. Values outside 0..1 → `anchor.fraction_range`. For `rectangle` and `rounded`, the projection lands on the straight part of the side; if the straight part is shorter than the fractional position (rounded corners), the point is clamped to the nearest end of the straight part. Rounded-corner radius is taken from the effective style (`radius.*`).
 
 ## Built-in shape catalogue
@@ -33,7 +35,7 @@ If `anchor` is omitted the **default anchor** is chosen deterministically from t
 | cylinder | Rectangle's 4 sides, 4 corners, centre, plus `top-ellipse` and `bottom-ellipse` centres (`top-centre`, `bottom-centre`) | The silhouette outline (straight vertical sides; ellipse arcs at top and bottom) |
 | text / icon / svg / table / container / entity / callout | Rectangle family on the element's box (svg: plus the ellipse family, FR-025a, plus declared anchors) | The side itself |
 
-`ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed with `libm` and rounded to thousandths (research R3). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
+`ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed in exact integer arithmetic and rounded to thousandths (feature 002, `contracts/anchors-and-spacing.md`; this replaces research R3's `libm`). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
 
 ## Containers and slots (FR-030j)
 

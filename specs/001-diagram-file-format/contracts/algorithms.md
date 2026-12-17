@@ -6,12 +6,16 @@ Resolution order for a document: (1) style cascade → (2) text measurement → 
 
 ## A1. Text measurement (FR-016b)
 
+> **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/numerics-and-text.md`): the reference fonts, tables, wrapping rule and line height are specified there; this section is kept for history.
+
 - Font selection: effective `font.family` → reference family (`sans`/`serif`/`mono`) by generic keyword or the built-in alias table; unknown → `sans`. Weight ≥ 600 → bold table, else regular.
 - Width of a string = Σ advance(code point) × size / 1000, advances from the reference tables in thousandths of em, no kerning. Fallback advances: CJK/Hangul/full-width/emoji 1000; combining marks 0; others unlisted 600.
 - Line breaking: opportunities after a space and after `-`; hard breaks at `\n`. Greedy fill to the available width; spaces at a break are dropped; a word longer than the width occupies its own line and overflows (`layout.text_overflow` warning).
 - Line height = `font.size × line.height` (token, default 1.25 **[provisional]**); text box height = lines × line height; width = max line width. Right-to-left text is measured by the same widths (display order is a renderer concern).
 
 ## A2. Container layout (FR-012 to FR-014a)
+
+> **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/layout.md`): layout is specified there with exact fill redistribution; this section is kept for history.
 
 Inputs: kind, layout mode, padding, gap, align, justify, children (non-excluded), sizes.
 
@@ -40,6 +44,8 @@ Given resolved start point S with exit direction dS and end point E with entry d
 
 ## A4. Line jumps (FR-028a, FR-028b)
 
+> **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/routes-and-jumps.md`): jump rules are specified there; this section is kept for history.
+
 For each pair of connector segments that cross at a point strictly inside both segments:
 - horizontal-over-vertical by default: the horizontal segment hops;
 - if both connectors set `jumps: over` (or both `under`) at that crossing, or one is `none`: `none` on either side → that connector's segment does not hop and (if the other is `over`) the other hops; conflicting overrides resolved by the lexicographically smaller connector id hopping;
@@ -67,5 +73,7 @@ For each callout with `place: auto`, processed in ascending id order:
 The result is never written to the document.
 
 ## A7. Precision and rounding points
+
+> **Superseded by feature 002** (`specs/002-geometry-resolution/contracts/numerics-and-text.md`): rounding is limited to the named points there, and no `libm` or `f64` is used; this section is kept for history.
 
 Round after: each percent/fraction multiplication; each division; each `libm` result (sin, cos, sqrt) immediately to thousandths; midpoint computations as `(a + b)/2` rounded half away from zero. No rounding of authored values (≤ 3 decimals are exact).

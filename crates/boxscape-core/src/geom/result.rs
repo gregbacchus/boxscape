@@ -1,1 +1,299 @@
-//! Geometry resolution: result (see specs/002-geometry-resolution/contracts).
+//! The resolved-geometry result (specs/002-geometry-resolution/data-model.md).
+//!
+//! Every length is a [`Num`]. Maps are `BTreeMap`s keyed by id, so output order is byte order.
+//! Nothing here is stored in a diagram file (FR-016a).
+
+use std::collections::BTreeMap;
+
+use schemars::JsonSchema;
+use serde::Serialize;
+
+use crate::diag::Diagnostic;
+pub use crate::model::connector::Side;
+use crate::value::Num;
+
+/// The version of the result format.
+pub const SCHEMA_VERSION: &str = "1";
+
+fn schema_version() -> &'static str {
+    SCHEMA_VERSION
+}
+
+/// The outcome of resolution: geometry on success, or the complete list of errors (all or nothing).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Resolution {
+    /// Result format version, `"1"`.
+    #[serde(default = "schema_version")]
+    pub schema_version: &'static str,
+    /// The geometry; absent when resolution failed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub geometry: Option<ResolvedGeometry>,
+    /// Warnings on success; every error on failure.
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+impl Resolution {
+    /// A successful result with its warnings.
+    #[must_use]
+    pub const fn succeeded(geometry: ResolvedGeometry, diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            geometry: Some(geometry),
+            diagnostics,
+        }
+    }
+
+    /// A failed result: diagnostics only.
+    #[must_use]
+    pub const fn failed(diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            geometry: None,
+            diagnostics,
+        }
+    }
+
+    /// True when geometry is present.
+    #[must_use]
+    pub const fn is_ok(&self) -> bool {
+        self.geometry.is_some()
+    }
+}
+
+/// An axis-aligned rectangle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Rect {
+    /// Left edge.
+    pub x: Num,
+    /// Top edge.
+    pub y: Num,
+    /// Width.
+    pub w: Num,
+    /// Height.
+    pub h: Num,
+}
+
+/// A point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Point {
+    /// Horizontal position.
+    pub x: Num,
+    /// Vertical position.
+    pub y: Num,
+}
+
+/// The resolved diagram.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct ResolvedGeometry {
+    /// The canvas rectangle.
+    pub canvas: Rect,
+    /// Every element, by id.
+    pub elements: BTreeMap<String, ElementGeometry>,
+    /// Every connector, by id.
+    pub connectors: BTreeMap<String, ConnectorGeometry>,
+}
+
+impl ResolvedGeometry {
+    /// A geometry with a canvas and nothing else.
+    #[must_use]
+    pub const fn empty(canvas: Rect) -> Self {
+        Self {
+            canvas,
+            elements: BTreeMap::new(),
+            connectors: BTreeMap::new(),
+        }
+    }
+}
+
+/// One element's resolved geometry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct ElementGeometry {
+    /// Position in the parent's content box, and size.
+    pub r#box: Rect,
+    /// Position in diagram space.
+    pub abs: Rect,
+    /// Content box (inside padding and reserved slots).
+    pub content: Rect,
+    /// Non-empty or reserved slots, by name.
+    pub slots: BTreeMap<String, Rect>,
+    /// Label or text content.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextBox>,
+    /// True when `clip` is set.
+    pub clipped: bool,
+    /// Published anchors, by name.
+    pub anchors: BTreeMap<String, Point>,
+}
+
+/// One laid-out line of text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TextLine {
+    /// The line's text.
+    pub text: String,
+    /// Left edge of the line.
+    pub x: Num,
+    /// Top edge of the line.
+    pub y: Num,
+    /// Measured width.
+    pub width: Num,
+}
+
+/// Measured and wrapped text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TextBox {
+    /// Lines in order.
+    pub lines: Vec<TextLine>,
+    /// Widest line.
+    pub width: Num,
+    /// Total height.
+    pub height: Num,
+    /// Resolved reference family: `sans` or `mono`.
+    pub font: String,
+    /// True when the requested family was mapped to a reference family.
+    pub substituted: bool,
+}
+
+/// Where a connector end attaches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Attachment {
+    /// The attachment point.
+    pub point: Point,
+    /// The side it sits on.
+    pub side: Side,
+    /// Position along the side after spacing, in thousandths of the side length.
+    pub fraction: Num,
+    /// True when placed by even spacing rather than authored.
+    pub spaced: bool,
+}
+
+/// An axis-aligned or straight segment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Segment {
+    /// Start.
+    pub from: Point,
+    /// End.
+    pub to: Point,
+}
+
+/// An exact cubic Bézier.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Curve {
+    /// Start.
+    pub p0: Point,
+    /// First control point.
+    pub p1: Point,
+    /// Second control point.
+    pub p2: Point,
+    /// End.
+    pub p3: Point,
+}
+
+/// A hop where one connector crosses another.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Hop {
+    /// Index of the path segment that hops.
+    pub segment: usize,
+    /// Span start along the segment.
+    pub from: Num,
+    /// Span end along the segment.
+    pub to: Num,
+    /// Hop size.
+    pub size: Num,
+    /// Hop shape name.
+    pub shape: String,
+    /// True when several crossings were merged into this hop.
+    pub merged: bool,
+}
+
+impl Hop {
+    /// A hop.
+    #[must_use]
+    pub fn new(segment: usize, from: Num, to: Num, size: Num, shape: &str, merged: bool) -> Self {
+        Self {
+            segment,
+            from,
+            to,
+            size,
+            shape: shape.to_string(),
+            merged,
+        }
+    }
+}
+
+/// A connector label's box.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct LabelBox {
+    /// The label text.
+    pub text: String,
+    /// Its box in diagram space.
+    pub r#box: Rect,
+    /// Where on the path it sits.
+    pub position: String,
+}
+
+/// One primitive of a marker outline, in diagram space.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum MarkerPart {
+    /// A closed polygon.
+    Polygon {
+        /// Vertices.
+        points: Vec<Point>,
+    },
+    /// An open polyline.
+    Polyline {
+        /// Vertices.
+        points: Vec<Point>,
+    },
+    /// A circle.
+    Circle {
+        /// Centre.
+        centre: Point,
+        /// Radius.
+        radius: Num,
+    },
+}
+
+/// A marker at one end.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MarkerOutline {
+    /// Marker name.
+    pub marker: String,
+    /// Primitives.
+    pub parts: Vec<MarkerPart>,
+    /// Where a renderer ends the visible line.
+    pub base: Point,
+}
+
+/// The markers at either end.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Markers {
+    /// At the start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<MarkerOutline>,
+    /// At the end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<MarkerOutline>,
+}
+
+/// One connector's resolved geometry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct ConnectorGeometry {
+    /// Owning container id, or `root`.
+    pub owner: String,
+    /// Start attachment.
+    pub start: Attachment,
+    /// End attachment.
+    pub end: Attachment,
+    /// Straight or orthogonal segments (empty when `curve` is set).
+    pub path: Vec<Segment>,
+    /// The curve, for curve connectors.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub curve: Option<Curve>,
+    /// Hops on orthogonal segments.
+    pub hops: Vec<Hop>,
+    /// End markers.
+    pub markers: Markers,
+    /// Label boxes.
+    pub labels: Vec<LabelBox>,
+}

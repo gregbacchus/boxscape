@@ -225,3 +225,33 @@ fn start_and_end_are_connector_ends_only_inside_connectors() {
         l.diagnostics
     );
 }
+
+#[test]
+fn a_leg_has_up_to_five_addressable_segments() {
+    let ok = run(
+        "    route:
+      segments:
+        4: \"10%\"
+",
+        &Limits::default(),
+    );
+    assert!(
+        !codes(&ok).contains(&"route.bad_segment".to_string()),
+        "{:#?}",
+        ok.diagnostics
+    );
+    let bad = run(
+        "    route:
+      segments:
+        5: \"10%\"
+",
+        &Limits::default(),
+    );
+    let d = bad
+        .diagnostics
+        .iter()
+        .find(|d| d.code == "route.bad_segment")
+        .expect("bad segment");
+    assert!(d.message.contains("at most 5 segments"), "{d:?}");
+    assert!(d.hint.as_deref().unwrap().contains("0 to 4"), "{d:?}");
+}

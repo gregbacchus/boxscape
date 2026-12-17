@@ -13,7 +13,7 @@ use crate::value::Ref;
 use super::Cx;
 
 /// Segments a default elbow route can have between two points.
-const SEGMENTS_PER_LEG: usize = 3;
+const SEGMENTS_PER_LEG: usize = 5;
 
 /// Where an attachment point was first seen: the spelling, the connector, and the end.
 type Seen = BTreeMap<(Id, String, (i64, i64)), (String, Id, &'static str)>;
