@@ -15,7 +15,7 @@ use crate::model::container::{
     Align, Container, ContainerKind, Direction, Justify, Layout, LayoutMode, Slot,
 };
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
-use crate::model::element::{Body, Edges, Element, Place, Shape};
+use crate::model::element::{Body, Edges, Element, Part, PartMap, Place, Position, Shape};
 use crate::model::id::Id;
 use crate::model::theme::{Rule, Scalar, SlotLayout, Style, ThemeDoc};
 use crate::value::{Length, Num, Ref, Value, ValueCtx};
@@ -125,7 +125,75 @@ const COMMON_FIELDS: &[&str] = &[
     "meta",
     "style",
 ];
-const BOX_FIELDS: &[&str] = &["shape", "text", "max-width"];
+const BOX_FIELDS: &[&str] = &["shape", "text", "badge", "max-width"];
+/// Whether a position map is a `text` or a `badge`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PartKind {
+    Text,
+    Badge,
+}
+
+impl PartKind {
+    const fn noun(self) -> &'static str {
+        match self {
+            Self::Text => "text zone",
+            Self::Badge => "badge",
+        }
+    }
+
+    const fn example(self) -> &'static str {
+        match self {
+            Self::Text => "text: Name",
+            Self::Badge => "badge: \"3\"",
+        }
+    }
+
+    const fn default_position(self) -> Position {
+        match self {
+            Self::Text => Position::Center,
+            Self::Badge => Position::TopRight,
+        }
+    }
+
+    const fn positions(self, shape: Shape) -> &'static [Position] {
+        match self {
+            Self::Text => shape.text_positions(),
+            Self::Badge => shape.badge_positions(),
+        }
+    }
+
+    const fn style_properties(self) -> &'static [&'static str] {
+        match self {
+            Self::Text => ZONE_STYLE,
+            Self::Badge => BADGE_STYLE,
+        }
+    }
+}
+
+const PART_FIELDS: &[&str] = &["text", "class", "style"];
+/// Style properties a text zone accepts (FR-025).
+const ZONE_STYLE: &[&str] = &[
+    "font.family",
+    "font.size",
+    "font.weight",
+    "line.height",
+    "opacity",
+    "text.color",
+];
+/// Style properties a badge accepts: the zone ones plus its pill.
+const BADGE_STYLE: &[&str] = &[
+    "fill",
+    "font.family",
+    "font.size",
+    "font.weight",
+    "line.height",
+    "opacity",
+    "padding",
+    "radius",
+    "stroke",
+    "stroke.width",
+    "text.color",
+];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
 const CONTAINER_FIELDS: &[&str] = &[
     "kind", "layout", "padding", "clip", "styles", "slots", "children",
@@ -996,13 +1064,19 @@ impl Rd<'_> {
             .iter()
             .chain(extra)
             .copied()
-            .filter(|f| !(in_slot && *f == "anchor"))
+            .filter(|f| !(in_slot && matches!(*f, "anchor" | "badge")))
             .collect();
         if in_slot {
-            let hints = [(
-                "anchor",
-                "A slot element is placed by its container's slot layout, so it has no placement properties. Place the container instead.",
-            )];
+            let hints = [
+                (
+                    "anchor",
+                    "A slot element is placed by its container's slot layout, so it has no placement properties. Place the container instead.",
+                ),
+                (
+                    "badge",
+                    "A slot element has no id, so it cannot carry a badge. Put the badge on a box in 'children' instead.",
+                ),
+            ];
             self.unknown_fields_with(entries, &allowed, &hints);
         } else {
             self.unknown_fields(entries, &allowed);
@@ -1015,6 +1089,8 @@ impl Rd<'_> {
         let mut cont = Container::default();
         let mut shape = Shape::Rectangle;
         let mut text: Option<String> = None;
+        let mut text_node: Option<&Node> = None;
+        let mut badge_node: Option<&Node> = None;
         let mut el = Element::new(Body::Text {
             text: String::new(),
         });
@@ -1033,7 +1109,9 @@ impl Rd<'_> {
                             Shape::ALL.iter().map(|s| (s.as_str(), *s)).collect();
                         shape = rd.enumeration(v, &table).unwrap_or(shape);
                     }
+                    "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
+                    "badge" if is_box => badge_node = Some(v),
                     "at" => el.at = rd.value_pair(v, ValueCtx::element_position()),
                     "anchor" => el.anchor = rd.anchor(v),
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
@@ -1064,10 +1142,18 @@ impl Rd<'_> {
                 }
             });
         }
+        let text_parts =
+            text_node.and_then(|n| self.at("text", |rd| rd.parts(n, shape, PartKind::Text)));
+        let badge =
+            badge_node.and_then(|n| self.at("badge", |rd| rd.parts(n, shape, PartKind::Badge)));
         el.body = if kind == ElKind::Container {
             Body::Container(cont)
         } else if is_box {
-            Body::Box { shape, text }
+            Body::Box {
+                shape,
+                text: text_parts,
+                badge,
+            }
         } else {
             let Some(t) = text else {
                 self.err(
@@ -1081,6 +1167,199 @@ impl Rd<'_> {
             Body::Text { text: t }
         };
         Some(el)
+    }
+
+    /// Reads a `badge` (or, later, `text`) value: a string, or a map from position to a string or a
+    /// `{text, class, style}` mapping. Positions are checked against `shape`.
+    fn parts(&mut self, node: &Node, shape: Shape, kind: PartKind) -> Option<PartMap> {
+        let valid = kind.positions(shape);
+        match &node.kind {
+            Kind::Scalar { value, .. } => {
+                // A plain `text: ""` stays valid, as it always was (FR-005 exception).
+                let part = if kind == PartKind::Text && value.is_empty() {
+                    Part::plain("")
+                } else {
+                    self.part_text(node, value, kind)?
+                };
+                let at = kind.default_position();
+                if !valid.contains(&at) {
+                    self.unsupported_position(node.span, at.as_str(), shape, kind);
+                    return None;
+                }
+                Some(PartMap(BTreeMap::from([(at, part)])))
+            }
+            Kind::Map(entries) => {
+                if entries.is_empty() {
+                    self.err(
+                        code::SCHEMA_BAD_VALUE,
+                        node.span,
+                        format!("The {} map is empty.", kind.noun()),
+                        format!(
+                            "Give at least one position, or write a string: {}.",
+                            kind.example()
+                        ),
+                    );
+                    return None;
+                }
+                let mut out = BTreeMap::new();
+                let mut ok = true;
+                for e in entries {
+                    let Some(pos) = Position::ALL.iter().find(|p| p.as_str() == e.key) else {
+                        self.at(e.key.clone(), |rd| rd.bad_position(e.key_span, &e.key));
+                        ok = false;
+                        continue;
+                    };
+                    if !valid.contains(pos) {
+                        self.at(e.key.clone(), |rd| {
+                            rd.unsupported_position(e.key_span, pos.as_str(), shape, kind);
+                        });
+                        ok = false;
+                        continue;
+                    }
+                    let part = self.at(e.key.clone(), |rd| {
+                        rd.record(e.key_span, e.value.span);
+                        rd.part(&e.value, kind)
+                    });
+                    match part {
+                        Some(p) => {
+                            out.insert(*pos, p);
+                        }
+                        None => ok = false,
+                    }
+                }
+                (ok && !out.is_empty()).then_some(PartMap(out))
+            }
+            _ => {
+                self.wrong_type(
+                    node,
+                    &format!("a string or a map from position to {}", kind.noun()),
+                );
+                None
+            }
+        }
+    }
+
+    fn part(&mut self, node: &Node, kind: PartKind) -> Option<Part> {
+        match &node.kind {
+            Kind::Scalar { value, .. } => self.part_text(node, value, kind),
+            Kind::Map(entries) => {
+                self.unknown_fields(entries, PART_FIELDS);
+                let mut text = None;
+                let mut class = Vec::new();
+                let mut style = None;
+                for e in entries {
+                    self.at(e.key.clone(), |rd| match e.key.as_str() {
+                        "text" => {
+                            text = rd
+                                .text(&e.value)
+                                .and_then(|t| rd.part_text(&e.value, t, kind));
+                        }
+                        "class" => class = rd.classes(&e.value),
+                        "style" => style = rd.part_style(&e.value, kind),
+                        _ => {}
+                    });
+                }
+                let Some(text) = text else {
+                    if !entries.iter().any(|e| e.key == "text") {
+                        self.err(
+                            code::SCHEMA_MISSING_PROPERTY,
+                            node.span,
+                            format!("A {} needs 'text'.", kind.noun()),
+                            "Add text: with the content to show.",
+                        );
+                    }
+                    return None;
+                };
+                Some(Part {
+                    text: text.text,
+                    class,
+                    style,
+                })
+            }
+            _ => {
+                self.wrong_type(node, "a string or a {text, class, style} mapping");
+                None
+            }
+        }
+    }
+
+    fn part_text(&mut self, node: &Node, value: &str, kind: PartKind) -> Option<Part> {
+        if value.is_empty() {
+            self.err(
+                code::SCHEMA_BAD_VALUE,
+                node.span,
+                format!("The {} text is empty.", kind.noun()),
+                "Write the text to show, or remove the entry.",
+            );
+            return None;
+        }
+        if kind == PartKind::Badge && value.contains('\n') {
+            self.err(
+                code::SCHEMA_BAD_VALUE,
+                node.span,
+                "A badge is one line; its text has a line break.",
+                "Shorten the badge text to one line.",
+            );
+            return None;
+        }
+        Some(Part::plain(value))
+    }
+
+    fn part_style(&mut self, node: &Node, kind: PartKind) -> Option<Style> {
+        let style = self.style(node);
+        let allowed = kind.style_properties();
+        let Kind::Map(entries) = &node.kind else {
+            return Some(style);
+        };
+        let mut ok = true;
+        for e in entries {
+            if !allowed.contains(&e.key.as_str()) {
+                self.at(e.key.clone(), |rd| {
+                    rd.err(
+                        code::SCHEMA_UNSUPPORTED_PROPERTY,
+                        e.key_span,
+                        format!(
+                            "A {} does not accept the style property '{}'.",
+                            kind.noun(),
+                            e.key
+                        ),
+                        format!("A {} style accepts: {}.", kind.noun(), allowed.join(", ")),
+                    );
+                });
+                ok = false;
+            }
+        }
+        ok.then_some(style)
+    }
+
+    fn bad_position(&mut self, span: Span, key: &str) {
+        let names: Vec<&str> = Position::ALL.iter().map(|p| p.as_str()).collect();
+        let mut hint = format!("Valid positions: {}.", names.join(", "));
+        if matches!(key, "start" | "end") || key.starts_with("start") || key.starts_with("end") {
+            hint = format!("start and end are for the element 'anchor', not for positions. {hint}");
+        } else if let Some(n) = nearest(names.iter().copied(), key) {
+            hint = format!("Did you mean '{n}'? {hint}");
+        }
+        self.err(
+            code::SCHEMA_BAD_ENUM,
+            span,
+            format!("'{key}' is not a position."),
+            hint,
+        );
+    }
+
+    fn unsupported_position(&mut self, span: Span, name: &str, shape: Shape, kind: PartKind) {
+        let list: Vec<&str> = kind.positions(shape).iter().map(|p| p.as_str()).collect();
+        self.err(
+            code::SCHEMA_UNSUPPORTED_POSITION,
+            span,
+            format!(
+                "A {} cannot be at '{name}' on a {}.",
+                kind.noun(),
+                shape.as_str()
+            ),
+            format!("A {} takes: {}.", shape.as_str(), list.join(", ")),
+        );
     }
 
     fn boolean(&mut self, node: &Node) -> Option<bool> {

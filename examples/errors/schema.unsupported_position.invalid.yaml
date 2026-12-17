@@ -1,0 +1,9 @@
+boxscape: "0.1"
+title: T
+elements:
+  decision:
+    type: box
+    shape: diamond
+    text: Ready?
+    badge:
+      top-left: "3"

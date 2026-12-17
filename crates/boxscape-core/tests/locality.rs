@@ -42,8 +42,14 @@ fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) -> usize {
         }
         _ => match &mut el.body {
             Body::Box { text, .. } => {
-                let old = text.as_deref().map_or(0, lines);
-                *text = Some(format!("edited {tag}"));
+                let old = text
+                    .as_ref()
+                    .and_then(|t| t.0.get(&boxscape_core::model::Position::Center))
+                    .map_or(0, |p| lines(&p.text));
+                *text = Some(boxscape_core::model::PartMap::single(
+                    boxscape_core::model::Position::Center,
+                    format!("edited {tag}"),
+                ));
                 old
             }
             Body::Text { text } => {

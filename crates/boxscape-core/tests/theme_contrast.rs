@@ -47,6 +47,8 @@ fn check(themes: &[&str]) {
     for h in ["gray", "blue", "indigo", "violet", "green", "amber", "rose"] {
         pairs.push((format!("color.ink.{h}"), format!("color.fill.{h}")));
     }
+    // The default badge: canvas-colored text on the text-colored pill (feature 006).
+    pairs.push(("color.canvas".to_string(), "color.text".to_string()));
     for bg in ["color.canvas", "color.container.fill"] {
         pairs.push(("color.text".to_string(), bg.to_string()));
     }

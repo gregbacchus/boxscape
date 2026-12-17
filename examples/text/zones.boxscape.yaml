@@ -1,0 +1,45 @@
+boxscape: "0.1"
+title: Text zones
+description: A box's text can be a map from position to text, so one box carries a title, a caption and a muted version tag. A zone takes {text, class, style}; the built-in muted and small classes are a ready-made secondary look.
+
+elements:
+  service:
+    type: box
+    text:
+      top-left: Orders
+      center: Order service
+      bottom-right:
+        text: v2.4
+        class:
+          - muted
+          - small
+    at: [40, 40]
+    size: [260, 110]
+  store:
+    type: box
+    shape: cylinder
+    text:
+      center: Orders DB
+      bottom:
+        text: postgres
+        class:
+          - muted
+          - small
+    at: [340, 40]
+    size: [180, 150]
+  worker:
+    type: box
+    class:
+      - violet
+    shape: rounded
+    text:
+      top-left: Worker
+      top-right:
+        text: 3 pods
+        style:
+          font.size: 11
+          font.weight: bold
+      bottom-left: queue.orders
+      bottom-right: idle
+    at: [40, 190]
+    size: [260, 110]

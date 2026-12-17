@@ -456,3 +456,54 @@ fn default_box_size_tokens_and_origin_are_documented_and_exemplified() {
     }
     assert!(origins > 0, "no executed fixture shows an `origin`");
 }
+
+#[test]
+fn badges_text_zones_and_their_parts_are_documented_and_exemplified() {
+    use boxscape_core::model::Position;
+    let reference = reference();
+    let examples = examples();
+    let guide = std::fs::read_to_string(
+        root().join("website/src/content/docs/format/badges-and-text-zones.mdx"),
+    )
+    .unwrap();
+    // Every position is used as a key by an example and named in the guide.
+    for p in Position::ALL {
+        let key = format!("{}:", p.as_str());
+        assert!(
+            examples.lines().any(|l| l.trim_start().starts_with(&key)),
+            "no example uses the position `{}`",
+            p.as_str()
+        );
+        assert!(
+            guide.contains(p.as_str()),
+            "the guide omits `{}`",
+            p.as_str()
+        );
+    }
+    // New style property, token, parts, classes and codes.
+    for name in ["text.gap", "radius.pill", "muted", "small"] {
+        assert!(
+            guide.contains(name) || reference.contains(name),
+            "no docs for `{name}`"
+        );
+        assert!(examples.contains(name), "no example uses `{name}`");
+    }
+    for part in ["box::badge", "box::zone"] {
+        assert!(guide.contains(part), "the guide omits `{part}`");
+    }
+    for c in [
+        "schema.unsupported_position",
+        "schema.unsupported_property",
+        "layout.badge_overlap",
+    ] {
+        assert!(reference.contains(c), "the error reference omits `{c}`");
+        assert!(
+            root()
+                .join(format!("examples/errors/{c}.invalid.yaml"))
+                .exists(),
+            "no error example for `{c}`"
+        );
+    }
+    // Both geometry fields are documented in the geometry reference.
+    assert!(reference.contains("`texts`") && reference.contains("`badges`"));
+}

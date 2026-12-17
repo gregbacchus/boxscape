@@ -28,6 +28,7 @@ tokens:
   space.5: 32
   radius.box: 14
   radius.container: 20
+  radius.pill: 999
   radius.connector: 10
   stroke.hairline: 1
   stroke.line: 1.6
@@ -49,6 +50,7 @@ rules:
       font.family: $font.base
       font.size: $font.md
       text.color: $color.ink.blue
+      text.gap: $space.2
   - select: box.shape-cylinder
     set:
       padding: $space.2
@@ -69,6 +71,44 @@ rules:
       font.family: $font.base
       font.size: $font.md
       text.color: $color.text
+  - select: box::badge
+    set:
+      fill: $color.text
+      stroke: none
+      radius: $radius.pill
+      padding: [$space.1, $space.2, $space.1, $space.2]
+      font.family: $font.base
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.canvas
+  - select: .gray::badge
+    set:
+      fill: $color.fill.gray
+      text.color: $color.ink.gray
+  - select: .blue::badge
+    set:
+      fill: $color.fill.blue
+      text.color: $color.ink.blue
+  - select: .indigo::badge
+    set:
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
+  - select: .violet::badge
+    set:
+      fill: $color.fill.violet
+      text.color: $color.ink.violet
+  - select: .green::badge
+    set:
+      fill: $color.fill.green
+      text.color: $color.ink.green
+  - select: .amber::badge
+    set:
+      fill: $color.fill.amber
+      text.color: $color.ink.amber
+  - select: .rose::badge
+    set:
+      fill: $color.fill.rose
+      text.color: $color.ink.rose
   - select: connector
     set:
       stroke: $color.line
@@ -81,6 +121,24 @@ rules:
       jump.size: $jump.md
       label.padding: $space.1
       text.color: $color.text-muted
+  - select: .muted
+    set:
+      text.color: $color.text-muted
+  - select: .muted::zone
+    set:
+      text.color: $color.text-muted
+  - select: .muted::badge
+    set:
+      text.color: $color.text-muted
+  - select: .small
+    set:
+      font.size: $font.sm
+  - select: .small::zone
+    set:
+      font.size: $font.sm
+  - select: .small::badge
+    set:
+      font.size: $font.sm
   - select: .gray
     set:
       fill: $color.fill.gray

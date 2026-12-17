@@ -4877,6 +4877,169 @@ connectors:
       - gapped
 ```
 
+## `examples/text/badge-connector.boxscape.yaml`
+
+![Preview of text/badge-connector](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/badge-connector.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: A connector ends at a badge
+description: A connector attached to an anchor that carries a badge ends at the badge's outline instead of running under it; the anchor itself is unchanged.
+
+elements:
+  api:
+    type: box
+    text: API
+    badge: "3"
+    at: [60, 60]
+    size: [140, 56]
+  db:
+    type: box
+    shape: cylinder
+    text: Store
+    at: [340, 60]
+    size: [120, 56]
+
+connectors:
+  writes:
+    from: api.top-right
+    to: db.left
+    ends:
+      to: arrow
+```
+
+## `examples/text/badge.boxscape.yaml`
+
+![Preview of text/badge](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/badge.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Badges
+description: A badge is a pill centered on a point of the box's outline; the default position is top-right. A class gives it a hue, and a connector that ends there stops at the pill.
+
+elements:
+  api:
+    type: box
+    text: API
+    badge: "3"
+    at: [60, 60]
+    size: [140, 56]
+  queue:
+    type: box
+    class:
+      - violet
+    text: Queue
+    badge:
+      top-right:
+        text: NEW
+        class:
+          - rose
+      bottom-left: v2
+    at: [60, 220]
+    size: [140, 56]
+  worker:
+    type: box
+    text: Worker
+    badge:
+      top-right:
+        text: "12"
+        style:
+          fill: "#be123c"
+          radius: $radius.pill
+          text.color: "#ffffff"
+    at: [60, 380]
+    size: [140, 56]
+```
+
+## `examples/text/zones-fit.boxscape.yaml`
+
+![Preview of text/zones-fit](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/zones-fit.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Zones and fit sizing
+description: With size fit (the default height) a box holds every text plus padding and text.gap between texts that share a row or column; a text that is not centered also keeps one gap on the opposite side, so a lone corner text leaves extra room to its right and below.
+
+elements:
+  lone:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+  pair:
+    type: box
+    text:
+      top-left: Title
+      bottom: A longer caption
+    size: [fit, fit]
+  row:
+    type: box
+    text:
+      left: left
+      center: centered
+      right: right
+    size: [fit, fit]
+  tight:
+    type: box
+    text:
+      top-left: Title
+    size: [fit, fit]
+    style:
+      text.gap: 0
+```
+
+## `examples/text/zones.boxscape.yaml`
+
+![Preview of text/zones](../../../../../../crates/boxscape-cli/tests/snapshots/default/text/zones.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Text zones
+description: A box's text can be a map from position to text, so one box carries a title, a caption and a muted version tag. A zone takes {text, class, style}; the built-in muted and small classes are a ready-made secondary look.
+
+elements:
+  service:
+    type: box
+    text:
+      top-left: Orders
+      center: Order service
+      bottom-right:
+        text: v2.4
+        class:
+          - muted
+          - small
+    at: [40, 40]
+    size: [260, 110]
+  store:
+    type: box
+    shape: cylinder
+    text:
+      center: Orders DB
+      bottom:
+        text: postgres
+        class:
+          - muted
+          - small
+    at: [340, 40]
+    size: [180, 150]
+  worker:
+    type: box
+    class:
+      - violet
+    shape: rounded
+    text:
+      top-left: Worker
+      top-right:
+        text: 3 pods
+        style:
+          font.size: 11
+          font.weight: bold
+      bottom-left: queue.orders
+      bottom-right: idle
+    at: [40, 190]
+    size: [260, 110]
+```
+
 ## `examples/themed/architecture-default.boxscape.yaml`
 
 ![Preview of themed/architecture-default](../../../../../../crates/boxscape-cli/tests/snapshots/default/themed/architecture-default.snap.png)

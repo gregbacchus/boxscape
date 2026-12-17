@@ -24,7 +24,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 ```
 
 - A compound needs a type or at least one class. `container` may be qualified by `kind` as a class (`.card`, `.panel`, `.lane`, `.group`).
-- `::slot` targets a container slot (`::title`, `::header`, `::footer`, `::subtitle`, `::icon`).
+- `::slot` targets a container slot (`::title`, `::header`, `::footer`, `::subtitle`, `::icon`), or a part of a box (`box::badge`, `box::zone`; feature 006).
 - **Excluded**: attribute selectors, pseudo-classes, sibling combinators, `*`, `:not`, `!important`, expressions (`calc()`), `var()` (tokens use `$name`).
 - **Implicit classes** the format assigns: `depth-N` (nesting depth, mind map topics and containers), `side-left`, `side-right` (mind map branches), `kind-*` for container kinds, `shape-*` for the shape of a box (`shape-cylinder`, `shape-diamond`, and so on).
 

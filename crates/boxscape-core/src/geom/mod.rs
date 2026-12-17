@@ -83,6 +83,14 @@ fn canvas(
         bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
             (l.min(x), t.min(y), rr.max(r), bb.max(b))
         }));
+        for badge in e.badges.values() {
+            let (x, y) = (badge.r#box.x.thousandths(), badge.r#box.y.thousandths());
+            let (r, b) = (
+                x + badge.r#box.w.thousandths(),
+                y + badge.r#box.h.thousandths(),
+            );
+            bounds = bounds.map(|(l, t, rr, bb)| (l.min(x), t.min(y), rr.max(r), bb.max(b)));
+        }
     }
     if let Some([l, t, r, b]) = engine.connector_bounds() {
         bounds = Some(bounds.map_or((l, t, r, b), |(bl, bt, br, bb)| {

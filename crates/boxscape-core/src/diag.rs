@@ -273,6 +273,12 @@ pub mod code {
     pub const SCHEMA_BAD_ENUM: &str = "schema.bad_enum";
     /// `schema.bad_value`
     pub const SCHEMA_BAD_VALUE: &str = "schema.bad_value";
+    /// `schema.unsupported_position`
+    pub const SCHEMA_UNSUPPORTED_POSITION: &str = "schema.unsupported_position";
+    /// `schema.unsupported_property`
+    pub const SCHEMA_UNSUPPORTED_PROPERTY: &str = "schema.unsupported_property";
+    /// `layout.badge_overlap`
+    pub const LAYOUT_BADGE_OVERLAP: &str = "layout.badge_overlap";
     /// `version.missing`
     pub const VERSION_MISSING: &str = "version.missing";
     /// `version.unsupported`
@@ -494,6 +500,14 @@ pub mod code {
             "A value is of the right type but not acceptable, for example a fraction on a non-side anchor.",
         ),
         (
+            "schema.unsupported_position",
+            "A badge or text position the box's shape does not have, for example a badge at `center` or a diamond's `top-left`. The hint lists the positions the shape accepts.",
+        ),
+        (
+            "schema.unsupported_property",
+            "A style property that a text zone or badge does not accept. The hint lists the properties it does.",
+        ),
+        (
             "version.missing",
             "The `boxscape` version property is absent. Nothing else is interpreted.",
         ),
@@ -598,6 +612,10 @@ pub mod code {
         (
             "layout.text_overflow",
             "A word is wider than the available width, or the text is taller than its box.",
+        ),
+        (
+            "layout.badge_overlap",
+            "A badge covers the box's own text block. Move the badge to another position or give the box more room.",
         ),
         (
             "layout.callout_no_space",
@@ -747,6 +765,8 @@ pub mod code {
         (SCHEMA_WRONG_TYPE, Severity::Error),
         (SCHEMA_BAD_ENUM, Severity::Error),
         (SCHEMA_BAD_VALUE, Severity::Error),
+        (SCHEMA_UNSUPPORTED_POSITION, Severity::Error),
+        (SCHEMA_UNSUPPORTED_PROPERTY, Severity::Error),
         (VERSION_MISSING, Severity::Error),
         (VERSION_UNSUPPORTED, Severity::Error),
         (VERSION_UNKNOWN_PROPERTY, Severity::Warning),
@@ -775,6 +795,7 @@ pub mod code {
         (LAYOUT_CYCLE, Severity::Error),
         (LAYOUT_OVERFLOW, Severity::Warning),
         (LAYOUT_TEXT_OVERFLOW, Severity::Warning),
+        (LAYOUT_BADGE_OVERLAP, Severity::Warning),
         (LAYOUT_CALLOUT_NO_SPACE, Severity::Warning),
         (SLOT_UNKNOWN, Severity::Error),
         (ROUTE_OVERLAP, Severity::Warning),

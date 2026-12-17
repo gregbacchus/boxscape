@@ -50,6 +50,14 @@ rules:
     set:
       font.family: mono
       font.size: 10
+  - select: box::badge
+    set:
+      font.family: mono
+      font.size: 10
+      padding: 2
+      radius: 999
+      fill: \"#000000\"
+      text.color: \"#ffffff\"
   - select: connector
     set:
       font.family: mono

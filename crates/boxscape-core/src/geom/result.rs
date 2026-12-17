@@ -119,6 +119,10 @@ pub struct ElementGeometry {
     /// Label or text content.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextBox>,
+    /// Every text of a box whose `text` is not a plain string, by position, `center` included
+    /// (feature 006). `text` keeps the center text.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub texts: BTreeMap<String, TextBox>,
     /// True when `clip` is set.
     pub clipped: bool,
     /// Published anchors, by name.
@@ -127,6 +131,18 @@ pub struct ElementGeometry {
     /// it; it differs from the content box's corner when the container pans (a `fit` axis).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<Point>,
+    /// Badges by position, only when the box has any (feature 006).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub badges: BTreeMap<String, BadgeGeometry>,
+}
+
+/// A badge: the pill rectangle (diagram space) and its text block.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct BadgeGeometry {
+    /// The pill rectangle in diagram space.
+    pub r#box: Rect,
+    /// The badge text block.
+    pub text: TextBox,
 }
 
 /// A reserved or filled container slot.

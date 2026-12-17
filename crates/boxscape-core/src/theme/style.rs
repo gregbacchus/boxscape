@@ -47,6 +47,7 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("stroke.width", Kind::Length),
     ("text.align", Kind::Enum(&["start", "center", "end"])),
     ("text.color", Kind::Color),
+    ("text.gap", Kind::Length),
     ("text.valign", Kind::Enum(&["top", "middle", "bottom"])),
 ];
 
