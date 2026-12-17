@@ -34,6 +34,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 ### Session 2026-12-17 (second pass)
 
 - Q: When does text wrap? → A: Only when it has a definite width (a fixed width on the text or its box, or an author-set `max-width`); explicit newlines always break; otherwise the label stays on one line and grows its box.
+- Q: What happens when hops on one segment would overlap? → A: They merge into one hop spanning from the first hop's start to the last hop's end.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -225,6 +226,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 - **G-050**: Hop selection MUST depend only on geometry and documented tiebreaks, never on declaration order.
 - **G-051**: `none`, `over` and `under` overrides, conflict resolution, theme-controlled hop shape (`arc`, `gap`, `square`) and size, and per-connector overrides MUST be fully specified.
+- **G-051a**: Hops on one segment that overlap or touch MUST merge into a single hop spanning from the first hop's start to the last hop's end; the merged hop's shape follows the documented rule.
 - **G-052**: T-junctions and collinear overlaps MUST NOT hop; collinear overlap of two connectors MUST be reported as a warning; hops too close to bends, end markers or labels MUST follow a documented suppression rule.
 
 **Markers (FR-029a)**
