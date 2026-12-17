@@ -21,7 +21,7 @@ use crate::model::connector::{Connector, RouteStyle, Side};
 use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
-use crate::theme::effective_style;
+use crate::theme::effective_connector_style;
 use crate::value::{Amount, End as End_, Num, Value};
 
 use super::{Axis, Engine, pct, rdiv};
@@ -149,7 +149,11 @@ impl Engine<'_> {
     }
 
     fn stub_of(&self, id: &Id) -> i64 {
-        match effective_style(self.loaded, id).0.get("route.stub") {
+        match effective_connector_style(self.loaded, id)
+            .unwrap_or_default()
+            .0
+            .get("route.stub")
+        {
             Some(Scalar::Number(n)) => n.thousandths(),
             _ => ROUTE_STUB_DEFAULT,
         }
@@ -443,7 +447,7 @@ impl Engine<'_> {
             });
             let mut label_boxes = Vec::new();
             if !c.labels.is_empty() {
-                let style = effective_style(loaded, id);
+                let style = effective_connector_style(loaded, id).unwrap_or_default();
                 let chain: Vec<[i64; 2]> = poly.clone();
                 for (k, label) in c.labels.iter().enumerate() {
                     let f = label.at.thousandths();
@@ -507,7 +511,7 @@ impl Engine<'_> {
             let mut marker_outlines = Markers::default();
             let mut bases: Vec<[i64; 2]> = Vec::new();
             if let Some(ends) = &c.ends {
-                let style = effective_style(loaded, id);
+                let style = effective_connector_style(loaded, id).unwrap_or_default();
                 let size = match style.0.get("marker.size") {
                     Some(Scalar::Number(n)) => n.thousandths(),
                     _ => 8000,
@@ -588,7 +592,7 @@ impl Engine<'_> {
                 fraction: Num::from_thousandths(e.fraction),
                 spaced: e.place == Placement::Side(None),
             };
-            let cstyle = effective_style(loaded, id);
+            let cstyle = effective_connector_style(loaded, id).unwrap_or_default();
             let jsize = match cstyle.0.get("jump.size") {
                 Some(Scalar::Number(n)) => n.thousandths(),
                 _ => 6000,

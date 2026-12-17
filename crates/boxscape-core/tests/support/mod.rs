@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod generate;
+pub mod geom_oracle;
 pub mod oracle;
 
 use boxscape_core::yaml::{Entry, Node};

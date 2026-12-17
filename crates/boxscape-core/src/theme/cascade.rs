@@ -126,26 +126,32 @@ pub fn effective_style(loaded: &Loaded, id: &Id) -> Style {
         chain.push(f.element);
         return effective_style_of_chain(loaded, &chain);
     }
-    let mut out = if let Some(c) = d.connectors.get(id) {
-        let subject = Subject::from_owned("connector", {
-            let mut cl = c.class.clone();
-            cl.push("depth-0".to_string());
-            cl
-        });
-        let mut out = BTreeMap::new();
-        apply_layer(&mut out, &loaded.themes.rules, &subject, &[]);
-        apply_layer(&mut out, &d.styles, &subject, &[]);
-        if let Some(s) = &c.style {
-            for (name, v) in &s.0 {
-                out.insert(name.clone(), v.clone());
-            }
+    effective_connector_style(loaded, id).unwrap_or_default()
+}
+
+/// The effective style of the connector `id`, or `None` when the diagram has no such connector.
+///
+/// Unlike [`effective_style`] it does not search the elements first, so it costs nothing in the size
+/// of the diagram.
+#[must_use]
+pub fn effective_connector_style(loaded: &Loaded, id: &Id) -> Option<Style> {
+    let d = loaded.diagram.as_ref()?;
+    let c = d.connectors.get(id)?;
+    let subject = Subject::from_owned("connector", {
+        let mut cl = c.class.clone();
+        cl.push("depth-0".to_string());
+        cl
+    });
+    let mut out = BTreeMap::new();
+    apply_layer(&mut out, &loaded.themes.rules, &subject, &[]);
+    apply_layer(&mut out, &d.styles, &subject, &[]);
+    if let Some(s) = &c.style {
+        for (name, v) in &s.0 {
+            out.insert(name.clone(), v.clone());
         }
-        out
-    } else {
-        return Style::default();
-    };
+    }
     for v in out.values_mut() {
         *v = tokens::substitute(&loaded.themes.tokens, v);
     }
-    Style(out)
+    Some(Style(out))
 }

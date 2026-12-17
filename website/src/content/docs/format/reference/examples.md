@@ -511,6 +511,331 @@ elements:
             at: [t1.right + 8, t1.top]
 ```
 
+## `examples/geometry/connector-arrow.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Connector arrow
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    ends:
+      to: arrow
+```
+
+## `examples/geometry/connector-elbow.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Elbow connector
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 100]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a.right
+    to: b.top
+```
+
+## `examples/geometry/connector-label.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Connector label
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+    labels:
+      - text: Hi
+        at: "0.5"
+    style:
+      font.family: mono
+      font.size: 10
+```
+
+## `examples/geometry/connector-straight.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Straight connector
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [40, 40]
+  b:
+    type: box
+    at: [100, 0]
+    size: [40, 40]
+
+connectors:
+  ab:
+    from: a
+    to: b
+```
+
+## `examples/geometry/edge-cross-container.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Connector between containers
+
+elements:
+  p:
+    type: container
+    padding: 10
+    at: [0, 0]
+    size: [100, 100]
+    children:
+      a:
+        type: box
+        size: [20, 20]
+  q:
+    type: container
+    padding: 10
+    at: [200, 0]
+    size: [100, 100]
+    children:
+      b:
+        type: box
+        size: [20, 20]
+
+connectors:
+  ab:
+    from: a
+    to: b
+```
+
+## `examples/geometry/edge-empty-fit.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Empty fit container
+
+elements:
+  c:
+    type: container
+    at: [10, 10]
+  z:
+    type: box
+    at: [50, 10]
+    size: [0, 0]
+```
+
+## `examples/geometry/edge-short-final-segment.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Short final segment
+
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [105, 0]
+    size: [100, 60]
+
+connectors:
+  c:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+```
+
+## `examples/geometry/fill-remainder.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Fill remainder
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+    size: [100, 40]
+    children:
+      a:
+        type: box
+        size: [fill, 10]
+      b:
+        type: box
+        size: [fill, 10]
+      d:
+        type: box
+        size: [fill, 10]
+```
+
+## `examples/geometry/grid.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Grid
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: grid
+      gap: 5
+      columns: 2
+    size: [100, 80]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [30, 20]
+      d:
+        type: box
+        size: [30, 20]
+      e:
+        type: box
+        size: [30, 20]
+```
+
+## `examples/geometry/jump-crossing.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Jump crossing
+
+elements:
+  l:
+    type: box
+    at: [0, 40]
+    size: [20, 20]
+  m:
+    type: box
+    at: [90, 100]
+    size: [20, 20]
+  r:
+    type: box
+    at: [180, 40]
+    size: [20, 20]
+  t:
+    type: box
+    at: [90, 0]
+    size: [20, 20]
+
+connectors:
+  h:
+    from: l.right@0.5
+    to: r.left@0.5
+  v:
+    from: t.bottom@0.5
+    to: m.top@0.5
+```
+
+## `examples/geometry/stack-column.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Stack column
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 5
+    padding: 10
+    size: [220, 120]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [40, 10]
+```
+
+## `examples/geometry/stack-row.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Stack row
+
+elements:
+  c:
+    type: container
+    layout:
+      mode: stack
+      gap: 5
+    padding: 10
+    size: [220, 120]
+    children:
+      a:
+        type: box
+        size: [30, 20]
+      b:
+        type: box
+        size: [40, 10]
+```
+
+## `examples/geometry/text-measure.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Text measure
+
+elements:
+  centred:
+    type: box
+    text: AB
+    at: [0, 30]
+    size: [100, 40]
+    style:
+      font.family: mono
+      font.size: 10
+  hello:
+    type: box
+    text: Hello
+    at: [0, 0]
+    style:
+      font.family: mono
+      font.size: 10
+```
+
 ## `examples/layout/containers-and-sizing.boxscape.yaml`
 
 ```yaml

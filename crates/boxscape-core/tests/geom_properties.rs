@@ -109,3 +109,51 @@ proptest! {
         }
     }
 }
+
+fn resolve_text(doc: &str) -> String {
+    let loaded = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+    let out = resolve(&loaded, &Limits::default());
+    serde_json::to_string(&out).unwrap()
+}
+
+/// SC-004: a thousand resolutions of a document with routes, hops and markers are byte-identical.
+#[test]
+fn a_thousand_resolutions_are_byte_identical() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/connectors/markers-routes-jumps.boxscape.yaml");
+    let doc = std::fs::read_to_string(path).unwrap();
+    let first = resolve_text(&doc);
+    assert!(first.contains("\"geometry\""), "example no longer resolves");
+    for _ in 0..1000 {
+        assert_eq!(resolve_text(&doc), first);
+    }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(64))]
+
+    /// INV-S1/S2: extreme sizes, percent chains and deep nesting give geometry or a structured error,
+    /// never a panic, and any coordinate stays within the range limit.
+    #[test]
+    fn extreme_documents_never_panic_or_overflow(
+        w in prop::sample::select(vec![0_i64, 1, 999_999_999, 1_000_000_000, 2_000_000_000, 9_000_000_000_000]),
+        depth in 1_usize..12,
+        pct in 0_i64..2000,
+    ) {
+        let mut doc = String::from("boxscape: \"0.1\"\ntitle: T\nelements:\n");
+        let mut indent = 2;
+        for d in 0..depth {
+            let pad = " ".repeat(indent);
+            doc.push_str(&format!("{pad}n{d}:\n{pad}  type: container\n{pad}  size: [{w}, \"{pct}%\"]\n{pad}  padding: 3\n{pad}  children:\n"));
+            indent += 6;
+        }
+        let pad = " ".repeat(indent);
+        doc.push_str(&format!("{pad}leaf:\n{pad}  type: box\n{pad}  size: [fill, \"{pct}%\"]\n"));
+        let loaded = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+        let out = resolve(&loaded, &Limits::default());
+        match &out.geometry {
+            Some(g) => prop_assert!(within_range(g)),
+            None => prop_assert!(out.diagnostics.iter().all(|d| !d.code.is_empty())),
+        }
+    }
+}
