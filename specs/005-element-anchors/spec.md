@@ -23,7 +23,9 @@ This is a **breaking change** pre-1.0 (Constitution, Governance): the meaning of
 
 A third change comes from the owner's instruction in this session: **all spelling becomes en-US** (`center`, `color`, `gray`, `behavior`, ...) across the format and the project, and the rule is added to `AGENTS.md`.
 
-Out of scope: any change to connector attachment, new element types, and new layout modes.
+A fourth change, asked for in the clarification: **containers that fit their content wrap its tight bounds** (panning), so content can be placed anywhere, including at negative coordinates, and an author can add or remove elements without editing the others.
+
+Out of scope: any change to connector attachment, new element types, new layout modes and new child alignment properties.
 
 ## Clarifications
 
@@ -35,11 +37,12 @@ Out of scope: any change to connector attachment, new element types, and new lay
 - Q: Scope for elements without `at` and for children of stack, flow and grid containers? → A: The owner chose "no `at` means the anchor is placed at (0, 0)" and added that containers need **child alignment properties** for auto-layout, like Figma. How these two fit together is open (below).
 - Q: New theme versions or edit in place? → A: Edit in place. The product is in development and nobody asked for old pins to stay (004 FR-004's "keep old pins available" is withdrawn); the owner will say when that policy changes. The owner wrote "update the themes (@1)"; whether that means collapsing today's `@1` and `@2` into a single `@1` is open (below).
 
-### Open (second clarification pass)
+### Session 2026-12-18 (second pass)
 
-- [NEEDS CLARIFICATION: With the default center anchor, "no `at` means placed at (0, 0)" hangs the element off the top-left of its parent (negative coordinates, overflow warnings). Keep that literally, or place an element with no `at` by the parent's child alignment (default start/start, which is today's top-left)?]
-- [NEEDS CLARIFICATION: Which child alignment properties: keep the existing main-axis `justify` and cross-axis `align` and make them work in every mode, or replace them with one Figma-style physical `[h, v]` pair?]
-- [NEEDS CLARIFICATION: Collapse the built-ins to one version each (`default@1`, `compact@1`; remove `@2` and the old `@1` content), or keep today's numbering and edit `@2` in place?]
+- Q: What does an element with no `at` do? → A: Literally what the owner chose: its anchor point is placed at the container's local origin (0, 0). Because containers now wrap their content (next answer), a centered element with no `at` is not cut off: the container grows around it.
+- Q: Panning containers → A: The owner wants to "put stuff anywhere" and have the container wrap the bounds of its content, like a Miro frame, so elements can keep being added on the left or top with minimal edits to the rest. Decision: a container that is `fit` on an axis wraps the tight bounds of its content on that axis, negative coordinates included, and its local origin may lie outside its box. This is the default and has no switch in this version (YAGNI; the impact analysis is in the Overview of `research.md`). Fixed-size axes do not pan. The root canvas already works this way.
+- Q: Child alignment properties for auto-layout? → A: The existing `align` (cross axis) and `justify` (main axis) of `layout` are already the Figma-style alignment; no new property is added. Only their spelling changes (`center`). They are documented as the child alignment properties.
+- Q: Built-in theme versions? → A: Collapse to `@1` only: `default@1`, `compact@1`, `vivid@1`, `night@1`, all carrying the new look. The `@2` files, the old `@1` content and references to `@2` are removed; the retirement hints keep pointing to the surviving names.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -145,9 +148,28 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 
 ---
 
+### User Story 6 - Containers wrap their content wherever it is (Priority: P1)
+
+An author puts elements at any coordinates inside a container, including negative ones, and the container's box is simply the bounds of its content plus padding and slots. Adding an element to the left or top of the group grows the container that way; no other element needs a new coordinate, so a diff of an edited diagram is one added element (plus, at most, the container's own placement).
+
+**Why this priority**: The owner asked for iteration to be cheap; with a centered default, untethered placement is only usable if containers wrap what is inside them.
+
+**Independent Test**: Resolve a container with two children, then add a third at negative coordinates and check that the first two keep their offsets to each other and the container box grows to include the third.
+
+**Acceptance Scenarios**:
+
+1. **Given** a `fit` container with children at `[0, 0]` and `[300, 0]` (center anchors), **When** resolved, **Then** its width covers from the left edge of the first child to the right edge of the second plus padding, and nothing is outside it.
+2. **Given** the same container with an added child at `[-200, 0]`, **When** resolved, **Then** the box grows to the left, the first two children keep the same positions relative to each other and to the box's right edge, and no `layout.overflow` warning is produced.
+3. **Given** children far from the origin only (for example all at x between 500 and 900), **When** resolved, **Then** the box wraps them tightly (it is not stretched back to the origin).
+4. **Given** a container with a fixed size on one axis and `fit` on the other, **When** resolved, **Then** only the `fit` axis wraps and pans; the fixed axis behaves as before, with `layout.overflow` for children outside it.
+5. **Given** an element with no `at` in a container, **When** resolved, **Then** its anchor point is at the container's local origin (0, 0) and the container wraps it.
+6. **Given** the diagram root, **When** resolved, **Then** it behaves exactly as today (canvas wraps content, margin, negative coordinates allowed).
+
+---
+
 ### Edge Cases
 
-- An element with no `at`: see open item 1.
+- An element with no `at` in a fixed-size container: its anchor point sits at the container's content origin, so a center anchor hangs half outside; `layout.overflow` reports it, and the author fixes it with `at` or an anchor.
 - A centered element near the origin lands at negative coordinates: allowed, reported by the existing overflow warning only when it leaves a parent's content box; the canvas already grows to include negative coordinates.
 - Odd sizes: the half-size offset needs one documented rounding rule.
 - A relative `size` (distance from the element's own position to a reference) when the anchor is not the start side of that axis: the position depends on the size and the size on the position; the behavior must be defined (a documented rule or a diagnostic), never an undefined cycle.
@@ -167,7 +189,7 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 - **FR-003**: For an element with `at`, resolution MUST place the element so that its anchor point (after its size is known) coincides with the resolved `at`, for all nine combinations.
 - **FR-004**: The center offset on an axis is half the element's size; rounding MUST be exact, deterministic and documented, and result in the same box on every platform (INV-D1).
 - **FR-005**: `at` values written in any existing value form (fixed, percent, relative to a reference plus offset) MUST keep their meaning as a coordinate; only what that coordinate refers to (the anchor point) changes.
-- **FR-006**: An element with no `at` MUST be placed as the second clarification pass decides (open item 1). The anchor MUST have no effect on elements whose position comes from a stack, flow or grid parent; validation MUST NOT reject an `anchor` there, and the reference MUST say that it is ignored.
+- **FR-006**: An element with no `at` MUST be placed as if its `at` were the container's local origin `[0, 0]`, using its own anchor. The anchor MUST have no effect on elements whose position comes from a stack, flow or grid parent; validation MUST NOT reject an `anchor` there, and the reference MUST say that it is ignored.
 - **FR-007**: Anchoring MUST NOT change an element's size, its content layout, or connector attachment anchors, and MUST NOT introduce a layout cycle; every size/position combination MUST resolve or report a defined diagnostic (INV-M2).
 - **FR-008**: `anchor` MUST NOT be a style property; it is element placement data, like `at` and `size`. Selectors, classes and themes cannot set it.
 
@@ -184,7 +206,7 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 
 **Themes and compatibility**
 
-- **FR-017**: The new defaults MUST be made by editing the built-in themes in place; no new pinned theme versions are added, and 004 FR-004's requirement to keep old pins available is withdrawn while the product is in development (version numbering of the built-ins is open item 3). Documents that pin a built-in see the new values.
+- **FR-017**: The new defaults MUST be made by editing the built-in themes in place. Each built-in has exactly one version, `@1` (`default@1`, `compact@1`, `vivid@1`, `night@1`); the `@2` documents and the superseded `@1` content are removed, and no reference to `@2` remains anywhere. 004 FR-004's requirement to keep old pins available is withdrawn while the product is in development.
 - **FR-018**: The new theme versions MUST keep every other value of the current versions unchanged unless this spec says otherwise.
 
 **Spelling (en-US)**
@@ -194,6 +216,15 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 - **FR-030**: `AGENTS.md` MUST state that all spelling is en-US, for code, comments, docs and format keywords.
 - **FR-031**: A check in the test suite MUST fail when an old spelling reappears in the format surface (schemas, built-in themes, examples, generated reference), so the rule cannot rot (INV-Q4).
 - **FR-032**: The migration note MUST list every renamed keyword, token namespace, token name, class and anchor name.
+
+**Panning containers**
+
+- **FR-033**: On each axis where a container's size is `fit`, its box MUST be the tight bounds of its content on that axis (the union of its children's boxes with their margins, including negative coordinates, and including both explicitly positioned and auto-laid-out children) plus padding and reserved slot space. The container's local origin, the point `[0, 0]` of the coordinates its children use, MAY lie outside the box.
+- **FR-034**: On an axis where the container's size is fixed, `fill` or a percentage, the container MUST NOT pan: its local origin is its content-box corner as today, and a child outside it MUST still be reported with `layout.overflow` unless `clip` is set.
+- **FR-035**: Child coordinates MUST be unaffected by panning: a child's `at` is always measured from the local origin, so adding, moving or removing one element never changes the resolved relative offsets of the other elements.
+- **FR-036**: No `layout.overflow` warning is produced on a panned axis.
+- **FR-037**: The container's own placement (`at` plus `anchor`) applies to its box; the resolved geometry MUST publish, per container, the local origin in diagram space so that tools and tests can verify FR-035.
+- **FR-038**: The existing `layout.align` and `layout.justify` are the child alignment properties; this feature adds no new one and MUST document them as such (with the new spelling `center`).
 
 **Validation, schema, canonical form**
 
@@ -227,12 +258,13 @@ An owner of existing diagrams reads a migration note that says exactly what chan
 - **SC-004**: An author can place an element by its center with a single `at`, using one fewer calculation than before (no size arithmetic), shown by a published example.
 - **SC-005**: 100% of the new property's values, tokens and diagnostic codes have a reference entry and an executed example, enforced by the coverage test (INV-Q5).
 - **SC-006**: Resolving the same document twice, on different platforms, gives byte-identical geometry and images (INV-D1).
-- **SC-007**: All quality gates, schema-drift check and the website build pass.
+- **SC-007**: Adding one element at negative coordinates to a container changes the resolved geometry of no other element relative to the container's local origin, shown by a fixture and a published example.
+- **SC-008**: All quality gates, schema-drift check and the website build pass.
 
 ## Assumptions
 
 - The property name is `anchor` (the owner's word); the clash with connector anchors is handled by terminology in the documentation.
-- Anchor is placement data. Stack, flow and grid parents decide the position of their auto-laid-out children and the anchor does not change that; how children are aligned in such containers is a container property (open item 2).
+- Anchor is placement data. Stack, flow and grid parents decide the position of their auto-laid-out children and the anchor does not change that; the existing `align` and `justify` already align them and are unchanged except for spelling.
 - Container default size stays `[fit, fit]` with no theme token in this version (the owner said "probably").
 - Only the box width and height become theme values. Other defaults stay as they are.
 - Pre-1.0: a breaking change is acceptable when versioned and noted (Constitution, Governance).
