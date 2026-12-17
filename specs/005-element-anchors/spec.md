@@ -12,7 +12,7 @@
 
 Today an element's `at` is always its **top-left corner**, and a box with no `size` is exactly as big as its text. That makes diagrams awkward to author: an agent that thinks "put the database in the middle of the canvas" must first compute the box size and subtract half of it, and unstyled boxes come out as ragged, differently-wide pills.
 
-This feature adds two things:
+This feature adds two things to the format, plus the two changes described after them:
 
 1. **An element anchor**: a per-element setting for which point of the element (a corner, an edge midpoint, or the center) is placed exactly at `at`. Anchoring is about *placement of one element*, not about connector attachment points.
 2. **Sensible default sizes and color**: an unstyled box is a uniform, readable card (blue, fixed width, height fitted to its text), and a container fits its content. The default box size is a theme value, so a theme such as `compact` changes it.

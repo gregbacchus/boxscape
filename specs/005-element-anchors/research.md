@@ -95,3 +95,11 @@ Examples that use `at` (about 10) or unsized boxes (all) change look. Each examp
 ## R12. Out of scope, recorded
 
 A world-pinned panning mode, new alignment properties, container default size tokens, `anchor` on connector labels (they have their own placement), `text` default size tokens.
+
+## R13. Format version
+
+The document header `boxscape: "0.1"` is **not** bumped. The owner stated the product is in development; the breaking changes are recorded in `migration.md` and the generated schemas change under INV-C1. Bumping would touch every example and fixture for no consumer benefit. Revisit at the first release.
+
+## R14. `fit` as a token value
+
+`size.box.height: fit` is a text token. When an element writes `size: [$size.box.width, $size.box.height]`, `rule()` reads the token's value: a number gives a fixed size, `fit` gives `fit`, anything else is the existing "not a number is 0" behavior. (Contract D4.)

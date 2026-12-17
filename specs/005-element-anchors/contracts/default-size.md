@@ -22,6 +22,8 @@ A fixed default width wraps text at `width − horizontal padding` (existing T-r
 
 See data-model: `size.box.width` (`160`, compact `120`) and `size.box.height` (`fit`).
 
+A `size` entry written as `$size.box.height` (a token reference) follows the token's value: a number is fixed, `fit` is `fit`.
+
 ## D5. Color
 
 Default theme `box` rule: `fill: $color.fill.blue`, `text.color: $color.ink.blue`. Contrast ≥ 4.5:1 (existing contrast test, extended to the box default under default, `vivid`, `night`).
