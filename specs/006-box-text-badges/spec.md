@@ -14,14 +14,14 @@ A box today carries exactly one piece of text, centered. Real diagrams want more
 
 This feature adds two related things to the `box` element:
 
-1. **Text zones.** `text` may be a plain string (as today: centered) or a map from a **position** to a string, so one box shows text in several places at once. Positions are the nine names a rectangle already uses for its anchors: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. `size: fit` makes room for every text.
+1. **Text zones.** `text` may be a plain string (as today: centered) or a map from a **position** to a string, or to a mapping `{text, class, style}` when one zone needs its own look (a smaller, muted caption in a corner, say), so one box shows text in several places at once. Positions are the nine names a rectangle already uses for its anchors: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. `size: fit` makes room for every text.
 2. **Badges.** A new property `badge` is a small decoration (a count, a status, a label) that sits **on the box's outline**, centered on an anchor point, so it straddles the edge like a notification dot. It has its own themed look, can be given its own color, does not take part in fit sizing, and a connector that attaches at a badged anchor ends at the badge instead of running under it.
 
 Terminology: a **position** names a place in or on a box and is one of the nine anchor names (the same names connectors use for attachment points; not the `start`/`end` pair vocabulary of the element `anchor`). A **text zone** is the text at one inside position. A **badge** is a decoration at one outline position.
 
 It continues from 005 (element anchors, themes, geometry resolution). It relates to the numbered markers and table-cell badges planned in 001 (FR-030d, FR-031a): those are **not built**, and the badge defined here is the primitive they can reuse. Nothing in this feature builds them.
 
-Out of scope: badges on containers, `text` elements or tables; per-text styling (each zone inherits the box's text style); icons; lead-lines and numbered legends (001 FR-030d, FR-030g); rich or wrapped badge text.
+Out of scope: badges on containers, `text` elements or tables; icons; lead-lines and numbered legends (001 FR-030d, FR-030g); rich or wrapped badge text.
 
 The feature is **additive**: a plain `text: Foo` and every existing diagram resolve and render exactly as before. It is delivered in three phases, each shippable on its own: (1) a badge with a string value, (2) the map form for `badge` and `text`, (3) fit sizing for text zones.
 
@@ -48,6 +48,11 @@ The feature is **additive**: a plain `text: Foo` and every existing diagram reso
 - Q: Does the published `texts` map include the `center` entry? → A: Yes. When the map form is used, `texts` lists every position that has text, `center` included, and `text` keeps the center text as well, so readers of either field are served; a plain string produces `text` only.
 - Q: Does a connector passing through another box's badge warn? → A: Yes, like a box: a badge is part of its element, so a connector whose route crosses a badge's pill (other than the one ending at it, and other than connectors attached to that element) raises the existing `route.crosses_element` naming the element; the message says it is the badge at that position.
 - Q: May badge text contain a line break? → A: No: a badge is always one line; a line break in its text is a validation error with a hint to shorten it, which keeps the pill a true pill.
+
+### Session 2026-12-18 (third pass)
+
+- Q: Can a text zone carry its own look, as a badge can? → A: Yes (owner: "we might want end-end to be smaller and muted"). A value in the `text` map is a string, or a mapping `{text, class, style}` exactly as a badge value is (FR-009); only `text` is required, `class` is a list of classes as on an element, and `style` is a mapping of the text style properties (font size, weight, family, line height, text color, opacity). This reverses the earlier decision that every zone inherits the box's text style. A mapping with only `text` canonicalizes to the plain string; a map of only `center: X` still canonicalizes to `X`.
+- Q: Do the built-in themes provide ready-made text classes? → A: Yes, two (owner): `muted` (the muted text color, `$color.text-muted`) and `small` (a smaller text size, one step below the default), so `{text: v2, class: [muted, small]}` works with no `style` and follows theme changes. They are ordinary classes, defined in the base theme and inherited by every built-in theme; they work on a zone, a badge, or a whole element.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -85,6 +90,8 @@ An author writes `text: {top-left: Title, bottom: Caption}` and `badge: {top-rig
 3. **Given** a diamond with `text: {top-left: x}`, **When** validated, **Then** an error says a diamond takes only `center`, with the valid list in the hint.
 4. **Given** a key that is not one of the nine position names (for example `start-start`), **When** validated, **Then** the error lists the nine names and notes that `start`/`end` belong to the element `anchor`.
 5. **Given** `badge: {top-right: "3", bottom-left: NEW}`, **When** resolved, **Then** two badges are published, each centered on its own outline point.
+6. **Given** `text: {center: Name, bottom-right: {text: v2, style: {font.size: 10, text.color: $color.text-muted}}}`, **When** resolved, **Then** `Name` keeps the box's text style and `v2` is drawn smaller and muted in the bottom-right, each measured at its own size; and `{text: v2, class: [muted, small]}` draws the same with no `style`.
+7. **Given** a zone `style` that sets `fill`, **When** validated, **Then** an error says a zone accepts only text style properties and lists them.
 
 ---
 
@@ -141,10 +148,10 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 **Text value forms (Phase 2)**
 
-- **FR-001**: A `box`'s `text` MUST accept either a string or a map from position to string. A string means the `center` position; a map holds one or more positions, each given at most once.
+- **FR-001**: A `box`'s `text` MUST accept either a string or a map from position to a zone value. A string means the `center` position; a map holds one or more positions, each given at most once. A zone value is a string, or a mapping `{text, class, style}` (FR-025).
 - **FR-002**: A position key MUST be one of `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. Any other key, including `start`/`end` forms, MUST be a validation error that lists the nine names.
 - **FR-003**: Which positions a shape accepts for `text` MUST be: all nine for `rectangle`, `rounded`, `cylinder` and `cylinder-horizontal` (the zones lie inside the body, per the cylinder text rule); `center` only for `diamond` and `ellipse`. A position the shape does not accept MUST be a validation error with the valid list in its hint.
-- **FR-004**: A map whose only entry is `center` MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form. In the canonical form the entries of a map are written in reading order: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`.
+- **FR-004**: A map whose only entry is `center` with a plain string (or a mapping with only `text`) MUST canonicalize to the plain string, and a plain string MUST resolve and render exactly as the `{center: …}` map does, so a document has one canonical form. In the canonical form the entries of a map are written in reading order: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`.
 - **FR-005**: An empty map, or an empty string value, MUST be a validation error with a hint.
 
 **Badges (Phase 1, map form Phase 2)**
@@ -179,11 +186,12 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - **FR-022**: Every new property, position, theme property, token and diagnostic code MUST have a reference entry and an executed example, and the format skill (`boxscape-format`) and the guide MUST describe both forms of `text` and `badge`, the defaults, which positions each shape accepts, and how connectors meet badges (Constitution Principle VIII).
 - **FR-023**: New diagnostic codes MUST be stable, documented with hints, and each MUST appear in the generated error reference with an executed example.
 - **FR-024**: The resolved geometry and rendering MUST remain deterministic and bounded for untrusted input: badge and text counts per box are bounded by the number of positions, and text lengths by the existing limits (INV-D1, Principle VI).
+- **FR-025**: A text zone's `{text, class, style}` mapping MUST work as a badge's does (FR-009): `text` is required; `class` is a list of classes as on an element, which theme rules can target; `style` is a mapping of text style properties (`font.size`, `font.weight`, `font.family`, `line.height`, `text.color`, `opacity`) applied to that zone only. A zone's own style takes part in measurement: a zone with a smaller `font.size` is measured and fitted at that size (FR-018, FR-019). Box properties such as `fill`, `stroke` or `padding` are not accepted in a zone's `style` and are a validation error with a hint. The built-in themes give zones a default look with no class or style (the box's own text style). The built-in themes MUST define two classes for this, `muted` (text color `$color.text-muted`) and `small` (a smaller font size, one step below the default text size), usable on a zone, a badge or any element; both are documented with executed examples.
 
 ### Key Entities
 
 - **Position**: one of the nine anchor names; the key of a text zone or a badge.
-- **Text zone**: the text shown at one inside position of a box.
+- **Text zone**: the text shown at one inside position of a box, with an optional class and style of its own.
 - **Badge**: a decoration at one outline position of a box: its text, its position, an optional color, the pill rectangle it resolves to.
 - **Badge style**: the theme properties (`badge.*`) that give a badge its look.
 
@@ -202,7 +210,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 - Badges apply to `box` only in this version; containers, text elements and tables are later work.
 - A box's `text` stays a plain string in the common case; the map form is only for several places at once.
-- Per-text styling is not part of this feature: every zone inherits the box's text style, and the map values are strings so a later version can accept a mapping per entry without breaking documents.
+- Per-text styling is part of this feature through the `{text, class, style}` zone value (owner decision), written exactly as a badge's; no styling is shared between zones other than what the box's own text style provides.
 - A badge's own look is written with `class` and `style` in the `{text, class, style}` form (owner decision in clarify); no separate color shorthand is added.
 - The default badge position is the top-right corner; straddling the outline is the only placement; an inside-the-box placement is possible later through a theme property and is not built.
 - The gap between texts that share a row or column is the new style property `text.gap` (default `$space.2`, owner decision in clarify); no new unit is introduced.
