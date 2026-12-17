@@ -57,5 +57,6 @@ Tokens are written `$namespace.name` and defined under `tokens:`.
 - `radius.*`
 - `marker.*`
 - `jump.*`
+- `size.*`
 - `slot.*`
 

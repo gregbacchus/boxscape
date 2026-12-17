@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use boxscape_core::model::{
     Body, Connector, Container, ContainerKind, Diagram, Edges, Element, Id, Label, LabelAlign,
-    LabelPos, Layout, LayoutMode, Scalar, Shape, Slot, Style,
+    LabelPos, Layout, LayoutMode, Place, Scalar, Shape, Slot, Style,
 };
 use boxscape_core::model::{Ends, Jumps, Marker, Route, RouteStyle, Side};
 use boxscape_core::value::{Amount, End, Keyword, Length, Num, Offset, Ref, Value};
@@ -212,6 +212,8 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
     ];
     let pair = |s: BoxedStrategy<Value>| (s.clone(), s).prop_map(|(a, b)| [a, b]);
     let at = prop::option::of(pair(value(ids.clone()).boxed()));
+    let place = prop::sample::select(Place::ALL.to_vec());
+    let anchor = prop::option::of((place.clone(), place).prop_map(|(h, v)| [h, v]));
     let size = prop::option::of(pair(size_value(ids.clone()).boxed()));
     let minmax = prop::option::of((non_neg(), non_neg(), non_neg(), non_neg())).prop_map(|o| {
         o.map(|(a, b, c, d)| {
@@ -226,7 +228,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
         body,
         prop::collection::vec(class_name(), 0..4),
         (prop::option::of(text()), prop::option::of(text())),
-        (at, size, minmax),
+        (at, anchor, size, minmax),
         (
             prop::option::of(edges()),
             -3i64..4,
@@ -240,7 +242,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
                 body,
                 class,
                 (name, description),
-                (at, size, minmax),
+                (at, anchor, size, minmax),
                 (margin, order, z, meta, style),
             )| {
                 let mut e = Element::new(body);
@@ -248,6 +250,7 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
                 e.name = name;
                 e.description = description;
                 e.at = at;
+                e.anchor = anchor;
                 e.size = size;
                 if let Some((lo, hi)) = minmax {
                     e.min_size = Some(lo);

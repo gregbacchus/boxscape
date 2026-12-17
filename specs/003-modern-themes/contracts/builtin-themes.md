@@ -8,3 +8,5 @@
 6. **Unstyled elements.** Box: fill `gray`, no stroke, radius `radius.box`. Container: 1-unit `container.line` stroke, radius `radius.container`. Connector: `route.radius = radius.connector`. Hue classes recolor a box or container by class name.
 7. **Retired.** `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` produce `ref.retired_theme` (error) naming `default` (light, mono) or `default` plus `night` (dark).
 8. **Spacing.** Default padding and gap are at least 1.5 times the retired values (12 and 8): padding 24, gap 24.
+
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** While the format is in development a built-in theme may change in place at `@1` (the unstyled box is now blue and the `size.box.*` tokens exist); the content-hash pin is refreshed deliberately with each such change.

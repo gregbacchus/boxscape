@@ -100,11 +100,15 @@ fn every_fixture_has_an_expected_file_and_vice_versa() {
 
 #[test]
 fn every_fixture_resolves_to_its_expected_geometry() {
+    let mut differing = Vec::new();
     for input in inputs() {
         let got = render(&input);
         let want = std::fs::read_to_string(expected(&input)).unwrap();
-        assert_eq!(got, want, "geometry differs for {}", input.display());
+        if got != want {
+            differing.push(input.file_name().unwrap().to_string_lossy().to_string());
+        }
     }
+    assert!(differing.is_empty(), "geometry differs for: {differing:#?}");
 }
 
 #[test]

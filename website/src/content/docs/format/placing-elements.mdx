@@ -1,0 +1,61 @@
+---
+title: "Placing elements: anchors and panning"
+description: "Where `at` puts an element (the element anchor), default box sizes, and containers that pan to wrap their content."
+---
+import { Code } from '@astrojs/starlight/components';
+import nine from '../../../../../examples/geometry/anchor-all-nine.boxscape.yaml?raw';
+import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
+import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
+import pan from '../../../../../examples/geometry/pan-add-left.boxscape.yaml?raw';
+import panOut from '../../../../../examples/geometry/pan-add-left.geometry.json?raw';
+import sizes from '../../../../../examples/layout/default-box-sizes.boxscape.yaml?raw';
+
+## The element anchor
+
+`at` says where an element goes. The **element anchor** says *which point of the element* goes there. It is written `anchor: [h, v]` on a `box`, `text` or `container`:
+
+| Position | Values |
+|---|---|
+| `h` (horizontal) | `start` (left), `center`, `end` (right) |
+| `v` (vertical) | `start` (top), `center`, `end` (bottom) |
+
+The default is `[center, center]`, so `at: [100, 100]` puts the *center* of the element at (100, 100). Use `anchor: [start, start]` to place the top-left corner there. The element anchor is not a style property; it is not accepted on connectors or on slot content. The existing named attachment points of a connector (`top`, `right`, `top-left`, and so on) are **connector anchors** and are a separate idea; see [Connectors and anchors](/format/connectors-and-anchors/).
+
+With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10, 20}` for `start`, `center` and `end`. A size with an odd thousandth rounds half away from zero. Nine boxes at the same `at`, one per anchor:
+
+<Code code={nine} lang="yaml" title="examples/geometry/anchor-all-nine.boxscape.yaml" />
+<Code code={nineOut} lang="json" title="examples/geometry/anchor-all-nine.geometry.json" />
+
+A percent `at` is the anchor point's position in the parent's content box. A relative size (`size: [a.right, 10]`) is measured from the `at` coordinate. Children of `stack`, `flow` and `grid` containers are placed by the layout, so their `anchor` has no effect there.
+
+### No `at`
+
+In a `none`-layout container (and at the diagram root), an element without `at` has its anchor point at the container's local origin (0, 0):
+
+<Code code={noAt} lang="yaml" title="examples/geometry/anchor-no-at.boxscape.yaml" />
+
+## Default box size and color
+
+A box with no `size` takes its size per axis from two theme tokens, `size.box.width` (`160`; `120` in `compact`) and `size.box.height` (`fit`). A token is a length of at least 0 or the word `fit`. A written `size` always wins. A box without a color is blue. Because the tokens are ordinary tokens, a theme or a diagram's `tokens:` can change them:
+
+<Code code={sizes} lang="yaml" title="examples/layout/default-box-sizes.boxscape.yaml" />
+
+`text` elements and containers are `fit` on both axes.
+
+## Containers that pan
+
+A container whose size on an axis is `fit` (the default for a container) wraps the tight bounds of its content on that axis, **including negative coordinates**. Its local origin (where children's `at` is measured from) moves so everything fits; this is the **pan**. Add a child to the left of the others and the container grows leftward; no other child's `at` changes, and the offsets between the other children do not change. The resolved geometry publishes the container's `origin` in diagram space.
+
+<Code code={pan} lang="yaml" title="examples/geometry/pan-add-left.boxscape.yaml" />
+<Code code={panOut} lang="json" title="examples/geometry/pan-add-left.geometry.json" />
+
+Rules:
+
+- Only a `fit` axis pans. A fixed, `fill` or percent axis keeps its size, and the local origin stays at the content box's corner.
+- In `stack`, `flow` and `grid` containers, children start at the local origin as before; explicit children (with `at`) extend the bounds.
+- `min-size` and `max-size` clamp after the bounds are taken. `layout.overflow` is never reported on a panning axis.
+- A child may use a relative `at` or size that refers to a sibling (or a sibling's descendant). A reference to the container itself, to an ancestor, or to an element outside the container on a panning axis is `layout.cycle`: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+
+## Migrating older diagrams
+
+`at` used to mean the top-left corner and an unsized box used to fit its text. To keep an old diagram looking the same, add `anchor: [start, start]` and a `size` where you relied on fit-to-text. The built-in themes are still versioned `@1`; the look changed in place while the format is in development. All spelling is en-US, for example `center` and `color`.

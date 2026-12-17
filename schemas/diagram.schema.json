@@ -363,6 +363,18 @@
       "description": "A diagram element.",
       "type": "object",
       "properties": {
+        "anchor": {
+          "description": "The point of the element placed at `at`: horizontal then vertical (default `[center, center]`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Place"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
         "at": {
           "description": "Position in the parent content box.",
           "type": [
@@ -865,6 +877,26 @@
       "maximum": 10000000,
       "minimum": -10000000,
       "multipleOf": 0.001
+    },
+    "Place": {
+      "description": "Which point of an element is placed at its `at` position, on one axis (feature 005).\n\n`start` is left (x) or top (y), `end` is right or bottom.",
+      "oneOf": [
+        {
+          "description": "Left or top edge.",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "The middle (the default).",
+          "type": "string",
+          "const": "center"
+        },
+        {
+          "description": "Right or bottom edge.",
+          "type": "string",
+          "const": "end"
+        }
+      ]
     },
     "Route": {
       "description": "Route controls (FR-027).",

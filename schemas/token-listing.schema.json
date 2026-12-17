@@ -107,6 +107,11 @@
           "const": "length"
         },
         {
+          "description": "A size: a length in diagram units, or `fit` (default box size).",
+          "type": "string",
+          "const": "size"
+        },
+        {
           "description": "A plain number (font sizes).",
           "type": "string",
           "const": "number"

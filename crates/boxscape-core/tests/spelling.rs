@@ -181,3 +181,26 @@ fn old_connector_anchor_names_the_new_spelling() {
         "center",
     );
 }
+
+fn run_doc(body: &str) -> boxscape_core::Loaded {
+    let doc = format!("boxscape: \"0.1\"\ntitle: T\n{body}");
+    load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new())
+}
+
+#[test]
+fn old_anchor_value_names_the_new_spelling() {
+    let l = run_doc("elements:\n  a:\n    type: box\n    anchor: [centre, start]\n");
+    assert!(
+        l.diagnostics
+            .iter()
+            .map(|d| (d.code.clone(), d.hint.clone().unwrap_or_default()))
+            .collect::<Vec<_>>()
+            .iter()
+            .any(|(_, h)| h.starts_with("Spelling is en-US: use 'center'")),
+        "{:?}",
+        l.diagnostics
+            .iter()
+            .map(|d| (d.code.clone(), d.hint.clone().unwrap_or_default()))
+            .collect::<Vec<_>>()
+    );
+}

@@ -18,13 +18,16 @@ elements:
       align: center
       justify: center
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a1:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b1:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   c2:
     type: container
@@ -34,13 +37,16 @@ elements:
       align: end
       justify: end
     at: [0, 100]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a2:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b2:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   c3:
     type: container
@@ -48,11 +54,14 @@ elements:
       mode: stack
       justify: space-between
     at: [0, 200]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a3:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b3:
         type: box
+        anchor: [start, start]
         size: [20, 20]

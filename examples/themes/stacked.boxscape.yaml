@@ -3,8 +3,8 @@ title: Stacked themes
 description: Overrides combine. Default comes first, then compact for size, then vivid for color. Order between overrides of different aspects does not matter.
 
 theme:
-  - boxscape/default@2
-  - boxscape/compact@2
+  - boxscape/default@1
+  - boxscape/compact@1
   - boxscape/vivid@1
 
 elements:
@@ -14,6 +14,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -21,6 +22,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -28,6 +30,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container

@@ -12,6 +12,7 @@ elements:
     type: box
     text: AB
     at: [0, 60]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -22,6 +23,7 @@ elements:
     type: box
     text: AB
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -32,6 +34,7 @@ elements:
     type: box
     text: AB
     at: [0, 120]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono

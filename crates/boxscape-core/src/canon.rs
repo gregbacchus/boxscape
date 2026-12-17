@@ -123,8 +123,16 @@ fn element_node(e: &Element) -> Node {
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
         Body::Container(c) => container_head(&mut m, c),
     }
+    if let Some(p) = &e.at {
+        m.push(entry("at", value_pair(p)));
+    }
+    if let Some([h, v]) = &e.anchor {
+        m.push(entry(
+            "anchor",
+            Node::flow(vec![Node::string(h.as_str()), Node::string(v.as_str())]),
+        ));
+    }
     for (key, pair) in [
-        ("at", &e.at),
         ("size", &e.size),
         ("min-size", &e.min_size),
         ("max-size", &e.max_size),

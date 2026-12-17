@@ -7,16 +7,19 @@ elements:
     type: box
     text: Source
     at: [0, 0]
+    anchor: [start, start]
     size: [120, 48]
   b:
     type: box
     text: Target
     at: [260, 140]
+    anchor: [start, start]
     size: [120, 48]
   c:
     type: box
     text: Sharp
     at: [0, 140]
+    anchor: [start, start]
     size: [120, 48]
 
 connectors:

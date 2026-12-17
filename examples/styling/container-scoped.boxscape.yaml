@@ -3,7 +3,7 @@ title: Container-scoped styles
 description: A rule declared on a container applies only to that container's descendants.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 tokens:
   color.brand: "#0b7285"
@@ -13,10 +13,12 @@ elements:
     type: box
     text: Not styled by the group
     at: [340, 0]
+    anchor: [start, start]
     size: [220, 60]
   services:
     type: container
     at: [0, 0]
+    anchor: [start, start]
     size: [290, 156]
     styles:
       - select: box
@@ -30,11 +32,13 @@ elements:
         type: box
         text: API
         at: [10, 30]
+        anchor: [start, start]
         size: [100, 52]
       worker:
         type: box
         text: Worker
         at: [146, 30]
+        anchor: [start, start]
         size: [100, 52]
 
 connectors:

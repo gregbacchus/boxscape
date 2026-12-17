@@ -149,7 +149,7 @@ elements:
     assert_eq!(prop(&l, "a", "text.align"), text("end"));
     assert_eq!(
         prop(&l, "a", "fill"),
-        text("#f1f5f9"),
+        text("#dbeafe"),
         "the container fill is not inherited; the box takes the default theme's fill"
     );
     assert_eq!(
@@ -194,7 +194,7 @@ elements:
 ";
     let l = run(doc, &InMemoryResolver::new());
     assert_eq!(prop(&l, "a", "fill"), text("#010101"));
-    assert_eq!(prop(&l, "deep", "fill"), text("#f1f5f9"));
+    assert_eq!(prop(&l, "deep", "fill"), text("#dbeafe"));
     assert_eq!(prop(&l, "deep", "stroke"), text("#020202"));
 }
 

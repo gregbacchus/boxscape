@@ -16,6 +16,7 @@ export default defineConfig({
 						{ label: 'Your first diagram', slug: 'format/first-diagram' },
 						{ label: 'Canonical form', slug: 'format/canonical-form' },
 						{ label: 'Layout and containers', slug: 'format/layout-and-containers' },
+						{ label: 'Placing elements', slug: 'format/placing-elements' },
 						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
 						{ label: 'Themes and palette', slug: 'format/themes-and-palette' },
 						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },

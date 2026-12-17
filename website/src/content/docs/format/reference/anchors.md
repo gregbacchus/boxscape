@@ -64,6 +64,8 @@ A container exposes the rectangle family on its box. Each **non-empty** slot (or
 
 Fractions let up to eight connectors attach to one side at distinct points; two attachments that resolve to the same point are permitted only when authored identically; otherwise a warning `anchor.coincident` is raised for different connectors resolving within 0.5 du on the same side.
 
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** These are *connector anchors* (attachment points). The new `anchor` property of an element is the *element anchor*, a separate idea.
+
 ## Anchors by shape
 
 | Shape | Anchors |

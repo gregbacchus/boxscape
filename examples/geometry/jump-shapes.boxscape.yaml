@@ -12,66 +12,82 @@ elements:
   arcl:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   arcm:
     type: box
     at: [90, 100]
+    anchor: [start, start]
     size: [20, 20]
   arcr:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   arct:
     type: box
     at: [90, 0]
+    anchor: [start, start]
     size: [20, 20]
   bigl:
     type: box
     at: [0, 640]
+    anchor: [start, start]
     size: [20, 20]
   bigm:
     type: box
     at: [90, 700]
+    anchor: [start, start]
     size: [20, 20]
   bigr:
     type: box
     at: [180, 640]
+    anchor: [start, start]
     size: [20, 20]
   bigt:
     type: box
     at: [90, 600]
+    anchor: [start, start]
     size: [20, 20]
   gapl:
     type: box
     at: [0, 240]
+    anchor: [start, start]
     size: [20, 20]
   gapm:
     type: box
     at: [90, 300]
+    anchor: [start, start]
     size: [20, 20]
   gapr:
     type: box
     at: [180, 240]
+    anchor: [start, start]
     size: [20, 20]
   gapt:
     type: box
     at: [90, 200]
+    anchor: [start, start]
     size: [20, 20]
   sql:
     type: box
     at: [0, 440]
+    anchor: [start, start]
     size: [20, 20]
   sqm:
     type: box
     at: [90, 500]
+    anchor: [start, start]
     size: [20, 20]
   sqr:
     type: box
     at: [180, 440]
+    anchor: [start, start]
     size: [20, 20]
   sqt:
     type: box
     at: [90, 400]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:

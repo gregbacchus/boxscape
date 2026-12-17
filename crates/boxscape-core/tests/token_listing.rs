@@ -37,7 +37,7 @@ fn the_listing_is_complete_sorted_and_deterministic() {
     let mut sorted = names.clone();
     sorted.sort_unstable();
     assert_eq!(names, sorted);
-    assert_eq!(a, token_listing(&run(&["boxscape/default@2"], "")));
+    assert_eq!(a, token_listing(&run(&["boxscape/default@1"], "")));
 }
 
 #[test]
@@ -54,7 +54,7 @@ fn every_palette_token_has_a_purpose_and_the_default_origin() {
                 t.purpose.as_deref().is_some_and(|p| p.contains(hue)),
                 "{t:?}"
             );
-            assert_eq!(t.origin, "boxscape/default@2");
+            assert_eq!(t.origin, "boxscape/default@1");
         }
     }
 }
@@ -127,5 +127,5 @@ fn vivid_becomes_the_origin_of_the_color_tokens_it_sets() {
             .map(|p| p.contains("blue")),
         Some(true)
     );
-    assert_eq!(get("space.3").origin, "boxscape/default@2");
+    assert_eq!(get("space.3").origin, "boxscape/default@1");
 }

@@ -25,3 +25,5 @@ All example commands produce a PNG. Changing a fill fails the relevant snapshot 
 ## Assumptions
 
 Default snapshots replace the theme list, keeping inline styles and tokens. Authored variants also get coverage to preserve theme-specific documentation and geometry examples. The gradient illustration is a separate future override. The screenshot uses a scaled presentation of the diagram.
+
+> **Amended by [005-element-anchors](../005-element-anchors/spec.md).** The `@2` built-in theme versions introduced here were collapsed back to `@1` while the format is in development.

@@ -3,7 +3,7 @@ title: Text wrapping with max-width
 description: Text wraps only when it has a definite width. `one-line` has no width and stays on one line; `wrapped` wraps at its max-width; `fixed` has a fixed width.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 elements:
   fixed:
@@ -12,13 +12,17 @@ elements:
       A fixed width also wraps the text, and a
       newline always breaks
     at: [20, 205]
+    anchor: [start, start]
     size: [200, 112]
   one-line:
     type: box
     text: This label has no width limit so it stays on one line
     at: [20, 20]
+    anchor: [start, start]
+    size: [fit, fit]
   wrapped:
     type: box
     text: This label wraps because max-width gives it a definite width
     at: [20, 80]
+    anchor: [start, start]
     max-width: 160

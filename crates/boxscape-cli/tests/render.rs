@@ -1,7 +1,7 @@
 //! Production PNG file and pipe contracts (INV-D1, INV-I1, INV-C4).
 #![allow(clippy::unwrap_used, clippy::pedantic)]
 use assert_cmd::cargo::cargo_bin_cmd;
-const DOC: &str = "boxscape: \"0.1\"\ncanvas:\n  size: [100, 60]\nelements:\n  a:\n    type: box\n    class:\n      - blue\n    text: Hi\n";
+const DOC: &str = "boxscape: \"0.1\"\ncanvas:\n  size: [100, 60]\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    class:\n      - blue\n    text: Hi\n";
 #[test]
 fn file_matches_stdout_and_uses_the_actual_theme() {
     let dir = tempfile::tempdir().unwrap();
@@ -45,7 +45,7 @@ fn invalid_and_huge_diagrams_do_not_write() {
 
 #[test]
 fn default_theme_replaces_the_stack_and_keeps_inline_styles() {
-    let doc = "boxscape: \"0.1\"\ntheme:\n  - boxscape/night@1\ncanvas:\n  size: [100, 60]\nelements:\n  a:\n    type: box\n    size: [80, 40]\n    style:\n      fill: \"#123456\"\n";
+    let doc = "boxscape: \"0.1\"\ntheme:\n  - boxscape/night@1\ncanvas:\n  size: [100, 60]\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [80, 40]\n    style:\n      fill: \"#123456\"\n";
     let png = |extra: &[&str]| {
         let result = cargo_bin_cmd!("boxscape")
             .args(["render", "-"])

@@ -46,7 +46,7 @@ fn get(l: &Loaded, id: &str, prop: &str) -> Option<Scalar> {
 #[test]
 fn unstyled_box_is_pastel_rounded_and_has_no_outline() {
     let l = run("");
-    assert_eq!(get(&l, "b", "fill"), Some(t("#f1f5f9")));
+    assert_eq!(get(&l, "b", "fill"), Some(t("#dbeafe")));
     assert_eq!(get(&l, "b", "stroke"), Some(t("none")));
     assert_eq!(get(&l, "b", "radius"), Some(n(14)));
     assert_eq!(get(&l, "b", "text.color"), Some(t("#1f2937")));
@@ -71,7 +71,7 @@ fn connectors_are_rounded() {
 #[test]
 fn naming_the_default_changes_nothing() {
     let none = run("");
-    let named = run("theme:\n  - boxscape/default@2\n");
+    let named = run("theme:\n  - boxscape/default@1\n");
     for id in ["b", "g", "c"] {
         assert_eq!(
             effective_style(&none, &Id::parse(id).unwrap()),
@@ -89,7 +89,7 @@ fn mockup_metrics_and_reference_font() {
         get(&d, "c", "stroke.width"),
         Some(Scalar::Number(Num::from_thousandths(1600)))
     );
-    let compact = run("theme:\n  - boxscape/compact@2\n");
+    let compact = run("theme:\n  - boxscape/compact@1\n");
     assert_eq!(get(&compact, "g", "gap"), Some(n(14)));
     assert_eq!(
         get(&compact, "b", "font.size"),

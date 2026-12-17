@@ -160,7 +160,7 @@ A size or position that depends (directly or through children, parents, percent 
 For each axis, each element has one of: `fixed v`, `fit`, `fill`, or `percent p` of the parent's content box, with optional `min` and `max`.
 
 - `auto` (on a size) behaves as `fit`. Sizes are written `size: [width, height]`, with `min-size` and `max-size` giving the per-axis min and max.
-- `fit`: children extent plus padding plus reserved slot space plus explicit children's extents (FR-014a); text boxes use their measured size.
+- `fit`: the tight bounds of the children (in-flow and explicit; a container pans, so negative coordinates are included, see the panning contract) plus padding plus reserved slot space; text boxes use their measured size.
 - `percent p`: `round(parent content size × p / 100)` (P-pct); a percent of a `fit` parent is `layout.cycle`.
 - `fill`: shares the parent's remaining main-axis space (L3).
 - `min`/`max` clamp last; if `min > max` validation already rejected it.
@@ -185,7 +185,7 @@ Children are ordered by (`order`, id). Excluded from flow: children with `at`, a
 
 ### L6. Explicit children
 
-Positioned at `at` in the parent's content box using the value forms of 001 (fixed, percent of the content size, relative to a reference plus an offset). They do not take part in flow. A `fit` container includes them in its size. A fixed-size container keeps its size and reports `layout.overflow` for each child outside its bounds unless `clip` is set.
+Positioned by `at` in the parent's local coordinates using the value forms of 001 (fixed, percent of the content size, relative to a reference plus an offset). `at` is where the element's *anchor point* goes (`anchor`, default center; see the element anchor contract), not its top-left corner. They do not take part in flow. A `fit` container wraps them (it pans to include negative coordinates). A fixed-size container keeps its size and reports `layout.overflow` for each child outside its bounds unless `clip` is set.
 
 ### L7. Slots
 
@@ -215,12 +215,12 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 **Evaluation.** Sizes and positions are evaluated on demand with memoization. Asking for a quantity that is already being computed is a cycle (`layout.cycle`, listing every element on the path between the two requests, in dependency order). The quantities are: an element's width and height, its position in the parent content box, and its absolute origin.
 
 **Sources of defaults.**
-- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` sits at `(0, 0)`.
+- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` has its anchor point at the local origin `(0, 0)`.
 - `stack` and `flow` direction `row`; `align` `start`; `justify` `start`; `columns` 1.
 - Container padding: the `padding` property, else the style property `padding`, else 0. Gap: `layout.gap`, else the style property `gap`, else 0. Box and `text` element padding: the style property `padding`, else 0. A `$token` is resolved from the token table; a token that is not a number is treated as 0.
-- `size` absent, or a keyword `auto`: `fit` on both axes.
+- `size` absent, or a keyword `auto`, per axis: a box takes the theme tokens `size.box.width` and `size.box.height` (a length or `fit`; see the default size contract); every other element is `fit`.
 - A `Relative` value used as a size is the distance from the element's own position on that axis to the referenced coordinate, never below 0.
-- A relative reference yields the coordinate on the needed axis of the named anchor, in diagram space, converted into the parent content box by subtracting the parent's absolute content origin. A bare id means the element's `center`. In this version the anchors `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `center` of the element's box are available; other anchor names are completed by the anchor tasks.
+- A relative reference yields the coordinate on the needed axis of the named anchor, in diagram space, converted into the parent's local coordinates by subtracting the parent's local origin (for a target inside the parent, measured in the local space directly). A bare id means the element's `center`. In this version the anchors `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `center` of the element's box are available; other anchor names are completed by the anchor tasks.
 
 **Text in boxes.** A `box` or `text` element's label is measured by T1 to T3 with `font.family`, `font.weight` (default 400), `font.size` (default 14000) and `line.height` (default 1250) from the effective style. It wraps at a definite width only: the element's fixed width minus horizontal padding, or `max-width` minus horizontal padding, the smaller of the two when both exist. The natural size is the text size plus padding (a box with no text: padding only). The text block is placed inside the content box (the box less padding): horizontally by `text.align` (default `center` for a box, `start` for a text element), vertically by `text.valign` (default `middle` for a box, `top` for a text element); centering uses P-div. `TextBox.at` publishes the block's top-left corner in diagram space.
 
@@ -231,6 +231,141 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 **Warnings.** `layout.overflow` (warning) for each child whose box leaves its parent's content box (negative or beyond), unless the parent has `clip`. `layout.text_overflow` (warning) when a word is wider than the available width, or the text block is taller than the content box of an element whose height is not `fit`.
 
 **Slots.** Slot content is laid out as an anonymous element (a text shorthand is a `text` element with the effective style of the container's slot). Its band is reserved per L7; the content is placed in the band by the slot's `align` (default `start`; plain `top`/`bottom` bands default to `center`) and the band's vertical center for `top`/`bottom` and horizontal center for `left`/`right` bands. `padding` of the slot layout is the band padding on all sides. The published `slots` entry has the band rectangle and the text block.
+
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** L2 (`fit` wraps tight bounds), L6 (`at` positions the anchor point) and L10 (default box size from tokens, no-`at` placement) are amended; see the element anchor, panning and default size contracts.
+
+## Element Anchor
+
+**Worked, executed examples:** `examples/geometry/anchor-all-nine.boxscape.yaml`, `examples/geometry/anchor-no-at.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
+
+
+Implements FR-001 to FR-008, FR-019 to FR-021. Amends 001 `value-forms.md` (`at`) and 002 `layout.md` L6, L10.
+
+### A1. Syntax
+
+`anchor: [h, v]`. `h` and `v` are each `start`, `center` or `end`. `start` is left (x) or top (y); `end` is right or bottom. Default `[center, center]`. Valid on `box`, `text`, `container`. Not a style property.
+
+### A2. Meaning
+
+For an element with `at`, the *anchor point* of its resolved box is placed at the resolved `at`. With box size `(w, h)` and `at = (ax, ay)`: `x = ax − dx`, `y = ay − dy` where `d = 0` (start), `rdiv(size, 2)` (center) or `size` (end). `rdiv` is round half away from zero on thousandths (P-div); sizes are exact thousandths, so only a size with an odd thousandth rounds.
+
+Table (box 160 × 40, `at: [100, 100]`):
+
+| `anchor` | box x, y |
+|---|---|
+| `[start, start]` | 100, 100 |
+| `[center, start]` | 20, 100 |
+| `[end, start]` | −60, 100 |
+| `[start, center]` | 100, 80 |
+| `[center, center]` (default) | 20, 80 |
+| `[end, center]` | −60, 80 |
+| `[start, end]` | 100, 60 |
+| `[center, end]` | 20, 60 |
+| `[end, end]` | −60, 60 |
+
+Odd example: size `0.001` wide, `at: [10, 10]`, center: `rdiv(1, 2) = 1` thousandth (half away from zero), so `x = 10 − 0.001 = 9.999`.
+
+### A3. `at` value forms
+
+Unchanged: fixed, token, percent (of the parent's content size), relative (`id.part ± offset`). The value is the coordinate of the anchor point. A relative value that names `b.left` places the anchor point on `b`'s left edge.
+
+### A4. No `at`
+
+In a `none`-mode container (or the root) an element without `at` has its anchor point at the container's local origin `[0, 0]`. In `stack`, `flow` and `grid` containers `anchor` is accepted and ignored. A fixed-size container whose child ends up outside it reports `layout.overflow` as before.
+
+### A5. Relative size
+
+`size: [ref, …]` where an axis value is a relative reference: size = `max(0, coordinate(ref) − at_coord)` where `at_coord` is the element's `at` coordinate on that axis (the anchor point), or 0 without `at`. This is independent of the anchor, so there is no cycle.
+
+### A6. Errors
+
+| Code | When | Hint |
+|---|---|---|
+| `schema.wrong_type` | `anchor` is not a two-element array | `anchor: [center, center]` form |
+| `schema.bad_enum` | a value is not `start`, `center`, `end` | lists the three; names the en-US spelling when the value is an old spelling or a `left/right/top/bottom` word |
+| `schema.unknown_property` | `anchor` on a slot element or connector | explains placement belongs to the owning container |
+
+All problems of a document are reported in one pass (INV-I4).
+
+## Panning Containers
+
+**Worked, executed examples:** `examples/geometry/pan-add-left.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
+
+
+Implements FR-033 to FR-037. Amends 002 `layout.md` L2 (`fit`), L6, L10.
+
+### P1. When it applies
+
+Per axis, to a container whose size rule on that axis is `fit` or `auto` (or absent). Fixed, `fill` and percent axes do not pan. The diagram root keeps its canvas rule (`canvas.size: auto`).
+
+### P2. Bounds
+
+`lo` and `hi` are the minimum start and maximum end, in the container's local coordinates, of:
+
+- **in-flow children** (children without `at`): for `stack`, `flow` and `grid` containers `lo = 0` and `hi = plan.extent`, exactly as before (children start at the local origin, margins included); for `none` containers the arranged rectangles, whose anchor-shifted starts may be negative;
+- **explicit children** (with `at`): `[pos, pos + size]` (boxes, no margins, as before).
+
+With no children `lo = hi = 0`. Natural size = `hi − lo` + the container's content inset (padding and reserved slot bands) on that axis; slot content may still widen it (L7). `min`/`max` clamp after.
+
+### P3. Local origin
+
+The container's local origin lies at `box origin + content offset + pan`, where `pan = −lo` on a panning axis and 0 otherwise. Children's positions (`at`, flow rectangles) are measured from the local origin. Published as `origin` (diagram space) in resolved geometry, for containers only.
+
+### P4. Relative references
+
+A child on a panning axis whose `at` or size on that axis is a *relative reference* is handled by target:
+
+- target **inside the same container** (a sibling, or any descendant of a sibling): allowed. The child's local coordinate is the target's coordinate measured in the container's local space plus the offset (the container origin cancels), so it does not depend on the pan.
+- target is the container, one of its ancestors, or any element **outside** the container: `layout.cycle` (its position needs the container origin, which needs its position). Hint: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.
+
+A percent `at`/size inside a fit axis was already `layout.cycle`.
+
+### P5. Warnings
+
+`layout.overflow` is never produced on a panning axis. On other axes it behaves as before.
+
+### P6. Invariants
+
+- Adding or removing a child never changes another child's `at`, or the relative offset between two other children.
+- A container with only in-flow children in stack, flow or grid mode resolves exactly as before this feature.
+- The root canvas is unchanged.
+
+### P7. Connectors
+
+Connector waypoints, label positions and attachment points are resolved from the elements' absolute boxes and are unaffected by panning except through the elements' moved boxes. Connector coordinates are in the owning container's space, as before, and use that container's local origin when it pans.
+
+## Default Box Size and Color
+
+
+Implements FR-009 to FR-016, FR-018.
+
+### D1. Rule
+
+For an element of type `box` with no `size` property, the width is the token `size.box.width` and the height is `size.box.height` of the effective token table (theme stack, then the diagram's `tokens:`). A number is a fixed length in diagram units; `fit` is the natural size. If a token is absent (a custom theme cannot remove the base, so this does not happen in practice), the rule is `fit`.
+
+If `size` is written, each entry of the pair is authoritative on its axis: `fit`, `auto` and `fill` mean what they mean in L2, a number is fixed. `size` always has two entries, so there is no one-axis override.
+
+Containers and `text` elements do not read the tokens; their default is `fit` on both axes.
+
+### D2. Alignment `stretch`
+
+`align: stretch` stretches children whose cross size is `fill` or *unset*. A default (theme-supplied) size is unset: the author did not fix it, so stretch still applies.
+
+### D3. Text
+
+A fixed default width wraps text at `width − horizontal padding` (existing T-rules). Height `fit` includes wrapped lines. A box with no text resolves to the default width and padding-only height.
+
+### D4. Tokens
+
+See data-model: `size.box.width` (`160`, compact `120`) and `size.box.height` (`fit`).
+
+A `size` entry written as `$size.box.height` (a token reference) follows the token's value: a number is fixed, `fit` is `fit`.
+
+### D5. Color
+
+Default theme `box` rule: `fill: $color.fill.blue`, `text.color: $color.ink.blue`. Contrast ≥ 4.5:1 (existing contrast test, extended to the box default under default, `vivid`, `night`).
+
+`max-width` caps only a `fit` width. With a fixed default width the text wraps at the box width minus padding, and `max-width` has no effect on the box (it still limits wrapping if smaller than that).
 
 ## Anchors and Connector End Spacing
 

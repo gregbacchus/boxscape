@@ -25,18 +25,21 @@ elements:
     shape: rounded
     text: API
     at: [240, 40]
+    anchor: [start, start]
     size: [120, 60]
   db:
     type: box
     shape: cylinder
     text: Database
     at: [440, 40]
+    anchor: [start, start]
     size: [120, 60]
   # The entry point; try moving it with `at`.
   web:
     type: box
     text: Web server
     at: [40, 40]
+    anchor: [start, start]
     size: [120, 60]
 
 connectors:
@@ -62,7 +65,7 @@ boxscape: "0.1"
 title: Fan-out
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 canvas:
   size: [460, 300]
@@ -72,22 +75,31 @@ elements:
     type: box
     text: A
     at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
   b:
     type: box
     text: B
     at: [120, 0]
+    anchor: [start, start]
+    size: [100, 40]
   c:
     type: box
     text: C
     at: [240, 0]
+    anchor: [start, start]
+    size: [100, 40]
   d:
     type: box
     text: D
     at: [360, 0]
+    anchor: [start, start]
+    size: [100, 40]
   hub:
     type: box
     text: Hub
     at: [200, 200]
+    anchor: [start, start]
     size: [160, 60]
 
 connectors:
@@ -132,7 +144,7 @@ description: Every end marker, route style (straight, curve, and elbow, the defa
 source: https://example.com/boxscape/examples/connectors
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 canvas:
   background: "#ffffff"
@@ -142,181 +154,217 @@ elements:
     type: box
     text: none
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   a01:
     type: box
     text: arrow
     at: [0, 60]
+    anchor: [start, start]
     size: [100, 40]
   a02:
     type: box
     text: arrow-open
     at: [0, 120]
+    anchor: [start, start]
     size: [100, 40]
   a03:
     type: box
     text: vee
     at: [0, 180]
+    anchor: [start, start]
     size: [100, 40]
   a04:
     type: box
     text: stealth
     at: [0, 240]
+    anchor: [start, start]
     size: [100, 40]
   a05:
     type: box
     text: soft
     at: [0, 300]
+    anchor: [start, start]
     size: [100, 40]
   a06:
     type: box
     text: chevron
     at: [0, 360]
+    anchor: [start, start]
     size: [100, 40]
   a07:
     type: box
     text: double-chevron
     at: [0, 420]
+    anchor: [start, start]
     size: [100, 40]
   a08:
     type: box
     text: dot
     at: [0, 480]
+    anchor: [start, start]
     size: [100, 40]
   a09:
     type: box
     text: circle
     at: [0, 540]
+    anchor: [start, start]
     size: [100, 40]
   a10:
     type: box
     text: square
     at: [0, 600]
+    anchor: [start, start]
     size: [100, 40]
   a11:
     type: box
     text: bar
     at: [0, 660]
+    anchor: [start, start]
     size: [100, 40]
   a12:
     type: box
     text: diamond
     at: [0, 720]
+    anchor: [start, start]
     size: [100, 40]
   a13:
     type: box
     text: diamond-open
     at: [0, 780]
+    anchor: [start, start]
     size: [100, 40]
   b00:
     type: box
     text: end
     at: [300, 0]
+    anchor: [start, start]
     size: [100, 40]
   b01:
     type: box
     text: end
     at: [300, 60]
+    anchor: [start, start]
     size: [100, 40]
   b02:
     type: box
     text: end
     at: [300, 120]
+    anchor: [start, start]
     size: [100, 40]
   b03:
     type: box
     text: end
     at: [300, 180]
+    anchor: [start, start]
     size: [100, 40]
   b04:
     type: box
     text: end
     at: [300, 240]
+    anchor: [start, start]
     size: [100, 40]
   b05:
     type: box
     text: end
     at: [300, 300]
+    anchor: [start, start]
     size: [100, 40]
   b06:
     type: box
     text: end
     at: [300, 360]
+    anchor: [start, start]
     size: [100, 40]
   b07:
     type: box
     text: end
     at: [300, 420]
+    anchor: [start, start]
     size: [100, 40]
   b08:
     type: box
     text: end
     at: [300, 480]
+    anchor: [start, start]
     size: [100, 40]
   b09:
     type: box
     text: end
     at: [300, 540]
+    anchor: [start, start]
     size: [100, 40]
   b10:
     type: box
     text: end
     at: [300, 600]
+    anchor: [start, start]
     size: [100, 40]
   b11:
     type: box
     text: end
     at: [300, 660]
+    anchor: [start, start]
     size: [100, 40]
   b12:
     type: box
     text: end
     at: [300, 720]
+    anchor: [start, start]
     size: [100, 40]
   b13:
     type: box
     text: end
     at: [300, 780]
+    anchor: [start, start]
     size: [100, 40]
   p:
     type: box
     text: p
     at: [0, 880]
+    anchor: [start, start]
     size: [100, 40]
   q:
     type: box
     text: q
     at: [300, 880]
+    anchor: [start, start]
     size: [100, 40]
   r:
     type: box
     text: r
     at: [0, 980]
+    anchor: [start, start]
     size: [100, 40]
   s:
     type: box
     text: s
     at: [300, 980]
+    anchor: [start, start]
     size: [100, 40]
   u:
     type: box
     text: u
     at: [800, 820]
+    anchor: [start, start]
     size: [100, 40]
   v:
     type: box
     text: v
     at: [800, 1040]
+    anchor: [start, start]
     size: [100, 40]
   x:
     type: box
     text: x
     at: [600, 820]
+    anchor: [start, start]
     size: [100, 40]
   y:
     type: box
     text: y
     at: [600, 1040]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -472,16 +520,19 @@ elements:
     type: box
     text: Source
     at: [0, 0]
+    anchor: [start, start]
     size: [120, 48]
   b:
     type: box
     text: Target
     at: [260, 140]
+    anchor: [start, start]
     size: [120, 48]
   c:
     type: box
     text: Sharp
     at: [0, 140]
+    anchor: [start, start]
     size: [120, 48]
 
 connectors:
@@ -510,7 +561,7 @@ boxscape: "0.1"
 title: Containers, slots and relative values
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 styles:
   - select: .accent
@@ -560,10 +611,102 @@ elements:
           t1:
             type: box
             text: Write spec
+            size: [110, 40]
           t2:
             type: box
             text: Review
             at: [t1.right + 8, t1.top]
+            anchor: [start, start]
+            size: [110, 40]
+```
+
+## `examples/geometry/anchor-all-nine.boxscape.yaml`
+
+![Preview of geometry/anchor-all-nine](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-all-nine.snap.png)
+
+```yaml
+# Hand derivation (contracts/element-anchor.md A2): nine 40 x 20 boxes, all with `at: [100, 100]`, differ only in `anchor`.
+# x = 100 - {0, 20, 40} for start, center, end; y = 100 - {0, 10, 20}. So the boxes start at
+# n1 (100, 100), n2 (80, 100), n3 (60, 100), n4 (100, 90), n5 (80, 90), n6 (60, 90), n7 (100, 80), n8 (80, 80), n9 (60, 80).
+boxscape: "0.1"
+title: Anchor all nine
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  n1:
+    type: box
+    at: [100, 100]
+    anchor: [start, start]
+    size: [40, 20]
+  n2:
+    type: box
+    at: [100, 100]
+    anchor: [center, start]
+    size: [40, 20]
+  n3:
+    type: box
+    at: [100, 100]
+    anchor: [end, start]
+    size: [40, 20]
+  n4:
+    type: box
+    at: [100, 100]
+    anchor: [start, center]
+    size: [40, 20]
+  n5:
+    type: box
+    at: [100, 100]
+    anchor: [center, center]
+    size: [40, 20]
+  n6:
+    type: box
+    at: [100, 100]
+    anchor: [end, center]
+    size: [40, 20]
+  n7:
+    type: box
+    at: [100, 100]
+    anchor: [start, end]
+    size: [40, 20]
+  n8:
+    type: box
+    at: [100, 100]
+    anchor: [center, end]
+    size: [40, 20]
+  n9:
+    type: box
+    at: [100, 100]
+    anchor: [end, end]
+    size: [40, 20]
+```
+
+## `examples/geometry/anchor-no-at.boxscape.yaml`
+
+![Preview of geometry/anchor-no-at](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-no-at.snap.png)
+
+```yaml
+# Hand derivation (contracts/element-anchor.md A4): with no `at` the anchor point sits at the local origin (0, 0).
+# a (40 x 20, centered) starts at (-20, -10); b (10 x 10, end/end) starts at (-10, -10); c (30 x 30, start/start) at (0, 0).
+boxscape: "0.1"
+title: Anchor with no at
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    size: [40, 20]
+  b:
+    type: box
+    anchor: [end, end]
+    size: [10, 10]
+  c:
+    type: box
+    anchor: [start, start]
+    size: [30, 30]
 ```
 
 ## `examples/geometry/anchors-all-shapes.boxscape.yaml`
@@ -588,25 +731,30 @@ elements:
     type: box
     shape: cylinder
     at: [800, 0]
+    anchor: [start, start]
     size: [100, 60]
   dia:
     type: box
     shape: diamond
     at: [600, 0]
+    anchor: [start, start]
     size: [100, 60]
   oval:
     type: box
     shape: ellipse
     at: [400, 0]
+    anchor: [start, start]
     size: [100, 60]
   rect:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 60]
   round:
     type: box
     shape: rounded
     at: [200, 0]
+    anchor: [start, start]
     size: [100, 60]
     style:
       radius: 10
@@ -629,10 +777,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -660,10 +810,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -689,10 +841,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -725,10 +879,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -760,6 +916,7 @@ elements:
     type: container
     kind: card
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 100]
     slots:
       footer: F
@@ -767,11 +924,13 @@ elements:
     children:
       b1:
         type: box
+        anchor: [start, start]
         size: [fill, fill]
   c2:
     type: container
     kind: panel
     at: [200, 0]
+    anchor: [start, start]
     size: [100, 100]
     slots:
       subtitle: S
@@ -779,27 +938,32 @@ elements:
     children:
       b2:
         type: box
+        anchor: [start, start]
         size: [fill, fill]
   c3:
     type: container
     kind: lane
     at: [400, 0]
+    anchor: [start, start]
     size: [200, 100]
     slots:
       header: L
     children:
       b3:
         type: box
+        anchor: [start, start]
         size: [fill, fill]
   c4:
     type: container
     at: [700, 0]
+    anchor: [start, start]
     size: [100, 100]
     slots:
       title: G
     children:
       b4:
         type: box
+        anchor: [start, start]
         size: [fill, fill]
 ```
 
@@ -820,14 +984,17 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [0, 200]
+    anchor: [start, start]
     size: [100, 40]
   c:
     type: box
     at: [200, 200]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -857,14 +1024,17 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [100, 0]
+    anchor: [start, start]
     size: [40, 40]
   c:
     type: box
     at: [200, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -894,19 +1064,23 @@ elements:
     type: container
     padding: 10
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 100]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   q:
     type: container
     padding: 10
     at: [200, 0]
+    anchor: [start, start]
     size: [100, 100]
     children:
       b:
         type: box
+        anchor: [start, start]
         size: [20, 20]
 
 connectors:
@@ -932,9 +1106,11 @@ elements:
   c:
     type: container
     at: [10, 10]
+    anchor: [start, start]
   z:
     type: box
     at: [50, 10]
+    anchor: [start, start]
     size: [0, 0]
 ```
 
@@ -956,16 +1132,20 @@ elements:
     type: container
     layout:
       mode: stack
+    anchor: [start, start]
     size: [100, 20]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [60, 10]
       b:
         type: box
+        anchor: [start, start]
         size: [40, 10]
       f:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
 ```
 
@@ -986,10 +1166,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 60]
   b:
     type: box
     at: [105, 0]
+    anchor: [start, start]
     size: [100, 60]
 
 connectors:
@@ -1020,34 +1202,42 @@ elements:
     layout:
       mode: stack
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 20]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
         max-size: [20, 100]
       b:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       c:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
   c2:
     type: container
     layout:
       mode: stack
     at: [0, 100]
+    anchor: [start, start]
     size: [100, 20]
     children:
       d:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
         min-size: [50, 0]
       e:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       f:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
 ```
 
@@ -1070,16 +1260,20 @@ elements:
     type: container
     layout:
       mode: stack
+    anchor: [start, start]
     size: [100, 40]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       b:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
       d:
         type: box
+        anchor: [start, start]
         size: [fill, 10]
 ```
 
@@ -1103,19 +1297,24 @@ elements:
       mode: grid
       gap: 5
       columns: 2
+    anchor: [start, start]
     size: [100, 80]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       d:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       e:
         type: box
+        anchor: [start, start]
         size: [30, 20]
 ```
 
@@ -1137,18 +1336,22 @@ elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m:
     type: box
     at: [90, 100]
+    anchor: [start, start]
     size: [20, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t:
     type: box
     at: [90, 0]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:
@@ -1177,26 +1380,32 @@ elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m1:
     type: box
     at: [97, 100]
+    anchor: [start, start]
     size: [2, 20]
   m2:
     type: box
     at: [101, 100]
+    anchor: [start, start]
     size: [2, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t1:
     type: box
     at: [97, 0]
+    anchor: [start, start]
     size: [2, 20]
   t2:
     type: box
     at: [101, 0]
+    anchor: [start, start]
     size: [2, 20]
 
 connectors:
@@ -1228,18 +1437,22 @@ elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m:
     type: box
     at: [90, 100]
+    anchor: [start, start]
     size: [20, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t:
     type: box
     at: [90, 0]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:
@@ -1271,66 +1484,82 @@ elements:
   arcl:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   arcm:
     type: box
     at: [90, 100]
+    anchor: [start, start]
     size: [20, 20]
   arcr:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   arct:
     type: box
     at: [90, 0]
+    anchor: [start, start]
     size: [20, 20]
   bigl:
     type: box
     at: [0, 640]
+    anchor: [start, start]
     size: [20, 20]
   bigm:
     type: box
     at: [90, 700]
+    anchor: [start, start]
     size: [20, 20]
   bigr:
     type: box
     at: [180, 640]
+    anchor: [start, start]
     size: [20, 20]
   bigt:
     type: box
     at: [90, 600]
+    anchor: [start, start]
     size: [20, 20]
   gapl:
     type: box
     at: [0, 240]
+    anchor: [start, start]
     size: [20, 20]
   gapm:
     type: box
     at: [90, 300]
+    anchor: [start, start]
     size: [20, 20]
   gapr:
     type: box
     at: [180, 240]
+    anchor: [start, start]
     size: [20, 20]
   gapt:
     type: box
     at: [90, 200]
+    anchor: [start, start]
     size: [20, 20]
   sql:
     type: box
     at: [0, 440]
+    anchor: [start, start]
     size: [20, 20]
   sqm:
     type: box
     at: [90, 500]
+    anchor: [start, start]
     size: [20, 20]
   sqr:
     type: box
     at: [180, 440]
+    anchor: [start, start]
     size: [20, 20]
   sqt:
     type: box
     at: [90, 400]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:
@@ -1385,18 +1614,22 @@ elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m:
     type: box
     at: [160, 100]
+    anchor: [start, start]
     size: [20, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t:
     type: box
     at: [160, 0]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:
@@ -1429,10 +1662,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -1477,27 +1712,33 @@ elements:
       mode: flow
       gap: 10
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 60]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [40, 20]
         order: 2
       b:
         type: box
+        anchor: [start, start]
         size: [40, 20]
       d:
         type: box
+        anchor: [start, start]
         size: [40, 20]
   c2:
     type: container
     clip: true
     at: [200, 0]
+    anchor: [start, start]
     size: [50, 50]
     children:
       e:
         type: box
         at: [40, 0]
+        anchor: [start, start]
         size: [30, 10]
 ```
 
@@ -1526,13 +1767,16 @@ elements:
       align: center
       justify: center
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a1:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b1:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   c2:
     type: container
@@ -1542,13 +1786,16 @@ elements:
       align: end
       justify: end
     at: [0, 100]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a2:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b2:
         type: box
+        anchor: [start, start]
         size: [20, 20]
   c3:
     type: container
@@ -1556,13 +1803,16 @@ elements:
       mode: stack
       justify: space-between
     at: [0, 200]
+    anchor: [start, start]
     size: [100, 40]
     children:
       a3:
         type: box
+        anchor: [start, start]
         size: [20, 10]
       b3:
         type: box
+        anchor: [start, start]
         size: [20, 20]
 ```
 
@@ -1584,18 +1834,22 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 0]
+    anchor: [start, start]
     size: [40, 40]
   c:
     type: box
     at: [0, 100]
+    anchor: [start, start]
     size: [40, 40]
   d:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -1634,418 +1888,522 @@ elements:
   arrow-down-a:
     type: box
     at: [400, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-down-b:
     type: box
     at: [400, 200]
+    anchor: [start, start]
     size: [20, 20]
   arrow-left-a:
     type: box
     at: [800, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-left-b:
     type: box
     at: [700, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-down-a:
     type: box
     at: [400, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-down-b:
     type: box
     at: [400, 500]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-left-a:
     type: box
     at: [800, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-left-b:
     type: box
     at: [700, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-right-a:
     type: box
     at: [0, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-right-b:
     type: box
     at: [100, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-up-a:
     type: box
     at: [1200, 400]
+    anchor: [start, start]
     size: [20, 20]
   arrow-open-up-b:
     type: box
     at: [1200, 300]
+    anchor: [start, start]
     size: [20, 20]
   arrow-right-a:
     type: box
     at: [0, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-right-b:
     type: box
     at: [100, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-up-a:
     type: box
     at: [1200, 100]
+    anchor: [start, start]
     size: [20, 20]
   arrow-up-b:
     type: box
     at: [1200, 0]
+    anchor: [start, start]
     size: [20, 20]
   bar-down-a:
     type: box
     at: [400, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-down-b:
     type: box
     at: [400, 3200]
+    anchor: [start, start]
     size: [20, 20]
   bar-left-a:
     type: box
     at: [800, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-left-b:
     type: box
     at: [700, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-right-a:
     type: box
     at: [0, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-right-b:
     type: box
     at: [100, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-up-a:
     type: box
     at: [1200, 3100]
+    anchor: [start, start]
     size: [20, 20]
   bar-up-b:
     type: box
     at: [1200, 3000]
+    anchor: [start, start]
     size: [20, 20]
   chevron-down-a:
     type: box
     at: [400, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-down-b:
     type: box
     at: [400, 1700]
+    anchor: [start, start]
     size: [20, 20]
   chevron-left-a:
     type: box
     at: [800, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-left-b:
     type: box
     at: [700, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-right-a:
     type: box
     at: [0, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-right-b:
     type: box
     at: [100, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-up-a:
     type: box
     at: [1200, 1600]
+    anchor: [start, start]
     size: [20, 20]
   chevron-up-b:
     type: box
     at: [1200, 1500]
+    anchor: [start, start]
     size: [20, 20]
   circle-down-a:
     type: box
     at: [400, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-down-b:
     type: box
     at: [400, 2600]
+    anchor: [start, start]
     size: [20, 20]
   circle-left-a:
     type: box
     at: [800, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-left-b:
     type: box
     at: [700, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-right-a:
     type: box
     at: [0, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-right-b:
     type: box
     at: [100, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-up-a:
     type: box
     at: [1200, 2500]
+    anchor: [start, start]
     size: [20, 20]
   circle-up-b:
     type: box
     at: [1200, 2400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-down-a:
     type: box
     at: [400, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-down-b:
     type: box
     at: [400, 3500]
+    anchor: [start, start]
     size: [20, 20]
   diamond-left-a:
     type: box
     at: [800, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-left-b:
     type: box
     at: [700, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-down-a:
     type: box
     at: [400, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-down-b:
     type: box
     at: [400, 3800]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-left-a:
     type: box
     at: [800, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-left-b:
     type: box
     at: [700, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-right-a:
     type: box
     at: [0, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-right-b:
     type: box
     at: [100, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-up-a:
     type: box
     at: [1200, 3700]
+    anchor: [start, start]
     size: [20, 20]
   diamond-open-up-b:
     type: box
     at: [1200, 3600]
+    anchor: [start, start]
     size: [20, 20]
   diamond-right-a:
     type: box
     at: [0, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-right-b:
     type: box
     at: [100, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-up-a:
     type: box
     at: [1200, 3400]
+    anchor: [start, start]
     size: [20, 20]
   diamond-up-b:
     type: box
     at: [1200, 3300]
+    anchor: [start, start]
     size: [20, 20]
   dot-down-a:
     type: box
     at: [400, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-down-b:
     type: box
     at: [400, 2300]
+    anchor: [start, start]
     size: [20, 20]
   dot-left-a:
     type: box
     at: [800, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-left-b:
     type: box
     at: [700, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-right-a:
     type: box
     at: [0, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-right-b:
     type: box
     at: [100, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-up-a:
     type: box
     at: [1200, 2200]
+    anchor: [start, start]
     size: [20, 20]
   dot-up-b:
     type: box
     at: [1200, 2100]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-down-a:
     type: box
     at: [400, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-down-b:
     type: box
     at: [400, 2000]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-left-a:
     type: box
     at: [800, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-left-b:
     type: box
     at: [700, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-right-a:
     type: box
     at: [0, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-right-b:
     type: box
     at: [100, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-up-a:
     type: box
     at: [1200, 1900]
+    anchor: [start, start]
     size: [20, 20]
   double-chevron-up-b:
     type: box
     at: [1200, 1800]
+    anchor: [start, start]
     size: [20, 20]
   soft-down-a:
     type: box
     at: [400, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-down-b:
     type: box
     at: [400, 1400]
+    anchor: [start, start]
     size: [20, 20]
   soft-left-a:
     type: box
     at: [800, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-left-b:
     type: box
     at: [700, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-right-a:
     type: box
     at: [0, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-right-b:
     type: box
     at: [100, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-up-a:
     type: box
     at: [1200, 1300]
+    anchor: [start, start]
     size: [20, 20]
   soft-up-b:
     type: box
     at: [1200, 1200]
+    anchor: [start, start]
     size: [20, 20]
   square-down-a:
     type: box
     at: [400, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-down-b:
     type: box
     at: [400, 2900]
+    anchor: [start, start]
     size: [20, 20]
   square-left-a:
     type: box
     at: [800, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-left-b:
     type: box
     at: [700, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-right-a:
     type: box
     at: [0, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-right-b:
     type: box
     at: [100, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-up-a:
     type: box
     at: [1200, 2800]
+    anchor: [start, start]
     size: [20, 20]
   square-up-b:
     type: box
     at: [1200, 2700]
+    anchor: [start, start]
     size: [20, 20]
   stealth-down-a:
     type: box
     at: [400, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-down-b:
     type: box
     at: [400, 1100]
+    anchor: [start, start]
     size: [20, 20]
   stealth-left-a:
     type: box
     at: [800, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-left-b:
     type: box
     at: [700, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-right-a:
     type: box
     at: [0, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-right-b:
     type: box
     at: [100, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-up-a:
     type: box
     at: [1200, 1000]
+    anchor: [start, start]
     size: [20, 20]
   stealth-up-b:
     type: box
     at: [1200, 900]
+    anchor: [start, start]
     size: [20, 20]
   vee-down-a:
     type: box
     at: [400, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-down-b:
     type: box
     at: [400, 800]
+    anchor: [start, start]
     size: [20, 20]
   vee-left-a:
     type: box
     at: [800, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-left-b:
     type: box
     at: [700, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-right-a:
     type: box
     at: [0, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-right-b:
     type: box
     at: [100, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-up-a:
     type: box
     at: [1200, 700]
+    anchor: [start, start]
     size: [20, 20]
   vee-up-b:
     type: box
     at: [1200, 600]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:
@@ -2311,14 +2669,55 @@ connectors:
       to: vee
 ```
 
+## `examples/geometry/pan-add-left.boxscape.yaml`
+
+![Preview of geometry/pan-add-left](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/pan-add-left.snap.png)
+
+```yaml
+# Hand derivation (contracts/panning.md P2, P3): container c at (0, 0), top-left anchored, fits its children.
+# Local x: p -50..-40, q 10..40, r (at q.right + 10 = 50) 50..70, so lo -50, hi 70: width 120, pan 50.
+# Local y: p 0..10, q 20..30, r (q.top) 20..30, so lo 0, hi 30: height 30, pan 0.
+# Boxes in c's content box: p (0, 0), q (60, 20), r (100, 20). c is (0, 0, 120, 30) and its local origin is (50, 0).
+boxscape: "0.1"
+title: Pan add left
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  c:
+    type: container
+    at: [0, 0]
+    anchor: [start, start]
+    children:
+      p:
+        type: box
+        at: [-50, 0]
+        anchor: [start, start]
+        size: [10, 10]
+      q:
+        type: box
+        at: [10, 20]
+        anchor: [start, start]
+        size: [30, 10]
+      r:
+        type: box
+        at: [q.right + 10, q.top]
+        anchor: [start, start]
+        size: [20, 10]
+```
+
 ## `examples/geometry/plain.theme.yaml`
 
 ```yaml
-# Resets every geometry-relevant property to the engine's bare value (no padding, gap or rounding,
+# Resets every geometry-relevant property to the engine's bare value (boxes fit their text, no padding, gap or rounding,
 # default marker and jump sizes, sharp corners), so a fixture's numbers do not depend on the default theme.
 # Listed after the implicit default theme, it wins because later rules win at equal specificity.
 theme: geometry/plain
 version: 1
+tokens:
+  size.box.width: fit
+  size.box.height: fit
 rules:
   - select: box
     set:
@@ -2356,10 +2755,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 30]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2389,18 +2790,22 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 40]
   m:
     type: box
     at: [232, 40]
+    anchor: [start, start]
     size: [16, 30]
   t:
     type: box
     at: [232, -60]
+    anchor: [start, start]
     size: [16, 30]
 
 connectors:
@@ -2432,10 +2837,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2463,10 +2870,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2498,10 +2907,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2531,10 +2942,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 60]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2565,10 +2978,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:
@@ -2597,10 +3012,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [-200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2626,10 +3043,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2658,10 +3077,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2689,6 +3110,7 @@ elements:
   a:
     type: box
     at: [100, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2718,42 +3140,52 @@ elements:
   a0:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 60]
   a1:
     type: box
     at: [0, 200]
+    anchor: [start, start]
     size: [100, 60]
   a2:
     type: box
     at: [0, 400]
+    anchor: [start, start]
     size: [100, 60]
   a3:
     type: box
     at: [0, 600]
+    anchor: [start, start]
     size: [100, 60]
   a4:
     type: box
     at: [0, 800]
+    anchor: [start, start]
     size: [100, 60]
   b0:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [100, 60]
   b1:
     type: box
     at: [200, 300]
+    anchor: [start, start]
     size: [100, 60]
   b2:
     type: box
     at: [200, 500]
+    anchor: [start, start]
     size: [100, 60]
   b3:
     type: box
     at: [200, 700]
+    anchor: [start, start]
     size: [100, 60]
   b4:
     type: box
     at: [200, 900]
+    anchor: [start, start]
     size: [100, 60]
 
 connectors:
@@ -2807,10 +3239,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2837,6 +3271,7 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2866,26 +3301,32 @@ elements:
   a1:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   a2:
     type: box
     at: [0, 300]
+    anchor: [start, start]
     size: [40, 40]
   a3:
     type: box
     at: [0, 600]
+    anchor: [start, start]
     size: [40, 40]
   b1:
     type: box
     at: [200, 100]
+    anchor: [start, start]
     size: [40, 40]
   b2:
     type: box
     at: [200, 400]
+    anchor: [start, start]
     size: [40, 40]
   b3:
     type: box
     at: [200, 700]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -2926,10 +3367,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [40, 40]
   b:
     type: box
     at: [300, 200]
+    anchor: [start, start]
     size: [40, 40]
 
 connectors:
@@ -3018,13 +3461,16 @@ elements:
       direction: column
       gap: 5
     padding: 10
+    anchor: [start, start]
     size: [220, 120]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
+        anchor: [start, start]
         size: [40, 10]
 ```
 
@@ -3049,13 +3495,16 @@ elements:
       mode: stack
       gap: 5
     padding: 10
+    anchor: [start, start]
     size: [220, 120]
     children:
       a:
         type: box
+        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
+        anchor: [start, start]
         size: [40, 10]
 ```
 
@@ -3078,6 +3527,7 @@ elements:
     type: box
     text: AB
     at: [0, 60]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -3088,6 +3538,7 @@ elements:
     type: box
     text: AB
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -3098,6 +3549,7 @@ elements:
     type: box
     text: AB
     at: [0, 120]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -3125,6 +3577,7 @@ elements:
     type: box
     text: AB
     at: [0, 30]
+    anchor: [start, start]
     size: [100, 40]
     style:
       font.family: mono
@@ -3133,6 +3586,7 @@ elements:
     type: box
     text: Hello
     at: [0, 0]
+    anchor: [start, start]
     style:
       font.family: mono
       font.size: 10
@@ -3158,6 +3612,7 @@ elements:
     type: text
     text: abcdefgh
     at: [0, 140]
+    anchor: [start, start]
     max-width: 30
     style:
       font.family: mono
@@ -3166,6 +3621,7 @@ elements:
     type: box
     text: ab cd ef
     at: [0, 60]
+    anchor: [start, start]
     max-width: 40
     style:
       font.family: mono
@@ -3175,6 +3631,7 @@ elements:
     type: text
     text: ab cd ef
     at: [0, 0]
+    anchor: [start, start]
     max-width: 30
     style:
       font.family: mono
@@ -3192,7 +3649,7 @@ description: Every layout mode, container kind, alignment, and the sizing and or
 source: https://example.com/boxscape/examples/layout
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 canvas:
   size: [900, 700]
@@ -3210,6 +3667,7 @@ elements:
       align: center
       justify: center
     at: [640, 0]
+    anchor: [start, start]
     size: [240, 160]
     slots:
       subtitle: subtitle text
@@ -3234,6 +3692,7 @@ elements:
       align: start
       justify: start
     at: [0, 200]
+    anchor: [start, start]
     size: [400, 200]
     slots:
       header: mode flow
@@ -3256,6 +3715,7 @@ elements:
     layout:
       mode: none
     at: [0, 0]
+    anchor: [start, start]
     size: [300, 160]
     slots:
       title: mode none
@@ -3264,12 +3724,14 @@ elements:
         type: box
         text: one
         at: [10, 10]
+        anchor: [start, start]
         size: [80, 40]
         z: 2
       two:
         type: box
         text: two
         at: [50, 30]
+        anchor: [start, start]
         size: [80, 40]
         z: 1
         meta:
@@ -3287,6 +3749,7 @@ elements:
     padding: 12
     clip: true
     at: [440, 200]
+    anchor: [start, start]
     size: [440, 200]
     slots:
       title:
@@ -3300,9 +3763,11 @@ elements:
       g2:
         type: box
         text: g2
+        size: [60, 30]
       g3:
         type: box
         text: g3
+        size: [60, 30]
   row:
     type: container
     name: Stack row
@@ -3316,6 +3781,7 @@ elements:
       wrap: true
     padding: [8, 8, 8, 8]
     at: [320, 0]
+    anchor: [start, start]
     size: [300, 160]
     slots:
       footer: footer text
@@ -3338,7 +3804,45 @@ elements:
     type: box
     text: percentage size
     at: [25%, 450]
+    anchor: [start, start]
     size: [30%, 60]
+```
+
+## `examples/layout/default-box-sizes.boxscape.yaml`
+
+![Preview of layout/default-box-sizes](../../../../../../crates/boxscape-cli/tests/snapshots/default/layout/default-box-sizes.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Default box sizes
+description: A box with no size is 160 wide (the token size.box.width) and as tall as its text (size.box.height is fit). A written size wins on its own axis, and the tokens can be written out where a size is wanted.
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: $space.3
+    children:
+      a:
+        type: box
+        text: Default size
+      b:
+        type: box
+        text: A longer label wraps inside the default width and the box grows taller to fit it
+      c:
+        type: box
+        text: Fits its text
+        size: [fit, fit]
+      d:
+        type: box
+        text: Tokens spelled out
+        size: [$size.box.width, $size.box.height]
+      e:
+        type: box
+        text: Fixed 120 by 80
+        size: [120, 80]
 ```
 
 ## `examples/shapes/anchors.boxscape.yaml`
@@ -3351,7 +3855,7 @@ title: Anchors by shape
 description: Every anchor name, attached to the shapes that have it.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 elements:
   db:
@@ -3359,194 +3863,232 @@ elements:
     shape: cylinder
     text: cylinder
     at: [200, 940]
+    anchor: [start, start]
     size: [160, 100]
   db-0:
     type: box
     text: top-center
     at: [500, 880]
+    anchor: [start, start]
     size: [90, 40]
   db-1:
     type: box
     text: bottom-center
     at: [610, 880]
+    anchor: [start, start]
     size: [90, 40]
   db-2:
     type: box
     text: top-left
     at: [720, 880]
+    anchor: [start, start]
     size: [90, 40]
   db-3:
     type: box
     text: bottom-right
     at: [830, 880]
+    anchor: [start, start]
     size: [90, 40]
   db-4:
     type: box
     text: left
     at: [940, 880]
+    anchor: [start, start]
     size: [90, 40]
   db-5:
     type: box
     text: right
     at: [500, 940]
+    anchor: [start, start]
     size: [90, 40]
   gem:
     type: box
     shape: diamond
     text: diamond
     at: [200, 720]
+    anchor: [start, start]
     size: [160, 100]
   gem-0:
     type: box
     text: ne
     at: [500, 660]
+    anchor: [start, start]
     size: [90, 40]
   gem-1:
     type: box
     text: se
     at: [610, 660]
+    anchor: [start, start]
     size: [90, 40]
   gem-2:
     type: box
     text: sw
     at: [720, 660]
+    anchor: [start, start]
     size: [90, 40]
   gem-3:
     type: box
     text: nw
     at: [830, 660]
+    anchor: [start, start]
     size: [90, 40]
   gem-4:
     type: box
     text: top
     at: [940, 660]
+    anchor: [start, start]
     size: [90, 40]
   gem-5:
     type: box
     text: bottom
     at: [500, 720]
+    anchor: [start, start]
     size: [90, 40]
   oval:
     type: box
     shape: ellipse
     text: ellipse
     at: [200, 500]
+    anchor: [start, start]
     size: [160, 100]
   oval-0:
     type: box
     text: n
     at: [500, 440]
+    anchor: [start, start]
     size: [90, 40]
   oval-1:
     type: box
     text: ne
     at: [610, 440]
+    anchor: [start, start]
     size: [90, 40]
   oval-2:
     type: box
     text: e
     at: [720, 440]
+    anchor: [start, start]
     size: [90, 40]
   oval-3:
     type: box
     text: se
     at: [830, 440]
+    anchor: [start, start]
     size: [90, 40]
   oval-4:
     type: box
     text: s
     at: [940, 440]
+    anchor: [start, start]
     size: [90, 40]
   oval-5:
     type: box
     text: sw
     at: [500, 500]
+    anchor: [start, start]
     size: [90, 40]
   oval-6:
     type: box
     text: w
     at: [610, 500]
+    anchor: [start, start]
     size: [90, 40]
   oval-7:
     type: box
     text: nw
     at: [720, 500]
+    anchor: [start, start]
     size: [90, 40]
   oval-8:
     type: box
     text: ellipse
     at: [830, 500]
+    anchor: [start, start]
     size: [90, 40]
   oval-9:
     type: box
     text: center
     at: [940, 500]
+    anchor: [start, start]
     size: [90, 40]
   rect:
     type: box
     text: rectangle
     at: [200, 60]
+    anchor: [start, start]
     size: [160, 100]
   rect-0:
     type: box
     text: top
     at: [500, 0]
+    anchor: [start, start]
     size: [90, 40]
   rect-1:
     type: box
     text: right
     at: [610, 0]
+    anchor: [start, start]
     size: [90, 40]
   rect-2:
     type: box
     text: bottom
     at: [720, 0]
+    anchor: [start, start]
     size: [90, 40]
   rect-3:
     type: box
     text: left
     at: [830, 0]
+    anchor: [start, start]
     size: [90, 40]
   rect-4:
     type: box
     text: top-left
     at: [940, 0]
+    anchor: [start, start]
     size: [90, 40]
   rect-5:
     type: box
     text: top-right
     at: [500, 60]
+    anchor: [start, start]
     size: [90, 40]
   rect-6:
     type: box
     text: bottom-left
     at: [610, 60]
+    anchor: [start, start]
     size: [90, 40]
   rect-7:
     type: box
     text: bottom-right
     at: [720, 60]
+    anchor: [start, start]
     size: [90, 40]
   rect-8:
     type: box
     text: center
     at: [830, 60]
+    anchor: [start, start]
     size: [90, 40]
   round:
     type: box
     shape: rounded
     text: rounded
     at: [200, 280]
+    anchor: [start, start]
     size: [160, 100]
   round-0:
     type: box
     text: top-left
     at: [500, 220]
+    anchor: [start, start]
     size: [90, 40]
   round-1:
     type: box
     text: top-right
     at: [610, 220]
+    anchor: [start, start]
     size: [90, 40]
 
 connectors:
@@ -3661,7 +4203,7 @@ title: Text wrapping with max-width
 description: Text wraps only when it has a definite width. `one-line` has no width and stays on one line; `wrapped` wraps at its max-width; `fixed` has a fixed width.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 elements:
   fixed:
@@ -3670,15 +4212,19 @@ elements:
       A fixed width also wraps the text, and a
       newline always breaks
     at: [20, 205]
+    anchor: [start, start]
     size: [200, 112]
   one-line:
     type: box
     text: This label has no width limit so it stays on one line
     at: [20, 20]
+    anchor: [start, start]
+    size: [fit, fit]
   wrapped:
     type: box
     text: This label wraps because max-width gives it a definite width
     at: [20, 80]
+    anchor: [start, start]
     max-width: 160
 ```
 
@@ -3692,7 +4238,7 @@ title: Container-scoped styles
 description: A rule declared on a container applies only to that container's descendants.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 tokens:
   color.brand: "#0b7285"
@@ -3702,10 +4248,12 @@ elements:
     type: box
     text: Not styled by the group
     at: [340, 0]
+    anchor: [start, start]
     size: [220, 60]
   services:
     type: container
     at: [0, 0]
+    anchor: [start, start]
     size: [290, 156]
     styles:
       - select: box
@@ -3719,11 +4267,13 @@ elements:
         type: box
         text: API
         at: [10, 30]
+        anchor: [start, start]
         size: [100, 52]
       worker:
         type: box
         text: Worker
         at: [146, 30]
+        anchor: [start, start]
         size: [100, 52]
 
 connectors:
@@ -3745,7 +4295,7 @@ title: Style properties and tokens
 description: Every style property, written as a rule, an inline override and a token reference.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 tokens:
   color.brand: "#0b7285"
@@ -3844,7 +4394,7 @@ title: Three-tier architecture
 description: A three-tier architecture in the default theme, with one class rule.
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 styles:
   - select: box.datastore
@@ -3857,16 +4407,22 @@ elements:
     type: box
     text: API
     at: [145, 0]
+    anchor: [start, start]
+    size: [120, 50]
   db:
     type: box
     class:
       - datastore
     text: Database
     at: [290, 0]
+    anchor: [start, start]
+    size: [120, 50]
   web:
     type: box
     text: Web
     at: [0, 0]
+    anchor: [start, start]
+    size: [120, 50]
 
 connectors:
   c1:
@@ -3900,16 +4456,22 @@ elements:
     type: box
     text: API
     at: [145, 0]
+    anchor: [start, start]
+    size: [120, 50]
   db:
     type: box
     class:
       - datastore
     text: Database
     at: [290, 0]
+    anchor: [start, start]
+    size: [120, 50]
   web:
     type: box
     text: Web
     at: [0, 0]
+    anchor: [start, start]
+    size: [120, 50]
 
 connectors:
   c1:
@@ -3956,10 +4518,10 @@ containers:
 ```yaml
 boxscape: "0.1"
 title: Compact theme
-description: The default theme with boxscape/compact@2 on top. The boxes use less padding and smaller type. Colors are unchanged.
+description: The default theme with boxscape/compact@1 on top. The boxes use less padding and smaller type. Colors are unchanged.
 
 theme:
-  - boxscape/compact@2
+  - boxscape/compact@1
 
 elements:
   cache:
@@ -3968,6 +4530,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -3975,6 +4538,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -3982,6 +4546,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container
@@ -4059,9 +4624,11 @@ elements:
     type: box
     text: Request
     at: [0, 0]
+    anchor: [start, start]
   g:
     type: container
     at: [160, 80]
+    anchor: [start, start]
     children:
       inner:
         type: box
@@ -4111,6 +4678,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -4118,6 +4686,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -4125,6 +4694,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container
@@ -4205,40 +4775,54 @@ elements:
       - indigo
     text: API
     at: [145, 0]
+    anchor: [start, start]
+    size: [100, 40]
   auth:
     type: box
     class:
       - violet
     text: Auth
     at: [0, 90]
+    anchor: [start, start]
+    size: [100, 40]
   cache:
     type: box
     class:
       - amber
     text: Cache
     at: [115, 90]
+    anchor: [start, start]
+    size: [100, 40]
   db:
     type: box
     class:
       - green
     text: Database
     at: [290, 0]
+    anchor: [start, start]
+    size: [100, 40]
   plain:
     type: box
     text: No class
     at: [230, 90]
+    anchor: [start, start]
+    size: [100, 40]
   queue:
     type: box
     class:
       - rose
     text: Queue
     at: [345, 90]
+    anchor: [start, start]
+    size: [100, 40]
   web:
     type: box
     class:
       - blue
     text: Web
     at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
 
 connectors:
   api-db:
@@ -4267,6 +4851,7 @@ elements:
     type: text
     text: Muted caption in the small size
     at: [200, 200]
+    anchor: [start, start]
     style:
       font.size: $font.sm
       text.color: $color.text-muted
@@ -4276,6 +4861,8 @@ elements:
       mode: flow
       gap: $space.3
     padding: $space.4
+    at: [0, 0]
+    anchor: [start, start]
     style:
       fill: $color.canvas
       radius: $radius.container
@@ -4286,42 +4873,49 @@ elements:
       amber:
         type: box
         text: Amber
+        size: [fit, fit]
         style:
           fill: $color.fill.amber
           text.color: $color.ink.amber
       blue:
         type: box
         text: Blue
+        size: [fit, fit]
         style:
           fill: $color.fill.blue
           text.color: $color.ink.blue
       gray:
         type: box
         text: Gray
+        size: [fit, fit]
         style:
           fill: $color.fill.gray
           text.color: $color.ink.gray
       green:
         type: box
         text: Green
+        size: [fit, fit]
         style:
           fill: $color.fill.green
           text.color: $color.ink.green
       indigo:
         type: box
         text: Indigo
+        size: [fit, fit]
         style:
           fill: $color.fill.indigo
           text.color: $color.ink.indigo
       rose:
         type: box
         text: Rose
+        size: [fit, fit]
         style:
           fill: $color.fill.rose
           text.color: $color.ink.rose
       violet:
         type: box
         text: Violet
+        size: [fit, fit]
         style:
           fill: $color.fill.violet
           text.color: $color.ink.violet
@@ -4349,6 +4943,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -4356,6 +4951,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -4363,6 +4959,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container
@@ -4437,8 +5034,8 @@ title: Stacked themes
 description: Overrides combine. Default comes first, then compact for size, then vivid for color. Order between overrides of different aspects does not matter.
 
 theme:
-  - boxscape/default@2
-  - boxscape/compact@2
+  - boxscape/default@1
+  - boxscape/compact@1
   - boxscape/vivid@1
 
 elements:
@@ -4448,6 +5045,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -4455,6 +5053,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -4462,6 +5061,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container
@@ -4545,6 +5145,7 @@ elements:
       - amber
     text: Cache
     at: [api.left, api.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   database:
     type: box
@@ -4552,6 +5153,7 @@ elements:
       - green
     text: Database
     at: [web.left, web.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   queue:
     type: box
@@ -4559,6 +5161,7 @@ elements:
       - rose
     text: Queue
     at: [auth.left, auth.bottom + 96]
+    anchor: [start, start]
     size: [120, fit]
   services:
     type: container

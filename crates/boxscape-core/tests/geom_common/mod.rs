@@ -1,4 +1,8 @@
 //! Shared helpers for the geometry tests. Expected values in the tests are derived by hand.
+//!
+//! These helpers read every element without an `anchor` as `[start, start]`, the top-left meaning of `at`
+//! that the older hand derivations assume (feature 005 made `[center, center]` the file-format default).
+//! Tests of the default and of every anchor use the `*_raw` helpers, which leave the document as written.
 #![allow(
     dead_code,
     clippy::unwrap_used,
@@ -12,12 +16,16 @@ use boxscape_core::geom::resolve;
 use boxscape_core::geom::result::{Rect, Resolution, ResolvedGeometry};
 use boxscape_core::limits::Limits;
 use boxscape_core::load;
+use boxscape_core::model::{Body, Diagram, Element, Place};
 use boxscape_core::resolver::InMemoryResolver;
 
 /// A theme with mono 10-unit text and fixed slot layouts, so every number is easy to derive:
 /// a mono glyph is 6 wide at size 10, a text line is 12.5 high.
 pub const THEME: &str = "theme: t
 version: 1
+tokens:
+  size.box.width: fit
+  size.box.height: fit
 rules:
   - select: box
     set:
@@ -68,7 +76,24 @@ containers:
       size: 40
 ";
 
-pub fn load_doc(body: &str) -> boxscape_core::Loaded {
+/// Sets `[start, start]` on every element that has no anchor.
+fn top_left(d: &mut Diagram) {
+    fn walk(e: &mut Element) {
+        if e.anchor.is_none() {
+            e.anchor = Some([Place::Start, Place::Start]);
+        }
+        if let Body::Container(c) = &mut e.body {
+            for child in c.children.values_mut() {
+                walk(child);
+            }
+        }
+    }
+    for e in d.elements.values_mut() {
+        walk(e);
+    }
+}
+
+pub fn load_doc_raw(body: &str) -> boxscape_core::Loaded {
     let doc = format!("boxscape: \"0.1\"\ntitle: T\ntheme:\n  - ./t.theme.yaml\n{body}");
     let r = InMemoryResolver::new().with_theme("./t.theme.yaml", THEME);
     let l = load(doc.as_bytes(), &Limits::default(), &r);
@@ -76,8 +101,26 @@ pub fn load_doc(body: &str) -> boxscape_core::Loaded {
     l
 }
 
+pub fn load_doc(body: &str) -> boxscape_core::Loaded {
+    let mut l = load_doc_raw(body);
+    if let Some(d) = &mut l.diagram {
+        top_left(d);
+    }
+    l
+}
+
+pub fn resolution_raw(body: &str) -> Resolution {
+    resolve(&load_doc_raw(body), &Limits::default())
+}
+
 pub fn resolution(body: &str) -> Resolution {
     resolve(&load_doc(body), &Limits::default())
+}
+
+pub fn geo_raw(body: &str) -> ResolvedGeometry {
+    let r = resolution_raw(body);
+    r.geometry
+        .unwrap_or_else(|| panic!("no geometry: {:#?}", r.diagnostics))
 }
 
 pub fn geo(body: &str) -> ResolvedGeometry {

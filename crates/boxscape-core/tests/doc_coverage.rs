@@ -393,6 +393,7 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         ("direction:", "direction"),
         ("columns:", "columns"),
         ("padding:", "padding"),
+        ("anchor: [", "anchor"),
         ("min-size", "min-size"),
         ("max-size", "max-size"),
         ("order:", "order"),

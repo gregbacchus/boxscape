@@ -10,7 +10,7 @@ import layout from '../../../../../examples/layout/containers-and-sizing.boxscap
 
 - The unit is the **diagram unit**; 1 unit is 1 pixel at 100 %. Space is Y-down.
 - Numbers have at most three decimals (`number.precision`) and magnitude up to 10 million (`number.range`).
-- An element's `at` is measured in its **parent's content box**. A connector's coordinates are measured in its owning container's space.
+- An element's `at` is measured from its **parent's local origin** and says where the element's anchor point goes (see [Placing elements](/format/placing-elements/)). In a container that fits its content, the local origin moves to wrap children at negative coordinates. A connector's coordinates are measured in its owning container's space.
 - The file never stores resolved positions. Everything computed lives in the renderer.
 
 ## Value forms

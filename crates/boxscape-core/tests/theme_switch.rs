@@ -16,7 +16,7 @@ use boxscape_core::{Loaded, load};
 
 const BODY: &str = "title: Switch\nelements:\n  api:\n    type: box\n    class:\n      - service\n    text: API\n  note:\n    type: text\n    text: hello\nconnectors:\n  c:\n    from: api\n    to: note\n";
 
-const ALT: &str = "theme: alt\nversion: 1\ntokens:\n  color.fill.gray: \"#112233\"\n  color.ink.gray: \"#ffffff\"\n  color.text: \"#eeeeee\"\n";
+const ALT: &str = "theme: alt\nversion: 1\ntokens:\n  color.fill.blue: \"#112233\"\n  color.ink.blue: \"#ffffff\"\n  color.text: \"#eeeeee\"\n";
 
 fn run(themes: &[&str]) -> Loaded {
     let list: String = themes.iter().map(|t| format!("  - {t}\n")).collect();
@@ -46,7 +46,7 @@ fn switching_theme_changes_styles_but_not_elements() {
     let api = Id::parse("api").unwrap();
     let (a, b) = (effective_style(&base, &api), effective_style(&alt, &api));
     assert_ne!(a, b);
-    assert_eq!(a.0.get("fill"), Some(&Scalar::Text("#f1f5f9".into())));
+    assert_eq!(a.0.get("fill"), Some(&Scalar::Text("#dbeafe".into())));
     assert_eq!(b.0.get("fill"), Some(&Scalar::Text("#112233".into())));
     let note = Id::parse("note").unwrap();
     assert_ne!(

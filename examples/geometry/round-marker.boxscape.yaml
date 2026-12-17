@@ -12,10 +12,12 @@ elements:
   a:
     type: box
     at: [0, 0]
+    anchor: [start, start]
     size: [100, 40]
   b:
     type: box
     at: [200, 60]
+    anchor: [start, start]
     size: [100, 40]
 
 connectors:

@@ -10,43 +10,45 @@ tokens:
   color.fill.gray: "#f1f5f9"
   color.ink.gray: "#1f2937"
   color.fill.blue: "#dbeafe"
-  color.ink.blue: "#1e3a8a"
+  color.ink.blue: "#1f2937"
   color.fill.indigo: "#e0e7ff"
-  color.ink.indigo: "#312e81"
+  color.ink.indigo: "#1f2937"
   color.fill.violet: "#ede9fe"
-  color.ink.violet: "#4c1d95"
+  color.ink.violet: "#1f2937"
   color.fill.green: "#d1fae5"
-  color.ink.green: "#065f46"
+  color.ink.green: "#1f2937"
   color.fill.amber: "#fef3c7"
-  color.ink.amber: "#78350f"
+  color.ink.amber: "#1f2937"
   color.fill.rose: "#ffe4e6"
-  color.ink.rose: "#881337"
+  color.ink.rose: "#1f2937"
   space.1: 4
   space.2: 8
   space.3: 16
-  space.4: 24
+  space.4: 28
   space.5: 32
-  radius.box: 12
-  radius.container: 18
+  radius.box: 14
+  radius.container: 20
   radius.connector: 10
   stroke.hairline: 1
-  stroke.line: 1.5
-  font.base: "Inter, Helvetica, Arial, sans-serif"
+  stroke.line: 1.6
+  font.base: Inter
   font.sm: 12
   font.md: 14
   font.lg: 18
-  marker.md: 8
+  marker.md: 10
   jump.md: 8
+  size.box.width: 160
+  size.box.height: fit
 rules:
   - select: box
     set:
-      fill: $color.fill.gray
+      fill: $color.fill.blue
       stroke: none
       radius: $radius.box
       padding: $space.3
       font.family: $font.base
       font.size: $font.md
-      text.color: $color.ink.gray
+      text.color: $color.ink.blue
   - select: container
     set:
       fill: $color.container.fill
@@ -66,6 +68,8 @@ rules:
       stroke: $color.line
       stroke.width: $stroke.line
       route.radius: $radius.connector
+      font.family: $font.base
+      font.size: $font.md
       marker.size: $marker.md
       jump.shape: arc
       jump.size: $jump.md

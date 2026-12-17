@@ -1,0 +1,20 @@
+# Hand derivation (contracts/element-anchor.md A4): with no `at` the anchor point sits at the local origin (0, 0).
+# a (40 x 20, centered) starts at (-20, -10); b (10 x 10, end/end) starts at (-10, -10); c (30 x 30, start/start) at (0, 0).
+boxscape: "0.1"
+title: Anchor with no at
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    size: [40, 20]
+  b:
+    type: box
+    anchor: [end, end]
+    size: [10, 10]
+  c:
+    type: box
+    anchor: [start, start]
+    size: [30, 30]

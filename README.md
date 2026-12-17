@@ -2,7 +2,7 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@2`. Explicitly pin `boxscape/default@1` to retain the original base. The `compact@2`, `vivid@1` and `night@1` overrides adjust spacing or color. Gradient fills are planned.
+Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@1`. The `compact@1`, `vivid@1` and `night@1` overrides adjust spacing or color. The format is in development, so built-in themes change in place at `@1`. Gradient fills are planned.
 
 ## Render a PNG
 
@@ -25,19 +25,21 @@ elements:
   web:
     type: box
     text: Web server
-    at: [40, 40]
+    at: [100, 70]
     size: [120, 60]
   api:
     type: box
     shape: rounded
     text: API
-    at: [240, 40]
+    at: [300, 70]
     size: [120, 60]
 connectors:
   c1:
     from: web.right
     to: api.left
 ```
+
+`at` is where the element's **anchor** goes; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue. A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
 

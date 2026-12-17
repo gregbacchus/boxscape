@@ -99,6 +99,9 @@ fn geometry(root: &Path) -> std::io::Result<String> {
     for name in [
         "numerics-and-text.md",
         "layout.md",
+        "element-anchor.md",
+        "panning.md",
+        "default-size.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
         "connector-rounding.md",
@@ -108,6 +111,8 @@ fn geometry(root: &Path) -> std::io::Result<String> {
     ] {
         let from = if name == "connector-rounding.md" {
             root.join("specs/003-modern-themes/contracts")
+        } else if matches!(name, "element-anchor.md" | "panning.md" | "default-size.md") {
+            root.join("specs/005-element-anchors/contracts")
         } else {
             dir.clone()
         };
@@ -597,7 +602,7 @@ fn anchors_catalog() -> String {
 fn themes_catalog() -> String {
     let purposes = theme::token_catalog();
     let mut s = String::from(
-        "\n## Built-in themes\n\nImmutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@2`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
+        "\n## Built-in themes\n\nImmutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@1`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
     );
     for (reference, _) in theme::BUILTIN {
         let _ = writeln!(s, "### `{reference}`\n");

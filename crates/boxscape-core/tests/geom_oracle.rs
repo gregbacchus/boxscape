@@ -21,7 +21,7 @@ use support::geom_oracle::{even_fractions, frac};
 /// unpositioned, so A4 spaces them in ascending order of the other end's center (ties by connector id).
 fn spaced_right_side(height: i64, ys: &[i64], reversed: bool) -> Vec<(i64, i64)> {
     let mut doc = format!(
-        "boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: box\n    at: [0, 0]\n    size: [100, {height}]\n"
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [100, {height}]\n"
     );
     let mut idx: Vec<usize> = (0..ys.len()).collect();
     if reversed {
@@ -30,7 +30,7 @@ fn spaced_right_side(height: i64, ys: &[i64], reversed: bool) -> Vec<(i64, i64)>
     for &i in &idx {
         let y = ys[i];
         doc.push_str(&format!(
-            "  x{i}:\n    type: box\n    at: [3000, {y}]\n    size: [20, 20]\n"
+            "  x{i}:\n    type: box\n    at: [3000, {y}]\n    anchor: [start, start]\n    size: [20, 20]\n"
         ));
     }
     doc.push_str("connectors:\n");
@@ -120,7 +120,7 @@ proptest! {
         f in prop::sample::select(vec![250_i128, 500, 750]),
     ) {
         let doc = format!(
-            "elements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.right\n    to: b.left\n    route:\n      style: curve\n    style:\n      font.family: mono\n      font.size: 10\n    labels:\n      - text: Hi\n        at: \"0.{f}\"\n"
+            "elements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    anchor: [start, start]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.right\n    to: b.left\n    route:\n      style: curve\n    style:\n      font.family: mono\n      font.size: 10\n    labels:\n      - text: Hi\n        at: \"0.{f}\"\n"
         );
         let doc = format!("boxscape: \"0.1\"\ntitle: T\n{doc}");
         let v = resolved(&doc);
@@ -151,7 +151,7 @@ proptest! {
             _ => (0, -500, "top", "bottom", [20_000, -460_000]),
         };
         let doc = format!(
-            "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.{fs}\n    to: b.{ts}\n    style:\n      marker.size: {size}\n    ends:\n      to: {m}\n"
+            "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [40, 40]\n  b:\n    type: box\n    at: [{bx}, {by}]\n    anchor: [start, start]\n    size: [40, 40]\nconnectors:\n  c:\n    from: a.{fs}\n    to: b.{ts}\n    style:\n      marker.size: {size}\n    ends:\n      to: {m}\n"
         );
         let v = resolved(&doc);
         let out = &v["geometry"]["connectors"]["c"]["markers"]["end"];

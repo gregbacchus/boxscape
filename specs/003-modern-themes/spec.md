@@ -220,3 +220,5 @@ An author gives a fill as a two-color linear gradient with an angle, in a theme 
 ## Example regression coverage
 
 - **SC-009** (INV-D1, INV-Q4, INV-S3) Reviewers can inspect an image of each valid diagram, including geometry fixtures. Adding, deleting or visually changing a diagram requires reviewing its snapshot. Invalid diagnostic inputs and standalone theme definitions are outside the diagram set.
+
+> **Amended by [005-element-anchors](../005-element-anchors/spec.md).** The unstyled box fill is blue, not neutral gray, and the built-in themes are version 1 only.

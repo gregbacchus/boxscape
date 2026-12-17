@@ -52,6 +52,14 @@ const FIXED: &[(&str, &str)] = &[
     ("font.lg", "Large text size."),
     ("marker.md", "Connector end-marker size."),
     ("jump.md", "Line-jump (hop) size."),
+    (
+        "size.box.width",
+        "Width of a box that has no `size`: a length, or `fit` for the text width.",
+    ),
+    (
+        "size.box.height",
+        "Height of a box that has no `size`: a length, or `fit` for the text height.",
+    ),
 ];
 
 /// Every built-in token with its purpose, sorted by name.
@@ -84,6 +92,8 @@ pub enum TokenKind {
     Color,
     /// A length in diagram units.
     Length,
+    /// A size: a length in diagram units, or `fit` (default box size).
+    Size,
     /// A plain number (font sizes).
     Number,
     /// Text (font families, slot content).
@@ -113,6 +123,7 @@ fn kind_of(name: &str, value: &Scalar) -> TokenKind {
     match name.split_once('.').map_or("", |(ns, _)| ns) {
         "color" => TokenKind::Color,
         "space" | "stroke" | "radius" | "marker" | "jump" => TokenKind::Length,
+        "size" => TokenKind::Size,
         _ => match value {
             Scalar::Number(_) => TokenKind::Number,
             _ => TokenKind::Text,

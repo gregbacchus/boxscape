@@ -2,7 +2,7 @@ boxscape: "0.1"
 title: Fan-out
 
 theme:
-  - boxscape/default@2
+  - boxscape/default@1
 
 canvas:
   size: [460, 300]
@@ -12,22 +12,31 @@ elements:
     type: box
     text: A
     at: [0, 0]
+    anchor: [start, start]
+    size: [100, 40]
   b:
     type: box
     text: B
     at: [120, 0]
+    anchor: [start, start]
+    size: [100, 40]
   c:
     type: box
     text: C
     at: [240, 0]
+    anchor: [start, start]
+    size: [100, 40]
   d:
     type: box
     text: D
     at: [360, 0]
+    anchor: [start, start]
+    size: [100, 40]
   hub:
     type: box
     text: Hub
     at: [200, 200]
+    anchor: [start, start]
     size: [160, 60]
 
 connectors:

@@ -24,7 +24,7 @@ use crate::limits::Budget;
 use crate::model::connector::Side;
 use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMode, Slot};
 use crate::model::diagram::CanvasSize;
-use crate::model::element::{Body, Edges, Element, Shape};
+use crate::model::element::{Body, Edges, Element, Place, Shape};
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
 use crate::theme::{effective_style_of_chain, tokens};
@@ -65,6 +65,8 @@ impl Axis {
 enum Q {
     Size(Axis),
     Pos(Axis),
+    LPos(Axis),
+    Pan(Axis),
     Abs(Axis),
     Nat(Axis),
     Base(Axis),
@@ -673,7 +675,7 @@ impl<'a> Engine<'a> {
                 names.join(", ")
             ),
         )
-        .with_hint("Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value.");
+        .with_hint("Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A container that fits its content cannot place a child relative to the container itself or to an element outside it: give the container a fixed size on that axis, use fixed coordinates, or reference a sibling.");
         for (i, n) in nodes.iter().enumerate() {
             let path = self
                 .nodes
@@ -719,12 +721,15 @@ impl<'a> Engine<'a> {
             return Rule::Fit { unset: true };
         };
         let Some(pair) = node.el.size.as_ref() else {
-            return Rule::Fit { unset: true };
+            return self.default_rule(n, axis);
         };
         match &pair[axis.i()] {
             Value::Fixed(v) => Rule::Fixed(v.thousandths()),
             Value::Percent(p) => Rule::Percent(p.thousandths()),
-            Value::Token(t) => Rule::Fixed(self.token(t)),
+            Value::Token(t) => match tokens::resolve(&self.loaded.themes.tokens, t) {
+                Some(Scalar::Text(w)) if w == "fit" => Rule::Fit { unset: false },
+                _ => Rule::Fixed(self.token(t)),
+            },
             Value::Keyword(Keyword::Fit) => Rule::Fit { unset: false },
             Value::Keyword(Keyword::Auto) => Rule::Fit { unset: true },
             Value::Keyword(Keyword::Fill) => Rule::Fill,
@@ -732,6 +737,34 @@ impl<'a> Engine<'a> {
                 Rule::Rel(other.clone())
             }
         }
+    }
+
+    /// The rule of an element that has no `size`: boxes take the theme's default box size (the tokens
+    /// `size.box.width` and `size.box.height`: a length or `fit`); everything else fits (feature 005, D1).
+    fn default_rule(&self, n: usize, axis: Axis) -> Rule {
+        let is_box = self
+            .nodes
+            .get(n)
+            .is_some_and(|node| matches!(node.el.body, Body::Box { .. }));
+        if !is_box {
+            return Rule::Fit { unset: true };
+        }
+        let name = if axis == Axis::X {
+            "size.box.width"
+        } else {
+            "size.box.height"
+        };
+        match tokens::resolve(&self.loaded.themes.tokens, name) {
+            Some(Scalar::Number(v)) => Rule::Fixed(v.thousandths()),
+            _ => Rule::Fit { unset: true },
+        }
+    }
+
+    /// True when the author left the size of `n` on `axis` unset (absent, or `auto`): alignment `stretch`
+    /// may then resize it, even when a theme default gives it a fixed size.
+    fn size_unset(&self, n: usize, axis: Axis) -> bool {
+        self.nodes.get(n).is_some_and(|node| node.el.size.is_none())
+            || matches!(self.rule(n, axis), Rule::Fit { unset: true })
     }
 
     fn is_explicit(&self, n: usize) -> bool {
@@ -906,9 +939,11 @@ impl<'a> Engine<'a> {
             Rule::Fill => self.content_size(parent, axis, n),
             Rule::Percent(p) => pct(self.content_size(parent, axis, n), p),
             Rule::Rel(v) => {
-                let pos = self.pos(n, axis);
-                let target = self.value_coord(n, &v, axis);
-                (target - pos).max(0)
+                // Measured from the `at` coordinate (the anchor point), so size never depends on position.
+                let from = self.at_coord(n, axis);
+                let parent = self.parent_of(n);
+                let target = self.value_local(n, parent, &v, axis);
+                (target - from).max(0)
             }
         };
         self.clamp(n, axis, raw)
@@ -955,15 +990,8 @@ impl<'a> Engine<'a> {
 
     fn natural_uncached(&mut self, n: usize, axis: Axis) -> i64 {
         if self.nodes[n].kind.is_some() {
-            let avail = self.natural_avail(n);
-            let plan = self.plan(n, avail);
-            let mut extent = plan.extent[axis.i()];
-            let explicit: Vec<usize> = self.nodes[n].explicit.clone();
-            for c in explicit {
-                let p = self.pos(c, axis);
-                let s = self.size(c, axis);
-                extent = extent.max(p.saturating_add(s));
-            }
+            let (lo, hi) = self.bounds(n, axis);
+            let mut extent = hi.saturating_sub(lo);
             // Slot content widens (or heightens) the container.
             let count = self.nodes[n].slots.len();
             for i in 0..count {
@@ -1011,6 +1039,60 @@ impl<'a> Engine<'a> {
             }
         }
         raw
+    }
+
+    /// The tight `(lo, hi)` bounds of container `n`'s content on `axis`, in its local coordinates
+    /// (contract P2). In-flow children of `stack`, `flow` and `grid` start at the local origin; in
+    /// `none` mode and for explicit children the rectangles themselves count, negative starts included.
+    fn bounds(&mut self, n: usize, axis: Axis) -> (i64, i64) {
+        let avail = self.natural_avail(n);
+        let plan = self.plan(n, avail);
+        let (mode, ..) = self.layout_of_node(n);
+        let (mut lo, mut hi) = (i64::MAX, i64::MIN);
+        if !plan.rects.is_empty() {
+            if mode == LayoutMode::None {
+                for (_, r) in &plan.rects {
+                    if self.spend(1) {
+                        break;
+                    }
+                    lo = lo.min(r[axis.i()]);
+                    hi = hi.max(r[axis.i()].saturating_add(r[axis.i() + 2]));
+                }
+            } else {
+                lo = lo.min(0);
+                hi = hi.max(plan.extent[axis.i()]);
+            }
+        }
+        let explicit: Vec<usize> = self.nodes[n].explicit.clone();
+        for c in explicit {
+            if self.spend(1) {
+                break;
+            }
+            let p = self.lpos(c, axis);
+            let size = self.size(c, axis);
+            lo = lo.min(p);
+            hi = hi.max(p.saturating_add(size));
+        }
+        if lo > hi { (0, 0) } else { (lo, hi) }
+    }
+
+    /// True when `p` pans on `axis`: a container whose size on that axis is `fit` (contract P1).
+    fn pans(&self, p: usize, axis: Axis) -> bool {
+        p != 0 && self.nodes[p].kind.is_some() && matches!(self.rule(p, axis), Rule::Fit { .. })
+    }
+
+    /// How far container `p`'s local origin lies inside its content box on `axis`: `-lo` of the content
+    /// bounds when `p` pans, otherwise 0 (contract P3).
+    fn pan(&mut self, p: usize, axis: Axis) -> i64 {
+        if !self.pans(p, axis) {
+            return 0;
+        }
+        if let Some(v) = self.vals.get(&(p, Q::Pan(axis))) {
+            return *v;
+        }
+        let v = self.guard((p, Q::Pan(axis)), 0, |s| -s.bounds(p, axis).0);
+        self.vals.insert((p, Q::Pan(axis)), v);
+        v
     }
 
     fn natural_avail(&mut self, n: usize) -> [Option<i64>; 2] {
@@ -1181,6 +1263,8 @@ impl<'a> Engine<'a> {
                     }
                 };
                 r[axis.i() + 2] = size;
+                // With no `at` the anchor point sits at the container's local origin (contract A4).
+                r[axis.i()] = -self.anchor_offset(c, axis, size);
                 plan.extent[axis.i()] = plan.extent[axis.i()].max(size);
             }
             plan.rects.push((c, r));
@@ -1253,7 +1337,7 @@ impl<'a> Engine<'a> {
         for &c in children {
             let mb = self.child_base(c, main, avail_main);
             let cb = self.child_base(c, cross, avail_cross);
-            let cross_unset = matches!(self.rule(c, cross), Rule::Fit { unset: true });
+            let cross_unset = self.size_unset(c, cross);
             items.push(Item {
                 c,
                 main: mb,
@@ -1477,7 +1561,7 @@ impl<'a> Engine<'a> {
                         v
                     }
                     Base::Val(v) => {
-                        let unset = matches!(self.rule(c, axis), Rule::Fit { unset: true });
+                        let unset = self.size_unset(c, axis);
                         if align == Align::Stretch && unset {
                             self.clamp(c, axis, (outer_cell - m.0 - m.1).max(v))
                         } else {
@@ -1529,24 +1613,64 @@ impl<'a> Engine<'a> {
         if self.is_slot(n) {
             return self.slot_node_pos(n, axis);
         }
-        if let Some(at) = self.nodes[n].el.at.clone() {
-            return match &at[axis.i()] {
-                Value::Fixed(v) => v.thousandths(),
-                Value::Percent(p) => pct(self.content_size(parent, axis, n), p.thousandths()),
-                Value::Token(t) => self.token(t),
-                v @ Value::Relative { .. } => {
-                    let target = self.value_coord(n, v, axis);
-                    let origin = self.abs(parent, axis) + self.content_offset(parent, axis);
-                    target - origin
-                }
-                _ => 0,
-            };
+        let local = self.lpos(n, axis);
+        local.saturating_add(self.pan(parent, axis))
+    }
+
+    /// The position of `n` in its parent's local coordinates (before the parent's pan is added).
+    fn lpos(&mut self, n: usize, axis: Axis) -> i64 {
+        if let Some(v) = self.vals.get(&(n, Q::LPos(axis))) {
+            return *v;
+        }
+        let v = self.guard((n, Q::LPos(axis)), 0, |s| s.lpos_uncached(n, axis));
+        self.vals.insert((n, Q::LPos(axis)), v);
+        v
+    }
+
+    fn lpos_uncached(&mut self, n: usize, axis: Axis) -> i64 {
+        let parent = self.parent_of(n);
+        if self.nodes[n].el.at.is_some() {
+            // The anchor point of the box is at `at`.
+            let at = self.at_coord(n, axis);
+            let size = self.size(n, axis);
+            return at - self.anchor_offset(n, axis, size);
         }
         let plan = self.plan_of(parent);
         plan.rects
             .iter()
             .find(|(c, _)| *c == n)
             .map_or(0, |(_, r)| r[axis.i()])
+    }
+
+    /// The distance from the start of `n`'s box to its anchor point on `axis`, for a box of `size`
+    /// (contract A2): 0 for `start`, half the size for `center` (half away from zero), the size for `end`.
+    fn anchor_offset(&self, n: usize, axis: Axis, size: i64) -> i64 {
+        let place = self
+            .nodes
+            .get(n)
+            .and_then(|node| node.el.anchor)
+            .map_or(Place::Center, |a| a[axis.i()]);
+        match place {
+            Place::Start => 0,
+            Place::End => size,
+            _ => rdiv(i128::from(size), 2),
+        }
+    }
+
+    /// The coordinate of `n`'s anchor point on `axis`, in its parent's content box: the value of `at`,
+    /// or 0 (the container's local origin) when the element has no `at`.
+    fn at_coord(&mut self, n: usize, axis: Axis) -> i64 {
+        let parent = self.parent_of(n);
+        let Some(at) = self.nodes[n].el.at.clone() else {
+            return 0;
+        };
+        match &at[axis.i()] {
+            Value::Fixed(v) => v.thousandths(),
+            Value::Percent(p) => pct(self.content_size(parent, axis, n), p.thousandths()),
+            Value::Token(t) => self.token(t),
+            v @ Value::Relative { .. } => self.value_local(n, parent, v, axis),
+            _ => 0,
+        }
     }
 
     /// The absolute origin of `n`'s border box.
@@ -1583,23 +1707,37 @@ impl<'a> Engine<'a> {
         v
     }
 
-    /// The coordinate on `axis` of the anchor a relative value names, in diagram space.
-    fn value_coord(&mut self, _asker: usize, v: &Value, axis: Axis) -> i64 {
+    /// The coordinate on `axis`, in `parent`'s local coordinates, of the anchor a relative value names.
+    ///
+    /// A target inside `parent` (a sibling or a descendant of one) is measured in the local space
+    /// directly, so it never depends on `parent`'s own position or pan (contract P4). Any other target
+    /// is measured in diagram space and converted with `parent`'s origin, which makes a reference from
+    /// a panning axis to an outside element a `layout.cycle`.
+    fn value_local(&mut self, asker: usize, parent: usize, v: &Value, axis: Axis) -> i64 {
         let Value::Relative { target, offset } = v else {
             return 0;
         };
         let Some(t) = self.nodes.iter().position(|nd| nd.id == Some(&target.id)) else {
             return 0;
         };
-        let (x, y) = (self.abs(t, Axis::X), self.abs(t, Axis::Y));
+        let local = self.local_origin(t, parent);
+        if local.is_none() && self.pans(parent, axis) && self.is_ancestor_or_self(t, parent) {
+            // The container's own edge, on an axis its content decides: it depends on itself.
+            self.push_cycle(&[asker, t]);
+            return 0;
+        }
+        let (rect, converted) = match local {
+            Some([x, y]) => ([x, y], false),
+            None => ([self.abs(t, Axis::X), self.abs(t, Axis::Y)], true),
+        };
         let (w, h) = (self.size(t, Axis::X), self.size(t, Axis::Y));
         let part = target.parts.last().map_or("center", String::as_str);
         let (shape, radius) = self.shape_of(t);
-        let p = anchors::anchor(shape, [x, y, w, h], radius, part)
-            .or_else(|| anchors::anchor(Shape::Rectangle, [x, y, w, h], 0, part))
-            .unwrap_or_else(|| [x + rdiv(i128::from(w), 2), y + rdiv(i128::from(h), 2)]);
-        let (lx, ly) = (p[0], p[1]);
-        let mut c = if axis == Axis::X { lx } else { ly };
+        let r = [rect[0], rect[1], w, h];
+        let p = anchors::anchor(shape, r, radius, part)
+            .or_else(|| anchors::anchor(Shape::Rectangle, r, 0, part))
+            .unwrap_or_else(|| [r[0] + rdiv(i128::from(w), 2), r[1] + rdiv(i128::from(h), 2)]);
+        let mut c = if axis == Axis::X { p[0] } else { p[1] };
         if let Some(o) = offset {
             let amt = match &o.amount {
                 crate::value::Amount::Fixed(f) => f.thousandths(),
@@ -1607,7 +1745,69 @@ impl<'a> Engine<'a> {
             };
             c += if o.negative { -amt } else { amt };
         }
+        if converted {
+            let origin =
+                self.abs(parent, axis) + self.content_offset(parent, axis) + self.pan(parent, axis);
+            c -= origin;
+        }
         c
+    }
+
+    /// The coordinate on `axis`, in diagram space, of the anchor a relative value names.
+    fn value_coord(&mut self, asker: usize, v: &Value, axis: Axis) -> i64 {
+        self.value_local(asker, 0, v, axis)
+    }
+
+    /// True when `t` is `n` or one of its ancestors.
+    fn is_ancestor_or_self(&self, t: usize, n: usize) -> bool {
+        let mut c = n;
+        loop {
+            if c == t {
+                return true;
+            }
+            if c == 0 {
+                return false;
+            }
+            c = self.parent_of(c);
+        }
+    }
+
+    /// The top-left corner of `t`'s box in `parent`'s local coordinates, when `t` is a (non-slot)
+    /// descendant of `parent`; `None` otherwise (including `t == parent`).
+    fn local_origin(&mut self, t: usize, parent: usize) -> Option<[i64; 2]> {
+        let mut chain = vec![t];
+        let mut c = t;
+        loop {
+            if self.is_slot(c) {
+                return None;
+            }
+            let up = self.parent_of(c);
+            if up == parent {
+                break;
+            }
+            if up == 0 {
+                return None;
+            }
+            chain.push(up);
+            c = up;
+        }
+        let mut out = [0i64; 2];
+        for axis in [Axis::X, Axis::Y] {
+            let mut acc = 0i64;
+            let mut prev: Option<usize> = None;
+            for &node in chain.iter().rev() {
+                if self.spend(1) {
+                    return None;
+                }
+                if let Some(pv) = prev {
+                    acc += self.content_offset(pv, axis) + self.pan(pv, axis);
+                }
+                acc += self.lpos(node, axis);
+                prev = Some(node);
+            }
+            out[axis.i()] = acc;
+        }
+        Some(out)
     }
 
     // ---- slot placement ----
@@ -1797,6 +1997,10 @@ impl<'a> Engine<'a> {
             ];
             let text = self.text_box(n, text_content);
             let clipped = self.layout_of_node(n).6;
+            let origin = self.nodes[n].kind.is_some().then(|| Point {
+                x: Num::from_thousandths(ax + off[0] + self.pan(n, Axis::X)),
+                y: Num::from_thousandths(ay + off[1] + self.pan(n, Axis::Y)),
+            });
             out.insert(
                 id.to_string(),
                 ElementGeometry {
@@ -1807,6 +2011,7 @@ impl<'a> Engine<'a> {
                     text,
                     clipped: self.nodes[n].kind.is_some() && clipped,
                     anchors: self.published_anchors(n, [ax, ay, w, h]),
+                    origin,
                 },
             );
         }
@@ -1829,7 +2034,9 @@ impl<'a> Engine<'a> {
                     let (w, h) = (self.size(n, Axis::X), self.size(n, Axis::Y));
                     let cw = self.content_size(parent, Axis::X, n);
                     let ch = self.content_size(parent, Axis::Y, n);
-                    if x < 0 || y < 0 || x + w > cw || y + h > ch {
+                    let out_x = !self.pans(parent, Axis::X) && (x < 0 || x + w > cw);
+                    let out_y = !self.pans(parent, Axis::Y) && (y < 0 || y + h > ch);
+                    if out_x || out_y {
                         let path = self.nodes[n].path.clone();
                         self.diags.push(
                             Diagnostic::warning(

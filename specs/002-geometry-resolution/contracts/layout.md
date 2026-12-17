@@ -17,7 +17,7 @@ A size or position that depends (directly or through children, parents, percent 
 For each axis, each element has one of: `fixed v`, `fit`, `fill`, or `percent p` of the parent's content box, with optional `min` and `max`.
 
 - `auto` (on a size) behaves as `fit`. Sizes are written `size: [width, height]`, with `min-size` and `max-size` giving the per-axis min and max.
-- `fit`: children extent plus padding plus reserved slot space plus explicit children's extents (FR-014a); text boxes use their measured size.
+- `fit`: the tight bounds of the children (in-flow and explicit; a container pans, so negative coordinates are included, see the panning contract) plus padding plus reserved slot space; text boxes use their measured size.
 - `percent p`: `round(parent content size × p / 100)` (P-pct); a percent of a `fit` parent is `layout.cycle`.
 - `fill`: shares the parent's remaining main-axis space (L3).
 - `min`/`max` clamp last; if `min > max` validation already rejected it.
@@ -42,7 +42,7 @@ Children are ordered by (`order`, id). Excluded from flow: children with `at`, a
 
 ## L6. Explicit children
 
-Positioned at `at` in the parent's content box using the value forms of 001 (fixed, percent of the content size, relative to a reference plus an offset). They do not take part in flow. A `fit` container includes them in its size. A fixed-size container keeps its size and reports `layout.overflow` for each child outside its bounds unless `clip` is set.
+Positioned by `at` in the parent's local coordinates using the value forms of 001 (fixed, percent of the content size, relative to a reference plus an offset). `at` is where the element's *anchor point* goes (`anchor`, default center; see the element anchor contract), not its top-left corner. They do not take part in flow. A `fit` container wraps them (it pans to include negative coordinates). A fixed-size container keeps its size and reports `layout.overflow` for each child outside its bounds unless `clip` is set.
 
 ## L7. Slots
 
@@ -72,12 +72,12 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 **Evaluation.** Sizes and positions are evaluated on demand with memoization. Asking for a quantity that is already being computed is a cycle (`layout.cycle`, listing every element on the path between the two requests, in dependency order). The quantities are: an element's width and height, its position in the parent content box, and its absolute origin.
 
 **Sources of defaults.**
-- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` sits at `(0, 0)`.
+- `layout` absent on a container, and the diagram root: mode `none`. Under `none`, an element with no `at` has its anchor point at the local origin `(0, 0)`.
 - `stack` and `flow` direction `row`; `align` `start`; `justify` `start`; `columns` 1.
 - Container padding: the `padding` property, else the style property `padding`, else 0. Gap: `layout.gap`, else the style property `gap`, else 0. Box and `text` element padding: the style property `padding`, else 0. A `$token` is resolved from the token table; a token that is not a number is treated as 0.
-- `size` absent, or a keyword `auto`: `fit` on both axes.
+- `size` absent, or a keyword `auto`, per axis: a box takes the theme tokens `size.box.width` and `size.box.height` (a length or `fit`; see the default size contract); every other element is `fit`.
 - A `Relative` value used as a size is the distance from the element's own position on that axis to the referenced coordinate, never below 0.
-- A relative reference yields the coordinate on the needed axis of the named anchor, in diagram space, converted into the parent content box by subtracting the parent's absolute content origin. A bare id means the element's `center`. In this version the anchors `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `center` of the element's box are available; other anchor names are completed by the anchor tasks.
+- A relative reference yields the coordinate on the needed axis of the named anchor, in diagram space, converted into the parent's local coordinates by subtracting the parent's local origin (for a target inside the parent, measured in the local space directly). A bare id means the element's `center`. In this version the anchors `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `center` of the element's box are available; other anchor names are completed by the anchor tasks.
 
 **Text in boxes.** A `box` or `text` element's label is measured by T1 to T3 with `font.family`, `font.weight` (default 400), `font.size` (default 14000) and `line.height` (default 1250) from the effective style. It wraps at a definite width only: the element's fixed width minus horizontal padding, or `max-width` minus horizontal padding, the smaller of the two when both exist. The natural size is the text size plus padding (a box with no text: padding only). The text block is placed inside the content box (the box less padding): horizontally by `text.align` (default `center` for a box, `start` for a text element), vertically by `text.valign` (default `middle` for a box, `top` for a text element); centering uses P-div. `TextBox.at` publishes the block's top-left corner in diagram space.
 
@@ -88,3 +88,5 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 **Warnings.** `layout.overflow` (warning) for each child whose box leaves its parent's content box (negative or beyond), unless the parent has `clip`. `layout.text_overflow` (warning) when a word is wider than the available width, or the text block is taller than the content box of an element whose height is not `fit`.
 
 **Slots.** Slot content is laid out as an anonymous element (a text shorthand is a `text` element with the effective style of the container's slot). Its band is reserved per L7; the content is placed in the band by the slot's `align` (default `start`; plain `top`/`bottom` bands default to `center`) and the band's vertical center for `top`/`bottom` and horizontal center for `left`/`right` bands. `padding` of the slot layout is the band padding on all sides. The published `slots` entry has the band rectangle and the text block.
+
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** L2 (`fit` wraps tight bounds), L6 (`at` positions the anchor point) and L10 (default box size from tokens, no-`at` placement) are amended; see the element anchor, panning and default size contracts.

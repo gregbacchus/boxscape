@@ -123,6 +123,10 @@ pub struct ElementGeometry {
     pub clipped: bool,
     /// Published anchors, by name.
     pub anchors: BTreeMap<String, Point>,
+    /// For containers: the local origin, in diagram space. Children's `at` coordinates are measured from
+    /// it; it differs from the content box's corner when the container pans (a `fit` axis).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin: Option<Point>,
 }
 
 /// A reserved or filled container slot.

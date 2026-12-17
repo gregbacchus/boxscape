@@ -263,6 +263,17 @@
           "description": "Content box (inside padding and reserved slots).",
           "$ref": "#/$defs/Rect"
         },
+        "origin": {
+          "description": "For containers: the local origin, in diagram space. Children's `at` coordinates are measured from\nit; it differs from the content box's corner when the container pans (a `fit` axis).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "slots": {
           "description": "Non-empty or reserved slots, by name.",
           "type": "object",

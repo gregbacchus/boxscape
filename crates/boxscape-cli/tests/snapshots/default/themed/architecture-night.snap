@@ -1,6 +1,5 @@
 ---
 source: crates/boxscape-cli/tests/visual.rs
-assertion_line: 48
 expression: boxscape render
 input_file: examples/themed/architecture-night.boxscape.yaml
 extension: png

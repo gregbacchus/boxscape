@@ -1,8 +1,11 @@
-# Resets every geometry-relevant property to the engine's bare value (no padding, gap or rounding,
+# Resets every geometry-relevant property to the engine's bare value (boxes fit their text, no padding, gap or rounding,
 # default marker and jump sizes, sharp corners), so a fixture's numbers do not depend on the default theme.
 # Listed after the implicit default theme, it wins because later rules win at equal specificity.
 theme: geometry/plain
 version: 1
+tokens:
+  size.box.width: fit
+  size.box.height: fit
 rules:
   - select: box
     set:

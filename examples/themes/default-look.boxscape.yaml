@@ -6,9 +6,11 @@ elements:
     type: box
     text: Request
     at: [0, 0]
+    anchor: [start, start]
   g:
     type: container
     at: [160, 80]
+    anchor: [start, start]
     children:
       inner:
         type: box

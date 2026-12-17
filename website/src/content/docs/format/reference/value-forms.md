@@ -50,6 +50,8 @@ Values form a dependency graph (a relative value depends on the referenced eleme
 
 Offsets and lengths may use `$name` (e.g. `"web.right + $space.4"`), resolved from the effective token set after theme layering. Unknown token → `ref.unknown_token` with closest-name hint.
 
+> **Amended by [005-element-anchors](../../005-element-anchors/spec.md).** Element `at` is where the element's anchor point goes (`anchor`, default center), measured from the parent's local origin, not the top-left corner of its box.
+
 ## Keywords
 
 | Keyword | Where | Meaning |

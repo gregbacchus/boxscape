@@ -325,8 +325,12 @@ impl Engine<'_> {
                 [0, 0]
             } else {
                 [
-                    self.abs(owner, Axis::X) + self.content_offset(owner, Axis::X),
-                    self.abs(owner, Axis::Y) + self.content_offset(owner, Axis::Y),
+                    self.abs(owner, Axis::X)
+                        + self.content_offset(owner, Axis::X)
+                        + self.pan(owner, Axis::X),
+                    self.abs(owner, Axis::Y)
+                        + self.content_offset(owner, Axis::Y)
+                        + self.pan(owner, Axis::Y),
                 ]
             };
             let (poly, curve) = match style {

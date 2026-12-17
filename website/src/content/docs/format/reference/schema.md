@@ -109,6 +109,7 @@ A diagram element.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
+| `anchor` | list of `Place` | no | The point of the element placed at `at`: horizontal then vertical (default `[center, center]`). |
 | `at` | list of `Value` | no | Position in the parent content box. |
 | `class` | list of string | no | Style classes, sorted and de-duplicated in canonical form. |
 | `description` | string | no | Accessible description; never affects geometry. |
@@ -246,6 +247,18 @@ The end-marker catalog (FR-029a).
 | `bar` | Bar. |
 | `diamond` | Filled diamond. |
 | `diamond-open` | Open diamond. |
+
+### `Place` values
+
+Which point of an element is placed at its `at` position, on one axis (feature 005).
+
+`start` is left (x) or top (y), `end` is right or bottom.
+
+| Value | Meaning |
+|---|---|
+| `start` | Left or top edge. |
+| `center` | The middle (the default). |
+| `end` | Right or bottom edge. |
 
 ### `Route`
 

@@ -23,8 +23,8 @@ fn diags(theme: &str) -> Vec<(String, Option<String>)> {
 #[test]
 fn each_retired_theme_names_its_replacement_and_is_reported_with_other_errors() {
     for (name, expect) in [
-        ("boxscape/light@1", "boxscape/default@2"),
-        ("boxscape/mono@1", "boxscape/default@2"),
+        ("boxscape/light@1", "boxscape/default@1"),
+        ("boxscape/mono@1", "boxscape/default@1"),
         ("boxscape/dark@1", "boxscape/night@1"),
     ] {
         let d = diags(name);

@@ -8,10 +8,10 @@ use crate::theme::style::is_hex_color;
 
 /// The token namespaces.
 pub const NAMESPACES: &[&str] = &[
-    "color", "font", "space", "stroke", "radius", "marker", "jump", "slot",
+    "color", "font", "space", "stroke", "radius", "marker", "jump", "size", "slot",
 ];
 
-/// True for names matching `^(color|font|space|stroke|radius|marker|jump|slot)\.[a-z0-9.-]+$`.
+/// True for names matching `^(color|font|space|stroke|radius|marker|jump|size|slot)\.[a-z0-9.-]+$`.
 #[must_use]
 pub fn valid_name(name: &str) -> bool {
     name.split_once('.').is_some_and(|(ns, rest)| {
@@ -88,6 +88,8 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
         ("space" | "stroke" | "radius" | "marker" | "jump", Scalar::Number(n)) => {
             n.thousandths() >= 0
         }
+        ("size", Scalar::Number(n)) => n.thousandths() >= 0,
+        ("size", Scalar::Text(t)) => t == "fit",
         ("font" | "slot", Scalar::Number(_) | Scalar::Text(_)) => true,
         _ => false,
     };
@@ -97,6 +99,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
     let expected = match ns {
         "color" => "a color (#rgb, #rrggbb, #rrggbbaa, none, or transparent)",
         "space" | "stroke" | "radius" | "marker" | "jump" => "a length of at least 0",
+        "size" => "a length of at least 0, or the word fit",
         _ => "a number or text",
     };
     Err(Diagnostic::coded(

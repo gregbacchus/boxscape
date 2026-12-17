@@ -4,7 +4,7 @@ tokens:
   space.1: 2
   space.2: 4
   space.3: 8
-  space.4: 12
+  space.4: 14
   space.5: 16
   radius.box: 8
   radius.container: 12
@@ -12,7 +12,8 @@ tokens:
   stroke.hairline: 1
   stroke.line: 1.25
   font.sm: 10.5
-  font.md: 12
+  font.md: 12.5
   font.lg: 15
   marker.md: 6
   jump.md: 6
+  size.box.width: 120

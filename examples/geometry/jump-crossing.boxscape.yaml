@@ -11,18 +11,22 @@ elements:
   l:
     type: box
     at: [0, 40]
+    anchor: [start, start]
     size: [20, 20]
   m:
     type: box
     at: [90, 100]
+    anchor: [start, start]
     size: [20, 20]
   r:
     type: box
     at: [180, 40]
+    anchor: [start, start]
     size: [20, 20]
   t:
     type: box
     at: [90, 0]
+    anchor: [start, start]
     size: [20, 20]
 
 connectors:

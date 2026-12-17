@@ -24,6 +24,8 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 
 ## Validate
 
+Placement: `at` positions the element's *anchor point*; `anchor: [h, v]` (`start|center|end`, default `[center, center]`) chooses which point. A box with no `size` is `size.box.width` wide (160) by `size.box.height` (`fit`) and blue by default. A `fit` container wraps its children including negative coordinates (it pans); relative `at`/size to the container itself or outside it is `layout.cycle`. Spelling is en-US (`center`, `color`).
+
 Validation returns every problem at once: stable `code`, `severity`, message, location (path, line, column) and usually a `hint` (nearest valid name or the valid list). Fix all errors in one pass, then re-validate. Warnings do not make a document invalid. Code table: `format/reference/errors`.
 
 - Misspelled property or id: use the hint's "Did you mean".
