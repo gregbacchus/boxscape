@@ -27,6 +27,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: Must geometry use integer arithmetic only, or may it use the platform's floating-point maths library? → A: Integer arithmetic only, with an exact integer square root and no trigonometry; curve and marker outlines are defined by integer formulas or tables.
 - Q: How are indivisible thousandths distributed when `fill` children share leftover space? → A: Each child gets the share rounded down; the leftover thousandths go one each to the first children in flow order, so sizes always sum exactly to the available space.
 - Q: What happens to space a `fill` child cannot use because of its min or max? → A: It is redistributed: children violating min or max are frozen at the limit, the remaining space is shared among the others, and this repeats until none violates (at most one round per `fill` child).
+- Q: What does resolution return when a cycle or impossible constraint is found? → A: All or nothing: no resolved geometry, only the complete list of errors, all reported in one pass.
 - Q: Where do requirements for this feature come from? → A: The 001 spec's feature table assigns FR-011 to FR-014a (resolution halves), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry), SC-007, SC-009 and SC-011 to this feature. Their wording in 001 is the source of truth and is not restated here except where this feature adds detail.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -45,7 +46,7 @@ An agent (or a tool acting for it) has a valid document with nested containers: 
 2. **Given** children with fixed, content-fit and fill-available sizes plus min and max constraints, **When** resolved, **Then** leftover space is shared among fill-available children by the documented rule and min/max limits are honoured.
 3. **Given** a container mixing auto-laid-out and explicitly positioned children, **When** resolved, **Then** explicit children are removed from the flow and positioned in the container's content box per their value forms (fixed, percent, relative).
 4. **Given** a content-fit container with an explicitly positioned child extending past its content box, **When** resolved, **Then** the container grows to include it. **Given** a fixed-size container with the same child, **Then** the size is kept and an overflow warning is reported; with `clip` set, no warning is reported.
-5. **Given** nested containers where a child's size depends on its content and the parent's on its children, **When** resolved, **Then** the result is well-defined. **Given** a genuine sizing cycle or contradictory constraints, **Then** resolution reports the cycle with the ids involved and produces no partial geometry for the affected elements.
+5. **Given** nested containers where a child's size depends on its content and the parent's on its children, **When** resolved, **Then** the result is well-defined. **Given** a genuine sizing cycle or contradictory constraints, **Then** resolution reports the cycle with the ids involved and returns no geometry at all, only the full list of errors.
 6. **Given** a container type with slots (for example `card` header, body, footer), **When** content is supplied, **Then** slots are placed per the container type and theme, and empty slots occupy no space unless the theme says otherwise.
 
 ---
@@ -197,7 +198,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-022**: Fixed, content-fit and fill-available sizes with min and max MUST resolve deterministically. Leftover space MUST be shared equally among `fill` children, each share rounded down, with the remaining thousandths assigned one each to the first `fill` children in flow order so the sizes sum exactly to the available space; when a `fill` child violates its min or max it MUST be frozen at that limit and the remaining space re-shared among the other `fill` children, repeating until none violates (at most one round per `fill` child), with the same remainder rule applied each round.
 - **G-023**: Explicitly positioned children MUST be excluded from flow and positioned by their value forms; content-fit containers MUST include them in their size (FR-014a); fixed-size containers MUST keep size and raise an overflow warning unless `clip` is set.
 - **G-024**: Container slots MUST be placed per container type and theme; empty slots occupy no space unless the theme says otherwise.
-- **G-025**: Sizing or reference cycles and contradictory constraints MUST be detected and reported with the ids involved; no geometry MUST be produced for elements whose geometry cannot be determined.
+- **G-025**: Sizing or reference cycles and contradictory constraints MUST be detected and reported with the ids involved; if any such error is found, resolution MUST return no resolved geometry at all, only the complete list of errors, all reported in one pass.
 - **G-026**: Auto-layout MUST never produce overlapping siblings or non-finite coordinates (INV-M5); explicit positions MAY overlap.
 
 **Anchors and attachments (FR-023, FR-024, FR-024a, SC-007)**
@@ -227,7 +228,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Output, determinism and limits**
 
-- **G-070**: Resolution MUST yield a **resolved geometry** structure: per element box, per connector anchor points, path, hops and marker outlines, plus all warnings with locations; it MUST be deterministic and byte-identical across runs and platforms (INV-D1, INV-D3).
+- **G-070**: On success resolution MUST yield a **resolved geometry** structure: per element box, per connector anchor points, path, hops and marker outlines, plus all warnings with locations; it MUST be deterministic and byte-identical across runs and platforms (INV-D1, INV-D3).
 - **G-071**: Resolution MUST be pure: no clock, randomness, environment, network or file access (INV-D2).
 - **G-072**: Resolution MUST enforce resource limits (element count, nesting depth, work budget) and fail with structured `limit.*` errors, never hang or exhaust memory (Constitution VI).
 - **G-073**: Every diagnostic raised by resolution MUST have a stable code, location, message and hint, and be listed in the generated reference (INV-C2, INV-Q5).
