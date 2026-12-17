@@ -148,9 +148,9 @@ description: "Task list for 002-geometry-resolution"
 
 **Independent Test**: Two crossing connectors: the horizontal one hops; swapping declaration order changes nothing.
 
-- [ ] T054 [P] [US5] Write failing jump tests in `crates/boxscape-core/tests/geom_jumps.rs`: default horizontal hops over vertical; `none`, `over`, `under` overrides; both-want conflict hopped by the lexicographically smaller id; T-junction, shared endpoint, collinear overlap produce no hop (`route.overlap`); curves and diagonals never take part; hop span `x ± s/2`; merging of overlapping or touching hops; omission within `s` of a bend, an end marker base, or a label box; shapes `arc`, `gap`, `square`; declaration-order independence (contracts/routes-and-jumps.md J1)
-- [ ] T055 [P] [US5] Hand-derive and write fixtures `examples/geometry/jumps-basic.boxscape.yaml`, `jumps-overrides.boxscape.yaml`, `jumps-merged.boxscape.yaml`, `jumps-suppressed.boxscape.yaml` with expected files and derivations
-- [ ] T056 [US5] Implement `crates/boxscape-core/src/geom/jumps.rs` (sorted sweep over segments by coordinate then connector id, tiebreaks, merge, suppression, hop shape and size from `jump.shape`/`jump.size` defaults 6000) until T054 and T055 pass; fill `data-model.md ConnectorGeometry.hops` and `Hop.merged`
+- [X] T054 [P] [US5] Write failing jump tests in `crates/boxscape-core/tests/geom_jumps.rs`: default horizontal hops over vertical; `none`, `over`, `under` overrides; both-want conflict hopped by the lexicographically smaller id; T-junction, shared endpoint, collinear overlap produce no hop (`route.overlap`); curves and diagonals never take part; hop span `x ± s/2`; merging of overlapping or touching hops; omission within `s` of a bend, an end marker base, or a label box; shapes `arc`, `gap`, `square`; declaration-order independence (contracts/routes-and-jumps.md J1)
+- [ ] T055 (deferred to T058/T059 with the fixture harness) [P] [US5] Hand-derive and write fixtures `examples/geometry/jumps-basic.boxscape.yaml`, `jumps-overrides.boxscape.yaml`, `jumps-merged.boxscape.yaml`, `jumps-suppressed.boxscape.yaml` with expected files and derivations
+- [X] T056 [US5] Implement `crates/boxscape-core/src/geom/jumps.rs` (sorted sweep over segments by coordinate then connector id, tiebreaks, merge, suppression, hop shape and size from `jump.shape`/`jump.size` defaults 6000) until T054 and T055 pass; fill `data-model.md ConnectorGeometry.hops` and `Hop.merged`
 
 ---
 

@@ -10,12 +10,12 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
 use crate::geom::result::{
-    Attachment as Att, ConnectorGeometry, Curve, LabelBox, MarkerFill, MarkerOutline, MarkerPart,
-    Markers, Point, Rect, Segment,
+    Attachment as Att, ConnectorGeometry, Curve, Hop, LabelBox, MarkerFill, MarkerOutline,
+    MarkerPart, Markers, Point, Rect, Segment,
 };
 use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
-use crate::geom::{labels, markers, text};
+use crate::geom::{jumps, labels, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::connector::{Connector, RouteStyle, Side};
 use crate::model::element::Shape;
@@ -293,6 +293,9 @@ impl Engine<'_> {
         let mut out = BTreeMap::new();
         let mut bounds: Option<[i64; 4]> = None;
         let mut lines: Vec<(usize, Vec<[i64; 2]>)> = Vec::new();
+        let mut jump_inputs: Vec<jumps::Input<'_>> = Vec::new();
+        let mut jump_owner: Vec<(String, [i64; 2])> = Vec::new();
+        let mut all_labels: Vec<[i64; 4]> = Vec::new();
         let named: Vec<usize> = (1..self.nodes.len())
             .filter(|n| self.nodes.get(*n).is_some_and(|nd| nd.id.is_some()))
             .collect();
@@ -488,6 +491,7 @@ impl Engine<'_> {
                     );
                     grow([b[0], b[1]]);
                     grow([b[0] + b[2], b[1] + b[3]]);
+                    all_labels.push(b);
                     label_boxes.push(LabelBox {
                         text: label.text.clone(),
                         r#box: Rect {
@@ -501,6 +505,7 @@ impl Engine<'_> {
                 }
             }
             let mut marker_outlines = Markers::default();
+            let mut bases: Vec<[i64; 2]> = Vec::new();
             if let Some(ends) = &c.ends {
                 let style = effective_style(loaded, id);
                 let size = match style.0.get("marker.size") {
@@ -568,6 +573,7 @@ impl Engine<'_> {
                             }
                         }
                     }
+                    bases.push(o.base);
                     let outline = to_outline(marker, &o);
                     if k == 0 {
                         marker_outlines.start = Some(outline);
@@ -582,6 +588,28 @@ impl Engine<'_> {
                 fraction: Num::from_thousandths(e.fraction),
                 spaced: e.place == Placement::Side(None),
             };
+            let cstyle = effective_style(loaded, id);
+            let jsize = match cstyle.0.get("jump.size") {
+                Some(Scalar::Number(n)) => n.thousandths(),
+                _ => 6000,
+            };
+            let jshape = match cstyle.0.get("jump.shape") {
+                Some(Scalar::Text(t)) => t.clone(),
+                _ => "arc".to_string(),
+            };
+            jump_inputs.push(jumps::Input {
+                id: ids.get(i).map_or("", String::as_str),
+                poly: if curve.is_some() {
+                    Vec::new()
+                } else {
+                    poly.clone()
+                },
+                setting: c.jumps,
+                size: jsize,
+                shape: jshape,
+                bases,
+            });
+            jump_owner.push((id.to_string(), origin));
             out.insert(
                 id.to_string(),
                 ConnectorGeometry {
@@ -599,6 +627,24 @@ impl Engine<'_> {
                     labels: label_boxes,
                 },
             );
+        }
+        if !self.spend(jumps::work(&jump_inputs)) {
+            for h in jumps::resolve(&jump_inputs, &all_labels) {
+                let Some((id, origin)) = jump_owner.get(h.connector) else {
+                    continue;
+                };
+                let shift = origin[usize::from(!h.horizontal)];
+                if let Some(g) = out.get_mut(id) {
+                    g.hops.push(Hop::new(
+                        h.segment,
+                        Num::from_thousandths(h.from - shift),
+                        Num::from_thousandths(h.to - shift),
+                        Num::from_thousandths(h.size),
+                        &h.shape,
+                        h.merged,
+                    ));
+                }
+            }
         }
         self.overlaps(&list, &lines);
         self.conn_bounds = bounds;

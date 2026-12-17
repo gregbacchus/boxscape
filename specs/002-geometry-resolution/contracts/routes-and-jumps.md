@@ -52,7 +52,8 @@ Only segments of orthogonal connectors (elbow, and straight lines that are exact
    - If both ask and conflict (both `over` or both `under`): the connector with the lexicographically smaller id hops.
 3. Hop size `s = jump.size` (default 6000); shape `arc`, `gap` or `square`. The hop spans `[x − s/2, x + s/2]` where `x` is the crossing coordinate and `s/2` rounds P-div.
 4. Hops on one segment that overlap or touch **merge** into one hop from the first start to the last end.
-5. Omit a hop (no jump drawn, no warning) if its span is within `s` of a bend of the same segment's connector, within `s` of an end marker base, or overlaps a label box (L1).
+5. Omit a hop (no jump drawn, no warning) if the distance from its span to any bend (interior vertex) of the hopping connector is less than `s`, if the distance to one of that connector's end marker base points is less than `s`, or if its span passes through the interior of any label box (L1). Omission happens before merging (rule 4). `s` is the hopping connector's own `jump.size`; `jump.shape` defaults to `arc`.
+7. Hop spans are coordinates along the hopping segment's axis in the owning container's space of the hopping connector (like its path); crossings themselves are found in diagram space.
 6. Segments are processed in sorted order (connector id, segment index); results are independent of declaration order.
 
 ## L1. Connector labels
