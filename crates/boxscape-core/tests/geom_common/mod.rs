@@ -27,6 +27,10 @@ rules:
     set:
       font.family: mono
       font.size: 10
+  - select: connector
+    set:
+      font.family: mono
+      font.size: 10
 containers:
   group:
     title:

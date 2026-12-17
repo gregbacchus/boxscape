@@ -56,7 +56,7 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 
 - **Decision**: A3 with the 3-segment limit removed (user decision, spec clarification): the default route always honours both anchor directions, using 1 to 5 segments (rules in `contracts/routes-and-jumps.md` R2); `route.stub` default 16 (theme token); self-loop on the right side by default (spec G-044a) leaving at the first spaced slot of that side and returning at the next, stub outward then a segment parallel to the side then back (U shape); `straight` is one segment; `curve` is one cubic Bézier stored as four exact points `S, S + dS·d, E + dE·d, E` with `d = (|E.x − S.x| + |E.y − S.y|) / 4` rounded (no square root; replaces the draft's `0.5 × |E − S|`). Curves are exact control points; renderers draw them; they are never flattened in resolved geometry.
 - **Rationale**: `d` from the Manhattan span keeps curves integer-exact and close in size to the draft's value for typical diagrams; curves do not take part in jumps (spec).
-- **Unverified (task)**: visual check of the curve's look at three sample sizes in a rendered fixture before the value is frozen.
+- **Verified (T047)**: the resolved geometry was drawn once with a throwaway SVG and screenshotted (not committed). Curves with spans of about 90, 260 and 600 units (control distance 25, 65 and 160 around the Manhattan span) are smooth and leave and arrive along the anchor directions; the 4-segment perpendicular fallback, the 5-segment opposite-behind route and a perpendicular U all arrive through the attached side as the contract says. `d = round(Manhattan / 4)` is kept.
 
 ## R9. Jumps
 

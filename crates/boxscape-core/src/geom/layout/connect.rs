@@ -9,9 +9,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::diag::{Diagnostic, code};
 use crate::geom::anchors;
 use crate::geom::num::ROUTE_STUB_DEFAULT;
-use crate::geom::result::{Attachment as Att, ConnectorGeometry, Curve, Markers, Point, Segment};
+use crate::geom::result::{
+    Attachment as Att, ConnectorGeometry, Curve, LabelBox, Markers, Point, Rect, Segment,
+};
 use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
+use crate::geom::{labels, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::connector::{Connector, RouteStyle, Side};
 use crate::model::element::Shape;
@@ -434,6 +437,68 @@ impl Engine<'_> {
                     p3: pt(local(k[3])),
                 }
             });
+            let mut label_boxes = Vec::new();
+            if !c.labels.is_empty() {
+                let style = effective_style(loaded, id);
+                let chain: Vec<[i64; 2]> = poly.clone();
+                for (k, label) in c.labels.iter().enumerate() {
+                    let f = label.at.thousandths();
+                    let at = match &curve {
+                        Some(cv) => {
+                            let pts = [
+                                [cv.p0.x, cv.p0.y],
+                                [cv.p1.x, cv.p1.y],
+                                [cv.p2.x, cv.p2.y],
+                                [cv.p3.x, cv.p3.y],
+                            ]
+                            .map(|p| {
+                                [
+                                    p[0].thousandths() + origin[0],
+                                    p[1].thousandths() + origin[1],
+                                ]
+                            });
+                            route::curve_point(&pts, f)
+                        }
+                        None => labels::point_along(&chain, f),
+                    };
+                    let spec = self.text_spec(
+                        &style,
+                        &label.text,
+                        false,
+                        &format!("connectors.{id}.labels.{k}"),
+                    );
+                    let l = text::layout(
+                        &spec.text,
+                        spec.font,
+                        Num::from_thousandths(spec.size),
+                        Num::from_thousandths(spec.line_height),
+                        None,
+                        spec.align,
+                    );
+                    let offset = label
+                        .offset
+                        .as_ref()
+                        .map_or([0, 0], |o| [self.length(&o[0]), self.length(&o[1])]);
+                    let b = labels::place(
+                        at,
+                        offset,
+                        [l.width.thousandths(), l.height.thousandths()],
+                        label.align,
+                    );
+                    grow([b[0], b[1]]);
+                    grow([b[0] + b[2], b[1] + b[3]]);
+                    label_boxes.push(LabelBox {
+                        text: label.text.clone(),
+                        r#box: Rect {
+                            x: Num::from_thousandths(b[0]),
+                            y: Num::from_thousandths(b[1]),
+                            w: Num::from_thousandths(b[2]),
+                            h: Num::from_thousandths(b[3]),
+                        },
+                        position: label.at.text(),
+                    });
+                }
+            }
             let att = |e: &End| Att {
                 point: pt(local(e.point)),
                 side: e.side,
@@ -454,7 +519,7 @@ impl Engine<'_> {
                     curve,
                     hops: Vec::new(),
                     markers: Markers::default(),
-                    labels: Vec::new(),
+                    labels: label_boxes,
                 },
             );
         }
