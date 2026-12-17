@@ -133,7 +133,7 @@ The `light`, `dark` and `mono` built-ins no longer exist. Every example, fixture
 
 ---
 
-### User Story 6 - Gradient fills (Priority: P3, nice to have)
+### User Story 6 - Gradient fills (Priority: P3, nice to have, deferred to feature 004)
 
 An author gives a fill as a two-colour linear gradient with an angle, in a theme or on an element. A `gradient` override theme turns every pastel fill into a gradient from that colour to a slightly deeper tint.
 
@@ -158,7 +158,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - Zero-length segments produced by coincident bends: no division by zero, no NaN, output stays integer fixed point.
 - A theme list that names the same override twice: allowed, idempotent.
 - A theme list that names a retired theme alongside a new one: the retirement error is reported together with all other problems.
-- `stroke.width` of 0 or an absent stroke on boxes: must mean "no outline" everywhere, including marker and label geometry that currently reads the stroke width.
+- A box with `stroke: none` has no outline. Resolved geometry never depends on stroke or stroke width (it reads neither), and the contract says so, so removing outlines cannot move anything.
 
 ## Requirements *(mandatory)*
 
@@ -168,7 +168,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-002**: A diagram that names no theme MUST use the default theme.
 - **FR-003**: The default theme MUST give boxes a muted pastel fill, rounded corners and no outline; give containers rounded corners larger than boxes and a 1-unit low-contrast outline; and give connectors rounded elbows.
 - **FR-004**: The default theme MUST use larger spacing than the retired themes: container padding, sibling gap and margins each at least 1.5 times the retired values.
-- **FR-005**: `compact` MUST override only spacing, margin, padding, gap, radius and font-size properties. `vivid` MUST override only colour properties. `night` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test).
+- **FR-005**: `compact` MUST override only tokens that set spacing, radii, stroke weights, type sizes and marker and jump sizes (token namespaces `space`, `radius`, `stroke`, `font` except the font family, `marker`, `jump`). `vivid` MUST override only colour tokens. `night` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test). Overrides contain tokens only: no rules and no slot layouts.
 - **FR-005a**: Themes MUST define named palette tokens: a set of distinct fill hues (at least six) each with a paired readable text colour, plus neutral, line and container tokens, so authors reference named colours rather than literal values. The set is the same names in every palette-bearing built-in; overrides change values, not names.
 - **FR-005b**: The tokens of any theme stack MUST be queryable from the core library as a deterministic, versioned listing: name, kind, resolved value, purpose and defining theme. The listing is also published in the generated reference. (CLI and MCP exposure follows in a later frontend feature; the listing is shaped so they can serve it unchanged.)
 - **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win over earlier ones, and the default theme is always the implicit first layer; no new composition mechanism is added.
@@ -181,8 +181,8 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-013**: Referencing a retired built-in MUST produce a stable error code, with a hint naming the replacement, reported alongside all other diagnostics.
 - **FR-014**: All examples, fixtures, tests, snapshots, schemas, README, AGENTS.md, skills, specs that describe current behaviour, and website pages MUST be updated to the new family in the same change. The generated theme reference MUST list every token and rule of every built-in with an executed example (Constitution Principle VIII; INV-Q4, INV-Q5).
 - **FR-015**: Built-in theme files MUST stay pinned: a test fails when their content changes without a version bump (existing behaviour, extended to the new files).
-- **FR-016** (P3): If delivered, the fill property MUST accept a linear gradient of two or more colour stops and an angle, expressed in the canonical syntax and round-tripping losslessly; invalid forms are reported with locations and hints; contrast uses the worst stop.
-- **FR-017** (P3): If delivered, a `gradient` override theme MUST change fill properties only.
+- **FR-016** (P3, deferred to feature 004; not part of this feature's definition of done): If delivered, the fill property MUST accept a linear gradient of two or more colour stops and an angle, expressed in the canonical syntax and round-tripping losslessly; invalid forms are reported with locations and hints; contrast uses the worst stop.
+- **FR-017** (P3, deferred to feature 004): If delivered, a `gradient` override theme MUST change fill properties only.
 
 ### Key Entities
 
@@ -203,6 +203,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **SC-004**: For every bend in the fixture set, the rounded-bend data reproduces byte for byte in two independent implementations (the resolver and the test oracle).
 - **SC-005**: A text search of the repository for the retired theme names finds only the retirement diagnostic, its documentation, and the migration note.
 - **SC-006**: The built-in theme reference documents 100% of tokens, rules and containers of each built-in, and a coverage test fails if any is missing.
+- **SC-002a** (provisional): the 70% threshold in SC-002 is confirmed or adjusted from measurement during implementation (tasks T030).
 - **SC-006a**: An agent can obtain the complete palette of any theme stack from one query and every palette token has a documented purpose.
 - **SC-007**: All built-in text/fill pairs meet a 4.5:1 contrast ratio.
 - **SC-008**: Full quality gates, generated-artifact drift checks and the website build pass.
@@ -214,4 +215,4 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - Property and diagnostic names (for example `corner.radius`), token names, exact palette values and pixel values are decided in planning; the spec fixes the behaviour and the relative values above.
 - New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/night@1`.
 - This feature is stacked on `002-geometry-resolution` (PR #2 unmerged) because it extends resolved route geometry and updates 002 fixtures that reference the retired themes. It rebases onto `main` after PR #2 merges.
-- Gradient fills (FR-016, FR-017) can be deferred to a later feature without blocking anything else.
+- Gradient fills (FR-016, FR-017, User Story 6) are deferred to feature 004 and are not implemented here; the design sketch is in research R8.

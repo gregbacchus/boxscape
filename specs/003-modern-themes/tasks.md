@@ -52,10 +52,12 @@ description: "Task list for 003-modern-themes"
 
 - [ ] T013 [US5] Create `examples/geometry/plain.theme.yaml` restoring the old bare values for every geometry-relevant property (padding, gap, margin, stroke.width, radius, font.family/size, line.height, marker.size, jump.size, route.stub); document it in `examples/geometry/README.md`.
 - [ ] T014 [US5] Point every `examples/geometry/*.boxscape.yaml` at `./plain.theme.yaml` (extends via the diagram's `theme` list); run `cargo test -p boxscape-core --test geom_conformance` and confirm the expected JSON is unchanged. Any file whose numbers change is re-derived by hand, header updated, and listed in `migration.md` (SC-003).
-- [ ] T015 [P] [US5] Update `crates/boxscape-core/tests/` that name retired themes or depend on the bare baseline: `theme_cascade.rs`, `theme_extends.rs`, `theme_switch.rs`, `value_static.rs`, `connectors.rs`, `perf.rs`, `support/generate.rs`, all `geom_*.rs` that build diagrams inline (add `plain.theme.yaml` loading or explicit properties). Rerun until green; no snapshot is accepted blindly.
+- [ ] T015a [P] [US5] Update theme tests that name retired themes: `theme_cascade.rs`, `theme_extends.rs`, `theme_switch.rs`, `theme_scoped.rs`, `theme_values.rs`, `value_static.rs`. Green before moving on; commit.
+- [ ] T015b [P] [US5] Update `connectors.rs`, `perf.rs`, `support/generate.rs` and other non-geometry tests that name retired themes. Green; commit.
+- [ ] T015c [P] [US5] Update every `geom_*.rs` that builds a diagram inline so it loads `plain.theme.yaml` or sets properties explicitly (no snapshot accepted blindly). Green; commit.
 - [ ] T016 [P] [US5] Update conformance cases under `crates/boxscape-core/tests/conformance/` (`us3-*`, `us4-*`, `us5-*`, `us9-*`): inputs, canonical files, `diagnostics.json`; review each diff.
-- [ ] T017 [P] [US5] Update `examples/` that name retired themes (`shapes/anchors`, `containers/nested-cards`, `layout/containers-and-sizing`, `themed/architecture-light` renamed `architecture-default`, `themed/architecture-dark` renamed `architecture-night` once T031 exists, `connectors/*`, `styling/*`, `themes/acme.theme.yaml`); fix `canonical` forms with `BOXSCAPE_BLESS=1` loops as in 002.
-- [ ] T018 [US5] Regenerate: `cargo xtask schemas`, `cargo xtask docs`; fix `doc_coverage.rs` expectations; run all gates. Commit: "feat: default theme, implicit base, retire light/dark/mono (T003-T018)".
+- [ ] T017 [P] [US5] Update `examples/` that name retired themes (`shapes/anchors`, `containers/nested-cards`, `layout/containers-and-sizing`, `themed/architecture-light` renamed `architecture-default`, `themed/architecture-dark` temporarily pointed at `boxscape/default@1` under the name `architecture-night-pending` (renamed and moved to `night` in T035), `connectors/*`, `styling/*`, `themes/acme.theme.yaml`); fix `canonical` forms with `BOXSCAPE_BLESS=1` loops as in 002.
+- [ ] T018 [US5] Regenerate: `cargo xtask schemas`, `cargo xtask docs`; fix `doc_coverage.rs` expectations; run all gates. Commit the generated artifacts separately from hand edits: "chore: regenerate reference and schemas (T018)".
 
 **Checkpoint**: green repository with one built-in.
 
@@ -79,7 +81,7 @@ description: "Task list for 003-modern-themes"
 
 **Goal**: agents can enumerate every token with purpose.
 
-- [ ] T026 [P] [US7] Test `crates/boxscape-core/tests/token_listing.rs`: for `[default]` the listing is sorted and complete, every palette token has a purpose, `source` set for reference-valued tokens, origin correct; for `[default, vivid]` colour origins change (added with vivid in T033, so write the vivid half now marked to fail). Coverage test: every token any built-in defines has a catalogue entry and vice versa (INV-Q5).
+- [ ] T026 [P] [US7] Test `crates/boxscape-core/tests/token_listing.rs`: for `[default]` the listing is sorted and complete, every palette token has a purpose, `source` set for reference-valued tokens, origin correct; Coverage test: every token any built-in defines has a catalogue entry and vice versa (INV-Q5).
 - [ ] T027 [US7] Implement `crates/boxscape-core/src/theme/catalogue.rs` (static purposes for every token of data-model.md) and `token_listing` plus `TokenInfo` (data-model.md `TokenInfo.name`, `.kind`, `.value`, `.source`, `.purpose`, `.origin`); export from `theme/mod.rs`; derive `JsonSchema` and add `schemas/token-listing.schema.json` via `xtask schemas`.
 - [ ] T028 [US7] Unknown-token diagnostic hint lists valid token names for the namespace (US7 AC4): test in `theme_values.rs`, change in `crates/boxscape-core/src/theme/` where unknown tokens are reported.
 - [ ] T029 [US7] Docs: `xtask docs` themes page lists per built-in every token with value and purpose, and a palette table with fill, ink and contrast ratio; guide `website/src/content/docs/format/themes-and-palette.mdx` (how an agent discovers and uses tokens and hue classes), executed example `examples/themes/palette-classes.boxscape.yaml`.
@@ -88,7 +90,7 @@ description: "Task list for 003-modern-themes"
 
 ## Phase 5: User Story 3 - Compact and stacking (P1)
 
-- [ ] T030 [P] [US3] Tests `crates/boxscape-core/tests/theme_overrides_pure.rs` (override files contain only `tokens:`; compact touches only `space, radius, stroke, font (not font.base), marker, jump`) and extend `theme_stack.rs`: `[compact]` equals `[default, compact]`; `[compact, default]` equals `[default, compact]`; `[default, compact, vivid]` applies both; a size comparison fixture: three nested containers, ten boxes, `[default, compact]` bounding area at most 70% of default (SC-002). Fail: file absent.
+- [ ] T030 [P] [US3] Tests `crates/boxscape-core/tests/theme_overrides_pure.rs` (override files contain only `tokens:`; compact touches only `space, radius, stroke, font (not font.base), marker, jump`) and extend `theme_stack.rs`: `[compact]` equals `[default, compact]`; `[compact, default]` equals `[default, compact]`; `[default, compact, vivid]` applies both; a size comparison fixture: three nested containers, ten boxes, `[default, compact]` bounding area at most 70% of default (SC-002; the 70% threshold is provisional: if the measured ratio misses, adjust the compact values or the spec threshold and record the evidence in `research.md`), and a fractional `font.size` (10.5) measurement check proving text width scales exactly and deterministically. Fail: file absent.
 - [ ] T031 [US3] Create `crates/boxscape-core/src/theme/builtin/compact.theme.yaml` (values from data-model.md), register `boxscape/compact@1`, pin hash, make T030 pass.
 - [ ] T032 [US3] Docs and example: `examples/themes/compact.boxscape.yaml`, `examples/themes/stacked.boxscape.yaml` (default + compact + vivid), website "stacking themes" section, generated reference.
 
@@ -96,23 +98,23 @@ description: "Task list for 003-modern-themes"
 
 ## Phase 6: User Story 4 - Vivid and night (P2)
 
-- [ ] T033 [P] [US4] Tests: `crates/boxscape-core/tests/theme_contrast.rs` (WCAG ratio in test code, at least 4.5 for every ink/fill pair and text on canvas, container fill, grey fill; for default, default+vivid, default+night); extend `theme_overrides_pure.rs` (vivid, night colour-only; same colour token names as default); `theme_palette.rs` (`class: [blue]` fill `#dbeafe`; with vivid `#2563eb` without a diagram edit). Fail: files absent.
-- [ ] T034 [US4] Create `vivid.theme.yaml` and `night.theme.yaml` (values from data-model.md), register `boxscape/vivid@1` and `boxscape/night@1`, pin hashes, make T033 and the vivid half of T026 pass.
-- [ ] T035 [US4] Examples `examples/themes/vivid.boxscape.yaml`, `examples/themes/night.boxscape.yaml`; rename the migrated `architecture-*` examples to use them; generated reference and guide updated.
+- [ ] T033 [P] [US4] Tests (including the `[default, vivid]` token listing: colour origins become `boxscape/vivid@1`, in `token_listing.rs`): `crates/boxscape-core/tests/theme_contrast.rs` (WCAG ratio in test code, at least 4.5 for every ink/fill pair and text on canvas, container fill, grey fill; for default, default+vivid, default+night); extend `theme_overrides_pure.rs` (vivid, night colour-only; same colour token names as default); `theme_palette.rs` (`class: [blue]` fill `#dbeafe`; with vivid `#2563eb` without a diagram edit). Fail: files absent.
+- [ ] T034 [US4] Create `vivid.theme.yaml` and `night.theme.yaml` (values from data-model.md), register `boxscape/vivid@1` and `boxscape/night@1`, pin hashes, make T033 pass.
+- [ ] T035 [US4] Examples `examples/themes/vivid.boxscape.yaml`, `examples/themes/night.boxscape.yaml`; rename `architecture-night-pending` to `architecture-night` and point it at `boxscape/night@1`; generated reference and guide updated.
 - [ ] T036 [US4] Update retirement hint (`ref.retired_theme` for `dark@1`: "add boxscape/night@1") and its test.
 
 ---
 
 ## Phase 7: User Story 6 - Gradient fills (P3)
 
-- [ ] T037 [US6] Decision task: unless the owner asks to include gradients here, record in `spec.md` (Assumptions) and `research.md` R8 that gradients move to feature 004, remove FR-016, FR-017 and US6 from this feature's definition of done, and leave the sketch in R8 as the starting point. If the owner asks to include them, stop and run `$speckit-clarify` on US6 first.
+- [ ] T037 [US6] Decision task: unless the owner asks to include gradients here, record in `spec.md` (Assumptions) and `research.md` R8 that gradients move to feature 004, confirm FR-016, FR-017 and US6 stay marked as deferred (already marked in spec.md) and out of this feature's definition of done, and leave the sketch in R8 as the starting point. If the owner asks to include them, stop and run `$speckit-clarify` on US6 first.
 
 ---
 
 ## Phase 8: Polish and documentation (US5)
 
 - [ ] T038 [P] Update `README.md`, `AGENTS.md`, `examples/README.md`, `schemas/README.md`, `.agents/skills/boxscape-format/SKILL.md` (themes, stacking rule, `route.radius`, token discovery, retired names) and `website/src/content/docs/format/styling-and-themes.mdx`, `versioning.mdx`, `first-diagram.mdx`.
-- [ ] T039 [P] Update older spec artifacts that describe current behaviour: `specs/001-diagram-file-format/contracts/theme-rules.md` and `data-model.md` (built-in list, implicit base, `route.radius`) with a pointer to this feature; leave history sections intact.
+- [ ] T039 [P] Update older spec artifacts that describe current behaviour: `specs/001-diagram-file-format/contracts/theme-rules.md` and `data-model.md` (built-in list, implicit base, `route.radius`) with a pointer to this feature; leave history sections intact. Also update `specs/002-geometry-resolution/contracts/resolved-geometry.md` and `data-model.md` for the optional `corners` field (result `schema_version` stays `"1"`: additive, absent when unused) and 002 `spec.md` Out-of-scope note.
 - [ ] T040 Doc coverage: extend `doc_coverage.rs` so every built-in token, built-in theme, `route.radius`, `corners` and `ref.retired_theme` must have a reference entry and an executed example (INV-Q5).
 - [ ] T041 Stale-name sweep: the quickstart step 8 `grep` returns only the retirement diagnostic, its documentation and `migration.md`; fix anything else (SC-005). Finish `migration.md` (fixtures re-derived, files renamed).
 - [ ] T042 Full quality gates, `cargo deny check`, `cargo audit`, website build, release perf test; run every quickstart step and record results in `checklists/requirements.md`.
@@ -128,7 +130,7 @@ description: "Task list for 003-modern-themes"
 ## Parallel examples
 
 - T003 to T006 (four test files).
-- T015, T016, T017 (different directories) after T013 and T014.
+- T015a, T015b, T015c, T016, T017 (different directories) after T013 and T014.
 - Phases 3 and 4 can run in parallel after Phase 2 (different modules), though a single worker should finish US2 first because it is required by the owner.
 
 ## Implementation strategy
