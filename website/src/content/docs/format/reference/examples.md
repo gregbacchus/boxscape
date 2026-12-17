@@ -801,6 +801,52 @@ elements:
     size: [40, 20]
 ```
 
+## `examples/geometry/anchor-in-stack-ignored.boxscape.yaml`
+
+![Preview of geometry/anchor-in-stack-ignored](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-in-stack-ignored.snap.png)
+
+```yaml
+# Hand derivation (contracts/element-anchor.md A4): in `flow` and `stack` containers `anchor` is ignored for in-flow children.
+# row is a flow row at the origin: p (40 x 20) and q (60 x 20), both with `anchor: [end, end]`, sit at (0, 0) and (40, 0) as
+# they would without it; row is 100 x 20.
+# pile is a 50 x 30 stack at (200, 0) holding one 50 x 30 child with `anchor: [end, end]`, which fills the content box at (0, 0).
+boxscape: "0.1"
+title: Anchor in a stack ignored
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: flow
+      direction: row
+    at: [0, 0]
+    anchor: [start, start]
+    children:
+      p:
+        type: box
+        anchor: [end, end]
+        size: [40, 20]
+      q:
+        type: box
+        anchor: [end, end]
+        size: [60, 20]
+  pile:
+    type: container
+    layout:
+      mode: stack
+    at: [200, 0]
+    anchor: [start, start]
+    size: [50, 30]
+    children:
+      top:
+        type: box
+        anchor: [end, end]
+        size: [50, 30]
+```
+
 ## `examples/geometry/anchor-no-at.boxscape.yaml`
 
 ![Preview of geometry/anchor-no-at](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-no-at.snap.png)
@@ -834,6 +880,65 @@ elements:
         type: box
         anchor: [start, start]
         size: [30, 30]
+```
+
+## `examples/geometry/anchor-odd-size.boxscape.yaml`
+
+![Preview of geometry/anchor-odd-size](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-odd-size.snap.png)
+
+```yaml
+# Hand derivation (contracts/element-anchor.md A2): the center of an odd size rounds half away from zero on thousandths.
+# a is 41 x 21 centered on (100, 100): x = 100 - 20.5 = 79.5, y = 100 - 10.5 = 89.5.
+# b is 0.001 x 0.003 centered on (10, 10): rdiv(1, 2) = 1 thousandth and rdiv(3, 2) = 2 thousandths,
+# so x = 10 - 0.001 = 9.999 and y = 10 - 0.002 = 9.998.
+boxscape: "0.1"
+title: Anchor odd size
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  a:
+    type: box
+    at: [100, 100]
+    size: [41, 21]
+  b:
+    type: box
+    at: [10, 10]
+    size: [0.001, 0.003]
+```
+
+## `examples/geometry/anchor-relative-size.boxscape.yaml`
+
+![Preview of geometry/anchor-relative-size](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-relative-size.snap.png)
+
+```yaml
+# Hand derivation (contracts/element-anchor.md A5): a relative size is the reference coordinate minus the
+# element's own `at` coordinate, whatever the anchor. w is 10 x 10 at (300, 200), so w.left = 300 and w.top = 200.
+# b is at (100, 50): width 300 - 100 = 200, height 200 - 50 = 150. Centered, its box starts at
+# x = 100 - 100 = 0 and y = 50 - 75 = -25.
+# c is at (400, 0): width max(0, 300 - 400) = 0 (a reference behind `at` clamps), height 10.
+boxscape: "0.1"
+title: Anchor relative size
+
+theme:
+  - ./plain.theme.yaml
+
+elements:
+  w:
+    type: box
+    at: [300, 200]
+    anchor: [start, start]
+    size: [10, 10]
+  b:
+    type: box
+    at: [100, 50]
+    size: [w.left, w.top]
+  c:
+    type: box
+    at: [400, 0]
+    anchor: [start, start]
+    size: [w.left, 10]
 ```
 
 ## `examples/geometry/anchors-all-shapes.boxscape.yaml`

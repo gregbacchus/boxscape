@@ -80,8 +80,8 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 
 ## Phase 7: Convergence
 
-- [ ] T043 Add `doc_coverage.rs` assertions that the generated reference documents the `size.box.width` and `size.box.height` tokens and the `origin` field of resolved geometry per FR-024 (partial)
-- [ ] T044 Add hand-derived geometry fixtures `anchor-odd-size`, `anchor-relative-size` and `anchor-in-stack-ignored`, with expected JSON, per FR-027 (partial)
+- [x] T043 Add `doc_coverage.rs` assertions that the generated reference documents the `size.box.width` and `size.box.height` tokens and the `origin` field of resolved geometry per FR-024 (partial)
+- [x] T044 Add hand-derived geometry fixtures `anchor-odd-size`, `anchor-relative-size` and `anchor-in-stack-ignored`, with expected JSON, per FR-027 (partial)
 
 ## Phase 8: Default auto-layout (FR-042, owner request after Phase 7)
 

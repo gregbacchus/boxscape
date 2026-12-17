@@ -237,7 +237,7 @@ These rules close gaps found while building the fixtures (G-083). They apply on 
 
 ## Element Anchor
 
-**Worked, executed examples:** `examples/geometry/anchor-all-nine.boxscape.yaml`, `examples/geometry/anchor-no-at.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
+**Worked, executed examples:** `examples/geometry/anchor-all-nine.boxscape.yaml`, `examples/geometry/anchor-in-stack-ignored.boxscape.yaml`, `examples/geometry/anchor-no-at.boxscape.yaml`, `examples/geometry/anchor-odd-size.boxscape.yaml`, `examples/geometry/anchor-relative-size.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
 
 
 Implements FR-001 to FR-008, FR-019 to FR-021. Amends 001 `value-forms.md` (`at`) and 002 `layout.md` L6, L10.

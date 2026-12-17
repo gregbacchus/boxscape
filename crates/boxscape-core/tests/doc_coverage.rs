@@ -416,3 +416,43 @@ fn every_geometry_property_has_an_executed_fixture_and_a_guide_mention() {
         );
     }
 }
+
+/// FR-024 (feature 005): the default box size tokens and the `origin` of resolved geometry are in the
+/// generated reference and exercised by an executed example or fixture.
+#[test]
+fn default_box_size_tokens_and_origin_are_documented_and_exemplified() {
+    let reference = reference();
+    let defaults = boxscape_core::load(
+        b"boxscape: \"0.1\"\ntitle: x\n",
+        &Default::default(),
+        &boxscape_core::resolver::InMemoryResolver::new(),
+    );
+    for token in ["size.box.width", "size.box.height"] {
+        assert!(
+            defaults.themes.tokens.contains_key(token),
+            "the default theme lacks `{token}`"
+        );
+        assert!(
+            reference.contains(&format!("`${token}`")) || reference.contains(&format!("`{token}`")),
+            "token `{token}` has no reference entry"
+        );
+        assert!(
+            examples().contains(token),
+            "no example sets or uses `{token}`"
+        );
+    }
+    assert!(
+        reference.contains("`origin`"),
+        "the geometry reference does not document `origin`"
+    );
+    let mut origins = 0;
+    for e in std::fs::read_dir(root().join("examples/geometry")).unwrap() {
+        let p = e.unwrap().path();
+        if p.to_string_lossy().ends_with(".geometry.json")
+            && std::fs::read_to_string(p).unwrap().contains("\"origin\"")
+        {
+            origins += 1;
+        }
+    }
+    assert!(origins > 0, "no executed fixture shows an `origin`");
+}

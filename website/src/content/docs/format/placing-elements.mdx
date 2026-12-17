@@ -8,6 +8,9 @@ import cylinders from '../../../../../examples/shapes/cylinders.boxscape.yaml?ra
 import nine from '../../../../../examples/geometry/anchor-all-nine.boxscape.yaml?raw';
 import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
 import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
+import oddSize from '../../../../../examples/geometry/anchor-odd-size.boxscape.yaml?raw';
+import relSize from '../../../../../examples/geometry/anchor-relative-size.boxscape.yaml?raw';
+import inStack from '../../../../../examples/geometry/anchor-in-stack-ignored.boxscape.yaml?raw';
 import pan from '../../../../../examples/geometry/pan-add-left.boxscape.yaml?raw';
 import panOut from '../../../../../examples/geometry/pan-add-left.geometry.json?raw';
 import room from '../../../../../examples/layout/connector-room.boxscape.yaml?raw';
@@ -30,6 +33,18 @@ With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10
 <Code code={nineOut} lang="json" title="examples/geometry/anchor-all-nine.geometry.json" />
 
 A percent `at` is the anchor point's position in the parent's content box. A relative size (`size: [a.right, 10]`) is measured from the `at` coordinate. Children of `stack`, `flow` and `grid` containers are placed by the layout, so their `anchor` has no effect there.
+
+Three more executed fixtures, each opening with its hand derivation. An odd size rounds half away from zero on thousandths (a 41 × 21 box centered on (100, 100) starts at 79.5, 89.5):
+
+<Code code={oddSize} lang="yaml" title="examples/geometry/anchor-odd-size.boxscape.yaml" />
+
+A relative size is the reference coordinate minus the `at` coordinate, whatever the anchor, and never goes below 0:
+
+<Code code={relSize} lang="yaml" title="examples/geometry/anchor-relative-size.boxscape.yaml" />
+
+In a `flow` or `stack` container the `anchor` of an in-flow child is ignored:
+
+<Code code={inStack} lang="yaml" title="examples/geometry/anchor-in-stack-ignored.boxscape.yaml" />
 
 ### Auto-layout by default, and no `at`
 
