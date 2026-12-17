@@ -231,6 +231,35 @@ fn builtin_themes_and_feature_003_additions_are_documented_and_exemplified() {
     for retired in theme::RETIRED {
         assert!(r.contains(retired.0), "retired {} undocumented", retired.0);
     }
+    for (name, _) in theme::BUILTIN {
+        let doc = format!("boxscape: \"0.1\"\ntitle: x\ntheme:\n  - {name}\n");
+        let l = boxscape_core::load(
+            doc.as_bytes(),
+            &Default::default(),
+            &boxscape_core::resolver::InMemoryResolver::new(),
+        );
+        let t = l
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *name)
+            .unwrap();
+        for rule in &t.doc.rules {
+            assert!(
+                r.contains(&format!("| `{}` |", rule.select)),
+                "{name}: rule {} undocumented",
+                rule.select
+            );
+        }
+        for (kind, slots) in &t.doc.containers {
+            for slot in slots.keys() {
+                assert!(
+                    r.contains(&format!("| `{kind}` | `{slot}` |")),
+                    "{name}: slot {kind}.{slot} undocumented"
+                );
+            }
+        }
+    }
     assert!(r.contains("ref.retired_theme"));
     assert!(r.contains("route.radius"));
     let geometry = std::fs::read_to_string(

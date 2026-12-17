@@ -619,6 +619,38 @@ fn themes_catalogue() -> String {
             let _ = writeln!(s, "| `${k}` | `{}` | {purpose} |", scalar(v));
         }
         s.push('\n');
+        let doc_of = loaded
+            .themes
+            .themes
+            .iter()
+            .find(|t| t.reference == *reference);
+        if let Some(t) = doc_of.filter(|t| !t.doc.rules.is_empty()) {
+            s.push_str("Rules, in order:\n\n| Selector | Sets |\n|---|---|\n");
+            for r in &t.doc.rules {
+                let sets: Vec<String> = r
+                    .set
+                    .0
+                    .iter()
+                    .map(|(k, v)| format!("`{k}: {}`", scalar(v)))
+                    .collect();
+                let _ = writeln!(s, "| `{}` | {} |", r.select, sets.join(", "));
+            }
+            s.push('\n');
+        }
+        if let Some(t) = doc_of.filter(|t| !t.doc.containers.is_empty()) {
+            s.push_str("Container slot layouts:\n\n| Container | Slot | Layout |\n|---|---|---|\n");
+            for (kind, slots) in &t.doc.containers {
+                for (slot, layout) in slots {
+                    let l: Vec<String> = layout
+                        .0
+                        .iter()
+                        .map(|(k, v)| format!("`{k}: {}`", scalar(v)))
+                        .collect();
+                    let _ = writeln!(s, "| `{kind}` | `{slot}` | {} |", l.join(", "));
+                }
+            }
+            s.push('\n');
+        }
     }
     s.push_str(&palette_table());
     s

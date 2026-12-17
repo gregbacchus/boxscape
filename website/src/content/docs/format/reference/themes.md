@@ -145,6 +145,33 @@ Immutable per version: `@1` never changes. `boxscape/default@1` is always the fi
 | `$stroke.hairline` | `1` | Thinnest line: container outlines. |
 | `$stroke.line` | `1.5` | Connector line width. |
 
+Rules, in order:
+
+| Selector | Sets |
+|---|---|
+| `box` | `fill: $colour.fill.grey`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.colour: $colour.ink.grey` |
+| `container` | `fill: $colour.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $colour.container.line`, `stroke.width: $stroke.hairline`, `text.colour: $colour.text` |
+| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.colour: $colour.text` |
+| `connector` | `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $colour.line`, `stroke.width: $stroke.line`, `text.colour: $colour.text-muted` |
+| `.grey` | `fill: $colour.fill.grey`, `text.colour: $colour.ink.grey` |
+| `.blue` | `fill: $colour.fill.blue`, `text.colour: $colour.ink.blue` |
+| `.indigo` | `fill: $colour.fill.indigo`, `text.colour: $colour.ink.indigo` |
+| `.violet` | `fill: $colour.fill.violet`, `text.colour: $colour.ink.violet` |
+| `.green` | `fill: $colour.fill.green`, `text.colour: $colour.ink.green` |
+| `.amber` | `fill: $colour.fill.amber`, `text.colour: $colour.ink.amber` |
+| `.rose` | `fill: $colour.fill.rose`, `text.colour: $colour.ink.rose` |
+
+Container slot layouts:
+
+| Container | Slot | Layout |
+|---|---|---|
+| `card` | `footer` | `padding: $space.2`, `placement: bottom` |
+| `card` | `header` | `padding: $space.2`, `placement: top` |
+| `group` | `title` | `padding: $space.2`, `placement: top-left` |
+| `lane` | `header` | `direction: column`, `placement: left`, `size: 40` |
+| `panel` | `subtitle` | `padding: $space.1`, `placement: top` |
+| `panel` | `title` | `padding: $space.2`, `placement: top` |
+
 ### `boxscape/compact@1`
 
 | Token | Value | Purpose |

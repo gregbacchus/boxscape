@@ -118,7 +118,7 @@ description: "Task list for 003-modern-themes"
 - [X] T040 Doc coverage: extend `doc_coverage.rs` so every built-in token, built-in theme, `route.radius`, `corners` and `ref.retired_theme` must have a reference entry and an executed example (INV-Q5).
 - [X] T041 Stale-name sweep: the quickstart step 8 `grep` returns only the retirement diagnostic, its documentation and `migration.md`; fix anything else (SC-005). Finish `migration.md` (fixtures re-derived, files renamed).
 - [X] T042 Full quality gates, `cargo deny check`, `cargo audit`, website build, release perf test; run every quickstart step and record results in `checklists/requirements.md`.
-- [ ] T043 Run `$speckit-converge`; fix findings. Ask the user before pushing the branch or opening the PR (stacked PR not needed now: PR #2 is merged, base is `main`).
+- [X] T043 Run `$speckit-converge`; fix findings. Ask the user before pushing the branch or opening the PR (stacked PR not needed now: PR #2 is merged, base is `main`).
 
 ---
 
@@ -136,3 +136,7 @@ description: "Task list for 003-modern-themes"
 ## Implementation strategy
 
 MVP is Phase 2 (green repository, new default look) plus Phase 3 (rounded elbows): the two things you asked to be required. Then token listing, compact, vivid and night. Gradients stay out until you decide.
+
+## Phase 9: Convergence
+
+- [X] T044 Generated themes reference lists every rule (selector and properties) and every container slot layout of each built-in, and `doc_coverage.rs` fails when a built-in rule or slot layout has no entry, per SC-006 and FR-014 (partial)
