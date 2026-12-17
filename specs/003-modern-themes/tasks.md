@@ -23,8 +23,8 @@ description: "Task list for 003-modern-themes"
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the working tree is on `003-modern-themes` rebased on `main` and run all quality gates once as the baseline; record failures (none expected).
-- [ ] T002 [P] List every file naming a retired theme or relying on the bare baseline: `grep -rln "boxscape/\(light\|dark\|mono\)@1"` over `examples/`, `crates/`, `specs/`, `website/src/`, `README.md`, `AGENTS.md`, `.agents/skills/`; save the list as `specs/003-modern-themes/migration.md` (the migration note, filled in as tasks complete).
+- [X] T001 Confirm the working tree is on `003-modern-themes` rebased on `main` and run all quality gates once as the baseline; record failures (none expected).
+- [X] T002 [P] List every file naming a retired theme or relying on the bare baseline: `grep -rln "boxscape/\(light\|dark\|mono\)@1"` over `examples/`, `crates/`, `specs/`, `website/src/`, `README.md`, `AGENTS.md`, `.agents/skills/`; save the list as `specs/003-modern-themes/migration.md` (the migration note, filled in as tasks complete).
 
 ---
 
