@@ -25,6 +25,7 @@ Out of scope: rendering to images (a later feature consumes the result), new ele
 - Q: What curve shape should a rounded bend use? → A: Author-facing setting is just one radius; the curve is a quadratic Bézier from start trim point to end trim point with the original bend corner as control point (integer arithmetic only). No extra author-visible options.
 - Q: What happens when an override theme is listed alone? → A: Valid. Unset properties fall back to the engine defaults, and the engine defaults are the same values as the default theme, so `[compact]` alone equals `[default, compact]`. No warning or error.
 - Q: Do the engine defaults equal the default theme for every stack, custom themes included? → A: Yes, for every stack. No custom themes exist yet, so nothing is lost; existing fixtures that relied on the old bare values are re-derived.
+- Q: Is there an opt-out from the default baseline (a `bare` built-in)? → A: No. Authors who want different values override the individual properties; geometry fixtures set every property they depend on explicitly.
 
 ## User Scenarios & Testing *(mandatory)*
 
