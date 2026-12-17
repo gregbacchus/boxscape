@@ -977,6 +977,57 @@ connectors:
     to: db-5.left
 ```
 
+## `examples/styling/container-scoped.boxscape.yaml`
+
+```yaml
+boxscape: "0.1"
+title: Container-scoped styles
+description: A rule declared on a container applies only to that container's descendants.
+
+theme:
+  - boxscape/light@1
+
+tokens:
+  colour.brand: "#0b7285"
+
+elements:
+  other:
+    type: box
+    text: Not styled by the group
+    at: [260, 0]
+    size: [120, 40]
+  services:
+    type: container
+    at: [0, 0]
+    size: [240, 120]
+    styles:
+      - select: box
+        set:
+          fill: $colour.brand
+          text.colour: "#ffffff"
+    slots:
+      title: Services
+    children:
+      api:
+        type: box
+        text: API
+        at: [10, 30]
+        size: [100, 40]
+      worker:
+        type: box
+        text: Worker
+        at: [120, 30]
+        size: [100, 40]
+
+connectors:
+  c1:
+    from: api.right
+    to: worker.left
+  c2:
+    from: services.right
+    to: other.left
+```
+
 ## `examples/styling/properties-and-tokens.boxscape.yaml`
 
 ```yaml

@@ -38,7 +38,7 @@ Relative values may use tokens: `"web.right + $space.4"`. A reference cycle is `
 | `panel` | `title`, `subtitle` |
 | `lane` | `header` |
 
-Slot content is text, or an element mapping without an id. `layout.mode` is `none`, `stack`, `flow` or `grid`. `grid` needs `columns`; `direction` applies to `stack` and `flow`; `wrap` applies to `stack`.
+`layout` is optional: leave it out when the children carry their own `at`. Slot content is text, or an element mapping without an id. `layout.mode` is `none`, `stack`, `flow` or `grid`. `grid` needs `columns`; `direction` applies to `stack` and `flow`; `wrap` applies to `stack`.
 
 <Code code={cards} lang="yaml" title="examples/containers/nested-cards.boxscape.yaml" />
 

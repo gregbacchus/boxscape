@@ -230,7 +230,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [X] T089 [P] Create the project skill `.agents/skills/boxscape-format/SKILL.md` for authoring agents (how to write, validate, and canonicalise a diagram), distilled from the website docs; add a row to the AGENTS.md skills table
 - [X] T090 Run all quality gates (`cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace --all-features`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`, `cargo deny check`, `cargo xtask schemas && git diff --exit-code schemas/`) and fix findings
 - [X] T091 Run the quickstart.md validation steps 1 to 6, 8, and 9 and record the results in `specs/001-diagram-file-format/checklists/requirements.md` notes; update spec and plan status
-- [ ] T092 Run the SC-005 agent trials from `specs/001-diagram-file-format/checklists/agent-trials.md` and record the results; adjust docs and diagnostics hints where trials fail
+- [X] T092 Run the SC-005 agent trials from `specs/001-diagram-file-format/checklists/agent-trials.md` and record the results; adjust docs and diagnostics hints where trials fail
 
 ---
 

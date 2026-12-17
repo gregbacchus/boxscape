@@ -6,6 +6,7 @@ import { Code } from '@astrojs/starlight/components';
 import light from '../../../../../examples/themed/architecture-light.boxscape.yaml?raw';
 import dark from '../../../../../examples/themed/architecture-dark.boxscape.yaml?raw';
 import styleProps from '../../../../../examples/styling/properties-and-tokens.boxscape.yaml?raw';
+import scoped from '../../../../../examples/styling/container-scoped.boxscape.yaml?raw';
 import acme from '../../../../../examples/themes/acme.theme.yaml?raw';
 
 Appearance is separate from structure. Elements carry `class` names; **rules** decide what a class looks like.
@@ -27,7 +28,7 @@ Within a layer, higher specificity wins, then source order. `font.*`, `line.heig
 
 ## Tokens
 
-Tokens are named values written `$namespace.name`: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`.
+Tokens are named values written `$namespace.name`: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. A diagram can override any of them under `tokens:`. A token must be defined before it is used: either by a theme (see the [built-in token list](/format/reference/themes/)) or under the diagram's own `tokens:`. Using `$colour.brand` without defining it is `ref.unknown_token`.
 
 ## Switching theme
 
@@ -35,6 +36,14 @@ The same diagram in two built-in themes differs by one line:
 
 <Code code={light} lang="yaml" title="examples/themed/architecture-light.boxscape.yaml" />
 <Code code={dark} lang="yaml" title="examples/themed/architecture-dark.boxscape.yaml" />
+
+## Container-scoped styles
+
+A container's own `styles:` list uses the same rules, but they apply only to that container's descendants. Here the group's `box` rule styles `api` and `worker` but not `other`:
+
+<Code code={scoped} lang="yaml" title="examples/styling/container-scoped.boxscape.yaml" />
+
+A container-scoped rule that matches nothing inside that container gets the warning `theme.no_effect`.
 
 ## Every property and token
 
