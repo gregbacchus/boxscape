@@ -38,6 +38,7 @@ Out of scope: rendering to images, new element types (tables, callouts, mind map
 - Q: Do curved or diagonal connectors take part in jumps? → A: No. Only orthogonal segments (elbow routes and horizontal or vertical straight lines) hop or are hopped.
 - Q: Does resolved geometry include connector label boxes? → A: Yes. Each label gets an exact box from its path position (start, middle, end or fraction), offset and alignment, measured with the text model, and these boxes are obstacles for hop suppression.
 - Q: Which side does a self-loop use by default? → A: The right side. This fixes only the side, not the attachment points: the author's anchors or fractional positions (`side@f`) are used wherever they put them, and the default points when none are given are decided in planning (not necessarily the side's midpoint).
+- Q (user-raised): How are connectors spread along a side? → A: Connector entry and exit points on one side of an element MUST be evenly spaced along that side unless the author explicitly says to share a point. An author-given fractional position is explicit; sharing a point must be stated, never a side effect.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -215,7 +216,8 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 - **G-030**: Every built-in shape (rectangle, rounded rectangle, ellipse, diamond, cylinder) and every built-in container type MUST publish its full anchor list with exact definitions, including the cylinder's top and bottom ellipse centres.
 - **G-031**: `side@f` MUST resolve per FR-024a for every shape, including rounded and curved outlines, with documented behaviour at f = 0 and f = 1 and in corner regions.
-- **G-032**: Up to 8 connectors on one side MUST be attachable at distinct author-specified points; the tool MUST NOT move an attachment point to avoid sharing.
+- **G-032**: Up to 8 connectors on one side MUST be attachable at distinct author-specified points; the tool MUST NOT move an author-specified attachment point to avoid sharing.
+- **G-033**: Connector ends that attach to the same side of an element without an explicit position MUST be placed at evenly spaced points along that side. Two connector ends share a point only when the author explicitly says they share it. The order in which connector ends take the spaced points MUST be deterministic and independent of declaration order, and the spacing rule (including how it treats ends with explicit positions on the same side) MUST be specified exactly.
 
 **Routes (FR-027a to FR-027c)**
 
@@ -224,7 +226,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 - **G-042**: `straight` and `curve` routing styles MUST be fully specified, including curve control geometry.
 - **G-043**: A route passing through a non-endpoint, non-ancestor element MAY be reported as a warning; the route MUST NOT be rerouted.
 - **G-044**: Self-loops, connectors between elements in different containers, and connectors whose ends coincide MUST each have defined routes.
-- **G-044a**: A self-loop whose attachments do not name a side MUST leave from the element's right side by default. The default side does not fix the attachment points: when the author names anchors or fractional positions, those exact points apply, with the exit and entry directions of their sides, and the route is U-shaped with the stub length from the algorithm contract. When the author names no points, the two default attachment points MUST be distinct, deterministic, and specified (they are not required to be the side's midpoint); the rule is decided in planning.
+- **G-044a**: A self-loop whose attachments do not name a side MUST leave from the element's right side by default. The default side does not fix the attachment points: when the author names anchors or fractional positions, those exact points apply, with the exit and entry directions of their sides, and the route is U-shaped with the stub length from the algorithm contract. When the author names no points, the loop's two ends are evenly spaced along that side together with any other unpositioned connector ends there (G-033); they are not placed at the side's midpoint.
 - **G-045**: Each connector text label MUST resolve to an exact box (position and size) from its path position (start, middle, end, or fraction along the path), offset and alignment, measured with the text model (G-014); label boxes MUST appear in the resolved geometry and act as obstacles for hop suppression (G-052).
 
 **Jumps (FR-028a, FR-028b)**
