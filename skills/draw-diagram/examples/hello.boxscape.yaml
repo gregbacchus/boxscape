@@ -1,0 +1,41 @@
+# title: Three boxes with labeled connectors
+# description: The smallest useful diagram: a web server calls an API that reads from a database, laid out on one row with 80 units between boxes.
+# tags: starter, connectors, labels, row, cylinder
+boxscape: "0.1"
+title: Web application
+description: A web server calls an API, which reads from a database.
+
+elements:
+  api:
+    type: box
+    shape: rounded
+    text: API
+    at: [240, 40]
+    anchor: [start, start]
+    size: [120, 60]
+  db:
+    type: box
+    shape: cylinder
+    text: Database
+    at: [440, 40]
+    anchor: [start, start]
+    size: [120, 60]
+  web:
+    type: box
+    text: Web server
+    at: [40, 40]
+    anchor: [start, start]
+    size: [120, 60]
+
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+    labels:
+      - text: HTTP
+  c2:
+    from: api.right
+    to: db.left
+    labels:
+      - text: SQL
+        at: end
