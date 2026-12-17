@@ -56,7 +56,7 @@
 - [x] T032 [US4] `cargo xtask schemas` and `cargo xtask docs`; no drift; update 002 `layout.md` and `routes-and-jumps.md` and 003 rule notes with a pointer to the 006 contracts; README, website guide pages, `boxscape-format` skill.
 - [x] T033 [US4] Perf check: the 5,000-element tests still pass within their budget with badges and zones on a share of boxes (FR-024, Principle VI); add a bounded-input test (nine texts, eight badges per box, long strings).
 - [x] T034 [US4] Final gates: fmt, clippy, test, doc, deny (no dependency change expected), `cd website && npm ci && npm run build`; grep the docs for renamed or removed names; verify `git diff main -- crates/*/tests/snapshots examples/geometry` shows no change to any pre-existing snapshot or fixture except deliberate hash pins (SC-005); update `migration.md` with each snapshot verdict. Commit.
-- [ ] T035 Adversarial review of the branch (skill `adversarial-review`), fix findings test-first, and commit.
+- [x] T035 Adversarial review of the branch (skill `adversarial-review`), fix findings test-first, and commit.
 
 ## Dependencies
 

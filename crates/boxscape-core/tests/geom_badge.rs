@@ -232,3 +232,12 @@ fn a_box_with_every_text_and_badge_and_long_strings_resolves_within_bounds() {
         serde_json::to_string(&again).unwrap()
     );
 }
+
+#[test]
+fn a_badge_covering_a_corner_zone_warns_too() {
+    // A `top-left` text of 30 x 12.5 at the origin; the top-left badge pill spans x -5 to 5, y -8.25 to 8.25.
+    let w = warnings(
+        "elements:\n  a:\n    type: box\n    at: [0, 0]\n    anchor: [start, start]\n    size: [160, 40]\n    text:\n      top-left: Title\n      bottom: x\n    badge:\n      top-left: \"1\"\n",
+    );
+    assert_eq!(w.len(), 1, "{w:?}");
+}

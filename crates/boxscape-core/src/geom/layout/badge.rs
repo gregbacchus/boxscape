@@ -136,12 +136,7 @@ impl Engine<'_> {
 
 impl Engine<'_> {
     /// Warns for each badge of node `n` whose pill overlaps the node's own text block (FR-014).
-    pub(super) fn badge_overlaps(&mut self, n: usize, placed: &[BadgeRect], text: &TextBox) {
-        let (tx, ty) = (text.at.x.thousandths(), text.at.y.thousandths());
-        let (tr, tb) = (
-            tx + text.width.thousandths(),
-            ty + text.height.thousandths(),
-        );
+    pub(super) fn badge_overlaps(&mut self, n: usize, placed: &[BadgeRect], texts: &[&TextBox]) {
         let path = self
             .nodes
             .get(n)
@@ -149,7 +144,12 @@ impl Engine<'_> {
             .unwrap_or_default();
         for b in placed {
             let [x, y, w, h] = b.rect;
-            if x < tr && x + w > tx && y < tb && y + h > ty {
+            let hit = texts.iter().any(|t| {
+                let (tx, ty) = (t.at.x.thousandths(), t.at.y.thousandths());
+                let (tr, tb) = (tx + t.width.thousandths(), ty + t.height.thousandths());
+                x < tr && x + w > tx && y < tb && y + h > ty
+            });
+            if hit {
                 let d = Diagnostic::warning(
                     code::LAYOUT_BADGE_OVERLAP,
                     format!(

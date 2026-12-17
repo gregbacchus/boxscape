@@ -64,6 +64,7 @@ fn column_need(h: [Option<i64>; 3], gap: i64) -> i64 {
     }
 }
 
+// INVARIANT: `cell` returns a row and a column in 0..3, so indexing the 3 x 3 arrays cannot panic.
 impl Engine<'_> {
     fn gap_of(&self, n: usize) -> i64 {
         self.nodes

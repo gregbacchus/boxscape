@@ -2307,9 +2307,13 @@ impl<'a> Engine<'a> {
                 .map(|b| (b.pos.as_str().to_string(), b.geometry()))
                 .collect();
             if !placed.is_empty() {
-                if let Some(t) = &text {
-                    self.badge_overlaps(n, &placed, t);
-                }
+                // Every text of the box counts, the zones as well as the center.
+                let blocks: Vec<&TextBox> = if texts.is_empty() {
+                    text.iter().collect()
+                } else {
+                    texts.values().collect()
+                };
+                self.badge_overlaps(n, &placed, &blocks);
                 self.badges.insert(n, placed);
             }
             let origin = self.nodes[n].kind.is_some().then(|| Point {
