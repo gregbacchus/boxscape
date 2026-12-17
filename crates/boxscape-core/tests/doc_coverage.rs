@@ -231,3 +231,59 @@ fn the_generated_reference_is_up_to_date() {
         }
     }
 }
+
+/// INV-Q4/INV-Q5 for feature 002: the geometry reference names every rounding point, constant and
+/// marker, and every geometry fixture (executed by `geom_conformance.rs`) appears in a guide page.
+#[test]
+fn geometry_reference_and_fixtures_are_documented() {
+    use boxscape_core::geom::num;
+    let page = std::fs::read_to_string(
+        root().join("website/src/content/docs/format/reference/geometry.md"),
+    )
+    .unwrap_or_else(|e| panic!("geometry.md: {e}; run `cargo xtask docs`"));
+    for p in num::ROUNDING_POINTS {
+        assert!(page.contains(p.id), "rounding point {} undocumented", p.id);
+    }
+    for name in [
+        "RANGE_LIMIT",
+        "INV_SQRT2",
+        "LINE_HEIGHT_DEFAULT",
+        "ROUTE_STUB_DEFAULT",
+        "JUMP_SIZE_DEFAULT",
+        "CANVAS_MARGIN_DEFAULT",
+        "CYLINDER_CAP_DIV",
+        "ALIGNED_TOLERANCE",
+    ] {
+        assert!(page.contains(name), "constant {name} undocumented");
+    }
+    for m in Marker::ALL {
+        assert!(
+            page.contains(&format!("`{}`", m.as_str())),
+            "marker {} missing from geometry.md",
+            m.as_str()
+        );
+    }
+    for code in [
+        "resolve.overflow",
+        "route.marker_clearance",
+        "route.overlap",
+    ] {
+        assert!(page.contains(code), "{code} missing from geometry.md");
+    }
+    let guides = std::fs::read_dir(root().join("website/src/content/docs/format"))
+        .unwrap()
+        .filter_map(Result::ok)
+        .filter(|e| e.path().extension().is_some_and(|x| x == "mdx"))
+        .map(|e| std::fs::read_to_string(e.path()).unwrap())
+        .collect::<String>();
+    for e in std::fs::read_dir(root().join("examples/geometry")).unwrap() {
+        let name = e.unwrap().file_name().to_string_lossy().to_string();
+        if name.ends_with(".boxscape.yaml") {
+            assert!(
+                guides.contains(&format!("examples/geometry/{name}"))
+                    || guides.contains(&format!("geometry/{name}")),
+                "{name} is not shown in any guide page"
+            );
+        }
+    }
+}

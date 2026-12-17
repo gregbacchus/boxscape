@@ -7,7 +7,7 @@ import fan from '../../../../../examples/connectors/fan-out.boxscape.yaml?raw';
 import anch from '../../../../../examples/shapes/anchors.boxscape.yaml?raw';
 import marks from '../../../../../examples/connectors/markers-routes-jumps.boxscape.yaml?raw';
 
-Connectors are declared in the top-level `connectors` map, never inside a container, and refer to elements by their plain **global id**, even when the element is nested inside a container (`api.right`, not `services.api.right`). Because connectors live at the top level, their coordinates (`via`, `segments`, label offsets) are in root space.
+Connectors are declared in the top-level `connectors` map, never inside a container, and refer to elements by their plain **global id**, even when the element is nested inside a container (`api.right`, not `services.api.right`). Their coordinates (`via`, fixed and percent `segments`, label offsets) are in the content space of the connector's **owner**: the nearest container that holds both attached elements (the diagram root when they share none). See [Routes, jumps and labels](/format/routes-and-jumps/).
 
 A connector joins two **attachments**, written `id[.slot or part][.anchor][@fraction]`.
 
@@ -21,13 +21,13 @@ Each shape has its own anchors; a name the shape lacks is `ref.unknown_anchor` w
 
 ## Routes
 
-`route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an elbow segment by index, from 0 up to 3 × (number of waypoints + 1) − 1.
+`route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an interior segment of an elbow route by index (segment 0 leaves the start and the last segment reaches the end, so those two cannot be pinned). A route may have as many segments as the anchors require; there is no fixed limit.
 
 <Code code={fan} lang="yaml" title="examples/connectors/fan-out.boxscape.yaml" />
 
 ## Ends, jumps and labels
 
-`ends.from` and `ends.to` take one of fourteen markers. Leaving `ends` out means no marker (`none`). `jumps` (`none`, `over`, `under`) controls how crossings are drawn. `labels` sit at `start`, `mid`, `end` or a fraction.
+`ends.from` and `ends.to` take one of fourteen markers. Leaving `ends` out means no marker (`none`). `jumps` (`none`, `over`, `under`) controls how crossings are drawn. `labels` sit at `start`, `mid`, `end` or a fraction of the path length. Ends on the same side of an element are spaced evenly unless you give them a `@fraction`: see [Anchors and spacing](/format/anchors-and-spacing/).
 
 <Code code={marks} lang="yaml" title="examples/connectors/markers-routes-jumps.boxscape.yaml" />
 

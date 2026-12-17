@@ -16,7 +16,7 @@ fraction    = 0 .. 1  (inclusive)
 
 Examples: `web` (default anchor), `web.right`, `web.top@0.3`, `db.title.bottom`, `users.rows.email.right`, `blob.ellipse@45` (angle in degrees), `conn1@0.5` (a point on a connector's path, only valid for lead-lines and markers).
 
-If `anchor` is omitted the **default anchor** is chosen deterministically from the geometry: the side midpoint facing the other end (largest dominant axis; ties resolve in the order right, bottom, left, top).
+If `anchor` is omitted the **default anchor** is chosen deterministically from the geometry: the **side** facing the other end (largest dominant axis; ties resolve in the order right, bottom, left, top). Ends that share a side are spaced evenly along it rather than all at the midpoint (below).
 
 ## Fraction on a side (FR-024, FR-024a)
 
@@ -36,6 +36,8 @@ A bare side name (`web.right`) means "this side, auto-spaced among the other end
 | text / icon / svg / table / container / entity / callout | Rectangle family on the element's box (svg: plus the ellipse family, FR-025a, plus declared anchors) | The side itself |
 
 `ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed in exact integer arithmetic and rounded to thousandths (feature 002, `contracts/anchors-and-spacing.md`; this replaces research R3's `libm`). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
+
+> **Status (feature 002):** geometry resolution publishes the ellipse anchors `top right bottom left` (aliases `n e s w`), `ne se sw nw` and `centre` (`contracts/anchors-and-spacing.md` A1). An arbitrary `ellipse@degrees` is accepted by the format but **planned** (feature 005 may add an integer method): geometry resolution currently treats it as the `right` anchor.
 
 ## Containers and slots (FR-030j)
 

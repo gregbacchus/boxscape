@@ -1,3 +1,5 @@
+# Hand derivation: A fit container with no children and no padding is 0 x 0 (layout.md L2), as is a box declared `[0, 0]`. c is at (10, 10), z at (50, 10).
+# The canvas is the union of the boxes, x 10..50 and y 10..10, grown by the 16 margin: x = -6, y = -6, w = 40 + 32 = 72, h = 0 + 32 = 32.
 boxscape: "0.1"
 title: Empty fit container
 

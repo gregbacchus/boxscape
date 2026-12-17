@@ -84,8 +84,128 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
                 &contract("yaml-subset.md")?,
             ),
         ),
+        ("geometry.md", geometry(root)?),
         ("examples.md", examples(root)?),
     ])
+}
+
+/// The geometry resolution reference: the 002 contracts followed by tables read from the code.
+#[allow(clippy::too_many_lines)]
+fn geometry(root: &Path) -> std::io::Result<String> {
+    use boxscape_core::geom::{anchors, markers, metrics, num};
+    let dir = root.join("specs/002-geometry-resolution/contracts");
+    let mut body = String::new();
+    for name in [
+        "numerics-and-text.md",
+        "layout.md",
+        "anchors-and-spacing.md",
+        "routes-and-jumps.md",
+        "markers.md",
+        "resolved-geometry.md",
+        "diagnostics.md",
+    ] {
+        let text = std::fs::read_to_string(dir.join(name))?;
+        // Demote each contract's headings by one level under a per-contract section.
+        let title = text
+            .lines()
+            .find_map(|l| l.strip_prefix("# "))
+            .unwrap_or(name)
+            .trim_start_matches("Contract: ")
+            .to_string();
+        let _ = writeln!(body, "\n## {title}\n");
+        for line in text.lines().skip_while(|l| l.starts_with("# ")) {
+            if line.starts_with('#') {
+                body.push('#');
+            }
+            body.push_str(line);
+            body.push('\n');
+        }
+    }
+    body.push_str("\n## Constants and defaults (from the code)\n\n| Name | Value | Meaning |\n|---|---|---|\n");
+    for (name, value, what) in [
+        (
+            "RANGE_LIMIT",
+            num::RANGE_LIMIT,
+            "largest absolute value of any length, in thousandths",
+        ),
+        ("INV_SQRT2", num::INV_SQRT2, "1/sqrt(2) at scale 10^6"),
+        (
+            "LINE_HEIGHT_DEFAULT",
+            num::LINE_HEIGHT_DEFAULT,
+            "`line.height`, thousandths of the font size",
+        ),
+        (
+            "ROUTE_STUB_DEFAULT",
+            num::ROUTE_STUB_DEFAULT,
+            "`route.stub`, thousandths of a unit",
+        ),
+        (
+            "JUMP_SIZE_DEFAULT",
+            num::JUMP_SIZE_DEFAULT,
+            "`jump.size`, thousandths of a unit",
+        ),
+        (
+            "CANVAS_MARGIN_DEFAULT",
+            num::CANVAS_MARGIN_DEFAULT,
+            "margin around the content, thousandths of a unit",
+        ),
+        (
+            "CYLINDER_CAP_DIV",
+            num::CYLINDER_CAP_DIV,
+            "cylinder cap half-height is `min(w, h) / this`",
+        ),
+        (
+            "ALIGNED_TOLERANCE",
+            num::ALIGNED_TOLERANCE,
+            "two coordinates this close count as aligned, thousandths",
+        ),
+    ] {
+        let _ = writeln!(body, "| `{name}` | {value} | {what} |");
+    }
+    body.push_str("\n## Rounding points (from the code)\n\nRounding is half away from zero and happens only here.\n\n| ID | Where |\n|---|---|\n");
+    for p in num::ROUNDING_POINTS {
+        let _ = writeln!(body, "| `{}` | {} |", p.id, p.description);
+    }
+    body.push_str("\n## Anchors by shape (from the code)\n\n| Shape | Anchors |\n|---|---|\n");
+    for shape in [
+        Shape::Rectangle,
+        Shape::Rounded,
+        Shape::Ellipse,
+        Shape::Diamond,
+        Shape::Cylinder,
+    ] {
+        let names: Vec<String> = anchors::anchor_names(shape)
+            .iter()
+            .map(|n| format!("`{n}`"))
+            .collect();
+        let _ = writeln!(body, "| `{shape:?}` | {} |", names.join(", "));
+    }
+    body.push_str("\n## Marker catalogue at size 1 (from the code)\n\nEach marker travelling right with its tip at the origin and size 1000 (one diagram unit), coordinates in thousandths. `extent` is how far the marker reaches back from the tip.\n\n| Marker | Extent | Parts |\n|---|---|---|\n");
+    for m in Marker::ALL {
+        let Some(o) = markers::outline(m, [0, 0], Side::Right, 1000) else {
+            let _ = writeln!(body, "| `{}` | 0 | none |", m.as_str());
+            continue;
+        };
+        let parts: Vec<String> = o.parts.iter().map(|p| format!("{p:?}")).collect();
+        let _ = writeln!(
+            body,
+            "| `{}` | {} | {} |",
+            m.as_str(),
+            markers::extent(m, 1000),
+            parts.join("<br>").replace('|', "\\|")
+        );
+    }
+    body.push_str(
+        "\n## Reference metrics tables (from the code)\n\n| Table | Entries |\n|---|---|\n",
+    );
+    for (name, table) in metrics::TABLES {
+        let _ = writeln!(body, "| `{name}` | {} |", table.len());
+    }
+    Ok(page(
+        "Geometry resolution",
+        "Exactly how a diagram is resolved to numbers: units, rounding, layout, anchors, routes, jumps and markers.",
+        &body,
+    ))
 }
 
 fn page(title: &str, description: &str, body: &str) -> String {

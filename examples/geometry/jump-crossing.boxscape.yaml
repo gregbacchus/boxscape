@@ -1,3 +1,6 @@
+# Hand derivation (contracts/jumps.md J1): four 20 x 20 boxes. h runs l.right@0.5 = (20, 50) to r.left@0.5 = (180, 50).
+# v runs t.bottom@0.5 = (100, 20) to m.top@0.5 = (100, 100). They cross at (100, 50), strictly inside both segments.
+# Neither requests a hop, so the horizontal connector (h) hops. jump.size defaults to 6, so the span is 100 +- 3 = [97, 103].
 boxscape: "0.1"
 title: Jump crossing
 

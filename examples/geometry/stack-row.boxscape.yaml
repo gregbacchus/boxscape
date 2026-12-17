@@ -1,3 +1,6 @@
+# Hand derivation (contracts/layout.md L4): container c is 220 x 120 with padding 10, so the content box
+# is 200 x 100 at (10, 10). Stack row, gap 5: a (30 x 20) at x 0; b (40 x 10) at x 0 + 30 + 5 = 35, y 0.
+# b in diagram space: (10 + 35, 10 + 0) = (45, 10). Canvas is the union of the boxes plus the 16 margin.
 boxscape: "0.1"
 title: Stack row
 

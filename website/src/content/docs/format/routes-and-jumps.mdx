@@ -1,0 +1,39 @@
+---
+title: Routes, jumps and labels
+description: "Default routes, waypoints, curves, hops and label placement."
+---
+import { Code } from '@astrojs/starlight/components';
+import elbow from '../../../../../examples/geometry/connector-elbow.boxscape.yaml?raw';
+import elbowOut from '../../../../../examples/geometry/connector-elbow.geometry.json?raw';
+import jump from '../../../../../examples/geometry/jump-crossing.boxscape.yaml?raw';
+import jumpOut from '../../../../../examples/geometry/jump-crossing.geometry.json?raw';
+import label from '../../../../../examples/geometry/connector-label.boxscape.yaml?raw';
+import cross from '../../../../../examples/geometry/edge-cross-container.boxscape.yaml?raw';
+
+A connector is resolved in its **owner's** content space: the nearest container that holds both attached elements (for a self-loop, the element's parent; the root if there is none). Marker outlines and label boxes are published in diagram space.
+
+## Default routes
+
+`elbow` routes use as many orthogonal segments as the anchors need: straight when aligned, a Z for opposite sides, an L for perpendicular sides, a U for the same side, and a five-segment detour when the end is behind the start. `route.stub` (default 16) is the minimum run outward from an anchor. `straight` draws one segment; `curve` is a cubic Bézier kept as exact control points.
+
+<Code code={elbow} lang="yaml" title="examples/geometry/connector-elbow.boxscape.yaml" />
+<Code code={elbowOut} lang="json" title="examples/geometry/connector-elbow.geometry.json" />
+
+## Steering
+
+`route.via` lists waypoints. `route.segments` pins an **interior** segment of an elbow route by index (fixed, percent, relative, `start ± n`, `end ± n` or a token). Segments are numbered from the start, after removing zero-length segments and merging collinear ones. Warnings: `route.crosses_element` when a straight segment passes through an unrelated element, `route.overlap` when two connectors run along the same line, `route.bad_segment` for an index that does not exist.
+
+<Code code={cross} lang="yaml" title="examples/geometry/edge-cross-container.boxscape.yaml" />
+
+## Jumps
+
+Where two orthogonal segments cross strictly inside both, one of them hops. `jumps: none` never hops, `over` and `under` request it, otherwise the horizontal connector hops, and a conflict goes to the smaller connector id. The span is the crossing ± half of `jump.size` (default 6). A hop is dropped when it would sit within `jump.size` of a bend or marker base, or across a label; hops that touch merge.
+
+<Code code={jump} lang="yaml" title="examples/geometry/jump-crossing.boxscape.yaml" />
+<Code code={jumpOut} lang="json" title="examples/geometry/jump-crossing.geometry.json" />
+
+## Labels
+
+A label at fraction `f` sits `f` of the way along the path length (for a curve, at parameter `t = f`); its box is the measured text, centred on that point plus the offset.
+
+<Code code={label} lang="yaml" title="examples/geometry/connector-label.boxscape.yaml" />

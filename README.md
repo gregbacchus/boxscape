@@ -2,7 +2,7 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Status: the **diagram file format** (feature 001) is implemented in `boxscape-core`: parsing, canonical writing, validation with located diagnostics, themes and the style cascade, containers and connector data. The CLI and MCP frontends, layout and rendering are not built yet. See `.specify/memory/constitution.md` and `.specify/memory/invariants.md`.
+Status: the **diagram file format** (feature 001) is implemented in `boxscape-core`: parsing, canonical writing, validation with located diagnostics, themes and the style cascade, containers and connector data. **Geometry resolution** (feature 002) is implemented too: `boxscape_core::geom::resolve` turns a valid document into exact element boxes, connector paths, hops, label boxes and marker outlines, using integer arithmetic only (thousandths of a unit, no floating point), so the result is byte-identical on every platform. The CLI and MCP frontends and rendering are not built yet. See `.specify/memory/constitution.md` and `.specify/memory/invariants.md`.
 
 ## The file format
 
@@ -30,6 +30,10 @@ connectors:
 ```
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
+
+### Resolving geometry
+
+`resolve(&loaded, &Limits::default())` returns `{ schema_version, geometry?, diagnostics }`. Resolution is all or nothing: on any error there is no geometry and every problem is listed. The guides under `format/` (resolving geometry, text, layout, anchors and spacing, routes and jumps, markers) and the generated `format/reference/geometry/` page document the rules; hand-derived fixtures are in `examples/geometry/`. The schema is `schemas/geometry.schema.json`. Library only for now; no command or tool exposes it yet.
 
 ### Regenerating generated files
 

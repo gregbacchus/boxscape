@@ -1,3 +1,5 @@
+# Hand derivation: a (40 x 40 at the origin) is left with `a.right`, a fixed side at fraction 0.5: (40, 20). b is 40 x 40 at (100, 100); `b.top` at 0.5 is (120, 100).
+# Exiting right and entering a top side that lies below and to the right gives one bend (routes.md R1): right to x = 120, then down. Path (40,20) -> (120,20) -> (120,100).
 boxscape: "0.1"
 title: Elbow connector
 

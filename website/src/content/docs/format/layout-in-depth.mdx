@@ -1,0 +1,38 @@
+---
+title: Layout in depth
+description: "Stack, flow and grid layout, fill sizing, overflow and canvas."
+---
+import { Code } from '@astrojs/starlight/components';
+import col from '../../../../../examples/geometry/stack-column.boxscape.yaml?raw';
+import fill from '../../../../../examples/geometry/fill-remainder.boxscape.yaml?raw';
+import fillOut from '../../../../../examples/geometry/fill-remainder.geometry.json?raw';
+import grid from '../../../../../examples/geometry/grid.boxscape.yaml?raw';
+import empty from '../../../../../examples/geometry/edge-empty-fit.boxscape.yaml?raw';
+
+A container places its children inside its **content box**: its own box minus padding and any slot bands (header, footer, title and so on). A child's `box` is relative to that content box.
+
+- **stack** places children one after another along `direction` (row by default) with `gap`.
+- **flow** is a stack that wraps onto a new line when the next child does not fit.
+- **grid** needs `columns`; a column is as wide as its widest cell and a row as tall as its tallest.
+- **none** leaves children where their own `at` puts them.
+
+<Code code={col} lang="yaml" title="examples/geometry/stack-column.boxscape.yaml" />
+
+## fill
+
+A `fill` size takes the space left after fixed siblings and gaps. Fill children split it equally; the remainder after rounding to thousandths goes to the earliest children, so 100 ÷ 3 is 33.334, 33.333, 33.333 and the total is exact.
+
+<Code code={fill} lang="yaml" title="examples/geometry/fill-remainder.boxscape.yaml" />
+<Code code={fillOut} lang="json" title="examples/geometry/fill-remainder.geometry.json" />
+
+## Grid and empty containers
+
+<Code code={grid} lang="yaml" title="examples/geometry/grid.boxscape.yaml" />
+
+A `fit` container with no children and no padding is 0 × 0:
+
+<Code code={empty} lang="yaml" title="examples/geometry/edge-empty-fit.boxscape.yaml" />
+
+## Failures
+
+`layout.cycle` reports `fit` and `fill` sizes that depend on each other; `layout.overflow` reports a child that lies outside the content box of a parent that does not clip; resolution then returns every problem and no geometry. See the [geometry reference](/format/reference/geometry/) for the exact order of resolution.

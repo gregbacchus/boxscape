@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-17
 
-**Status**: Draft
+**Status**: Implemented (library only; CI on the pushed branch not yet confirmed)
 
 **Input**: User description: "002 geometry-resolution: fixed-point numerics, deterministic text measurement, container layout, anchor geometry, default elbow route, line jumps, overflow, resolved-geometry fixtures. Covers FR-011 to FR-014a (resolution), FR-016, FR-016b, FR-023, FR-024, FR-024a, FR-027a to FR-027c, FR-028a, FR-028b, FR-029a (marker geometry); SC-007, SC-009, SC-011, as defined in specs/001-diagram-file-format/spec.md (feature table). Geometry halves of US4 and US5."
 

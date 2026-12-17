@@ -1,3 +1,5 @@
+# Hand derivation (contracts/layout.md L4): same container as stack-row but direction column.
+# a at (0, 0); b at (0, 20 + 5) = (0, 25). Diagram space: b = (10, 35).
 boxscape: "0.1"
 title: Stack column
 

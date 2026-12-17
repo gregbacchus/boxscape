@@ -1,0 +1,40 @@
+---
+title: Resolving geometry
+description: "What resolution is, the units it uses, and what it promises."
+---
+import { Code } from '@astrojs/starlight/components';
+import row from '../../../../../examples/geometry/stack-row.boxscape.yaml?raw';
+import rowOut from '../../../../../examples/geometry/stack-row.geometry.json?raw';
+
+A boxscape file says *what* is in a diagram. **Resolution** works out *where* everything is: the box of every element, the points where connectors attach, the path of every connector, where crossing connectors hop, and the outline of every end marker. The result is the same on every platform, byte for byte.
+
+Resolution is a library capability: `boxscape_core::geom::resolve(&loaded, &limits)` returns a `Resolution`. There is no CLI command or MCP tool for it yet; those arrive with later features.
+
+## Units and precision
+
+- Every length is an integer count of **thousandths of a diagram unit** (`Num`). In JSON it is written as a plain decimal such as `33.334`.
+- All arithmetic is integer arithmetic. There is no floating point and no platform maths library.
+- Rounding is **half away from zero** and happens only at the named rounding points (`P-pct`, `P-div`, `P-mid`, `P-frac`, `P-text`, `P-spacing`, `P-scale`, `P-sqrt`), listed in the [geometry reference](/format/reference/geometry/).
+- Every length stays within 1,000,000 units; anything larger fails with `resolve.overflow`.
+
+## The result
+
+```json
+{ "schema_version": "1", "geometry": { "canvas": {}, "elements": {}, "connectors": {} }, "diagnostics": [] }
+```
+
+- `elements` and `connectors` are keyed by id and ordered by id, so the output never depends on declaration order.
+- `box` is an element's rectangle in its parent's content space; `abs` is the same rectangle in diagram space; `content` is the area left for children after padding and slots.
+- `canvas` is the union of every box, path and label, grown by a 16 unit margin.
+- The JSON Schema is `schemas/geometry.schema.json`.
+
+## All or nothing
+
+If resolution finds any error (`layout.cycle`, `layout.overflow`, `resolve.overflow`, or an invalid document), `geometry` is absent and `diagnostics` lists **every** problem found, not just the first. Warnings (`route.crosses_element`, `route.overlap`, `route.marker_clearance`, `layout.text_overflow`, `text.font_substituted`) accompany a successful result.
+
+## An example
+
+<Code code={row} lang="yaml" title="examples/geometry/stack-row.boxscape.yaml" />
+<Code code={rowOut} lang="json" title="examples/geometry/stack-row.geometry.json" />
+
+Every expected result under `examples/geometry/` was derived by hand; each fixture opens with its derivation. See the [geometry reference](/format/reference/geometry/) for the full rules.

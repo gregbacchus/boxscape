@@ -16,7 +16,10 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 5. Element types today: `box` (shapes `rectangle|rounded|ellipse|diamond|cylinder`), `text`, `container` (kinds `group|card|panel|lane`). Others are planned and rejected with a hint.
 6. Position and size: `at: [x, y]`, `size: [w, h]` in diagram units (Y down). Values: `120`, `"50%"`, `"web.right + 16"`, and for sizes `fit|fill|auto`.
 7. Connectors: `from`/`to` are `id.anchor[@fraction]` (fraction only on `top|right|bottom|left`). Route with `route.style` (`elbow|straight|curve`), `via`, `exit`, `enter`; ends with `ends.from|to`; `jumps: none|over|under`.
-8. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$colour.line`, `$space.2`, and so on.
+8. Connector ends on one side of an element are **spaced evenly** automatically (bare `a`, `a.right`). To share one point on purpose, give the ends the same explicit fraction (`a.right@0.5`). Declaration order never changes the result.
+9. Routes have as many segments as the anchors need (no 3-segment limit). Steer with `route.via` waypoints, `route.stub`, or `route.segments` pins on interior segments; the warnings `route.crosses_element`, `route.overlap` and `route.marker_clearance` say when to.
+10. Geometry resolution (`boxscape_core::geom::resolve`) is all or nothing: any error means no geometry and a full list of problems. Lengths are exact thousandths; see `format/resolving-geometry` and `format/reference/geometry`.
+11. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$colour.line`, `$space.2`, and so on.
 
 ## Validate
 

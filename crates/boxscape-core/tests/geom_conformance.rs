@@ -95,17 +95,13 @@ fn every_fixture_resolves_to_its_expected_geometry() {
 }
 
 #[test]
-fn every_fixture_has_a_hand_derivation_entry() {
-    let text = std::fs::read_to_string(dir().join("derivations.md")).unwrap();
+fn every_fixture_starts_with_its_hand_derivation() {
     for input in inputs() {
-        let name = input
-            .file_name()
-            .unwrap()
-            .to_string_lossy()
-            .replace(".boxscape.yaml", "");
+        let text = std::fs::read_to_string(&input).unwrap();
         assert!(
-            text.contains(&format!("\n## {name}\n")),
-            "derivations.md lacks a section for {name}"
+            text.starts_with("# Hand derivation"),
+            "{} lacks a derivation comment",
+            input.display()
         );
     }
 }

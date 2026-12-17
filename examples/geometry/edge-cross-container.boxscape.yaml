@@ -1,3 +1,5 @@
+# Hand derivation: p (padding 10) holds a at (0, 0): diagram (10, 10), 20 x 20. q at (200, 0), padding 10 holds b: diagram (210, 10). The nearest common proper ancestor is the root, so the path is in
+# diagram space. a is entered on its right side at fraction 0.5 (30, 20); b on its left side (210, 20). One straight segment (30, 20) -> (210, 20). Canvas: x 0..300, y 0..100, plus 16 each side = 332 x 132.
 boxscape: "0.1"
 title: Connector between containers
 

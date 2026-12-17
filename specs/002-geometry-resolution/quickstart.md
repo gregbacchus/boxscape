@@ -16,7 +16,7 @@ Each `examples/geometry/*.boxscape.yaml` is resolved and compared to its `*.geom
 cargo test -p boxscape-core --test geom_oracle
 ```
 
-The oracle (`tests/support/oracle.rs`, written from the contracts only) recomputes rounding points, spacing positions, cubic control points and marker transforms; any mismatch is a spec or code bug.
+The oracle (`tests/support/geom_oracle.rs`, written from the contracts only) recomputes rounding, the integer square root and spacing positions and order (up to eight ends on one side); any mismatch is a spec or code bug. Cubic control points and marker transforms are covered by hand-derived unit tests (`geom_route_*.rs`, `geom_markers.rs`), not by the oracle.
 
 ## 3. Properties
 
@@ -33,8 +33,8 @@ CI runs the suite on Linux, macOS and Windows; the fixture comparison is exact, 
 ## 5. Worked scenarios
 
 - **Stack with gap and centre alignment**: `examples/geometry/stack-row.boxscape.yaml`; change `direction` to `column` and confirm only positions change.
-- **Eight connectors on one side**: `examples/geometry/spacing-eight.boxscape.yaml`; eight distinct points, no sharing; two ends written `right@0.5` share one point.
-- **Crossing connectors**: `examples/geometry/jumps-basic.boxscape.yaml`; swap declaration order and confirm identical output.
+- **Connectors on one side**: `tests/geom_oracle.rs` spaces one to eight ends on a side and checks each point; `tests/geom_spacing.rs` covers explicit fractions and sharing a point with equal `right@0.5`.
+- **Crossing connectors**: `examples/geometry/jump-crossing.boxscape.yaml`; `declaration_order_changes_nothing` in `tests/geom_oracle.rs` confirms declaration order is irrelevant.
 - **Cycle**: `examples/errors/layout.cycle.invalid.yaml` yields errors and no geometry.
 
 ## 6. Quality gates and docs
@@ -46,6 +46,7 @@ cargo test --workspace --all-features
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 cargo xtask schemas && git diff --exit-code schemas/
 cargo xtask docs && git diff --exit-code website/
+cargo test --release -p boxscape-core --test geom_perf -- --ignored
 cd website && npm ci && npm run build
 ```
 
