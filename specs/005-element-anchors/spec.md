@@ -199,7 +199,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - **FR-010**: Defaults apply per axis only when the element's own `size` is absent. An explicit `size` (including `fit`, `auto` and `fill`) MUST override the theme on the axis it names; the other axis keeps its own rule.
 - **FR-011**: A container with no `size` MUST be `fit` on both axes, in every theme. The container default is not a theme value in this version.
 - **FR-012**: A `text` element's default size is unchanged (it fits its measured text).
-- **FR-013**: The default and override themes MUST publish the default box width and height as named tokens in the token listing, with kind, value and purpose, so agents can discover and override them with `tokens:` in a diagram.
+- **FR-013**: The default and override themes MUST publish the default box width and height as named tokens in a new `size` token namespace (`size.box.width`, `size.box.height`; a number or `fit`), listed in the token listing with kind, value and purpose, so agents can discover and override them with `tokens:` in a diagram.
 - **FR-014**: An unstyled box MUST use the blue palette: the blue fill and its matching ink as text color, replacing the neutral gray default of 003. The gray palette entry remains available by name. Text/fill contrast MUST be at least 4.5:1, and `vivid` and `night` MUST still produce legible, consistent boxes.
 - **FR-015**: A box whose text does not fit its width MUST wrap (using the existing wrapping rules), never be clipped, and its fitted height MUST include the wrapped lines.
 - **FR-016**: A box with no text and no `size` MUST still resolve to the default width and the padding-only height; it MUST NOT collapse to zero width.
@@ -219,10 +219,10 @@ An author puts elements at any coordinates inside a container, including negativ
 
 **Panning containers**
 
-- **FR-033**: On each axis where a container's size is `fit`, its box MUST be the tight bounds of its content on that axis (the union of its children's boxes with their margins, including negative coordinates, and including both explicitly positioned and auto-laid-out children) plus padding and reserved slot space. The container's local origin, the point `[0, 0]` of the coordinates its children use, MAY lie outside the box.
+- **FR-033**: On each axis where a container's size is `fit`, its box MUST be the tight bounds of its content on that axis (the union of its explicitly positioned children's boxes, including negative coordinates, and its in-flow children's arrangement, which already includes their margins) plus padding and reserved slot space. The container's local origin, the point `[0, 0]` of the coordinates its children use, MAY lie outside the box.
 - **FR-034**: On an axis where the container's size is fixed, `fill` or a percentage, the container MUST NOT pan: its local origin is its content-box corner as today, and a child outside it MUST still be reported with `layout.overflow` unless `clip` is set.
 - **FR-035**: Child coordinates MUST be unaffected by panning: a child's `at` is always measured from the local origin, so adding, moving or removing one element never changes the resolved relative offsets of the other elements.
-- **FR-036**: No `layout.overflow` warning is produced on a panned axis.
+- **FR-036**: No `layout.overflow` warning is produced on a panned axis. A child whose position or size on a panned axis is a relative reference to another element MUST be reported as `layout.cycle` with a hint (give the container a fixed size on that axis, or use fixed coordinates), because its position and the container's origin would depend on each other.
 - **FR-037**: The container's own placement (`at` plus `anchor`) applies to its box; the resolved geometry MUST publish, per container, the local origin in diagram space so that tools and tests can verify FR-035.
 - **FR-038**: The existing `layout.align` and `layout.justify` are the child alignment properties; this feature adds no new one and MUST document them as such (with the new spelling `center`).
 
