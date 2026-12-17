@@ -31,7 +31,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 - A compound needs a type or at least one class. `container` may be qualified by `kind` as a class (`.card`, `.panel`, `.lane`, `.group`).
 - `::slot` targets a container slot (`::title`, `::header`, `::footer`, `::subtitle`, `::icon`).
 - **Excluded**: attribute selectors, pseudo-classes, sibling combinators, `*`, `:not`, `!important`, expressions (`calc()`), `var()` (tokens use `$name`).
-- **Implicit classes** the format assigns: `depth-N` (nesting depth, mind map topics and containers), `side-left`, `side-right` (mind map branches), `kind-*` for container kinds.
+- **Implicit classes** the format assigns: `depth-N` (nesting depth, mind map topics and containers), `side-left`, `side-right` (mind map branches), `kind-*` for container kinds, `shape-*` for the shape of a box (`shape-cylinder`, `shape-diamond`, and so on).
 
 ## Style property vocabulary (v0.1)
 
@@ -152,9 +152,11 @@ Rules, in order:
 | Selector | Sets |
 |---|---|
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue` |
+| `box.shape-cylinder` | `padding: $space.2` |
+| `box.shape-cylinder-horizontal` | `padding: $space.2` |
 | `container` | `fill: $color.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
 | `text` | `font.family: $font.base`, `font.size: $font.md`, `text.color: $color.text` |
-| `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
+| `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `label.padding: $space.1`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
 | `.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
 | `.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |

@@ -104,6 +104,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "default-size.md",
         "connector-gap.md",
         "cylinders.md",
+        "connector-labels.md",
         "anchors-and-spacing.md",
         "routes-and-jumps.md",
         "connector-rounding.md",
@@ -120,6 +121,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
                 | "default-size.md"
                 | "connector-gap.md"
                 | "cylinders.md"
+                | "connector-labels.md"
         ) {
             root.join("specs/005-element-anchors/contracts")
         } else {

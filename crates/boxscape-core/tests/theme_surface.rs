@@ -72,3 +72,26 @@ fn the_surface_applies_at_any_depth_below_the_tint() {
     let body = "  g:\n    type: container\n    class:\n      - amber\n    children:\n      inner:\n        type: container\n        children:\n          a:\n            type: box\n";
     assert_eq!(fill(body, "a"), SURFACE);
 }
+
+/// The `padding` of element `id` under the default theme, as written.
+fn padding(shape: &str, id: &str) -> String {
+    let doc = format!(
+        "boxscape: \"0.1\"\ntitle: T\nelements:\n  a:\n    type: box\n    shape: {shape}\n"
+    );
+    let l = load(doc.as_bytes(), &Limits::default(), &InMemoryResolver::new());
+    assert!(l.is_valid(), "{:#?}\n{doc}", l.diagnostics);
+    let s = boxscape_core::theme::effective_style(&l, &Id::parse(id).unwrap());
+    match s.0.get("padding") {
+        Some(Scalar::Number(n)) => n.to_string(),
+        Some(Scalar::Text(t)) => t.clone(),
+        o => panic!("padding: {o:?}"),
+    }
+}
+
+#[test]
+fn cylinders_pad_less_than_other_boxes() {
+    // space.3 is 16, space.2 is 8: a cylinder's caps already use up room.
+    assert_eq!(padding("rectangle", "a"), "16");
+    assert_eq!(padding("cylinder", "a"), "8");
+    assert_eq!(padding("cylinder-horizontal", "a"), "8");
+}

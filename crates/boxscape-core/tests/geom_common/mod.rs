@@ -31,6 +31,12 @@ rules:
     set:
       padding: 0
       radius: 0
+  - select: box.shape-cylinder
+    set:
+      padding: 0
+  - select: box.shape-cylinder-horizontal
+    set:
+      padding: 0
   - select: container
     set:
       padding: 0

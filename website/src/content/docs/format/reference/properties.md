@@ -17,6 +17,8 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `justify` | one of start, center, end, space-between, space-around | no |
 | `jump.shape` | one of arc, gap, square | no |
 | `jump.size` | a length greater than 0 (a number or a token) | no |
+| `label.fill` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
+| `label.padding` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `line.height` | a number greater than 0 | yes |
 | `margin` | a length, or a list of four lengths [top, right, bottom, left] | no |
 | `marker.size` | a length greater than 0 (a number or a token) | no |

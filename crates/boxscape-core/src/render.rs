@@ -196,12 +196,53 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
     path.finish()
 }
 
+/// The surface a label sits on: the fill of the deepest container under its center, else the canvas.
+/// `surfaces` is in painting order, outermost first.
+fn surface_under(surfaces: &[(Rect, Color)], background: Color, label: Rect) -> Color {
+    let (cx, cy) = (
+        px(label.x) + px(label.w) / 2.,
+        px(label.y) + px(label.h) / 2.,
+    );
+    surfaces
+        .iter()
+        .rev()
+        .find(|(r, _)| {
+            cx >= px(r.x) && cx <= px(r.x) + px(r.w) && cy >= px(r.y) && cy <= px(r.y) + px(r.h)
+        })
+        .map_or(background, |(_, c)| *c)
+}
+
+/// `src` painted over the opaque `dst`; the result is opaque.
+fn composite(src: Color, dst: Color) -> Color {
+    let a = src.alpha();
+    let mix = |s: f32, d: f32| s * a + d * (1. - a);
+    Color::from_rgba(
+        mix(src.red(), dst.red()),
+        mix(src.green(), dst.green()),
+        mix(src.blue(), dst.blue()),
+        1.,
+    )
+    .unwrap_or(dst)
+}
+
+/// `r` grown by `pad` on every side.
+fn padded(r: Rect, pad: f32) -> Option<tiny_skia::Rect> {
+    tiny_skia::Rect::from_xywh(
+        px(r.x) - pad,
+        px(r.y) - pad,
+        px(r.w) + 2. * pad,
+        px(r.h) + 2. * pad,
+    )
+}
+
 struct Canvas {
     image: Pixmap,
     transform: Transform,
     background: Color,
     clip: Option<Mask>,
     budget: Budget,
+    /// Container fills painted so far, outermost first: what a connector label sits on.
+    surfaces: Vec<(Rect, Color)>,
 }
 impl Canvas {
     fn spend(&mut self, work: u64) -> Result<(), Diagnostic> {
@@ -330,6 +371,7 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,
         budget: Budget::new(limits.work),
+        surfaces: Vec::new(),
     };
     canvas.image.fill(background);
     let mut elements = doc.walk_elements();
@@ -367,6 +409,13 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, &style)?;
+            if matches!(e.element.body, Body::Container(_)) {
+                if let Some(c) = color(word(&style, "fill", "none"), number(&style, "opacity", 1.))
+                {
+                    let base = surface_under(&canvas.surfaces, canvas.background, geo.abs);
+                    canvas.surfaces.push((geo.abs, composite(c, base)));
+                }
+            }
         }
         if let Some(text) = &geo.text {
             canvas.text(text, &style)?;
@@ -445,6 +494,70 @@ mod tests {
             let path = outline(rect_of(120., 60.), shape, 0.).unwrap();
             assert_eq!(contours(&path), 1, "{shape:?}");
         }
+    }
+
+    fn rect_at(x: i64, y: i64, w: i64, h: i64) -> Rect {
+        let t = |v: i64| Num::from_thousandths(v * 1000);
+        Rect {
+            x: t(x),
+            y: t(y),
+            w: t(w),
+            h: t(h),
+        }
+    }
+
+    fn rgb(r: u8, g: u8, b: u8) -> Color {
+        Color::from_rgba8(r, g, b, 255)
+    }
+
+    #[test]
+    fn a_label_sits_on_the_canvas_when_no_container_is_under_it() {
+        let white = rgb(255, 255, 255);
+        let blue = rgb(219, 234, 254);
+        let surfaces = vec![(rect_at(0, 0, 100, 100), blue)];
+        assert_eq!(
+            surface_under(&surfaces, white, rect_at(200, 200, 40, 10)),
+            white
+        );
+    }
+
+    #[test]
+    fn a_label_takes_the_deepest_container_under_its_center() {
+        let white = rgb(255, 255, 255);
+        let (blue, amber) = (rgb(219, 234, 254), rgb(254, 243, 199));
+        // painted outermost first, so the last match is the deepest
+        let surfaces = vec![
+            (rect_at(0, 0, 100, 100), blue),
+            (rect_at(10, 10, 30, 30), amber),
+        ];
+        assert_eq!(
+            surface_under(&surfaces, white, rect_at(15, 15, 10, 10)),
+            amber
+        );
+        assert_eq!(
+            surface_under(&surfaces, white, rect_at(60, 60, 10, 10)),
+            blue
+        );
+    }
+
+    #[test]
+    fn a_translucent_container_blends_over_what_is_behind_it() {
+        let white = rgb(255, 255, 255);
+        let half_black = Color::from_rgba8(0, 0, 0, 128);
+        let got = composite(half_black, white);
+        assert!(
+            (got.red() - 0.498).abs() < 0.01 && (got.alpha() - 1.0).abs() < 1e-6,
+            "{got:?}"
+        );
+    }
+
+    #[test]
+    fn label_padding_grows_the_background_on_every_side() {
+        let b = padded(rect_at(10, 20, 40, 10), 4.).unwrap();
+        assert_eq!(
+            (b.left(), b.top(), b.width(), b.height()),
+            (6., 16., 48., 18.)
+        );
     }
 
     #[test]

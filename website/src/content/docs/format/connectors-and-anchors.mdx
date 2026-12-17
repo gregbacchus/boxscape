@@ -3,6 +3,7 @@ title: Connectors and anchors
 description: "Where lines attach and how they route."
 ---
 import { Code } from '@astrojs/starlight/components';
+import labelBg from '../../../../../examples/connectors/label-backgrounds.boxscape.yaml?raw';
 import fan from '../../../../../examples/connectors/fan-out.boxscape.yaml?raw';
 import anch from '../../../../../examples/shapes/anchors.boxscape.yaml?raw';
 import marks from '../../../../../examples/connectors/markers-routes-jumps.boxscape.yaml?raw';
@@ -18,6 +19,12 @@ A connector joins two **attachments**, written `id[.slot or part][.anchor][@frac
 Each shape has its own anchors; a name the shape lacks is `ref.unknown_anchor` with the valid list in the hint.
 
 <Code code={anch} lang="yaml" title="examples/shapes/anchors.boxscape.yaml" />
+
+## Label backgrounds
+
+A label breaks the line behind it. The background is the surface the label sits on: the fill of the container under it, or the canvas, so a label on a tinted group does not show a white patch. `label.padding` (default `$space.1`) grows the background around the text, and `label.fill` replaces it with a color, or with `none` to let the line run through the text.
+
+<Code code={labelBg} lang="yaml" title="examples/connectors/label-backgrounds.boxscape.yaml" />
 
 ## Routes
 

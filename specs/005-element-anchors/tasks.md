@@ -122,3 +122,9 @@ Phases 1 to 3 (spelling, default sizes and blue, anchor) deliver the anchor and 
 - [x] T063 RED/GREEN `geom_connectors.rs` (4 tests); the far cap's connector ends attach to the outline, the visible face keeps its cap center (FR-052, contract C4).
 
 - [x] T064 RED/GREEN `geom_layout_text.rs` (6 tests): cylinder text centered in the body, `fit` leaves room for the caps, wrapping and overflow use the body (FR-053, contract C5); review changed fixtures and snapshots.
+
+## Phase 14: Cylinder padding and label backgrounds (FR-054, FR-055)
+
+- [x] T065 RED/GREEN `theme_surface.rs`: implicit `shape-*` class and the smaller cylinder padding in the base theme.
+- [x] T066 RED/GREEN `render::tests` (surface under a label, translucent blend, padding); `label.fill` and `label.padding` properties; container surfaces recorded while drawing.
+- [x] T067 Contract `connector-labels.md`, example `connectors/label-backgrounds`, guide text, theme-rules implicit-class note; re-pin the default theme hash; review changed snapshots.

@@ -16,6 +16,9 @@ use crate::theme::tokens;
 pub fn subject_of(el: &Element, depth: usize) -> Subject {
     let mut classes = el.class.clone();
     classes.push(format!("depth-{depth}"));
+    if let crate::model::element::Body::Box { shape, .. } = &el.body {
+        classes.push(format!("shape-{}", shape.as_str()));
+    }
     if let Some(c) = el.container() {
         classes.push(c.kind.as_str().to_string());
         classes.push(format!("kind-{}", c.kind.as_str()));

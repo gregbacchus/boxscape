@@ -49,6 +49,12 @@ rules:
       font.family: $font.base
       font.size: $font.md
       text.color: $color.ink.blue
+  - select: box.shape-cylinder
+    set:
+      padding: $space.2
+  - select: box.shape-cylinder-horizontal
+    set:
+      padding: $space.2
   - select: container
     set:
       fill: $color.container.fill
@@ -73,6 +79,7 @@ rules:
       marker.size: $marker.md
       jump.shape: arc
       jump.size: $jump.md
+      label.padding: $space.1
       text.color: $color.text-muted
   - select: .gray
     set:

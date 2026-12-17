@@ -133,6 +133,79 @@ connectors:
         at: "0.5"
 ```
 
+## `examples/connectors/label-backgrounds.boxscape.yaml`
+
+![Preview of connectors/label-backgrounds](../../../../../../crates/boxscape-cli/tests/snapshots/default/connectors/label-backgrounds.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Connector label backgrounds
+description: A label breaks its line with the surface behind it, so it reads on a tinted container too; label.fill and label.padding change that.
+
+theme:
+  - boxscape/default@1
+
+elements:
+  group:
+    type: container
+    class:
+      - blue
+    slots:
+      title: Group
+    children:
+      a:
+        type: box
+        text: A
+        at: [0, 0]
+        anchor: [start, start]
+        size: [100, 50]
+      b:
+        type: box
+        text: B
+        at: [a.right + 180, a.top]
+        anchor: [start, start]
+        size: [100, 50]
+      c:
+        type: box
+        text: C
+        at: [a.left, a.bottom + 70]
+        anchor: [start, start]
+        size: [100, 50]
+      d:
+        type: box
+        text: D
+        at: [b.left, c.top]
+        anchor: [start, start]
+        size: [100, 50]
+
+connectors:
+  none:
+    from: a.bottom
+    to: c.top
+    ends:
+      to: arrow
+    labels:
+      - text: none
+    style:
+      label.fill: none
+  on-surface:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+    labels:
+      - text: on the surface
+  tight:
+    from: c.right
+    to: d.left
+    ends:
+      to: arrow
+    labels:
+      - text: no padding
+    style:
+      label.padding: 0
+```
+
 ## `examples/connectors/markers-routes-jumps.boxscape.yaml`
 
 ![Preview of connectors/markers-routes-jumps](../../../../../../crates/boxscape-cli/tests/snapshots/default/connectors/markers-routes-jumps.snap.png)
@@ -2777,6 +2850,12 @@ rules:
     set:
       padding: 0
       radius: 0
+  - select: box.shape-cylinder
+    set:
+      padding: 0
+  - select: box.shape-cylinder-horizontal
+    set:
+      padding: 0
   - select: container
     set:
       padding: 0

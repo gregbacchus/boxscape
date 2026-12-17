@@ -1,7 +1,7 @@
 //! Routes are owner-local, while markers and labels are already in diagram space.
 use super::{
     Canvas, Diagnostic, Num, PathBuilder, ResolvedGeometry, Scalar, Style, color, geom, number,
-    point, px, rect, word,
+    padded, point, px, surface_under, word,
 };
 use geom::{
     result::{ConnectorGeometry, Hop, MarkerFill, MarkerPart, Point, Segment},
@@ -149,11 +149,22 @@ impl Canvas {
                 }
             }
         }
+        // Every background first, then every text, so overlapping labels never wipe each other.
         for label in &c.labels {
             let r = label.r#box;
-            if let Some(bounds) = rect(r) {
-                self.fill(&tiny_skia::PathBuilder::from_rect(bounds), self.background);
+            // `label.fill` (a color, or `none`) wins; otherwise the label sits on what is behind it.
+            let fill = match s.0.get("label.fill") {
+                Some(Scalar::Text(_)) => {
+                    color(word(s, "label.fill", "none"), number(s, "opacity", 1.))
+                }
+                _ => Some(surface_under(&self.surfaces, self.background, r)),
+            };
+            if let (Some(fill), Some(bounds)) = (fill, padded(r, number(s, "label.padding", 0.))) {
+                self.fill(&tiny_skia::PathBuilder::from_rect(bounds), fill);
             }
+        }
+        for label in &c.labels {
+            let r = label.r#box;
             let num = |k: &str, default| match s.0.get(k) {
                 Some(Scalar::Number(v)) => *v,
                 _ => Num::from_thousandths(default),
