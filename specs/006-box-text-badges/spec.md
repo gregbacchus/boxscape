@@ -89,7 +89,8 @@ An author leaves a box `size: fit` and puts a title in one corner and a caption 
 1. **Given** `text: {top-left: Title, bottom: Caption}` and `size: fit`, **When** resolved, **Then** the width is at least the widest of the two texts plus padding and the height is the two lines plus padding plus the gap between them.
 2. **Given** a left text and a right text in the same row, **When** fit, **Then** the width holds both plus a gap between them.
 3. **Given** a center text and a left text in the same row, **When** fit, **Then** the center text is still centered in the box, and the width is large enough that it does not touch the left text.
-4. **Given** a fixed-size box too small for its texts, **When** resolved, **Then** the existing text-overflow warning names the box.
+4. **Given** `text: {top-left: Title}` alone and `size: fit`, **When** resolved, **Then** the width is padding + the text + one gap + padding and the height is padding + the line + one gap + padding, so there is extra space to the right of and below the text (the padding looks uneven, as intended); the same text at `center` adds no extra gap.
+5. **Given** a fixed-size box too small for its texts, **When** resolved, **Then** the existing text-overflow warning names the box.
 
 ---
 
@@ -117,6 +118,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - Very long badge text: a badge does not wrap; it grows. The existing text and size limits bound it.
 - A badge hanging outside a container that clips: it is clipped with the box, like any other drawn part of the box.
 - Several connectors on the same side of a badged corner: each ends at the badge's outline; the spacing rules for ends on one side are unchanged.
+- A lone corner or edge text (for example only `top-left`, or only `bottom`) in a fit box: the extra gap on the opposite side of its axis is kept even though no other text needs it, so the box looks roomier on that side. This is intended; an author who wants even padding writes the text at `center`.
 - A box with a map `text` and `size: fit` on one axis only: only that axis grows to fit.
 - `text` given as a map with zero entries: rejected; at least one position is required.
 - A badge in a theme with `compact` or custom sizes: it follows the theme's badge properties.
@@ -153,7 +155,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 **Text zone placement and fit (Phase 3)**
 
 - **FR-017**: Each text zone MUST be placed at its position inside the box's content area (inside the padding): left, center and right horizontally, top, middle and bottom vertically, using the box's text alignment for any wrapping within the zone.
-- **FR-018**: `size: fit` MUST size the box to hold every zone plus the box padding and a gap between texts that share a row or a column. The gap MUST come from a theme property so it can be changed.
+- **FR-018**: `size: fit` MUST size the box to hold every zone plus the box padding and a gap between texts that share a row or a column. The gap MUST come from a theme property so it can be changed. A text that is not centered on an axis also reserves one gap on the opposite side of that axis (a text only in `top-left` leaves one extra gap to its right and one below it), so the padding around a lone corner text is deliberately uneven; this is the expected result, not a defect.
 - **FR-019**: A `center` text MUST stay centered in the box even when a left or right text shares its row; the width MUST then be at least `2 x max(left, right) + center + 2 x gap`.
 - **FR-020**: On a fixed-size axis the existing text-overflow warning MUST apply to any zone that does not fit.
 
