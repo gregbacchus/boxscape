@@ -81,6 +81,10 @@ Governing documents: `.specify/memory/constitution.md` (principles) and `.specif
 - Dependencies: add deliberately; prefer well-maintained crates, check licenses (`cargo deny`), keep the tree small. Justify new deps in the plan.
 - Prefer MCP via the official Rust SDK (`rmcp`) unless the plan says otherwise.
 
+## Spelling
+
+- **All spelling is en-US**: code identifiers, comments, docs, commit messages, and format keywords (`center`, `color`, `gray`, `behavior`, `normalize`, `serialize`, `neighbor`). Never introduce British variants (`centre`, `colour`, `grey`, ...), and do not accept them as aliases in the format, so the canonical form stays unique.
+
 ## Quality Gates (must pass before claiming "done")
 
 ```bash
