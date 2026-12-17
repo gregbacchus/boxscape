@@ -43,4 +43,4 @@ Values form a dependency graph (a relative value depends on the referenced eleme
 
 ## Tokens
 
-Offsets and lengths may use `$name` (e.g. `"web.right + $space-4"`), resolved from the effective token set after theme layering. Unknown token → `ref.unknown_token` with closest-name hint.
+Offsets and lengths may use `$name` (e.g. `"web.right + $space.4"`), resolved from the effective token set after theme layering. Unknown token → `ref.unknown_token` with closest-name hint.

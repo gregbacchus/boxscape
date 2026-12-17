@@ -54,6 +54,15 @@ fn scalar(s: &Scalar) -> Node {
         Scalar::Text(t) => Node::string(t.clone()),
         Scalar::Number(n) => Node::raw(n.to_string()),
         Scalar::Bool(b) => Node::raw(b.to_string()),
+        Scalar::List(items) => {
+            let nodes: Vec<Node> = items.iter().map(scalar).collect();
+            let flat = items.iter().all(|i| !matches!(i, Scalar::List(_)));
+            if flat && (2..=4).contains(&nodes.len()) {
+                Node::flow(nodes)
+            } else {
+                Node::seq(nodes)
+            }
+        }
     }
 }
 

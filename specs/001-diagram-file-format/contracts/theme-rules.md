@@ -8,8 +8,8 @@ Implements FR-017 to FR-021, FR-018a, FR-019, FR-020, FR-020a to FR-020c.
 rules:
   - select: container.card > text.title
     set:
-      font.size: $font-lg
-      fill: $colour-text
+      font.size: $font.lg
+      fill: $colour.text
 ```
 
 `select` is one selector string; `set` is a flat map of style properties. Rules appear in diagram `styles`, theme `rules`, container `styles` (scoped), and inline element `style` (a rule with an implicit self selector).
@@ -30,7 +30,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 ## Style property vocabulary (v0.1)
 
-`set` keys and `style` keys (flat, hyphen-free dotted names). Unknown property → `schema.unknown_property`; wrong value type → `schema.wrong_type`; `url(...)`, `expression(...)`, `javascript:` or any external reference in a value → `theme.unsafe_value`.
+`set` keys and `style` keys (flat, hyphen-free dotted names). Unknown property → `schema.unknown_property`; wrong value type → `schema.wrong_type`; `url(...)`, `expression(...)`, `javascript:` or any external reference in a value → `theme.unsafe_value` (any value containing `url(`, `expression(`, `javascript:`, `data:`, `@import`, `http:`, `https:`, `file:`, `ftp:` or `//`, ignoring whitespace and case).
 
 | Property | Value | Applies to |
 |---|---|---|
@@ -48,7 +48,8 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `text.valign` | `top` / `middle` / `bottom` | text-bearing elements |
 | `line.height` | number > 0 | text-bearing elements |
 | `padding`, `gap`, `margin` | length or `[t, r, b, l]` (padding, margin) | container defaults |
-| `align`, `justify` | per container layout enums | container defaults |
+| `align` | `start` / `centre` / `end` / `stretch` | container defaults |
+| `justify` | `start` / `centre` / `end` / `space-between` / `space-around` | container defaults |
 | `marker.size` | length > 0 | connector |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |

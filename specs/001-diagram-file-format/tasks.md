@@ -125,22 +125,22 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 3
 
-- [ ] T043 [P] [US3] Write failing tests in `crates/boxscape-core/src/theme/selector.rs` and `crates/boxscape-core/tests/theme_values.rs` for the selector grammar (excluded constructs → `theme.bad_selector`, implicit classes `depth-N`/`kind-*`, specificity ordering) and the style property vocabulary (value types, colour syntax, `theme.unsafe_value`, `schema.wrong_type`) from contracts/theme-rules.md
-- [ ] T044 [P] [US3] Write failing tests for the cascade in `crates/boxscape-core/tests/theme_cascade.rs`: layer order L1 < L2 < L4, the more local layer wins regardless of specificity, within a layer specificity then source order, per-property merge, inheritance list (FR-019, FR-020b)
-- [ ] T045 [P] [US3] Write failing tests for `extends` and tokens in `crates/boxscape-core/tests/theme_extends.rs`: ordered override, token merge by name, `theme.cycle`, `limit.extends_depth` (> 8), `ref.unknown_theme` with hint, `theme.token_cycle`
-- [ ] T046 [P] [US3] Write the SC-004 test in `crates/boxscape-core/tests/theme_switch.rs`: changing only the `theme` reference changes effective styles with zero element edits; inline `style` wins
+- [X] T043 [P] [US3] Write failing tests in `crates/boxscape-core/src/theme/selector.rs` and `crates/boxscape-core/tests/theme_values.rs` for the selector grammar (excluded constructs → `theme.bad_selector`, implicit classes `depth-N`/`kind-*`, specificity ordering) and the style property vocabulary (value types, colour syntax, `theme.unsafe_value`, `schema.wrong_type`) from contracts/theme-rules.md
+- [X] T044 [P] [US3] Write failing tests for the cascade in `crates/boxscape-core/tests/theme_cascade.rs`: layer order L1 < L2 < L4, the more local layer wins regardless of specificity, within a layer specificity then source order, per-property merge, inheritance list (FR-019, FR-020b)
+- [X] T045 [P] [US3] Write failing tests for `extends` and tokens in `crates/boxscape-core/tests/theme_extends.rs`: ordered override, token merge by name, `theme.cycle`, `limit.extends_depth` (> 8), `ref.unknown_theme` with hint, `theme.token_cycle`
+- [X] T046 [P] [US3] Write the SC-004 test in `crates/boxscape-core/tests/theme_switch.rs`: changing only the `theme` reference changes effective styles with zero element edits; inline `style` wins
 
 ### Implementation for User Story 3
 
-- [ ] T047 [US3] Extend the theme model in `crates/boxscape-core/src/model/theme.rs` (starting from the `Rule`/`Style` types created in T028) citing data-model.md `Theme.theme`, `Theme.version`, `Theme.extends`, `Theme.tokens`, `Theme.rules`, `Theme.containers` and the style property vocabulary
-- [ ] T048 [US3] Implement selector parsing, implicit classes, and specificity in `crates/boxscape-core/src/theme/selector.rs`
-- [ ] T049 [P] [US3] Implement token namespaces, `$name` resolution, cycle detection, and token name and value-type validation per data-model.md `Diagram.tokens` (`schema.wrong_type`) in `crates/boxscape-core/src/theme/tokens.rs`
-- [ ] T050 [US3] Implement ordered `extends` resolution through the `Resolver` (built-in names and external refs) with cycle and depth detection in `crates/boxscape-core/src/theme/extends.rs`
-- [ ] T051 [US3] Implement the cascade (layers L1, L2, L4; specificity; source order; per-property merge; inheritance) and `effective_style(&Loaded, &Id) -> Style` in `crates/boxscape-core/src/theme/cascade.rs`
-- [ ] T052 [P] [US3] Author the built-in themes `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` (tokens, rules for `box`, `text`, `connector`, and slot layouts for `group`, `card`, `panel`, `lane`, using only slot names from FR-015a) in `crates/boxscape-core/src/theme/builtin/{light,dark,mono}.theme.yaml`, embedded with `include_str!`, plus `crates/boxscape-core/tests/theme_builtin_pinned.rs` pinning each canonical text hash so a built-in can never change silently (FR-020a)
-- [ ] T053 [US3] Implement theme validation in `crates/boxscape-core/src/validate/theme.rs` (`ref.unknown_theme`, `ref.unresolved_external` for `./`-relative theme paths the `Resolver` cannot load, `ref.unknown_class` as warning, `ref.unknown_token`, `theme.bad_selector`, `theme.unsafe_value`, style property vocabulary checks) with nearest-name hints (FR-021)
-- [ ] T054 [US3] Add fixtures `crates/boxscape-core/tests/conformance/us3-theme-switch/` and `us3-bad-theme/` and make T043 to T046 pass
-- [ ] T055 [P] [US3] Add themed worked examples `examples/themed/architecture-light.boxscape.yaml` and `architecture-dark.boxscape.yaml` (identical elements, different `theme` reference)
+- [X] T047 [US3] Extend the theme model in `crates/boxscape-core/src/model/theme.rs` (starting from the `Rule`/`Style` types created in T028) citing data-model.md `Theme.theme`, `Theme.version`, `Theme.extends`, `Theme.tokens`, `Theme.rules`, `Theme.containers` and the style property vocabulary
+- [X] T048 [US3] Implement selector parsing, implicit classes, and specificity in `crates/boxscape-core/src/theme/selector.rs`
+- [X] T049 [P] [US3] Implement token namespaces, `$name` resolution, cycle detection, and token name and value-type validation per data-model.md `Diagram.tokens` (`schema.wrong_type`) in `crates/boxscape-core/src/theme/tokens.rs`
+- [X] T050 [US3] Implement ordered `extends` resolution through the `Resolver` (built-in names and external refs) with cycle and depth detection in `crates/boxscape-core/src/theme/extends.rs`
+- [X] T051 [US3] Implement the cascade (layers L1, L2, L4; specificity; source order; per-property merge; inheritance) and `effective_style(&Loaded, &Id) -> Style` in `crates/boxscape-core/src/theme/cascade.rs`
+- [X] T052 [P] [US3] Author the built-in themes `boxscape/light@1`, `boxscape/dark@1`, `boxscape/mono@1` (tokens, rules for `box`, `text`, `connector`, and slot layouts for `group`, `card`, `panel`, `lane`, using only slot names from FR-015a) in `crates/boxscape-core/src/theme/builtin/{light,dark,mono}.theme.yaml`, embedded with `include_str!`, plus `crates/boxscape-core/tests/theme_builtin_pinned.rs` pinning each canonical text hash so a built-in can never change silently (FR-020a)
+- [X] T053 [US3] Implement theme validation in `crates/boxscape-core/src/validate/theme.rs` (`ref.unknown_theme`, `ref.unresolved_external` for `./`-relative theme paths the `Resolver` cannot load, `ref.unknown_class` as warning, `ref.unknown_token`, `theme.bad_selector`, `theme.unsafe_value`, style property vocabulary checks) with nearest-name hints (FR-021)
+- [X] T054 [US3] Add fixtures `crates/boxscape-core/tests/conformance/us3-theme-switch/` and `us3-bad-theme/` and make T043 to T046 pass
+- [X] T055 [P] [US3] Add themed worked examples `examples/themed/architecture-light.boxscape.yaml` and `architecture-dark.boxscape.yaml` (identical elements, different `theme` reference)
 
 **Checkpoint**: US1, US2, and US3 work independently; P1 scope is complete.
 

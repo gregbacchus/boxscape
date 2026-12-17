@@ -1,0 +1,74 @@
+theme: boxscape/dark
+version: 1
+tokens:
+  colour.surface: "#1e222a"
+  colour.text: "#e6e6e6"
+  colour.line: "#8a96a8"
+  colour.accent: "#63b3ed"
+  colour.panel: "#14171c"
+  font.base: "Inter, Helvetica, Arial, sans-serif"
+  font.md: 14
+  font.lg: 18
+  space.1: 4
+  space.2: 8
+  space.3: 12
+  space.4: 16
+  stroke.thin: 1
+  stroke.thick: 2
+  radius.md: 6
+  marker.md: 8
+  jump.md: 6
+rules:
+  - select: box
+    set:
+      fill: $colour.surface
+      stroke: $colour.line
+      stroke.width: $stroke.thin
+      radius: $radius.md
+      font.family: $font.base
+      font.size: $font.md
+      text.colour: $colour.text
+  - select: container
+    set:
+      fill: $colour.panel
+      stroke: $colour.line
+      stroke.width: $stroke.thin
+      radius: $radius.md
+      padding: $space.3
+      gap: $space.2
+  - select: text
+    set:
+      font.family: $font.base
+      font.size: $font.md
+      text.colour: $colour.text
+  - select: connector
+    set:
+      stroke: $colour.line
+      stroke.width: $stroke.thin
+      marker.size: $marker.md
+      jump.shape: arc
+      jump.size: $jump.md
+containers:
+  group:
+    title:
+      placement: top-left
+      padding: $space.2
+  card:
+    header:
+      placement: top
+      padding: $space.2
+    footer:
+      placement: bottom
+      padding: $space.2
+  panel:
+    title:
+      placement: top
+      padding: $space.2
+    subtitle:
+      placement: top
+      padding: $space.1
+  lane:
+    header:
+      placement: left
+      size: 40
+      direction: vertical

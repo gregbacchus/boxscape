@@ -125,14 +125,26 @@ impl Diagram {
     ///
     /// The reader applies this, so a model read from any spelling equals the model read from its canonical text.
     pub fn normalize(&mut self) {
+        for rule in &mut self.styles {
+            lower_hex_style(&mut rule.set);
+        }
+        for v in self.tokens.values_mut() {
+            lower_hex(v);
+        }
         for el in self.elements.values_mut() {
             normalize_classes(&mut el.class);
+            if let Some(st) = &mut el.style {
+                lower_hex_style(st);
+            }
             drop_empty_style(&mut el.style);
         }
         for c in self.connectors.values_mut() {
             normalize_classes(&mut c.class);
             c.labels
                 .sort_by(|a, b| (a.at.thousandths(), &a.text).cmp(&(b.at.thousandths(), &b.text)));
+            if let Some(st) = &mut c.style {
+                lower_hex_style(st);
+            }
             drop_empty_style(&mut c.style);
         }
         if self
@@ -143,6 +155,19 @@ impl Diagram {
             self.canvas = None;
         }
     }
+}
+
+/// Hex colours are canonically lower-case.
+pub(crate) fn lower_hex(v: &mut Scalar) {
+    match v {
+        Scalar::Text(t) if crate::theme::style::is_hex_colour(t) => *t = t.to_ascii_lowercase(),
+        Scalar::List(items) => items.iter_mut().for_each(lower_hex),
+        _ => {}
+    }
+}
+
+fn lower_hex_style(s: &mut crate::model::theme::Style) {
+    s.0.values_mut().for_each(lower_hex);
 }
 
 fn normalize_classes(v: &mut Vec<String>) {

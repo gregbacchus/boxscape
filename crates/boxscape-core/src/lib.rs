@@ -37,6 +37,8 @@ pub struct Loaded {
     pub spans: SpanTable,
     /// The parsed document tree, with comments.
     pub root: Node,
+    /// The resolved themes: layer L1 rules and the merged token table.
+    pub themes: theme::Resolved,
 }
 
 impl Loaded {
@@ -52,26 +54,34 @@ impl Loaded {
 /// Parses, reads, and validates a document, reporting every problem found in one pass.
 #[must_use]
 pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
-    let _ = resolver;
     let mut budget = Budget::new(limits.work);
     let parsed = yaml::parse_with(bytes, limits, &mut budget);
     let mut diagnostics = parsed.diagnostics;
     let read = model::from_node::read(&parsed.node, limits);
     diagnostics.extend(read.diagnostics);
+    let mut spans = read.spans;
+    let mut themes = theme::Resolved::default();
     if let Some(d) = &read.diagram {
         diagnostics.extend(validate::validate(
             d,
-            &read.spans,
+            &spans,
             &read.skipped_ids,
             &mut budget,
         ));
+        let (merged, theme_diags, theme_spans) =
+            theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
+        diagnostics.extend(theme_diags);
+        spans.extend(theme_spans);
+        diagnostics.extend(validate::theme::check(d, &merged, &spans));
+        themes = merged;
     }
     sort_diagnostics(&mut diagnostics);
     Loaded {
         diagram: read.diagram,
         diagnostics,
-        spans: read.spans,
+        spans,
         root: parsed.node,
+        themes,
     }
 }
 

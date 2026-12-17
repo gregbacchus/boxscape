@@ -1,1 +1,10 @@
-//! theme module (skeleton; see tasks.md).
+//! Themes, tokens, selectors, and the cascade (FR-017 to FR-021).
+
+pub mod cascade;
+pub mod extends;
+pub mod selector;
+pub mod style;
+pub mod tokens;
+
+pub use cascade::effective_style;
+pub use extends::{BUILTIN, LoadedTheme, Resolved};

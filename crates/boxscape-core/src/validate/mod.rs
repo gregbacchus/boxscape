@@ -10,6 +10,7 @@ use crate::model::id::Id;
 
 mod references;
 mod structure;
+pub mod theme;
 
 /// Shared state for validation passes.
 pub struct Cx<'a> {

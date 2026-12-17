@@ -1,0 +1,26 @@
+boxscape: "0.1"
+title: Themed architecture
+theme:
+  - boxscape/dark@1
+tokens:
+  colour.accent: "#FF8800"
+styles:
+  - select: box.hot
+    set:
+      stroke: $colour.accent
+      stroke.width: $stroke.thick
+elements:
+  web:
+    type: box
+    class:
+      - hot
+    text: Web
+  api:
+    type: box
+    text: API
+    style:
+      fill: "#223344"
+connectors:
+  c1:
+    from: web.right
+    to: api.left

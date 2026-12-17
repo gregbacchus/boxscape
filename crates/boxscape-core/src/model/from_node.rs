@@ -11,7 +11,7 @@ use crate::model::connector::{Connector, Label, LabelAlign, LabelPos};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
 use crate::model::element::{Body, Edges, Element, Shape};
 use crate::model::id::Id;
-use crate::model::theme::{Rule, Scalar, Style};
+use crate::model::theme::{Rule, Scalar, SlotLayout, Style, ThemeDoc};
 use crate::value::{Length, Num, Ref, Value, ValueCtx};
 use crate::yaml::{Entry, Kind, Node, Span, Style as ScalarStyle};
 
@@ -29,6 +29,11 @@ pub struct SpanInfo {
 }
 
 impl SpanTable {
+    /// Adds every entry of `other` (paths are distinct because theme paths carry a `theme[..]` prefix).
+    pub fn extend(&mut self, other: Self) {
+        self.0.extend(other.0);
+    }
+
     /// The span info recorded for a property path such as `connectors.c1.to`.
     #[must_use]
     pub fn get(&self, path: &str) -> Option<&SpanInfo> {
@@ -113,6 +118,14 @@ const CONNECTOR_FIELDS: &[&str] = &[
 const LABEL_FIELDS: &[&str] = &["text", "at", "offset", "align"];
 const CANVAS_FIELDS: &[&str] = &["size", "background"];
 const RULE_FIELDS: &[&str] = &["select", "set"];
+const THEME_FIELDS: &[&str] = &[
+    "theme",
+    "version",
+    "extends",
+    "tokens",
+    "rules",
+    "containers",
+];
 
 /// Accepted property names per structure, for the schema-agreement test.
 #[must_use]
@@ -130,6 +143,7 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("label", LABEL_FIELDS.to_vec()),
         ("canvas", CANVAS_FIELDS.to_vec()),
         ("rule", RULE_FIELDS.to_vec()),
+        ("theme", THEME_FIELDS.to_vec()),
     ])
 }
 
@@ -175,7 +189,77 @@ pub fn read(root: &Node, limits: &Limits) -> Read {
     }
 }
 
+/// Reads a theme document. Every path in the diagnostics and the span table starts with `prefix`
+/// (for example `theme[./acme.theme.yaml]`), so they cannot be confused with the diagram's own.
+#[must_use]
+pub fn read_theme(
+    root: &Node,
+    limits: &Limits,
+    prefix: &str,
+) -> (ThemeDoc, Vec<Diagnostic>, SpanTable) {
+    let mut rd = Rd {
+        diags: Vec::new(),
+        spans: BTreeMap::new(),
+        path: vec![prefix.to_string()],
+        newer_minor: false,
+        limits,
+        skipped: BTreeSet::new(),
+    };
+    let doc = rd.theme_doc(root);
+    (doc, rd.diags, SpanTable(rd.spans))
+}
+
 impl Rd<'_> {
+    fn theme_doc(&mut self, root: &Node) -> ThemeDoc {
+        let mut doc = ThemeDoc::default();
+        let Some(entries) = self.entries(root, "a theme mapping with a 'theme' name") else {
+            return doc;
+        };
+        self.unknown_fields(entries, THEME_FIELDS);
+        if let Some(name) = self.required(entries, "theme", root.span, Self::string) {
+            doc.theme = name;
+        }
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "version" => doc.version = rd.integer(&e.value),
+                    "extends" => doc.extends = rd.string_list(&e.value),
+                    "tokens" => doc.tokens = rd.scalar_map(&e.value),
+                    "rules" => doc.rules = rd.rules(&e.value),
+                    "containers" => doc.containers = rd.containers(&e.value),
+                    _ => {}
+                }
+            });
+        }
+        doc
+    }
+
+    fn containers(&mut self, node: &Node) -> BTreeMap<String, BTreeMap<String, SlotLayout>> {
+        let mut out = BTreeMap::new();
+        let Some(kinds) = self.entries(node, "a mapping of container kinds") else {
+            return out;
+        };
+        for k in kinds {
+            let slots = self.at(k.key.clone(), |rd| {
+                rd.record(k.key_span, k.value.span);
+                let mut slots = BTreeMap::new();
+                if let Some(entries) = rd.entries(&k.value, "a mapping of slot layouts") {
+                    for s in entries {
+                        let layout = rd.at(s.key.clone(), |rd| {
+                            rd.record(s.key_span, s.value.span);
+                            rd.style(&s.value)
+                        });
+                        slots.insert(s.key.clone(), layout);
+                    }
+                }
+                slots
+            });
+            out.insert(k.key.clone(), slots);
+        }
+        out
+    }
+
     fn path_string(&self) -> String {
         self.path.join(".")
     }
@@ -341,8 +425,20 @@ impl Rd<'_> {
     }
 
     fn scalar(&mut self, node: &Node) -> Option<Scalar> {
+        if let Kind::Seq { items, .. } = &node.kind {
+            let mut out = Vec::new();
+            for (i, item) in items.iter().enumerate() {
+                if matches!(item.kind, Kind::Seq { .. } | Kind::Map(_)) {
+                    self.wrong_type(item, "a text, number, or true/false value");
+                    continue;
+                }
+                let v = self.at(i.to_string(), |rd| rd.scalar(item));
+                out.extend(v);
+            }
+            return Some(Scalar::List(out));
+        }
         let Kind::Scalar { value, style } = &node.kind else {
-            self.wrong_type(node, "a text, number, or true/false value");
+            self.wrong_type(node, "a text, number, true/false, or list value");
             return None;
         };
         if matches!(style, ScalarStyle::Plain) {

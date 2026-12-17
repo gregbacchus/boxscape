@@ -42,8 +42,93 @@ fn scalar_map() -> impl Strategy<Value = BTreeMap<String, Scalar>> {
     prop::collection::btree_map("[a-z][a-z0-9.]{0,8}", scalar(), 0..3)
 }
 
+fn hex() -> impl Strategy<Value = String> {
+    prop_oneof!["#[0-9a-f]{3}", "#[0-9a-f]{6}", "#[0-9a-f]{8}"]
+}
+
+fn colour_value() -> impl Strategy<Value = Scalar> {
+    prop_oneof![
+        4 => hex().prop_map(Scalar::Text),
+        1 => prop::sample::select(vec!["none", "transparent"]).prop_map(|s| Scalar::Text(s.to_string())),
+    ]
+}
+
+fn pos_len() -> impl Strategy<Value = Scalar> {
+    (1i64..40_000).prop_map(|t| Scalar::Number(Num::from_thousandths(t)))
+}
+
+/// A style property name with a value that is valid for it.
+fn style_entry() -> impl Strategy<Value = (String, Scalar)> {
+    let enumeration = |name: &'static str, options: &'static [&'static str]| {
+        prop::sample::select(options.to_vec())
+            .prop_map(move |o| (name.to_string(), Scalar::Text(o.to_string())))
+    };
+    prop_oneof![
+        colour_value().prop_map(|v| ("fill".to_string(), v)),
+        colour_value().prop_map(|v| ("stroke".to_string(), v)),
+        colour_value().prop_map(|v| ("text.colour".to_string(), v)),
+        non_neg().prop_map(|n| ("stroke.width".to_string(), Scalar::Number(n))),
+        non_neg().prop_map(|n| ("radius".to_string(), Scalar::Number(n))),
+        non_neg().prop_map(|n| ("gap".to_string(), Scalar::Number(n))),
+        pos_len().prop_map(|v| ("font.size".to_string(), v)),
+        pos_len().prop_map(|v| ("line.height".to_string(), v)),
+        (0i64..=1000).prop_map(|t| (
+            "opacity".to_string(),
+            Scalar::Number(Num::from_thousandths(t))
+        )),
+        (1i64..=9).prop_map(|w| (
+            "font.weight".to_string(),
+            Scalar::Number(Num::from_thousandths(w * 100_000))
+        )),
+        "[A-Za-z][A-Za-z ,-]{0,12}".prop_map(|f| ("font.family".to_string(), Scalar::Text(f))),
+        prop::collection::vec(non_neg().prop_map(Scalar::Number), 4..=4)
+            .prop_map(|v| ("padding".to_string(), Scalar::List(v))),
+        enumeration("stroke.style", &["solid", "dashed", "dotted"]),
+        enumeration("text.align", &["start", "centre", "end"]),
+        enumeration("jump.shape", &["arc", "gap", "square"]),
+    ]
+}
+
 fn style() -> impl Strategy<Value = Option<Style>> {
-    prop::option::of(scalar_map().prop_map(Style))
+    prop::option::of(
+        prop::collection::vec(style_entry(), 0..4).prop_map(|v| Style(v.into_iter().collect())),
+    )
+}
+
+fn token_map() -> impl Strategy<Value = BTreeMap<String, Scalar>> {
+    let entry = prop_oneof![
+        ("colour\\.[a-z][a-z0-9-]{0,5}", hex().prop_map(Scalar::Text)),
+        (
+            "space\\.[a-z][a-z0-9-]{0,5}",
+            non_neg().prop_map(Scalar::Number)
+        ),
+        (
+            "font\\.[a-z][a-z0-9-]{0,5}",
+            "[A-Za-z][A-Za-z ,-]{0,12}".prop_map(Scalar::Text)
+        ),
+        ("slot\\.[a-z][a-z0-9-]{0,5}", num().prop_map(Scalar::Number)),
+    ];
+    prop::collection::vec(entry, 0..4).prop_map(|v| v.into_iter().collect())
+}
+
+fn rules() -> impl Strategy<Value = Vec<boxscape_core::model::Rule>> {
+    let select = prop::sample::select(vec![
+        "box",
+        "text",
+        "connector",
+        "container",
+        "box text",
+        "box > text",
+    ]);
+    prop::collection::vec(
+        (select, prop::collection::vec(style_entry(), 1..3)).prop_map(|(sel, set)| {
+            boxscape_core::model::Rule {
+                select: sel.to_string(),
+                set: Style(set.into_iter().collect()),
+            }
+        }),
+        0..3,
+    )
 }
 
 fn reference(ids: Vec<Id>) -> impl Strategy<Value = Ref> {
@@ -225,20 +310,26 @@ pub fn diagram() -> impl Strategy<Value = Diagram> {
                     prop::option::of(text()),
                     prop::option::of(text()),
                     prop::collection::vec(
-                        "[a-z]{1,6}/[a-z]{1,4}@1|\\./[a-z]{1,5}\\.theme\\.yaml",
+                        prop::sample::select(vec![
+                            "boxscape/light@1",
+                            "boxscape/dark@1",
+                            "boxscape/mono@1",
+                        ]),
                         0..3,
                     ),
                 ),
-                scalar_map(),
+                token_map(),
+                rules(),
             )
         })
         .prop_map(
-            |(ids, elements, conn_names, conns, (description, source, theme), tokens)| {
+            |(ids, elements, conn_names, conns, (description, source, theme), tokens, styles)| {
                 let mut d = Diagram::new();
                 d.title = Some("Generated".to_string());
                 d.description = description;
                 d.source = source.map(|_| "https://example.com/source".to_string());
-                d.theme = theme;
+                d.theme = theme.into_iter().map(str::to_string).collect();
+                d.styles = styles;
                 d.tokens = tokens;
                 let taken: BTreeSet<&Id> = ids.iter().collect();
                 d.elements = ids.iter().cloned().zip(elements).collect();
