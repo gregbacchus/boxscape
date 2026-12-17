@@ -129,7 +129,7 @@ An agent reads the generated schema, the reference page and the validator output
 1. **Given** an unknown anchor value, **When** validated, **Then** one diagnostic gives the property path, the value, and the full list of valid values, and all other problems in the document are reported in the same pass (INV-I4).
 2. **Given** an anchor of the wrong shape (not a pair), **When** validated, **Then** a diagnostic shows the correct form.
 3. **Given** the published schema, **When** inspected, **Then** `anchor` appears on every element type with its allowed values and default.
-4. **Given** a document, **When** parsed, serialised and parsed again, **Then** it is unchanged, and a default anchor or default size is not written out by canonical serialisation (INV-M1).
+4. **Given** a document, **When** parsed, serialised and parsed again, **Then** it is unchanged, and a default anchor or default size is not written out by canonical serialization (INV-M1).
 
 ---
 
@@ -176,6 +176,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - `fill` and percent sizes with a center anchor: the size is resolved first, then the anchor offset is applied.
 - Nested containers: the anchor is applied inside the parent's content box; the absolute position follows.
 - Anchor on slot elements, on connectors (not allowed: connectors have no `at`), or on elements placed by a stack, flow or grid parent (accepted, ignored).
+- A panning container with `min-size`/`max-size`: the clamp applies after wrapping, and the content keeps its offset from the start edge. An empty container wraps nothing: its size is its padding and slots.
 - An inline `tokens` override of the new size tokens, and a diagram that sets a box `size` on one axis only.
 
 ## Requirements *(mandatory)*
@@ -196,7 +197,7 @@ An author puts elements at any coordinates inside a container, including negativ
 **Default sizes and color**
 
 - **FR-009**: A box with no `size` MUST get its default width and default height from the active theme stack. The default theme's width is 160 and its height is `fit`; the `compact` override's width is 120 and its height remains `fit`.
-- **FR-010**: Defaults apply per axis only when the element's own `size` is absent. An explicit `size` (including `fit`, `auto` and `fill`) MUST override the theme on the axis it names; the other axis keeps its own rule.
+- **FR-010**: Defaults apply per axis only when the element's own `size` is absent. An explicit `size` (including `fit`, `auto` and `fill`) MUST override the theme on the axis it names; `auto` means `fit` on a box (it does not mean "use the theme default"); the other axis keeps its own rule.
 - **FR-011**: A container with no `size` MUST be `fit` on both axes, in every theme. The container default is not a theme value in this version.
 - **FR-012**: A `text` element's default size is unchanged (it fits its measured text).
 - **FR-013**: The default and override themes MUST publish the default box width and height as named tokens in a new `size` token namespace (`size.box.width`, `size.box.height`; a number or `fit`), listed in the token listing with kind, value and purpose, so agents can discover and override them with `tokens:` in a diagram.
@@ -230,8 +231,14 @@ An author puts elements at any coordinates inside a container, including negativ
 
 - **FR-019**: Validation MUST reject an `anchor` that is not a pair or contains an unknown value, with a stable error code, the property path, the offending value and the valid values as hint, and MUST report all problems of the document in one pass (INV-C2, INV-I4).
 - **FR-020**: The published JSON Schema MUST describe `anchor` on every placeable element type, regenerated from code (INV-C1).
-- **FR-021**: Canonical serialisation MUST preserve a written `anchor` and MUST be lossless on round trip (INV-M1). Whether a written value equal to the default is kept or dropped MUST be decided once and documented, and the decision MUST hold for `size` as well.
+- **FR-021**: Canonical serialization MUST write `anchor` directly after `at` and MUST preserve a written `anchor` and MUST be lossless on round trip (INV-M1). Whether a written value equal to the default is kept or dropped MUST be decided once and documented, and the decision MUST hold for `size` as well.
 - **FR-022**: The proptest generators MUST produce anchors so the round-trip property covers them.
+
+**Additional rules found by review**
+
+- **FR-039**: `anchor` MUST be rejected on slot elements and connectors (they have no `at`) with `schema.unknown_property` and a hint saying that placement belongs to the owning container or the connector's own properties.
+- **FR-040**: A relative size (a size given as a reference to another element's coordinate) MUST be measured from the element's `at` coordinate on that axis (or 0 without `at`), independent of the anchor, never below 0, so it cannot form a cycle with the position.
+- **FR-041**: The feature MUST preserve INV-M1, INV-M2, INV-M5, INV-D1, INV-C1 and INV-Q5; the plan's constitution check and the tests name them.
 
 **Documentation and examples (Principle VIII, INV-Q4, INV-Q5)**
 
@@ -255,7 +262,7 @@ An author puts elements at any coordinates inside a container, including negativ
 - **SC-001**: For every one of the nine anchor values, the resolved anchor point equals `at` exactly across a documented set of boxes (even, odd and fractional sizes), with zero mismatches.
 - **SC-002**: A diagram of unstyled boxes with differing text lengths resolves to boxes of identical width (160, or 120 under `compact`) and blue fills, with no `size` or class written.
 - **SC-003**: Every changed example, fixture and snapshot is listed in the migration note and individually reviewed; none is accepted in bulk.
-- **SC-004**: An author can place an element by its center with a single `at`, using one fewer calculation than before (no size arithmetic), shown by a published example.
+- **SC-004**: A published example centers an element on a point with a single `at` and no `anchor` or size arithmetic, and its expected geometry has the element's center exactly at that point.
 - **SC-005**: 100% of the new property's values, tokens and diagnostic codes have a reference entry and an executed example, enforced by the coverage test (INV-Q5).
 - **SC-006**: Resolving the same document twice, on different platforms, gives byte-identical geometry and images (INV-D1).
 - **SC-007**: Adding one element at negative coordinates to a container changes the resolved geometry of no other element relative to the container's local origin, shown by a fixture and a published example.
@@ -267,5 +274,6 @@ An author puts elements at any coordinates inside a container, including negativ
 - Anchor is placement data. Stack, flow and grid parents decide the position of their auto-laid-out children and the anchor does not change that; the existing `align` and `justify` already align them and are unchanged except for spelling.
 - Container default size stays `[fit, fit]` with no theme token in this version (the owner said "probably").
 - Only the box width and height become theme values. Other defaults stay as they are.
+- The CLI and MCP surfaces gain no new flags or tools; they pick the change up through the core, so CLI/MCP parity (INV-C5) is unaffected.
 - Pre-1.0: a breaking change is acceptable when versioned and noted (Constitution, Governance).
 - The `compact` override changes only the box width among the sizes (to 120); its other values are unchanged.
