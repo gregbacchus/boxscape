@@ -32,7 +32,7 @@ fn fill(themes: &[&str]) -> String {
 }
 
 #[test]
-fn a_hue_class_recolours_with_the_stack() {
+fn a_hue_class_recolors_with_the_stack() {
     assert_eq!(fill(&[]), "#dbeafe");
     assert_eq!(fill(&["boxscape/vivid@1"]), "#2563eb");
     assert_eq!(fill(&["boxscape/night@1"]), "#1e3a5f");

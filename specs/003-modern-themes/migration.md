@@ -48,7 +48,7 @@ None. All 38 geometry fixtures now list `./plain.theme.yaml` (and `container-slo
 
 ## Other migrations
 
-- Tokens removed with the old themes: `colour.surface` -> `colour.fill.grey`, `colour.panel` -> `colour.container.fill`, `colour.accent` -> `colour.ink.blue`, `stroke.thin` -> `stroke.hairline`, `stroke.thick` -> `stroke.line`, `radius.md` -> `radius.box`. Applied across examples, conformance cases and guides.
+- Tokens removed with the old themes: `color.surface` -> `color.fill.gray`, `color.panel` -> `color.container.fill`, `color.accent` -> `color.ink.blue`, `stroke.thin` -> `stroke.hairline`, `stroke.thick` -> `stroke.line`, `radius.md` -> `radius.box`. Applied across examples, conformance cases and guides.
 - `examples/themed/architecture-light` -> `architecture-default`; `architecture-dark` -> `architecture-night-pending`, then (T035) `architecture-night` on `boxscape/night@1`.
 - `examples/themes/acme.theme.yaml` rewritten for the new tokens.
 - `theme_switch.rs` compares the default with a custom theme.

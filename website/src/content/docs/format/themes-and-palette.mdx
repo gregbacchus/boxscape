@@ -13,17 +13,17 @@ import architectureNight from '../../../../../examples/themed/architecture-night
 
 A diagram that names no theme still looks finished. `boxscape/default@2` is applied first unless you pin an earlier base: spacious padding, pastel fills, rounded corners, no outline on boxes, a faint outline on containers and rounded connector elbows. Pin `boxscape/default@1` to retain the original theme. The current base uses Inter, 28-unit container spacing, 14- and 20-unit radii, and 1.6-unit connector strokes.
 
-## Colour by name, not by hex
+## Color by name, not by hex
 
-The default theme defines seven hues: `grey` (the neutral fill every unstyled box gets), `blue`, `indigo`, `violet`, `green`, `amber` and `rose`. Each hue has a fill token and a readable ink token (`colour.fill.blue`, `colour.ink.blue`). Apply one with a class:
+The default theme defines seven hues: `gray` (the neutral fill every unstyled box gets), `blue`, `indigo`, `violet`, `green`, `amber` and `rose`. Each hue has a fill token and a readable ink token (`color.fill.blue`, `color.ink.blue`). Apply one with a class:
 
 <Code code={classes} lang="yaml" title="examples/themes/palette-classes.boxscape.yaml" />
 
-or with tokens, anywhere a colour is accepted:
+or with tokens, anywhere a color is accepted:
 
 <Code code={tokensExample} lang="yaml" title="examples/themes/palette-tokens.boxscape.yaml" />
 
-Because the diagram refers to names, stacking a palette override recolours it with no edit.
+Because the diagram refers to names, stacking a palette override recolors it with no edit.
 
 ## The built-in themes
 
@@ -31,8 +31,8 @@ Because the diagram refers to names, stacking a palette override recolours it wi
 |---|---|---|
 | `boxscape/default@2` | The base look. Always applied first. | everything |
 | `boxscape/compact@2` | Tighter spacing, smaller radii, smaller type and markers. About a third of the default's area on a nested diagram. | `space`, `radius`, `stroke`, `font` (not `font.base`), `marker`, `jump` |
-| `boxscape/vivid@1` | Saturated fills with white ink (amber keeps dark ink). | `colour` |
-| `boxscape/night@1` | Dark canvas and deep fills with light ink. | `colour` |
+| `boxscape/vivid@1` | Saturated fills with white ink (amber keeps dark ink). | `color` |
+| `boxscape/night@1` | Dark canvas and deep fills with light ink. | `color` |
 
 `compact`, `vivid` and `night` are **overrides**: they contain tokens only, so each changes one aspect and cannot restyle anything else. Compact:
 
@@ -48,7 +48,7 @@ Night:
 
 ## Stacking themes
 
-List several themes and they apply left to right, later entries winning. Because the default is always first, `[boxscape/compact@2]` equals `[boxscape/default@2, boxscape/compact@2]`, and naming the default after an override changes nothing. Overrides of different aspects (size and colour) therefore combine in any order.
+List several themes and they apply left to right, later entries winning. Because the default is always first, `[boxscape/compact@2]` equals `[boxscape/default@2, boxscape/compact@2]`, and naming the default after an override changes nothing. Overrides of different aspects (size and color) therefore combine in any order.
 
 <Code code={stacked} lang="yaml" title="examples/themes/stacked.boxscape.yaml" />
 

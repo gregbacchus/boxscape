@@ -19,8 +19,8 @@ elements:
       mode: stack
       direction: column
       gap: 4
-      align: centre
-      justify: centre
+      align: center
+      justify: center
     at: [640, 0]
     size: [240, 160]
     slots:

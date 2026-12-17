@@ -95,9 +95,9 @@
           "const": "start"
         },
         {
-          "description": "Centred.",
+          "description": "Centered.",
           "type": "string",
-          "const": "centre"
+          "const": "center"
         },
         {
           "description": "At the end.",
@@ -116,7 +116,7 @@
       "type": "object",
       "properties": {
         "background": {
-          "description": "Background colour, or `transparent`.",
+          "description": "Background color, or `transparent`.",
           "type": [
             "string",
             "null"
@@ -178,7 +178,7 @@
           "type": "string"
         },
         "jumps": {
-          "description": "Line-jump behaviour; the theme decides when absent.",
+          "description": "Line-jump behavior; the theme decides when absent.",
           "anyOf": [
             {
               "$ref": "#/$defs/Jumps"
@@ -571,7 +571,7 @@
       }
     },
     "Jumps": {
-      "description": "Line-jump behaviour at crossings (FR-028).",
+      "description": "Line-jump behavior at crossings (FR-028).",
       "oneOf": [
         {
           "description": "Neither hops nor is hopped.",
@@ -599,9 +599,9 @@
           "const": "start"
         },
         {
-          "description": "Centred.",
+          "description": "Centered.",
           "type": "string",
-          "const": "centre"
+          "const": "center"
         },
         {
           "description": "At the end.",
@@ -620,7 +620,7 @@
       "type": "object",
       "properties": {
         "align": {
-          "description": "Text alignment (default `centre`).",
+          "description": "Text alignment (default `center`).",
           "$ref": "#/$defs/LabelAlign"
         },
         "at": {
@@ -657,9 +657,9 @@
           "const": "start"
         },
         {
-          "description": "Centred (default).",
+          "description": "Centered (default).",
           "type": "string",
-          "const": "centre"
+          "const": "center"
         },
         {
           "description": "End-aligned.",
@@ -786,7 +786,7 @@
       ]
     },
     "Marker": {
-      "description": "The end-marker catalogue (FR-029a).",
+      "description": "The end-marker catalog (FR-029a).",
       "oneOf": [
         {
           "description": "No marker.",
@@ -962,7 +962,7 @@
       "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
       "anyOf": [
         {
-          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "description": "Text (colors, tokens such as `$space-2`, names).",
           "type": "string"
         },
         {

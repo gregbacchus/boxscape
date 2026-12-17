@@ -13,15 +13,15 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 ## R2. Diagonal ellipse anchors without trigonometry
 
 - **Decision**: Ellipse compass anchors `ne se sw nw` are defined at the points with `dx = a / sqrt(2)` and `dy = b / sqrt(2)` where `a`, `b` are the half-axes. The constant `1/sqrt(2)` is defined as exactly `0.707107` (isqrt(500000000000) = 707106, remainder rounds up to 707107 per R1; the contract states the constant, with this derivation as a test). Fractional side positions on an ellipse use `y = b * sqrt(1 - (dx/a)^2)` via one exact integer square root.
-- **Rationale**: Keeps the existing shape catalogue (anchors.md) while staying integer-only.
+- **Rationale**: Keeps the existing shape catalog (anchors.md) while staying integer-only.
 - **Alternative**: true 45 degree points on the outline `(a cos 45, b sin 45)` are the same numbers; the difference is only how they are computed.
 
 ## R3. Text metrics (spec clarification: Inter plus one monospace family)
 
 - **Decision**: Two reference families: `sans` = Inter, `mono` = one open-licensed monospace family; regular and bold tables each, advance widths in 1/1000 em, committed as generated Rust data (`xtask metrics`), with the OFL notice kept. `serif` and any unknown family map to `sans`. Weight at or above 600 selects bold. Fallback advances unchanged from A1 (CJK, Hangul, full-width and emoji 1000; combining 0; other unlisted 600). No kerning, shaping or hinting.
 - **Facts (verified, T017)**:
-  - Inter 4.0: `https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip`, zip SHA-256 `ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4`; licence SIL OFL 1.1 (`LICENSE.txt` in the zip, "Copyright (c) 2016 The Inter Project Authors"). Files used: `extras/ttf/Inter-Regular.ttf` SHA-256 `64f8be6e55c37e32ef03da99714bf3aa58b8f2099bfe4f759a7578e3b8291123`; `extras/ttf/Inter-Bold.ttf` SHA-256 `0cb1bc1335372d9e3a0cf6f5311c7cce87af90d2a777fdeec18be605a2a70bc1`.
-  - Monospace family chosen: JetBrains Mono 2.304: `https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip`, zip SHA-256 `6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf`; licence SIL OFL 1.1 (`OFL.txt` in the zip, "Copyright 2020 The JetBrains Mono Project Authors"). Files used: `fonts/ttf/JetBrainsMono-Regular.ttf` SHA-256 `a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f`; `fonts/ttf/JetBrainsMono-Bold.ttf` SHA-256 `5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb`.
+  - Inter 4.0: `https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip`, zip SHA-256 `ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4`; license SIL OFL 1.1 (`LICENSE.txt` in the zip, "Copyright (c) 2016 The Inter Project Authors"). Files used: `extras/ttf/Inter-Regular.ttf` SHA-256 `64f8be6e55c37e32ef03da99714bf3aa58b8f2099bfe4f759a7578e3b8291123`; `extras/ttf/Inter-Bold.ttf` SHA-256 `0cb1bc1335372d9e3a0cf6f5311c7cce87af90d2a777fdeec18be605a2a70bc1`.
+  - Monospace family chosen: JetBrains Mono 2.304: `https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip`, zip SHA-256 `6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf`; license SIL OFL 1.1 (`OFL.txt` in the zip, "Copyright 2020 The JetBrains Mono Project Authors"). Files used: `fonts/ttf/JetBrainsMono-Regular.ttf` SHA-256 `a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f`; `fonts/ttf/JetBrainsMono-Bold.ttf` SHA-256 `5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb`.
   - Font-reading crate: `ttf-parser` was rejected (RUSTSEC-2026-0192: unmaintained, found by `cargo deny` and `cargo audit`). `skrifa` 0.40 (fontations, MIT OR Apache-2.0) is used instead, in `xtask` only; `cargo deny check` and `cargo audit` pass with it.
   - The version numbers above come from the release tags; the generator also records the name-table version string it reads from each file.
 - **Offline drift check**: CI cannot download fonts, so the generator reads font files from a local directory (`--fonts <dir>`, files fetched by hand from the pinned URLs and verified against the recorded SHA-256), and the committed tables' headers record those checksums; the test suite verifies the headers and table shape but does not regenerate. Regeneration is a documented manual step.
@@ -35,10 +35,10 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 - **Decision**: Wrap only when the text has a definite width (G-011a). Line height = `round(font.size × line.height)` with `line.height` token default **1.25** (kept from the draft; matches common UI practice, and every built-in theme can override). A text box has height `lines × line height` and width `max line width`, each rounded once at the end (rounding point P-text).
 - **Rationale**: Keeps authored sizes predictable; one rounding point.
 
-## R5. Layout algorithms (finalising A2)
+## R5. Layout algorithms (finalizing A2)
 
 - **Decision**: As A2 with these additions: fill shares use R6 remainder and redistribution rules (spec clarifications); flow wraps when the next child would exceed the content width (strictly greater); grid column count from `columns` (default 1); `space-between` with one child behaves as `start`; `stretch` on the cross axis applies only to children whose cross size is `fill` or unset. Slot reservation as A2 step 6. A cycle is any size or reference dependency on itself and yields `layout.cycle` listing the elements.
-- **Rationale**: Each case needs one definite behaviour for exact fixtures.
+- **Rationale**: Each case needs one definite behavior for exact fixtures.
 
 ## R6. `fill` distribution
 
@@ -47,14 +47,14 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 
 ## R7. Even spacing of connector ends on a side (G-033, G-033a, G-033b)
 
-- **Decision**: For each side of each element, collect the connector ends attached to it. Ends with explicit `@f` are fixed at `f`; ends with identical explicit fractions share a point. Let the distinct explicit fractions cut the side into intervals. The `n` unpositioned ends are apportioned to intervals proportionally to interval length by largest remainder (ties to the lower interval); within an interval of length L holding m ends, they sit at `i/(m+1)` of the interval (`i = 1..m`). With no explicit ends this is `i/(n+1)`; a single end sits at the midpoint. Ordering of unpositioned ends along the side: ascending by the projection of the **other end's element box centre** on the side axis (avoids circularity and tends to reduce crossings); ties by connector id, then start before end. A self-loop's two ends order the same way using the element's own centre, so start precedes end. The resolved fraction is rounded at P-spacing.
+- **Decision**: For each side of each element, collect the connector ends attached to it. Ends with explicit `@f` are fixed at `f`; ends with identical explicit fractions share a point. Let the distinct explicit fractions cut the side into intervals. The `n` unpositioned ends are apportioned to intervals proportionally to interval length by largest remainder (ties to the lower interval); within an interval of length L holding m ends, they sit at `i/(m+1)` of the interval (`i = 1..m`). With no explicit ends this is `i/(n+1)`; a single end sits at the midpoint. Ordering of unpositioned ends along the side: ascending by the projection of the **other end's element box center** on the side axis (avoids circularity and tends to reduce crossings); ties by connector id, then start before end. A self-loop's two ends order the same way using the element's own center, so start precedes end. The resolved fraction is rounded at P-spacing.
 - **Rationale**: User requirement (evenly spaced unless sharing is stated explicitly); explicit points never move; independent of declaration order (SC-007).
 - **Alternatives**: `i/(n+1)` ignoring explicit points (can silently share a point, violating the rule); a flag to share (rejected by the user; equal fractions share).
 - **Follow-up**: amend 001 `contracts/anchors.md` (default anchor and bare side names) and the `anchor.coincident` text.
 
 ## R8. Default elbow, self-loop, curve
 
-- **Decision**: A3 with the 3-segment limit removed (user decision, spec clarification): the default route always honours both anchor directions, using 1 to 5 segments (rules in `contracts/routes-and-jumps.md` R2); `route.stub` default 16 (theme token); self-loop on the right side by default (spec G-044a) leaving at the first spaced slot of that side and returning at the next, stub outward then a segment parallel to the side then back (U shape); `straight` is one segment; `curve` is one cubic Bézier stored as four exact points `S, S + dS·d, E + dE·d, E` with `d = (|E.x − S.x| + |E.y − S.y|) / 4` rounded (no square root; replaces the draft's `0.5 × |E − S|`). Curves are exact control points; renderers draw them; they are never flattened in resolved geometry.
+- **Decision**: A3 with the 3-segment limit removed (user decision, spec clarification): the default route always honors both anchor directions, using 1 to 5 segments (rules in `contracts/routes-and-jumps.md` R2); `route.stub` default 16 (theme token); self-loop on the right side by default (spec G-044a) leaving at the first spaced slot of that side and returning at the next, stub outward then a segment parallel to the side then back (U shape); `straight` is one segment; `curve` is one cubic Bézier stored as four exact points `S, S + dS·d, E + dE·d, E` with `d = (|E.x − S.x| + |E.y − S.y|) / 4` rounded (no square root; replaces the draft's `0.5 × |E − S|`). Curves are exact control points; renderers draw them; they are never flattened in resolved geometry.
 - **Rationale**: `d` from the Manhattan span keeps curves integer-exact and close in size to the draft's value for typical diagrams; curves do not take part in jumps (spec).
 - **Verified (T047)**: the resolved geometry was drawn once with a throwaway SVG and screenshotted (not committed). Curves with spans of about 90, 260 and 600 units (control distance 25, 65 and 160 around the Manhattan span) are smooth and leave and arrive along the anchor directions; the 4-segment perpendicular fallback, the 5-segment opposite-behind route and a perpendicular U all arrive through the attached side as the contract says. `d = round(Manhattan / 4)` is kept.
 
@@ -65,7 +65,7 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 
 ## R10. Markers
 
-- **Decision**: Each catalogue marker is one outline in marker units (thousandths of the marker size `s`), made only of polygons, polylines and circles (centre and radius); rotation by 0, 90, 180 or 270 degrees is an exact coordinate transform; scaling is `round(coordinate × s / 1000)` per point. The path is not shortened; each marker publishes a base point (spec). Definitions in `contracts/markers.md`.
+- **Decision**: Each catalog marker is one outline in marker units (thousandths of the marker size `s`), made only of polygons, polylines and circles (center and radius); rotation by 0, 90, 180 or 270 degrees is an exact coordinate transform; scaling is `round(coordinate × s / 1000)` per point. The path is not shortened; each marker publishes a base point (spec). Definitions in `contracts/markers.md`.
 - **Rationale**: Matches orthogonal routes and integer-only maths. Curved connectors orient markers along the exit/entry axis (the Bézier's end tangent is axis-aligned by construction).
 
 ## R11. Resource limits and budget
@@ -75,7 +75,7 @@ Decisions for feature 002. "Verified" means checked in this repository during pl
 
 ## R12. Result shape and schema
 
-- **Decision**: `Resolution { geometry?, diagnostics }`: `geometry` is present on success (with `diagnostics` holding warnings) and absent on failure (with `diagnostics` holding all errors); `ResolvedGeometry` serialises with `schema_version: "1"` using `serde`, ordered maps, ids as keys, all lengths as decimal strings or numbers matching `Num` formatting. Schema generated by `schemars` into `schemas/geometry.schema.json`.
+- **Decision**: `Resolution { geometry?, diagnostics }`: `geometry` is present on success (with `diagnostics` holding warnings) and absent on failure (with `diagnostics` holding all errors); `ResolvedGeometry` serializes with `schema_version: "1"` using `serde`, ordered maps, ids as keys, all lengths as decimal strings or numbers matching `Num` formatting. Schema generated by `schemars` into `schemas/geometry.schema.json`.
 - **Rationale**: Same pattern as diagnostics (INV-C1, INV-C3).
 
 ## R13. Oracle independence

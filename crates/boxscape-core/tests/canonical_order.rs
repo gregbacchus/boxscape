@@ -1,4 +1,4 @@
-//! Order independence: shuffled element and property order canonicalises to identical bytes (FR-003).
+//! Order independence: shuffled element and property order canonicalizes to identical bytes (FR-003).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,

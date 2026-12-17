@@ -14,7 +14,7 @@ rules:
   - select: container.card > text.title
     set:
       font.size: $font.lg
-      fill: $colour.text
+      fill: $color.text
 ```
 
 `select` is one selector string; `set` is a flat map of style properties. Rules appear in diagram `styles`, theme `rules`, container `styles` (scoped), and inline element `style` (a rule with an implicit self selector).
@@ -39,8 +39,8 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 | Property | Value | Applies to |
 |---|---|---|
-| `fill` | colour or `none` | box, container, callout (later), topic (later) |
-| `stroke` | colour or `none` | box, container, connector |
+| `fill` | color or `none` | box, container, callout (later), topic (later) |
+| `stroke` | color or `none` | box, container, connector |
 | `stroke.width` | length ≥ 0 | box, container, connector |
 | `stroke.style` | `solid` / `dashed` / `dotted` | box, container, connector |
 | `radius` | length ≥ 0 | box (rounded), container |
@@ -48,20 +48,20 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `font.family` | string (generic keyword or name) | text-bearing elements |
 | `font.size` | length > 0 | text-bearing elements |
 | `font.weight` | integer 100 to 900, `normal`, `bold` | text-bearing elements |
-| `text.colour` | colour | text-bearing elements |
-| `text.align` | `start` / `centre` / `end` | text-bearing elements |
+| `text.color` | color | text-bearing elements |
+| `text.align` | `start` / `center` / `end` | text-bearing elements |
 | `text.valign` | `top` / `middle` / `bottom` | text-bearing elements |
 | `line.height` | number > 0 | text-bearing elements |
 | `padding`, `gap`, `margin` | length or `[t, r, b, l]` (padding, margin) | container defaults |
-| `align` | `start` / `centre` / `end` / `stretch` | container defaults |
-| `justify` | `start` / `centre` / `end` / `space-between` / `space-around` | container defaults |
+| `align` | `start` / `center` / `end` / `stretch` | container defaults |
+| `justify` | `start` / `center` / `end` / `space-between` / `space-around` | container defaults |
 | `marker.size` | length > 0 | connector |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
 | `route.radius` | length >= 0 | connector (feature 003: rounds orthogonal bends; accepts `$radius.*`; default 0; derived `corners` geometry) |
 | `route.stub` | length > 0 | connector (how far a route leaves an end before turning; default 16) |
 
-**Colour syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$colour.*` token. No named CSS colours, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
+**Color syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$color.*` token. No named CSS colors, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
 
 Later features add properties (for example table and callout properties in 003/004) as minor versions.
 
@@ -82,11 +82,11 @@ Layers, least → most local:
 
 ### Inheritance
 
-Inherited (from nearest ancestor): `font.family`, `font.size`, `font.weight`, `text.colour`, `text.align`, `line.height`. Not inherited: everything else (fill, stroke, padding, radius, …). Tokens resolve after layering, so a later layer can redefine a token and affect earlier rules.
+Inherited (from nearest ancestor): `font.family`, `font.size`, `font.weight`, `text.color`, `text.align`, `line.height`. Not inherited: everything else (fill, stroke, padding, radius, …). Tokens resolve after layering, so a later layer can redefine a token and affect earlier rules.
 
 ## Tokens
 
-Namespaces: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. Token values may reference another token (`$name`), cycles → `theme.token_cycle`. Overriding order = same as cascade layers.
+Namespaces: `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. Token values may reference another token (`$name`), cycles → `theme.token_cycle`. Overriding order = same as cascade layers.
 
 ## Theme `extends` (FR-020)
 
@@ -108,26 +108,26 @@ Immutable per version: `@1` never changes. The first explicit default version is
 
 | Token | Value | Purpose |
 |---|---|---|
-| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
-| `$colour.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
-| `$colour.container.line` | `#e2e8f0` | Subtle outline of containers. |
-| `$colour.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
-| `$colour.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
-| `$colour.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$colour.fill.grey` | `#f1f5f9` | Fill of the grey hue; the neutral hue is the default box fill. |
-| `$colour.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
-| `$colour.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
-| `$colour.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
-| `$colour.ink.amber` | `#78350f` | Text colour for use on the amber fill. |
-| `$colour.ink.blue` | `#1e3a8a` | Text colour for use on the blue fill. |
-| `$colour.ink.green` | `#065f46` | Text colour for use on the green fill. |
-| `$colour.ink.grey` | `#1f2937` | Text colour for use on the grey fill. |
-| `$colour.ink.indigo` | `#312e81` | Text colour for use on the indigo fill. |
-| `$colour.ink.rose` | `#881337` | Text colour for use on the rose fill. |
-| `$colour.ink.violet` | `#4c1d95` | Text colour for use on the violet fill. |
-| `$colour.line` | `#94a3b8` | Connector line colour. |
-| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
-| `$colour.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
+| `$color.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$color.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
+| `$color.container.line` | `#e2e8f0` | Subtle outline of containers. |
+| `$color.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$color.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$color.fill.gray` | `#f1f5f9` | Fill of the gray hue; the neutral hue is the default box fill. |
+| `$color.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$color.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$color.ink.amber` | `#78350f` | Text color for use on the amber fill. |
+| `$color.ink.blue` | `#1e3a8a` | Text color for use on the blue fill. |
+| `$color.ink.gray` | `#1f2937` | Text color for use on the gray fill. |
+| `$color.ink.green` | `#065f46` | Text color for use on the green fill. |
+| `$color.ink.indigo` | `#312e81` | Text color for use on the indigo fill. |
+| `$color.ink.rose` | `#881337` | Text color for use on the rose fill. |
+| `$color.ink.violet` | `#4c1d95` | Text color for use on the violet fill. |
+| `$color.line` | `#94a3b8` | Connector line color. |
+| `$color.text` | `#1f2937` | Default text color on the canvas and on containers. |
+| `$color.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
 | `$font.base` | `Inter, Helvetica, Arial, sans-serif` | Default font family. |
 | `$font.lg` | `18` | Large text size. |
 | `$font.md` | `14` | Body text size. |
@@ -149,17 +149,17 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
-| `box` | `fill: $colour.fill.grey`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.colour: $colour.ink.grey` |
-| `container` | `fill: $colour.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $colour.container.line`, `stroke.width: $stroke.hairline`, `text.colour: $colour.text` |
-| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.colour: $colour.text` |
-| `connector` | `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $colour.line`, `stroke.width: $stroke.line`, `text.colour: $colour.text-muted` |
-| `.grey` | `fill: $colour.fill.grey`, `text.colour: $colour.ink.grey` |
-| `.blue` | `fill: $colour.fill.blue`, `text.colour: $colour.ink.blue` |
-| `.indigo` | `fill: $colour.fill.indigo`, `text.colour: $colour.ink.indigo` |
-| `.violet` | `fill: $colour.fill.violet`, `text.colour: $colour.ink.violet` |
-| `.green` | `fill: $colour.fill.green`, `text.colour: $colour.ink.green` |
-| `.amber` | `fill: $colour.fill.amber`, `text.colour: $colour.ink.amber` |
-| `.rose` | `fill: $colour.fill.rose`, `text.colour: $colour.ink.rose` |
+| `box` | `fill: $color.fill.gray`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.gray` |
+| `container` | `fill: $color.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
+| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.color: $color.text` |
+| `connector` | `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
+| `.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
+| `.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
+| `.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
+| `.violet` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
+| `.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
+| `.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
+| `.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 
 Container slot layouts:
 
@@ -196,26 +196,26 @@ Container slot layouts:
 
 | Token | Value | Purpose |
 |---|---|---|
-| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
-| `$colour.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
-| `$colour.container.line` | `#e2e8f0` | Subtle outline of containers. |
-| `$colour.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
-| `$colour.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
-| `$colour.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$colour.fill.grey` | `#f1f5f9` | Fill of the grey hue; the neutral hue is the default box fill. |
-| `$colour.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
-| `$colour.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
-| `$colour.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
-| `$colour.ink.amber` | `#1f2937` | Text colour for use on the amber fill. |
-| `$colour.ink.blue` | `#1f2937` | Text colour for use on the blue fill. |
-| `$colour.ink.green` | `#1f2937` | Text colour for use on the green fill. |
-| `$colour.ink.grey` | `#1f2937` | Text colour for use on the grey fill. |
-| `$colour.ink.indigo` | `#1f2937` | Text colour for use on the indigo fill. |
-| `$colour.ink.rose` | `#1f2937` | Text colour for use on the rose fill. |
-| `$colour.ink.violet` | `#1f2937` | Text colour for use on the violet fill. |
-| `$colour.line` | `#94a3b8` | Connector line colour. |
-| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
-| `$colour.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
+| `$color.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$color.container.fill` | `#f8fafc` | Fill of containers (groups, cards, panels, lanes). |
+| `$color.container.line` | `#e2e8f0` | Subtle outline of containers. |
+| `$color.fill.amber` | `#fef3c7` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$color.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$color.fill.gray` | `#f1f5f9` | Fill of the gray hue; the neutral hue is the default box fill. |
+| `$color.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$color.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$color.ink.amber` | `#1f2937` | Text color for use on the amber fill. |
+| `$color.ink.blue` | `#1f2937` | Text color for use on the blue fill. |
+| `$color.ink.gray` | `#1f2937` | Text color for use on the gray fill. |
+| `$color.ink.green` | `#1f2937` | Text color for use on the green fill. |
+| `$color.ink.indigo` | `#1f2937` | Text color for use on the indigo fill. |
+| `$color.ink.rose` | `#1f2937` | Text color for use on the rose fill. |
+| `$color.ink.violet` | `#1f2937` | Text color for use on the violet fill. |
+| `$color.line` | `#94a3b8` | Connector line color. |
+| `$color.text` | `#1f2937` | Default text color on the canvas and on containers. |
+| `$color.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
 | `$font.base` | `Inter` | Default font family. |
 | `$font.lg` | `18` | Large text size. |
 | `$font.md` | `14` | Body text size. |
@@ -237,17 +237,17 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
-| `box` | `fill: $colour.fill.grey`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.colour: $colour.ink.grey` |
-| `container` | `fill: $colour.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $colour.container.line`, `stroke.width: $stroke.hairline`, `text.colour: $colour.text` |
-| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.colour: $colour.text` |
-| `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $colour.line`, `stroke.width: $stroke.line`, `text.colour: $colour.text-muted` |
-| `.grey` | `fill: $colour.fill.grey`, `text.colour: $colour.ink.grey` |
-| `.blue` | `fill: $colour.fill.blue`, `text.colour: $colour.ink.blue` |
-| `.indigo` | `fill: $colour.fill.indigo`, `text.colour: $colour.ink.indigo` |
-| `.violet` | `fill: $colour.fill.violet`, `text.colour: $colour.ink.violet` |
-| `.green` | `fill: $colour.fill.green`, `text.colour: $colour.ink.green` |
-| `.amber` | `fill: $colour.fill.amber`, `text.colour: $colour.ink.amber` |
-| `.rose` | `fill: $colour.fill.rose`, `text.colour: $colour.ink.rose` |
+| `box` | `fill: $color.fill.gray`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.gray` |
+| `container` | `fill: $color.container.fill`, `gap: $space.4`, `padding: $space.4`, `radius: $radius.container`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
+| `text` | `font.family: $font.base`, `font.size: $font.md`, `text.color: $color.text` |
+| `connector` | `font.family: $font.base`, `font.size: $font.md`, `jump.shape: arc`, `jump.size: $jump.md`, `marker.size: $marker.md`, `route.radius: $radius.connector`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.color: $color.text-muted` |
+| `.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
+| `.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
+| `.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
+| `.violet` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
+| `.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
+| `.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
+| `.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 
 Container slot layouts:
 
@@ -284,61 +284,61 @@ Container slot layouts:
 
 | Token | Value | Purpose |
 |---|---|---|
-| `$colour.canvas` | `#ffffff` | Background of the whole diagram. |
-| `$colour.container.fill` | `#f1f5f9` | Fill of containers (groups, cards, panels, lanes). |
-| `$colour.container.line` | `#cbd5e1` | Subtle outline of containers. |
-| `$colour.fill.amber` | `#fbbf24` | Fill of the amber hue; the neutral hue is the default box fill. |
-| `$colour.fill.blue` | `#2563eb` | Fill of the blue hue; the neutral hue is the default box fill. |
-| `$colour.fill.green` | `#047857` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$colour.fill.grey` | `#64748b` | Fill of the grey hue; the neutral hue is the default box fill. |
-| `$colour.fill.indigo` | `#4f46e5` | Fill of the indigo hue; the neutral hue is the default box fill. |
-| `$colour.fill.rose` | `#e11d48` | Fill of the rose hue; the neutral hue is the default box fill. |
-| `$colour.fill.violet` | `#7c3aed` | Fill of the violet hue; the neutral hue is the default box fill. |
-| `$colour.ink.amber` | `#1f2937` | Text colour for use on the amber fill. |
-| `$colour.ink.blue` | `#ffffff` | Text colour for use on the blue fill. |
-| `$colour.ink.green` | `#ffffff` | Text colour for use on the green fill. |
-| `$colour.ink.grey` | `#ffffff` | Text colour for use on the grey fill. |
-| `$colour.ink.indigo` | `#ffffff` | Text colour for use on the indigo fill. |
-| `$colour.ink.rose` | `#ffffff` | Text colour for use on the rose fill. |
-| `$colour.ink.violet` | `#ffffff` | Text colour for use on the violet fill. |
-| `$colour.line` | `#475569` | Connector line colour. |
-| `$colour.text` | `#1f2937` | Default text colour on the canvas and on containers. |
-| `$colour.text-muted` | `#475569` | Quiet text such as connector labels and captions. |
+| `$color.canvas` | `#ffffff` | Background of the whole diagram. |
+| `$color.container.fill` | `#f1f5f9` | Fill of containers (groups, cards, panels, lanes). |
+| `$color.container.line` | `#cbd5e1` | Subtle outline of containers. |
+| `$color.fill.amber` | `#fbbf24` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$color.fill.blue` | `#2563eb` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$color.fill.gray` | `#64748b` | Fill of the gray hue; the neutral hue is the default box fill. |
+| `$color.fill.green` | `#047857` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | `#4f46e5` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.rose` | `#e11d48` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$color.fill.violet` | `#7c3aed` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$color.ink.amber` | `#1f2937` | Text color for use on the amber fill. |
+| `$color.ink.blue` | `#ffffff` | Text color for use on the blue fill. |
+| `$color.ink.gray` | `#ffffff` | Text color for use on the gray fill. |
+| `$color.ink.green` | `#ffffff` | Text color for use on the green fill. |
+| `$color.ink.indigo` | `#ffffff` | Text color for use on the indigo fill. |
+| `$color.ink.rose` | `#ffffff` | Text color for use on the rose fill. |
+| `$color.ink.violet` | `#ffffff` | Text color for use on the violet fill. |
+| `$color.line` | `#475569` | Connector line color. |
+| `$color.text` | `#1f2937` | Default text color on the canvas and on containers. |
+| `$color.text-muted` | `#475569` | Quiet text such as connector labels and captions. |
 
 ### `boxscape/night@1`
 
 | Token | Value | Purpose |
 |---|---|---|
-| `$colour.canvas` | `#0f172a` | Background of the whole diagram. |
-| `$colour.container.fill` | `#1e293b` | Fill of containers (groups, cards, panels, lanes). |
-| `$colour.container.line` | `#334155` | Subtle outline of containers. |
-| `$colour.fill.amber` | `#5a4410` | Fill of the amber hue; the neutral hue is the default box fill. |
-| `$colour.fill.blue` | `#1e3a5f` | Fill of the blue hue; the neutral hue is the default box fill. |
-| `$colour.fill.green` | `#14463a` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$colour.fill.grey` | `#334155` | Fill of the grey hue; the neutral hue is the default box fill. |
-| `$colour.fill.indigo` | `#2e2f6b` | Fill of the indigo hue; the neutral hue is the default box fill. |
-| `$colour.fill.rose` | `#5c1f2e` | Fill of the rose hue; the neutral hue is the default box fill. |
-| `$colour.fill.violet` | `#3f2d6b` | Fill of the violet hue; the neutral hue is the default box fill. |
-| `$colour.ink.amber` | `#fef3c7` | Text colour for use on the amber fill. |
-| `$colour.ink.blue` | `#dbeafe` | Text colour for use on the blue fill. |
-| `$colour.ink.green` | `#d1fae5` | Text colour for use on the green fill. |
-| `$colour.ink.grey` | `#f1f5f9` | Text colour for use on the grey fill. |
-| `$colour.ink.indigo` | `#e0e7ff` | Text colour for use on the indigo fill. |
-| `$colour.ink.rose` | `#ffe4e6` | Text colour for use on the rose fill. |
-| `$colour.ink.violet` | `#ede9fe` | Text colour for use on the violet fill. |
-| `$colour.line` | `#64748b` | Connector line colour. |
-| `$colour.text` | `#e5e7eb` | Default text colour on the canvas and on containers. |
-| `$colour.text-muted` | `#94a3b8` | Quiet text such as connector labels and captions. |
+| `$color.canvas` | `#0f172a` | Background of the whole diagram. |
+| `$color.container.fill` | `#1e293b` | Fill of containers (groups, cards, panels, lanes). |
+| `$color.container.line` | `#334155` | Subtle outline of containers. |
+| `$color.fill.amber` | `#5a4410` | Fill of the amber hue; the neutral hue is the default box fill. |
+| `$color.fill.blue` | `#1e3a5f` | Fill of the blue hue; the neutral hue is the default box fill. |
+| `$color.fill.gray` | `#334155` | Fill of the gray hue; the neutral hue is the default box fill. |
+| `$color.fill.green` | `#14463a` | Fill of the green hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | `#2e2f6b` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.rose` | `#5c1f2e` | Fill of the rose hue; the neutral hue is the default box fill. |
+| `$color.fill.violet` | `#3f2d6b` | Fill of the violet hue; the neutral hue is the default box fill. |
+| `$color.ink.amber` | `#fef3c7` | Text color for use on the amber fill. |
+| `$color.ink.blue` | `#dbeafe` | Text color for use on the blue fill. |
+| `$color.ink.gray` | `#f1f5f9` | Text color for use on the gray fill. |
+| `$color.ink.green` | `#d1fae5` | Text color for use on the green fill. |
+| `$color.ink.indigo` | `#e0e7ff` | Text color for use on the indigo fill. |
+| `$color.ink.rose` | `#ffe4e6` | Text color for use on the rose fill. |
+| `$color.ink.violet` | `#ede9fe` | Text color for use on the violet fill. |
+| `$color.line` | `#64748b` | Connector line color. |
+| `$color.text` | `#e5e7eb` | Default text color on the canvas and on containers. |
+| `$color.text-muted` | `#94a3b8` | Quiet text such as connector labels and captions. |
 
 ### Palette hues
 
-Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `text.colour: $colour.ink.blue`). The class is defined by the default theme, so a stack that recolours the tokens recolours every use. Every pair meets a contrast ratio of 4.5.
+Use a hue by class (`class: [blue]`) or by token (`fill: $color.fill.blue`, `text.color: $color.ink.blue`). The class is defined by the default theme, so a stack that recolors the tokens recolors every use. Every pair meets a contrast ratio of 4.5.
 
 **default**
 
 | Hue | Fill | Ink | Contrast |
 |---|---|---|---|
-| `grey` | `#f1f5f9` | `#1f2937` | 13.4 |
+| `gray` | `#f1f5f9` | `#1f2937` | 13.4 |
 | `blue` | `#dbeafe` | `#1f2937` | 12.0 |
 | `indigo` | `#e0e7ff` | `#1f2937` | 11.9 |
 | `violet` | `#ede9fe` | `#1f2937` | 12.4 |
@@ -350,7 +350,7 @@ Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `te
 
 | Hue | Fill | Ink | Contrast |
 |---|---|---|---|
-| `grey` | `#64748b` | `#ffffff` | 4.8 |
+| `gray` | `#64748b` | `#ffffff` | 4.8 |
 | `blue` | `#2563eb` | `#ffffff` | 5.2 |
 | `indigo` | `#4f46e5` | `#ffffff` | 6.3 |
 | `violet` | `#7c3aed` | `#ffffff` | 5.7 |
@@ -362,7 +362,7 @@ Use a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `te
 
 | Hue | Fill | Ink | Contrast |
 |---|---|---|---|
-| `grey` | `#334155` | `#f1f5f9` | 9.5 |
+| `gray` | `#334155` | `#f1f5f9` | 9.5 |
 | `blue` | `#1e3a5f` | `#dbeafe` | 9.4 |
 | `indigo` | `#2e2f6b` | `#e0e7ff` | 9.8 |
 | `violet` | `#3f2d6b` | `#ede9fe` | 9.8 |
@@ -382,6 +382,6 @@ Naming one of these is the error `ref.retired_theme`; its hint names the replace
 
 ### Token listing
 
-The library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`colour`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.
+The library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`color`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.
 
 

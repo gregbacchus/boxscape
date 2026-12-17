@@ -21,7 +21,7 @@ pub struct Setup {
     pub themes: Vec<(String, String)>,
     /// Raw bytes appended to the document (to build invalid UTF-8).
     pub append: Vec<u8>,
-    /// Convert every `\n` in the text to `\r\n` before loading (git normalises line endings in files).
+    /// Convert every `\n` in the text to `\r\n` before loading (git normalizes line endings in files).
     pub crlf: bool,
     /// Run `geom::resolve` after a clean load and add its diagnostics (resolution-phase codes).
     pub resolve: bool,

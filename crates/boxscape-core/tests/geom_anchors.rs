@@ -9,7 +9,7 @@
 use boxscape_core::geom::anchors::{anchor, anchor_names};
 use boxscape_core::model::element::Shape;
 
-/// Box (10, 20) 100 x 60 du: right 110, bottom 80, centre (60, 50).
+/// Box (10, 20) 100 x 60 du: right 110, bottom 80, center (60, 50).
 const R: [i64; 4] = [10_000, 20_000, 100_000, 60_000];
 
 fn a(shape: Shape, radius: i64, name: &str) -> Option<(i64, i64)> {
@@ -17,7 +17,7 @@ fn a(shape: Shape, radius: i64, name: &str) -> Option<(i64, i64)> {
 }
 
 #[test]
-fn rectangle_has_sides_corners_and_centre() {
+fn rectangle_has_sides_corners_and_center() {
     let s = Shape::Rectangle;
     assert_eq!(a(s, 0, "top"), Some((60_000, 20_000)));
     assert_eq!(a(s, 0, "right"), Some((110_000, 50_000)));
@@ -27,7 +27,7 @@ fn rectangle_has_sides_corners_and_centre() {
     assert_eq!(a(s, 0, "top-right"), Some((110_000, 20_000)));
     assert_eq!(a(s, 0, "bottom-left"), Some((10_000, 80_000)));
     assert_eq!(a(s, 0, "bottom-right"), Some((110_000, 80_000)));
-    assert_eq!(a(s, 0, "centre"), Some((60_000, 50_000)));
+    assert_eq!(a(s, 0, "center"), Some((60_000, 50_000)));
     assert_eq!(a(s, 0, "ne"), None);
 }
 
@@ -81,11 +81,11 @@ fn diamond_has_vertices_and_edge_midpoints() {
 }
 
 #[test]
-fn cylinder_adds_cap_centres() {
+fn cylinder_adds_cap_centers() {
     // ry = round(min(100, 60) / 6) = 10.
     let s = Shape::Cylinder;
-    assert_eq!(a(s, 0, "top-centre"), Some((60_000, 30_000)));
-    assert_eq!(a(s, 0, "bottom-centre"), Some((60_000, 70_000)));
+    assert_eq!(a(s, 0, "top-center"), Some((60_000, 30_000)));
+    assert_eq!(a(s, 0, "bottom-center"), Some((60_000, 70_000)));
     assert_eq!(a(s, 0, "top"), Some((60_000, 20_000)));
     assert_eq!(a(s, 0, "bottom-right"), Some((110_000, 80_000)));
 }
@@ -110,10 +110,10 @@ fn the_published_name_lists_match_the_shapes() {
             "top-right",
             "bottom-left",
             "bottom-right",
-            "centre"
+            "center"
         ]
     );
-    assert!(anchor_names(Shape::Cylinder).contains(&"top-centre"));
+    assert!(anchor_names(Shape::Cylinder).contains(&"top-center"));
     assert!(anchor_names(Shape::Ellipse).contains(&"nw"));
     for s in Shape::ALL {
         for n in anchor_names(s) {

@@ -245,7 +245,7 @@ fn label_node(l: &Label) -> Node {
             Node::flow(off.iter().map(length_node).collect()),
         ));
     }
-    if l.align != LabelAlign::Centre {
+    if l.align != LabelAlign::Center {
         m.push(entry("align", Node::string(l.align.as_str())));
     }
     Node::map(m)
@@ -383,9 +383,9 @@ pub fn to_node(d: &Diagram) -> Node {
     Node::map(m)
 }
 
-/// Comments keyed by property path, so they follow their node through canonicalisation.
+/// Comments keyed by property path, so they follow their node through canonicalization.
 ///
-/// Items of the order-normalised lists `class` and `labels` are keyed by content, not position, so a
+/// Items of the order-normalized lists `class` and `labels` are keyed by content, not position, so a
 /// comment stays with its class or label when the list is re-sorted.
 #[derive(Debug, Default)]
 struct CommentTable {

@@ -36,7 +36,7 @@ fn label_box(to: &str, route: &str, label: &str) -> (i64, i64, i64, i64) {
 }
 
 #[test]
-fn the_default_label_is_centred_on_the_middle_of_the_path() {
+fn the_default_label_is_centered_on_the_middle_of_the_path() {
     assert_eq!(
         label_box("b.left", "", ""),
         (144_000, 23_750, 12_000, 12_500)

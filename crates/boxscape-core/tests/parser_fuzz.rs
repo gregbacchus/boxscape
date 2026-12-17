@@ -1,4 +1,4 @@
-//! Fuzz: arbitrary bytes never panic, limits are honoured, nothing recurses unboundedly (INV-S1, INV-S2).
+//! Fuzz: arbitrary bytes never panic, limits are honored, nothing recurses unboundedly (INV-S1, INV-S2).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,

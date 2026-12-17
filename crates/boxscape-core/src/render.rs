@@ -250,7 +250,7 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         .canvas
         .as_ref()
         .and_then(|c| c.background.as_deref())
-        .unwrap_or("$colour.canvas");
+        .unwrap_or("$color.canvas");
     let bg = match bg
         .strip_prefix('$')
         .and_then(|key| l.themes.tokens.get(key))

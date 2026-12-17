@@ -1366,7 +1366,7 @@ impl Rd<'_> {
             text,
             at: LabelPos::Mid,
             offset: None,
-            align: LabelAlign::Centre,
+            align: LabelAlign::Center,
         };
         for e in entries {
             let v = &e.value;
@@ -1381,7 +1381,7 @@ impl Rd<'_> {
                     "align" => {
                         let table = [
                             ("start", LabelAlign::Start),
-                            ("centre", LabelAlign::Centre),
+                            ("center", LabelAlign::Center),
                             ("end", LabelAlign::End),
                         ];
                         l.align = rd.enumeration(v, &table).unwrap_or(l.align);

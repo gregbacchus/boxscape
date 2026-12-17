@@ -43,8 +43,8 @@ fn a_fixed_width_wraps_the_text() {
 }
 
 #[test]
-fn box_text_is_centred_and_text_elements_start_at_the_corner() {
-    // box 100 x 50, text "ab" = 12 wide x 12.5 high: centred at (44, 18.75 -> 18.75)
+fn box_text_is_centered_and_text_elements_start_at_the_corner() {
+    // box 100 x 50, text "ab" = 12 wide x 12.5 high: centered at (44, 18.75 -> 18.75)
     let g = geo("elements:
   b:
     type: box

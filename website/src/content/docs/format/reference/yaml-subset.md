@@ -9,7 +9,7 @@ Implements FR-001, FR-001a, FR-001b, FR-002, FR-003, FR-005, FR-040. A document 
 
 ## Accepted syntax
 
-- Encoding UTF-8, no BOM (a BOM is stripped with warning `syntax.bom`); LF line endings (CRLF accepted on input with warning `syntax.crlf`, normalised on output); final newline required in canonical form.
+- Encoding UTF-8, no BOM (a BOM is stripped with warning `syntax.bom`); LF line endings (CRLF accepted on input with warning `syntax.crlf`, normalized on output); final newline required in canonical form.
 - **Block style only**: block mappings (`key: value`), block sequences (`- item`). Indentation is **2 spaces**; tabs for indentation → `syntax.tab`.
 - Scalars: plain, single-quoted, double-quoted. Multi-line strings only as block scalars `|` (literal, keep line breaks) — folded `>` is rejected.
 - Comments: `# …` on their own line or after a value (preceded by ≥ 1 space).

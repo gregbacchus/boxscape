@@ -44,7 +44,7 @@ An author (usually an AI agent) writes a diagram that names no theme, or names t
 2. **Given** the default theme, **When** the effective style of a box is read, **Then** it has a pastel fill, rounded corners, and no visible outline.
 3. **Given** the default theme, **When** the effective style of a container is read, **Then** it has a larger corner radius than a box and a 1-unit low-contrast outline.
 4. **Given** the default theme, **When** two boxes sit in a container, **Then** the container padding and the gap between boxes are larger than in the retired themes.
-5. **Given** the default theme, **When** text colour is compared with its box fill, **Then** the contrast ratio is at least 4.5:1.
+5. **Given** the default theme, **When** text color is compared with its box fill, **Then** the contrast ratio is at least 4.5:1.
 
 ---
 
@@ -60,7 +60,7 @@ An author asks for connector bends to be rounded by setting one style property, 
 
 1. **Given** a connector with a bend and radius 0, **When** resolved, **Then** the route and its drawn outline are identical to today's output (sharp corners).
 2. **Given** a bend with segments longer than twice the radius, **When** the radius is r, **Then** the curve starts and ends exactly r from the bend point along each adjacent segment.
-3. **Given** a bend where an adjacent segment is shorter than the radius, **When** resolved, **Then** the radius used at that bend is reduced so neighbouring bends never overlap, and the reduction rule is documented and fixture-tested.
+3. **Given** a bend where an adjacent segment is shorter than the radius, **When** resolved, **Then** the radius used at that bend is reduced so neighboring bends never overlap, and the reduction rule is documented and fixture-tested.
 4. **Given** a bend next to a line jump, **When** resolved, **Then** the rounding never moves into or over the jump.
 5. **Given** a straight route, **When** a radius is set, **Then** nothing changes.
 6. **Given** any radius, **When** the route is resolved, **Then** the exact polyline points (anchors, bends, jumps) are unchanged; rounding adds only derived data.
@@ -86,7 +86,7 @@ An author wants denser diagrams. They add a `compact` override to the theme list
 
 ### User Story 4 - Vivid and night palettes (Priority: P2)
 
-An author wants stronger colour or a dark background. `vivid` replaces the pastel palette with saturated fills and white text, leaving geometry alone. `night` provides deep tinted fills on a slate background with light text.
+An author wants stronger color or a dark background. `vivid` replaces the pastel palette with saturated fills and white text, leaving geometry alone. `night` provides deep tinted fills on a slate background with light text.
 
 **Why this priority**: Useful and cheap once the default exists, but the default is useful without them.
 
@@ -94,15 +94,15 @@ An author wants stronger colour or a dark background. `vivid` replaces the paste
 
 **Acceptance Scenarios**:
 
-1. **Given** the default plus `vivid`, **When** styles are resolved, **Then** only colour properties differ from the default.
-2. **Given** the `night` theme, **When** text colour is compared with each fill, **Then** the contrast ratio is at least 4.5:1.
+1. **Given** the default plus `vivid`, **When** styles are resolved, **Then** only color properties differ from the default.
+2. **Given** the `night` theme, **When** text color is compared with each fill, **Then** the contrast ratio is at least 4.5:1.
 3. **Given** `vivid` listed with `night`, **When** resolved, **Then** the result is valid and every text/fill pair still meets 4.5:1 or the documentation says which combination does not.
 
 ---
 
 ### User Story 7 - Agents discover the palette and tokens (Priority: P1)
 
-An agent about to write a diagram asks which tokens the active theme stack defines, and gets every token with its name, kind (colour, length, font, etc.), resolved value and a short purpose. It then refers to named palette and fill tokens (for example a set of pastel fills) instead of inventing hex values, so its diagrams stay on-theme and change correctly when an override swaps the palette.
+An agent about to write a diagram asks which tokens the active theme stack defines, and gets every token with its name, kind (color, length, font, etc.), resolved value and a short purpose. It then refers to named palette and fill tokens (for example a set of pastel fills) instead of inventing hex values, so its diagrams stay on-theme and change correctly when an override swaps the palette.
 
 **Why this priority**: The audience is AI agents. A palette they cannot enumerate is a palette they will not use.
 
@@ -135,7 +135,7 @@ The `light`, `dark` and `mono` built-ins no longer exist. Every example, fixture
 
 ### User Story 6 - Gradient fills (Priority: P3, nice to have, deferred to feature 004)
 
-An author gives a fill as a two-colour linear gradient with an angle, in a theme or on an element. A `gradient` override theme turns every pastel fill into a gradient from that colour to a slightly deeper tint.
+An author gives a fill as a two-color linear gradient with an angle, in a theme or on an element. A `gradient` override theme turns every pastel fill into a gradient from that color to a slightly deeper tint.
 
 **Why this priority**: Decoration only; can ship later without affecting the rest. If planning shows it is large, it is split into its own feature.
 
@@ -168,8 +168,8 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-002**: A diagram that names no theme MUST use the default theme.
 - **FR-003**: The default theme MUST give boxes a muted pastel fill, rounded corners and no outline; give containers rounded corners larger than boxes and a 1-unit low-contrast outline; and give connectors rounded elbows.
 - **FR-004**: The default theme MUST use larger spacing than the retired themes: container padding, sibling gap and margins each at least 1.5 times the retired values.
-- **FR-005**: `compact` MUST override only tokens that set spacing, radii, stroke weights, type sizes and marker and jump sizes (token namespaces `space`, `radius`, `stroke`, `font` except the font family, `marker`, `jump`). `vivid` MUST override only colour tokens. `night` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test). Overrides contain tokens only: no rules and no slot layouts.
-- **FR-005a**: Themes MUST define named palette tokens: a set of distinct fill hues (at least six) each with a paired readable text colour, plus neutral, line and container tokens, so authors reference named colours rather than literal values. The set is the same names in every palette-bearing built-in; overrides change values, not names.
+- **FR-005**: `compact` MUST override only tokens that set spacing, radii, stroke weights, type sizes and marker and jump sizes (token namespaces `space`, `radius`, `stroke`, `font` except the font family, `marker`, `jump`). `vivid` MUST override only color tokens. `night` MUST provide a dark background with light text. No override may redefine a property outside its stated aspect (checked by a test). Overrides contain tokens only: no rules and no slot layouts.
+- **FR-005a**: Themes MUST define named palette tokens: a set of distinct fill hues (at least six) each with a paired readable text color, plus neutral, line and container tokens, so authors reference named colors rather than literal values. The set is the same names in every palette-bearing built-in; overrides change values, not names.
 - **FR-005b**: The tokens of any theme stack MUST be queryable from the core library as a deterministic, versioned listing: name, kind, resolved value, purpose and defining theme. The listing is also published in the generated reference. (CLI and MCP exposure follows in a later frontend feature; the listing is shaped so they can serve it unchanged.)
 - **FR-006**: Built-in overrides MUST compose through the existing ordered `extends` list; later entries win over earlier ones, and the default theme is always the implicit first layer; no new composition mechanism is added.
 - **FR-007**: Every text/fill and text/container pairing produced by a built-in theme or documented combination MUST have a contrast ratio of at least 4.5:1, verified by a test.
@@ -179,9 +179,9 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 - **FR-011**: Arrow marker direction and clearance MUST be computed from the final straight segment as today; rounding MUST NOT rotate or move an end marker.
 - **FR-012**: A connector `route.curve` style (if present in the format) MUST be unaffected by the corner radius, and the contract MUST say so.
 - **FR-013**: Referencing a retired built-in MUST produce a stable error code, with a hint naming the replacement, reported alongside all other diagnostics.
-- **FR-014**: All examples, fixtures, tests, snapshots, schemas, README, AGENTS.md, skills, specs that describe current behaviour, and website pages MUST be updated to the new family in the same change. The generated theme reference MUST list every token and rule of every built-in with an executed example (Constitution Principle VIII; INV-Q4, INV-Q5).
-- **FR-015**: Built-in theme files MUST stay pinned: a test fails when their content changes without a version bump (existing behaviour, extended to the new files).
-- **FR-016** (P3, deferred to feature 004; not part of this feature's definition of done): If delivered, the fill property MUST accept a linear gradient of two or more colour stops and an angle, expressed in the canonical syntax and round-tripping losslessly; invalid forms are reported with locations and hints; contrast uses the worst stop.
+- **FR-014**: All examples, fixtures, tests, snapshots, schemas, README, AGENTS.md, skills, specs that describe current behavior, and website pages MUST be updated to the new family in the same change. The generated theme reference MUST list every token and rule of every built-in with an executed example (Constitution Principle VIII; INV-Q4, INV-Q5).
+- **FR-015**: Built-in theme files MUST stay pinned: a test fails when their content changes without a version bump (existing behavior, extended to the new files).
+- **FR-016** (P3, deferred to feature 004; not part of this feature's definition of done): If delivered, the fill property MUST accept a linear gradient of two or more color stops and an angle, expressed in the canonical syntax and round-tripping losslessly; invalid forms are reported with locations and hints; contrast uses the worst stop.
 - **FR-017** (P3, deferred to feature 004): If delivered, a `gradient` override theme MUST change fill properties only.
 
 ### Key Entities
@@ -212,7 +212,7 @@ An author gives a fill as a two-colour linear gradient with an angle, in a theme
 
 - The retired themes have no users, so no deprecation period or compatibility shim is needed; only a clear error.
 - Rendering is a later feature. This feature defines styles and derived geometry; it does not draw pixels. Mock-ups of the intended look exist only as a design aid.
-- Property and diagnostic names (for example `corner.radius`), token names, exact palette values and pixel values are decided in planning; the spec fixes the behaviour and the relative values above.
+- Property and diagnostic names (for example `corner.radius`), token names, exact palette values and pixel values are decided in planning; the spec fixes the behavior and the relative values above.
 - New built-ins start at version 1; names are `boxscape/default@1`, `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/night@1`.
 - This feature is stacked on `002-geometry-resolution` (PR #2 unmerged) because it extends resolved route geometry and updates 002 fixtures that reference the retired themes. It rebases onto `main` after PR #2 merges.
 - Gradient fills (FR-016, FR-017, User Story 6) are deferred to feature 004 and are not implemented here; the design sketch is in research R8.

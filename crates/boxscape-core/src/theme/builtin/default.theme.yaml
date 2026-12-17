@@ -1,26 +1,26 @@
 theme: boxscape/default
 version: 1
 tokens:
-  colour.canvas: "#ffffff"
-  colour.text: "#1f2937"
-  colour.text-muted: "#64748b"
-  colour.line: "#94a3b8"
-  colour.container.fill: "#f8fafc"
-  colour.container.line: "#e2e8f0"
-  colour.fill.grey: "#f1f5f9"
-  colour.ink.grey: "#1f2937"
-  colour.fill.blue: "#dbeafe"
-  colour.ink.blue: "#1e3a8a"
-  colour.fill.indigo: "#e0e7ff"
-  colour.ink.indigo: "#312e81"
-  colour.fill.violet: "#ede9fe"
-  colour.ink.violet: "#4c1d95"
-  colour.fill.green: "#d1fae5"
-  colour.ink.green: "#065f46"
-  colour.fill.amber: "#fef3c7"
-  colour.ink.amber: "#78350f"
-  colour.fill.rose: "#ffe4e6"
-  colour.ink.rose: "#881337"
+  color.canvas: "#ffffff"
+  color.text: "#1f2937"
+  color.text-muted: "#64748b"
+  color.line: "#94a3b8"
+  color.container.fill: "#f8fafc"
+  color.container.line: "#e2e8f0"
+  color.fill.gray: "#f1f5f9"
+  color.ink.gray: "#1f2937"
+  color.fill.blue: "#dbeafe"
+  color.ink.blue: "#1e3a8a"
+  color.fill.indigo: "#e0e7ff"
+  color.ink.indigo: "#312e81"
+  color.fill.violet: "#ede9fe"
+  color.ink.violet: "#4c1d95"
+  color.fill.green: "#d1fae5"
+  color.ink.green: "#065f46"
+  color.fill.amber: "#fef3c7"
+  color.ink.amber: "#78350f"
+  color.fill.rose: "#ffe4e6"
+  color.ink.rose: "#881337"
   space.1: 4
   space.2: 8
   space.3: 16
@@ -40,64 +40,64 @@ tokens:
 rules:
   - select: box
     set:
-      fill: $colour.fill.grey
+      fill: $color.fill.gray
       stroke: none
       radius: $radius.box
       padding: $space.3
       font.family: $font.base
       font.size: $font.md
-      text.colour: $colour.ink.grey
+      text.color: $color.ink.gray
   - select: container
     set:
-      fill: $colour.container.fill
-      stroke: $colour.container.line
+      fill: $color.container.fill
+      stroke: $color.container.line
       stroke.width: $stroke.hairline
       radius: $radius.container
       padding: $space.4
       gap: $space.4
-      text.colour: $colour.text
+      text.color: $color.text
   - select: text
     set:
       font.family: $font.base
       font.size: $font.md
-      text.colour: $colour.text
+      text.color: $color.text
   - select: connector
     set:
-      stroke: $colour.line
+      stroke: $color.line
       stroke.width: $stroke.line
       route.radius: $radius.connector
       marker.size: $marker.md
       jump.shape: arc
       jump.size: $jump.md
-      text.colour: $colour.text-muted
-  - select: .grey
+      text.color: $color.text-muted
+  - select: .gray
     set:
-      fill: $colour.fill.grey
-      text.colour: $colour.ink.grey
+      fill: $color.fill.gray
+      text.color: $color.ink.gray
   - select: .blue
     set:
-      fill: $colour.fill.blue
-      text.colour: $colour.ink.blue
+      fill: $color.fill.blue
+      text.color: $color.ink.blue
   - select: .indigo
     set:
-      fill: $colour.fill.indigo
-      text.colour: $colour.ink.indigo
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
   - select: .violet
     set:
-      fill: $colour.fill.violet
-      text.colour: $colour.ink.violet
+      fill: $color.fill.violet
+      text.color: $color.ink.violet
   - select: .green
     set:
-      fill: $colour.fill.green
-      text.colour: $colour.ink.green
+      fill: $color.fill.green
+      text.color: $color.ink.green
   - select: .amber
     set:
-      fill: $colour.fill.amber
-      text.colour: $colour.ink.amber
+      fill: $color.fill.amber
+      text.color: $color.ink.amber
   - select: .rose
     set:
-      fill: $colour.fill.rose
-      text.colour: $colour.ink.rose
+      fill: $color.fill.rose
+      text.color: $color.ink.rose
 containers:
   group:
     title:

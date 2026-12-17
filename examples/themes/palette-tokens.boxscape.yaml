@@ -1,6 +1,6 @@
 boxscape: "0.1"
 title: Palette tokens
-description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolours all of it with no edit here.
+description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolors all of it with no edit here.
 
 elements:
   note:
@@ -9,7 +9,7 @@ elements:
     at: [200, 200]
     style:
       font.size: $font.sm
-      text.colour: $colour.text-muted
+      text.color: $color.text-muted
   swatches:
     type: container
     layout:
@@ -17,9 +17,9 @@ elements:
       gap: $space.3
     padding: $space.4
     style:
-      fill: $colour.canvas
+      fill: $color.canvas
       radius: $radius.container
-      stroke: $colour.container.line
+      stroke: $color.container.line
     slots:
       title: Palette
     children:
@@ -27,44 +27,44 @@ elements:
         type: box
         text: Amber
         style:
-          fill: $colour.fill.amber
-          text.colour: $colour.ink.amber
+          fill: $color.fill.amber
+          text.color: $color.ink.amber
       blue:
         type: box
         text: Blue
         style:
-          fill: $colour.fill.blue
-          text.colour: $colour.ink.blue
+          fill: $color.fill.blue
+          text.color: $color.ink.blue
+      gray:
+        type: box
+        text: Gray
+        style:
+          fill: $color.fill.gray
+          text.color: $color.ink.gray
       green:
         type: box
         text: Green
         style:
-          fill: $colour.fill.green
-          text.colour: $colour.ink.green
-      grey:
-        type: box
-        text: Grey
-        style:
-          fill: $colour.fill.grey
-          text.colour: $colour.ink.grey
+          fill: $color.fill.green
+          text.color: $color.ink.green
       indigo:
         type: box
         text: Indigo
         style:
-          fill: $colour.fill.indigo
-          text.colour: $colour.ink.indigo
+          fill: $color.fill.indigo
+          text.color: $color.ink.indigo
       rose:
         type: box
         text: Rose
         style:
-          fill: $colour.fill.rose
-          text.colour: $colour.ink.rose
+          fill: $color.fill.rose
+          text.color: $color.ink.rose
       violet:
         type: box
         text: Violet
         style:
-          fill: $colour.fill.violet
-          text.colour: $colour.ink.violet
+          fill: $color.fill.violet
+          text.color: $color.ink.violet
 
 connectors:
   link:

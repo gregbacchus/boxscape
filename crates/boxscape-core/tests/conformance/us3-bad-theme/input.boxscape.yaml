@@ -4,9 +4,9 @@ theme:
   - boxscape/defalt@1
   - ./missing.theme.yaml
 tokens:
-  colour.a: $colour.b
-  colour.b: $colour.a
-  colour.c: red
+  color.a: $color.b
+  color.b: $color.a
+  color.c: red
   nonsense: 1
 styles:
   - select: box >
@@ -17,7 +17,7 @@ styles:
       fil: "#fff"
       stroke: "url(http://example.com/x)"
       opacity: 3
-      text.colour: $colour.nope
+      text.color: $color.nope
 elements:
   a:
     type: box

@@ -1,4 +1,4 @@
-# Hand derivation (contracts/markers.md M1, M2, M5): every catalogue marker on a straight 80 long connector pointing right, down, left and up,
+# Hand derivation (contracts/markers.md M1, M2, M5): every catalog marker on a straight 80 long connector pointing right, down, left and up,
 # at the default size s = 8, so a marker coordinate c becomes round(c x 8 / 1000) and the unit lengths 1000 and 500 become 8 and 4.
 # Rotations are exact: down (x, y) -> (-y, x), left -> (-x, -y), up -> (y, -x). The tip is the connector's end point; the base is the table's base point.
 # Example: arrow to the right ends at (100, 110) with points (100,110), (92,106), (92,114) and base (92,110).

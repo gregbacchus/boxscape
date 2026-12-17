@@ -18,7 +18,7 @@ use proptest::prelude::*;
 use support::geom_oracle::{even_fractions, frac};
 
 /// A tall box `t` with `n` connectors leaving its right side towards boxes far to the right. Ends are
-/// unpositioned, so A4 spaces them in ascending order of the other end's centre (ties by connector id).
+/// unpositioned, so A4 spaces them in ascending order of the other end's center (ties by connector id).
 fn spaced_right_side(height: i64, ys: &[i64], reversed: bool) -> Vec<(i64, i64)> {
     let mut doc = format!(
         "boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: box\n    at: [0, 0]\n    size: [100, {height}]\n"
@@ -58,7 +58,7 @@ proptest! {
         ys in prop::collection::vec(0_i64..400, 1..9),
     ) {
         let got = spaced_right_side(height, &ys, false);
-        // Rank connectors by the other end's centre (then id): the oracle's order.
+        // Rank connectors by the other end's center (then id): the oracle's order.
         let mut order: Vec<usize> = (0..ys.len()).collect();
         order.sort_by_key(|&i| (ys[i], i));
         let fractions = even_fractions(ys.len() as i128);
@@ -133,7 +133,7 @@ proptest! {
         prop_assert_eq!(pt(&c["curve"]["p3"]), e);
         let mid = curve_point([s, p1, p2, e], f);
         let b = &c["labels"][0]["box"];
-        // The 2-glyph mono label is 12 x 12.5: its centre is the curve point.
+        // The 2-glyph mono label is 12 x 12.5: its center is the curve point.
         prop_assert_eq!([th(&b["x"]) + 6000, th(&b["y"]) + 6250], mid);
     }
 
@@ -160,7 +160,7 @@ proptest! {
         for (got, w) in out["parts"].as_array().unwrap().iter().zip(&want) {
             match w {
                 Prim::Circle(c, r, _) => {
-                    prop_assert_eq!(pt(&got["centre"]), *c);
+                    prop_assert_eq!(pt(&got["center"]), *c);
                     prop_assert_eq!(th(&got["radius"]), *r);
                 }
                 Prim::Polygon(p, _) | Prim::Polyline(p) => {

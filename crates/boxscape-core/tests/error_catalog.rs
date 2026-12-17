@@ -1,4 +1,4 @@
-//! The error catalogue in `contracts/errors.md` matches `diag::code::ALL`, and every code owned by
+//! The error catalog in `contracts/errors.md` matches `diag::code::ALL`, and every code owned by
 //! this feature is actually triggered (INV-C2, INV-Q4).
 #![allow(
     clippy::panic,
@@ -33,7 +33,7 @@ const NOT_YET: &[&str] = &[
     "limit.svg",
 ];
 
-fn catalogue() -> BTreeMap<String, Severity> {
+fn catalog() -> BTreeMap<String, Severity> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../specs/001-diagram-file-format/contracts/errors.md");
     let text = std::fs::read_to_string(path).unwrap();
@@ -75,8 +75,8 @@ fn catalogue() -> BTreeMap<String, Severity> {
 }
 
 #[test]
-fn the_catalogue_and_the_code_table_agree() {
-    let doc = catalogue();
+fn the_catalog_and_the_code_table_agree() {
+    let doc = catalog();
     let src: BTreeMap<String, Severity> = code::ALL
         .iter()
         .map(|(c, s)| ((*c).to_string(), *s))

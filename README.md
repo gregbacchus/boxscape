@@ -2,7 +2,7 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@2`. Explicitly pin `boxscape/default@1` to retain the original base. The `compact@2`, `vivid@1` and `night@1` overrides adjust spacing or colour. Gradient fills are planned.
+Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@2`. Explicitly pin `boxscape/default@1` to retain the original base. The `compact@2`, `vivid@1` and `night@1` overrides adjust spacing or color. Gradient fills are planned.
 
 ## Render a PNG
 
@@ -69,7 +69,7 @@ cd website && npm ci && npm run build
 
 ## Notices
 
-The text measurement tables in `crates/boxscape-core/src/geom/metrics/` are derived from the advance widths of two open-licensed fonts. The PNG renderer embeds the same font files, with licence notices in `crates/boxscape-core/fonts/`. Both fonts are licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>).
+The text measurement tables in `crates/boxscape-core/src/geom/metrics/` are derived from the advance widths of two open-licensed fonts. The PNG renderer embeds the same font files, with license notices in `crates/boxscape-core/fonts/`. Both fonts are licensed under the SIL Open Font License, Version 1.1 (<https://openfontlicense.org>).
 
 - Inter 4.0, Copyright (c) 2016 The Inter Project Authors (<https://github.com/rsms/inter>).
 - JetBrains Mono 2.304, Copyright 2020 The JetBrains Mono Project Authors (<https://github.com/JetBrains/JetBrainsMono>).

@@ -8,7 +8,7 @@
 
 ## R2. Overrides are token-only themes; the default's rules read only tokens
 
-**Decision**: `default` defines tokens and rules whose every value is a `$token` (padding, gap, radii, font sizes, colours, strokes). `compact`, `vivid` and `night` contain only `tokens:`, no rules and no containers. A test enforces which token namespaces each override may touch (compact: `space`, `radius`, `font`, `marker`, `jump`, `stroke`; vivid and night: `colour`).
+**Decision**: `default` defines tokens and rules whose every value is a `$token` (padding, gap, radii, font sizes, colors, strokes). `compact`, `vivid` and `night` contain only `tokens:`, no rules and no containers. A test enforces which token namespaces each override may touch (compact: `space`, `radius`, `font`, `marker`, `jump`, `stroke`; vivid and night: `color`).
 **Rationale**: stacking is then trivially order-independent across aspects, and an override cannot accidentally restyle something it should not (FR-005). It also lets agents reason about a stack as one token table.
 **Alternatives**: overrides carrying rules (hard to prove aspect-purity, order-sensitive); a `variant:` mechanism (new machinery, rejected by Principle VII).
 **Consequence**: `night` is a name, not `dark`, so the retired `dark@1` text is never reused with different content (FR-020a keeps its meaning).
@@ -30,14 +30,14 @@
 
 ## R5. Token listing
 
-**Decision**: `boxscape_core::theme::token_listing(&Loaded) -> Vec<TokenInfo>`, sorted by name: `name`, `kind` (colour, length, number or text, from namespace), `value` (resolved through references), `source` (`$other` if the author wrote a reference), `purpose` (from a static catalogue; `null` for author-defined tokens), `origin` (theme reference or `diagram`). A coverage test fails if a built-in defines a token with no catalogue entry (INV-Q5).
+**Decision**: `boxscape_core::theme::token_listing(&Loaded) -> Vec<TokenInfo>`, sorted by name: `name`, `kind` (color, length, number or text, from namespace), `value` (resolved through references), `source` (`$other` if the author wrote a reference), `purpose` (from a static catalog; `null` for author-defined tokens), `origin` (theme reference or `diagram`). A coverage test fails if a built-in defines a token with no catalog entry (INV-Q5).
 **Rationale**: no new field in the theme format; purposes are versioned with the built-ins they describe, and generated into docs from the same table.
 **Alternatives**: a `describe:` map inside theme files (format change, schema churn, a second place to forget).
 
 ## R6. Palette and class hooks
 
-**Decision**: palette tokens are `colour.fill.<hue>` and paired `colour.ink.<hue>` for hues `grey, blue, indigo, violet, green, amber, rose`. The default theme also ships class rules `.blue`, `.indigo`, `.violet`, `.green`, `.amber`, `.rose`, `.grey` that set `fill` and `text.colour` from those tokens, so an author writes `class: [blue]` and a stack change recolours it. Unstyled boxes use `grey` (clarified: no cycling).
-**Other tokens**: `colour.canvas`, `colour.text`, `colour.text-muted`, `colour.line`, `colour.container.fill`, `colour.container.line`; `space.1` to `space.5`; `radius.box`, `radius.container`, `radius.connector`; `stroke.hairline`, `stroke.line`; `font.base`, `font.sm`, `font.md`, `font.lg`; `marker.md`; `jump.md`. Exact values in [data-model.md](./data-model.md).
+**Decision**: palette tokens are `color.fill.<hue>` and paired `color.ink.<hue>` for hues `gray, blue, indigo, violet, green, amber, rose`. The default theme also ships class rules `.blue`, `.indigo`, `.violet`, `.green`, `.amber`, `.rose`, `.gray` that set `fill` and `text.color` from those tokens, so an author writes `class: [blue]` and a stack change recolors it. Unstyled boxes use `gray` (clarified: no cycling).
+**Other tokens**: `color.canvas`, `color.text`, `color.text-muted`, `color.line`, `color.container.fill`, `color.container.line`; `space.1` to `space.5`; `radius.box`, `radius.container`, `radius.connector`; `stroke.hairline`, `stroke.line`; `font.base`, `font.sm`, `font.md`, `font.lg`; `marker.md`; `jump.md`. Exact values in [data-model.md](./data-model.md).
 
 ## R7. Retired themes
 
@@ -46,16 +46,16 @@
 
 ## R8. Gradients (P3, not designed in detail)
 
-**Sketch**: a `fill` value form `gradient(<angle>, <colour>, <colour>)`; a new `colour.*` token value kind holding a gradient; `gradient@1` override defining token values for `colour.fill.*`. Needs: value grammar, canonical round trip, schema, contrast on worst stop, renderer contract. **Recommendation**: split into feature 004 after this feature merges unless phases 1 to 6 finish with room. The spec keeps it P3 so it cannot block anything.
+**Sketch**: a `fill` value form `gradient(<angle>, <color>, <color>)`; a new `color.*` token value kind holding a gradient; `gradient@1` override defining token values for `color.fill.*`. Needs: value grammar, canonical round trip, schema, contrast on worst stop, renderer contract. **Recommendation**: split into feature 004 after this feature merges unless phases 1 to 6 finish with room. The spec keeps it P3 so it cannot block anything.
 
 ## R9. WCAG contrast test
 
-**Decision**: relative luminance and ratio computed in test code with `f64`; `>= 4.5` required for every `fill.<hue>`/`ink.<hue>` pair and for `text` on `canvas`, `container.fill` and `fill.grey`, in each of default, default+vivid, default+night. Core stays float-free.
+**Decision**: relative luminance and ratio computed in test code with `f64`; `>= 4.5` required for every `fill.<hue>`/`ink.<hue>` pair and for `text` on `canvas`, `container.fill` and `fill.gray`, in each of default, default+vivid, default+night. Core stays float-free.
 
-## R9a. Text on the vivid grey fill
+## R9a. Text on the vivid gray fill
 
-**Finding (T033)**: `colour.text` (#1f2937) on vivid's grey fill (#64748b) measures 3.08. No single fill gives both white ink and `colour.text` 4.5 or better (white needs fill luminance at most 0.183; the dark text needs at least 0.274).
-**Decision**: boxes draw `colour.ink.grey` on `colour.fill.grey`, never `colour.text`, so the `text` on `fill.grey` check applies to default and default+night only. The `ink` on `fill` check still covers vivid's grey. Contract rule 5 amended.
+**Finding (T033)**: `color.text` (#1f2937) on vivid's gray fill (#64748b) measures 3.08. No single fill gives both white ink and `color.text` 4.5 or better (white needs fill luminance at most 0.183; the dark text needs at least 0.274).
+**Decision**: boxes draw `color.ink.gray` on `color.fill.gray`, never `color.text`, so the `text` on `fill.gray` check applies to default and default+night only. The `ink` on `fill` check still covers vivid's gray. Contract rule 5 amended.
 
 
 ## R10. Measured compact size (T030)

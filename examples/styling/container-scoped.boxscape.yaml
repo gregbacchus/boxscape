@@ -6,7 +6,7 @@ theme:
   - boxscape/default@2
 
 tokens:
-  colour.brand: "#0b7285"
+  color.brand: "#0b7285"
 
 elements:
   other:
@@ -21,8 +21,8 @@ elements:
     styles:
       - select: box
         set:
-          fill: $colour.brand
-          text.colour: "#ffffff"
+          fill: $color.brand
+          text.color: "#ffffff"
     slots:
       title: Services
     children:

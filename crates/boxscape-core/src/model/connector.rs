@@ -72,9 +72,9 @@ impl JsonSchema for LabelPos {
 pub enum LabelAlign {
     /// Start-aligned.
     Start,
-    /// Centred (default).
+    /// Centered (default).
     #[default]
-    Centre,
+    Center,
     /// End-aligned.
     End,
 }
@@ -85,7 +85,7 @@ impl LabelAlign {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Start => "start",
-            Self::Centre => "centre",
+            Self::Center => "center",
             Self::End => "end",
         }
     }
@@ -102,8 +102,8 @@ pub struct Label {
     /// Displacement `[dx, dy]` of the label anchor point, in the connector's space.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<[Length; 2]>,
-    /// Text alignment (default `centre`).
-    #[serde(default, skip_serializing_if = "is_centre")]
+    /// Text alignment (default `center`).
+    #[serde(default, skip_serializing_if = "is_center")]
     pub align: LabelAlign,
 }
 
@@ -113,8 +113,8 @@ fn is_mid(p: &LabelPos) -> bool {
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
-fn is_centre(a: &LabelAlign) -> bool {
-    *a == LabelAlign::Centre
+fn is_center(a: &LabelAlign) -> bool {
+    *a == LabelAlign::Center
 }
 
 /// How a connector is drawn between its ends.
@@ -200,7 +200,7 @@ fn is_elbow(s: &RouteStyle) -> bool {
     *s == RouteStyle::Elbow
 }
 
-/// The end-marker catalogue (FR-029a).
+/// The end-marker catalog (FR-029a).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
 pub enum Marker {
     /// No marker.
@@ -299,7 +299,7 @@ pub struct Ends {
     pub to: Option<Marker>,
 }
 
-/// Line-jump behaviour at crossings (FR-028).
+/// Line-jump behavior at crossings (FR-028).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Jumps {
@@ -343,7 +343,7 @@ pub struct Connector {
     /// End markers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ends: Option<Ends>,
-    /// Line-jump behaviour; the theme decides when absent.
+    /// Line-jump behavior; the theme decides when absent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jumps: Option<Jumps>,
     /// Style classes, sorted and de-duplicated in canonical form.

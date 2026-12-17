@@ -4,14 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, code};
 use crate::model::theme::Scalar;
-use crate::theme::style::is_hex_colour;
+use crate::theme::style::is_hex_color;
 
 /// The token namespaces.
 pub const NAMESPACES: &[&str] = &[
-    "colour", "font", "space", "stroke", "radius", "marker", "jump", "slot",
+    "color", "font", "space", "stroke", "radius", "marker", "jump", "slot",
 ];
 
-/// True for names matching `^(colour|font|space|stroke|radius|marker|jump|slot)\.[a-z0-9.-]+$`.
+/// True for names matching `^(color|font|space|stroke|radius|marker|jump|slot)\.[a-z0-9.-]+$`.
 #[must_use]
 pub fn valid_name(name: &str) -> bool {
     name.split_once('.').is_some_and(|(ns, rest)| {
@@ -75,7 +75,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             format!("'{name}' is not a valid token name."),
         )
         .with_hint(format!(
-            "Token names look like 'colour.fill.grey': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
+            "Token names look like 'color.fill.gray': a namespace ({}), a dot, then a-z, 0-9, '.' or '-'.",
             NAMESPACES.join(", ")
         )));
     }
@@ -84,7 +84,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
     }
     let ns = name.split_once('.').map_or("", |(n, _)| n);
     let ok = match (ns, value) {
-        ("colour", Scalar::Text(t)) => is_hex_colour(t) || t == "none" || t == "transparent",
+        ("color", Scalar::Text(t)) => is_hex_color(t) || t == "none" || t == "transparent",
         ("space" | "stroke" | "radius" | "marker" | "jump", Scalar::Number(n)) => {
             n.thousandths() >= 0
         }
@@ -95,7 +95,7 @@ pub fn check_definition(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
         return Ok(());
     }
     let expected = match ns {
-        "colour" => "a colour (#rgb, #rrggbb, #rrggbbaa, none, or transparent)",
+        "color" => "a color (#rgb, #rrggbb, #rrggbbaa, none, or transparent)",
         "space" | "stroke" | "radius" | "marker" | "jump" => "a length of at least 0",
         _ => "a number or text",
     };

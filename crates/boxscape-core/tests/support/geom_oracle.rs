@@ -66,8 +66,8 @@ pub enum Prim {
     Circle([i128; 2], i128, bool),
 }
 
-/// M2 catalogue rows: `(parts in marker space, base)`; polygons and circles carry `filled`.
-fn catalogue(name: &str) -> Option<(Vec<Prim>, [i128; 2])> {
+/// M2 catalog rows: `(parts in marker space, base)`; polygons and circles carry `filled`.
+fn catalog(name: &str) -> Option<(Vec<Prim>, [i128; 2])> {
     let arrow = vec![[0, 0], [-1000, -500], [-1000, 500]];
     let diamond = vec![[0, 0], [-500, -500], [-1000, 0], [-500, 500]];
     Some(match name {
@@ -123,7 +123,7 @@ fn rot(dir: &str, p: [i128; 2]) -> [i128; 2] {
     }
 }
 
-/// M1: the outline of marker `name` at `tip` travelling in `dir` (`right|down|left|up`) at size `s`
+/// M1: the outline of marker `name` at `tip` traveling in `dir` (`right|down|left|up`) at size `s`
 /// (thousandths): each coordinate is scaled `round(c * s / 1000)`, rotated exactly, then translated.
 pub fn marker_outline(
     name: &str,
@@ -131,7 +131,7 @@ pub fn marker_outline(
     dir: &str,
     s: i128,
 ) -> Option<(Vec<Prim>, [i128; 2])> {
-    let (parts, base) = catalogue(name)?;
+    let (parts, base) = catalog(name)?;
     let place = |p: [i128; 2]| {
         let q = rot(dir, [round_div(p[0] * s, 1000), round_div(p[1] * s, 1000)]);
         [tip[0] + q[0], tip[1] + q[1]]

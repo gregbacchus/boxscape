@@ -102,9 +102,9 @@ fn specificity_beats_source_order_within_a_layer() {
 
 #[test]
 fn tokens_resolve_after_layering() {
-    let d = "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\ntokens:\n  colour.fill.grey: \"#abcdef\"\nelements:\n  a:\n    type: box\n";
+    let d = "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - boxscape/default@1\ntokens:\n  color.fill.gray: \"#abcdef\"\nelements:\n  a:\n    type: box\n";
     let l = run(d);
-    // The built-in rule says fill: $colour.fill.grey; the diagram redefines the token, so the rule picks it up.
+    // The built-in rule says fill: $color.fill.gray; the diagram redefines the token, so the rule picks it up.
     assert_eq!(prop(&l, "a", "fill"), text("#abcdef"));
 }
 

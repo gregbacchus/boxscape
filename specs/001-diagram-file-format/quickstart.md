@@ -24,7 +24,7 @@ Each fixture directory under `crates/boxscape-core/tests/conformance/` has `inpu
 cargo test -p boxscape-core --test conformance
 ```
 
-Expected: every fixture's canonical output is byte-identical to the expected file; canonicalising twice is a no-op; deliberately broken fixtures report **all** expected diagnostics in one pass with codes from `contracts/errors.md`.
+Expected: every fixture's canonical output is byte-identical to the expected file; canonicalizing twice is a no-op; deliberately broken fixtures report **all** expected diagnostics in one pass with codes from `contracts/errors.md`.
 
 ## 3. Edit locality and merge cleanliness (SC-001, SC-002)
 

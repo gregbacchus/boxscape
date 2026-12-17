@@ -98,8 +98,8 @@ pub enum Direction {
 pub enum Align {
     /// At the start.
     Start,
-    /// Centred.
-    Centre,
+    /// Centered.
+    Center,
     /// At the end.
     End,
     /// Stretched to fill.
@@ -112,9 +112,9 @@ pub enum Justify {
     /// At the start.
     #[serde(rename = "start")]
     Start,
-    /// Centred.
-    #[serde(rename = "centre")]
-    Centre,
+    /// Centered.
+    #[serde(rename = "center")]
+    Center,
     /// At the end.
     #[serde(rename = "end")]
     End,
@@ -226,14 +226,14 @@ impl Direction {
 
 impl Align {
     /// All alignments.
-    pub const ALL: [Self; 4] = [Self::Start, Self::Centre, Self::End, Self::Stretch];
+    pub const ALL: [Self; 4] = [Self::Start, Self::Center, Self::End, Self::Stretch];
 
     /// The file-format name.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Start => "start",
-            Self::Centre => "centre",
+            Self::Center => "center",
             Self::End => "end",
             Self::Stretch => "stretch",
         }
@@ -242,14 +242,14 @@ impl Align {
 
 impl Justify {
     /// All distributions.
-    pub const ALL: [Self; 4] = [Self::Start, Self::Centre, Self::End, Self::SpaceBetween];
+    pub const ALL: [Self; 4] = [Self::Start, Self::Center, Self::End, Self::SpaceBetween];
 
     /// The file-format name.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Start => "start",
-            Self::Centre => "centre",
+            Self::Center => "center",
             Self::End => "end",
             Self::SpaceBetween => "space-between",
         }

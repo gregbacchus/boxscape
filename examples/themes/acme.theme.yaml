@@ -3,13 +3,13 @@
 theme: acme/brand
 version: 1
 tokens:
-  colour.brand: "#c2255c"
-  colour.fill.grey: "#fff0f6"
+  color.brand: "#c2255c"
+  color.fill.gray: "#fff0f6"
   radius.box: 10
 rules:
   - select: box
     set:
-      stroke: $colour.brand
+      stroke: $color.brand
       stroke.width: $stroke.hairline
   - select: container::header
     set:

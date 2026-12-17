@@ -1,6 +1,6 @@
 ---
 name: boxscape-format
-description: Write, validate, and canonicalise boxscape diagram files (*.boxscape.yaml). Use when creating or editing a diagram, theme, or example, or when interpreting boxscape diagnostics.
+description: Write, validate, and canonicalize boxscape diagram files (*.boxscape.yaml). Use when creating or editing a diagram, theme, or example, or when interpreting boxscape diagnostics.
 ---
 
 # Authoring boxscape diagrams
@@ -9,7 +9,7 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 
 ## Write
 
-0. Themes: `boxscape/default@1` is always applied first, so omit it or list it, the result is the same. Stack overrides after it: `compact@1` (spacing, radii, type), `vivid@1` and `night@1` (colours only). Colour by hue class (`class: [blue]`; hues grey, blue, indigo, violet, green, amber, rose) or by token (`$colour.fill.blue`), never hex, so a stack change recolours everything. Discover tokens with `boxscape_core::theme::token_listing`. `route.radius` rounds connector bends. `boxscape/light@1`, `dark@1` and `mono@1` are retired (`ref.retired_theme`).
+0. Themes: `boxscape/default@1` is always applied first, so omit it or list it, the result is the same. Stack overrides after it: `compact@1` (spacing, radii, type), `vivid@1` and `night@1` (colors only). Color by hue class (`class: [blue]`; hues gray, blue, indigo, violet, green, amber, rose) or by token (`$color.fill.blue`), never hex, so a stack change recolors everything. Discover tokens with `boxscape_core::theme::token_listing`. `route.radius` rounds connector bends. `boxscape/light@1`, `dark@1` and `mono@1` are retired (`ref.retired_theme`).
 1. First line: `boxscape: "0.1"`. Then `title`, `theme: [boxscape/default@1]`, `elements`, `connectors`.
 2. Block-style YAML only, 2-space indent. No anchors, aliases, tags, merge keys, folded scalars. Flow style only for 2 to 4 scalars (`at: [10, 20]`) and empty collections.
 3. Quote strings YAML might retype (`"yes"`, `"1e3"`, `"50%"`, `"web.right + 16"`). Scalars are never implicitly typed.
@@ -20,7 +20,7 @@ Full docs: `website/src/content/docs/format/` (guides) and `format/reference/` (
 8. Connector ends on one side of an element are **spaced evenly** automatically (bare `a`, `a.right`). To share one point on purpose, give the ends the same explicit fraction (`a.right@0.5`). Declaration order never changes the result.
 9. Routes have as many segments as the anchors need (no 3-segment limit). Steer with `route.via` waypoints, `route.stub`, or `route.segments` pins on interior segments; the warnings `route.crosses_element`, `route.overlap` and `route.marker_clearance` say when to.
 10. Geometry resolution (`boxscape_core::geom::resolve`) is all or nothing: any error means no geometry and a full list of problems. Lengths are exact thousandths; see `format/resolving-geometry` and `format/reference/geometry`.
-11. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$colour.line`, `$space.2`, and so on.
+11. Styling goes in themes, classes and `styles:` rules, not on every element. Tokens are `$color.line`, `$space.2`, and so on.
 
 ## Validate
 
@@ -31,7 +31,7 @@ Validation returns every problem at once: stable `code`, `severity`, message, lo
 - `value.cycle`: two relative values depend on each other; make one fixed.
 - `limit.*`: shrink or split the diagram (limits are in `format/reference/limits`).
 
-## Canonicalise
+## Canonicalize
 
 There is one canonical text per diagram: ids sorted, fixed property order, defaults omitted, comments kept. Example files must already be canonical. In tests, `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test conformance` rewrites examples and expected files; review the diff before committing.
 

@@ -117,7 +117,7 @@ fn generate(src: &Source, bytes: &[u8]) -> Result<String, String> {
     let _ = writeln!(out, "//! - Version: {version}");
     let _ = writeln!(
         out,
-        "//! - Licence: SIL Open Font License 1.1 (see NOTICE in README.md)"
+        "//! - License: SIL Open Font License 1.1 (see NOTICE in README.md)"
     );
     let _ = writeln!(out, "//! - Source file: {}", src.file);
     let _ = writeln!(out, "//! - SHA-256: {digest}");

@@ -1,4 +1,4 @@
-//! The token catalogue and listing (feature 003, US7): what every built-in token is for, and an
+//! The token catalog and listing (feature 003, US7): what every built-in token is for, and an
 //! enumerable view of a theme stack's tokens for agents.
 
 use schemars::JsonSchema;
@@ -9,24 +9,24 @@ use crate::model::theme::Scalar;
 use crate::theme::tokens;
 
 /// The palette hues, in presentation order.
-pub const HUES: &[&str] = &["grey", "blue", "indigo", "violet", "green", "amber", "rose"];
+pub const HUES: &[&str] = &["gray", "blue", "indigo", "violet", "green", "amber", "rose"];
 
 const FIXED: &[(&str, &str)] = &[
-    ("colour.canvas", "Background of the whole diagram."),
+    ("color.canvas", "Background of the whole diagram."),
     (
-        "colour.text",
-        "Default text colour on the canvas and on containers.",
+        "color.text",
+        "Default text color on the canvas and on containers.",
     ),
     (
-        "colour.text-muted",
+        "color.text-muted",
         "Quiet text such as connector labels and captions.",
     ),
-    ("colour.line", "Connector line colour."),
+    ("color.line", "Connector line color."),
     (
-        "colour.container.fill",
+        "color.container.fill",
         "Fill of containers (groups, cards, panels, lanes).",
     ),
-    ("colour.container.line", "Subtle outline of containers."),
+    ("color.container.line", "Subtle outline of containers."),
     ("space.1", "Smallest spacing step."),
     ("space.2", "Small spacing step."),
     (
@@ -56,19 +56,19 @@ const FIXED: &[(&str, &str)] = &[
 
 /// Every built-in token with its purpose, sorted by name.
 #[must_use]
-pub fn token_catalogue() -> Vec<(String, String)> {
+pub fn token_catalog() -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = FIXED
         .iter()
         .map(|(n, p)| ((*n).to_string(), (*p).to_string()))
         .collect();
     for hue in HUES {
         out.push((
-            format!("colour.fill.{hue}"),
+            format!("color.fill.{hue}"),
             format!("Fill of the {hue} hue; the neutral hue is the default box fill."),
         ));
         out.push((
-            format!("colour.ink.{hue}"),
-            format!("Text colour for use on the {hue} fill."),
+            format!("color.ink.{hue}"),
+            format!("Text color for use on the {hue} fill."),
         ));
     }
     out.sort();
@@ -80,8 +80,8 @@ pub fn token_catalogue() -> Vec<(String, String)> {
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
 pub enum TokenKind {
-    /// A colour.
-    Colour,
+    /// A color.
+    Color,
     /// A length in diagram units.
     Length,
     /// A plain number (font sizes).
@@ -93,7 +93,7 @@ pub enum TokenKind {
 /// One token of a theme stack.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct TokenInfo {
-    /// The token name without `$`, such as `colour.fill.blue`.
+    /// The token name without `$`, such as `color.fill.blue`.
     pub name: String,
     /// What kind of value it holds.
     pub kind: TokenKind,
@@ -111,7 +111,7 @@ pub struct TokenInfo {
 
 fn kind_of(name: &str, value: &Scalar) -> TokenKind {
     match name.split_once('.').map_or("", |(ns, _)| ns) {
-        "colour" => TokenKind::Colour,
+        "color" => TokenKind::Color,
         "space" | "stroke" | "radius" | "marker" | "jump" => TokenKind::Length,
         _ => match value {
             Scalar::Number(_) => TokenKind::Number,
@@ -120,7 +120,7 @@ fn kind_of(name: &str, value: &Scalar) -> TokenKind {
     }
 }
 
-/// The theme reference inside an origin path such as `theme[boxscape/vivid@1].tokens.colour.line`.
+/// The theme reference inside an origin path such as `theme[boxscape/vivid@1].tokens.color.line`.
 fn origin_of(path: &str) -> String {
     path.strip_prefix("theme[")
         .and_then(|rest| rest.split_once(']'))
@@ -131,7 +131,7 @@ fn origin_of(path: &str) -> String {
 /// then the diagram's own `tokens:`), sorted by name, with kind, final value, purpose and origin.
 #[must_use]
 pub fn token_listing(loaded: &Loaded) -> Vec<TokenInfo> {
-    let purposes = token_catalogue();
+    let purposes = token_catalog();
     loaded
         .themes
         .tokens

@@ -2,7 +2,7 @@
 //!
 //! - Font: `Inter Regular`
 //! - Version: Version 4.000;git-a52131595
-//! - Licence: SIL Open Font License 1.1 (see NOTICE in README.md)
+//! - License: SIL Open Font License 1.1 (see NOTICE in README.md)
 //! - Source file: Inter-Regular.ttf
 //! - SHA-256: 64f8be6e55c37e32ef03da99714bf3aa58b8f2099bfe4f759a7578e3b8291123
 //! - Units per em: 2048

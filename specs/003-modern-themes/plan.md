@@ -16,7 +16,7 @@ Design decisions and rejected alternatives: [research.md](./research.md).
 
 **Storage**: N/A. Built-in themes are YAML text embedded in the library (as today).
 
-**Testing**: unit tests; conformance fixtures with hand-derived expected output (rounded-bend fixtures, and the existing 002 fixtures kept green); an independent oracle for bend trim points and Bézier points; pinned-hash test for built-in text; contrast test (WCAG ratio computed in test code only); token-catalogue coverage test; override-purity test (an override defines only tokens of its own namespaces); executed examples for every documented theme and token.
+**Testing**: unit tests; conformance fixtures with hand-derived expected output (rounded-bend fixtures, and the existing 002 fixtures kept green); an independent oracle for bend trim points and Bézier points; pinned-hash test for built-in text; contrast test (WCAG ratio computed in test code only); token-catalog coverage test; override-purity test (an override defines only tokens of its own namespaces); executed examples for every documented theme and token.
 
 **Target Platform**: as 001/002; results byte-identical across OSes.
 
@@ -39,7 +39,7 @@ Design decisions and rejected alternatives: [research.md](./research.md).
 | V. Contracts versioned | ✅ | New built-ins `@1`; resolved-geometry result gains an optional field that is absent when unused (schema version stays `"1"`, checked by SC-003); schemas regenerated. |
 | VI. Bounded resources | ✅ | Rounding adds O(bends) work per connector; `limit.work` covers it. |
 | VII. Simplicity | ✅ | No new composition mechanism; overrides are plain themes; implicit default base is one line in theme resolution. |
-| VIII. Exhaustive docs | ✅ | Reference pages generated from the catalogue; every token and the new property has an executed example. |
+| VIII. Exhaustive docs | ✅ | Reference pages generated from the catalog; every token and the new property has an executed example. |
 
 Re-check after design: no violations.
 
@@ -65,7 +65,7 @@ specs/003-modern-themes/
 ```text
 crates/boxscape-core/src/theme/
 ├── builtin/{default,compact,vivid,night}.theme.yaml   # new; light/dark/mono deleted
-├── catalogue.rs      # new: token purposes and the listing
+├── catalog.rs      # new: token purposes and the listing
 ├── extends.rs        # BUILTIN list; implicit default base; retired-theme diagnostic
 ├── style.rs          # property `route.radius`
 └── tokens.rs         # no new namespace (radius.* already allowed)
@@ -89,14 +89,14 @@ website/src/content/docs/format/     # styling guide, new "themes" guide, connec
 1. **Foundations (tests first)**: `route.radius` property and token checks; `ref.retired_theme` code; implicit default base; new built-ins replace old ones; delete old files; pinned-hash test updated.
 2. **Migration**: update every example, conformance case, test and expected diagnostics that named a retired theme or relied on a bare baseline; add `examples/geometry/plain.theme.yaml` and wire the geometry fixtures to it so their hand derivations stay valid (SC-003).
 3. **US2 rounding**: contract, oracle, fixtures, `corners.rs`, result field, docs.
-4. **US7 token listing**: catalogue, listing function, coverage test, generated reference.
+4. **US7 token listing**: catalog, listing function, coverage test, generated reference.
 5. **US1/3/4 themes**: palette, spacing, overrides, contrast and purity tests, examples, mock-up parity check against `plan`'s reference values.
 6. **US5 polish**: grep docs for retired names, README, AGENTS.md, skills, website, schemas, drift checks.
 7. **US6 gradients (P3, optional)**: sketched in research R8; split into feature 004 unless trivial after phases 1 to 6.
 
 ## Complexity Tracking
 
-None. Two things look like extra machinery but are not: the implicit base is a single early `include` call, and the catalogue is one static table that replaces what would otherwise be a new `describe:` field in the theme format.
+None. Two things look like extra machinery but are not: the implicit base is a single early `include` call, and the catalog is one static table that replaces what would otherwise be a new `describe:` field in the theme format.
 
 ## Visual verification of 003
 

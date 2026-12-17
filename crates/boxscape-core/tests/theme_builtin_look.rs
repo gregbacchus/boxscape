@@ -49,7 +49,7 @@ fn unstyled_box_is_pastel_rounded_and_has_no_outline() {
     assert_eq!(get(&l, "b", "fill"), Some(t("#f1f5f9")));
     assert_eq!(get(&l, "b", "stroke"), Some(t("none")));
     assert_eq!(get(&l, "b", "radius"), Some(n(14)));
-    assert_eq!(get(&l, "b", "text.colour"), Some(t("#1f2937")));
+    assert_eq!(get(&l, "b", "text.color"), Some(t("#1f2937")));
 }
 
 #[test]

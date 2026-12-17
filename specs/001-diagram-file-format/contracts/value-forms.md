@@ -28,7 +28,7 @@ One reference plus one offset at most; **no arithmetic** beyond that (FR-011b). 
 
 ## Meaning of each form
 
-| Form | Reference space | Behaviour |
+| Form | Reference space | Behavior |
 |---|---|---|
 | fixed | The property's documented space: element `at` → parent content box; connector coordinates/waypoints → connector's owning container space | Never moves. |
 | percent | Element positions/sizes: parent content box span on that axis. Connector segment: the span between the connector's two **resolved attachment points** along the axis perpendicular to the segment. | Scales with the span. |

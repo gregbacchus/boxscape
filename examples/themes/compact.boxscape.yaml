@@ -1,6 +1,6 @@
 boxscape: "0.1"
 title: Compact theme
-description: The default theme with boxscape/compact@2 on top. The boxes use less padding and smaller type. Colours are unchanged.
+description: The default theme with boxscape/compact@2 on top. The boxes use less padding and smaller type. Colors are unchanged.
 
 theme:
   - boxscape/compact@2
@@ -38,7 +38,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box

@@ -1,5 +1,5 @@
 boxscape: "0.1"
 title: T
 tokens:
-  colour.a: $colour.b
-  colour.b: $colour.a
+  color.a: $color.b
+  color.b: $color.a

@@ -1,6 +1,6 @@
 //! Container layout (contracts/layout.md): sizes, positions, slots, overflow and cycles.
 //!
-//! Quantities (a node's size, position and absolute origin) are evaluated on demand and memoised.
+//! Quantities (a node's size, position and absolute origin) are evaluated on demand and memoized.
 //! Asking for a quantity that is being computed is a cycle (`layout.cycle`). All arithmetic is on
 //! integer thousandths; a result outside the range is `resolve.overflow`.
 
@@ -535,7 +535,7 @@ impl<'a> Engine<'a> {
         let align = match text_of(style, "text.align") {
             Some("start") => text::Align::Start,
             Some("end") => text::Align::End,
-            Some("centre") => text::Align::Center,
+            Some("center") => text::Align::Center,
             _ => {
                 if is_box {
                     text::Align::Center
@@ -587,7 +587,7 @@ impl<'a> Engine<'a> {
         let size = num_of(&style, "size");
         let align = match text_of(&style, "align") {
             Some("start") => Some(Align::Start),
-            Some("centre") => Some(Align::Centre),
+            Some("center") => Some(Align::Center),
             Some("end") => Some(Align::End),
             Some("stretch") => Some(Align::Stretch),
             _ => None,
@@ -1350,7 +1350,7 @@ impl<'a> Engine<'a> {
                 if free > 0 {
                     match justify {
                         Justify::Start => {}
-                        Justify::Centre => start = rdiv(i128::from(free), 2),
+                        Justify::Center => start = rdiv(i128::from(free), 2),
                         Justify::End => start = free,
                         Justify::SpaceBetween => {
                             if n > 1 {
@@ -1407,7 +1407,7 @@ impl<'a> Engine<'a> {
                     + it.cm.0
                     + match align {
                         Align::Start | Align::Stretch => 0,
-                        Align::Centre => rdiv(i128::from(thickness - outer_c), 2),
+                        Align::Center => rdiv(i128::from(thickness - outer_c), 2),
                         Align::End => thickness - outer_c,
                     };
                 let mut r = [0i64; 4];
@@ -1488,7 +1488,7 @@ impl<'a> Engine<'a> {
                 let outer = size + m.0 + m.1;
                 let off = match align {
                     Align::Start | Align::Stretch => 0,
-                    Align::Centre => rdiv(i128::from(outer_cell - outer), 2),
+                    Align::Center => rdiv(i128::from(outer_cell - outer), 2),
                     Align::End => outer_cell - outer,
                 };
                 r[a] = origin[a] + m.0 + off;
@@ -1593,7 +1593,7 @@ impl<'a> Engine<'a> {
         };
         let (x, y) = (self.abs(t, Axis::X), self.abs(t, Axis::Y));
         let (w, h) = (self.size(t, Axis::X), self.size(t, Axis::Y));
-        let part = target.parts.last().map_or("centre", String::as_str);
+        let part = target.parts.last().map_or("center", String::as_str);
         let (shape, radius) = self.shape_of(t);
         let p = anchors::anchor(shape, [x, y, w, h], radius, part)
             .or_else(|| anchors::anchor(Shape::Rectangle, [x, y, w, h], 0, part))
@@ -1682,7 +1682,7 @@ impl<'a> Engine<'a> {
             .unwrap_or(match placement.as_str() {
                 "top-left" | "bottom-left" | "left" | "right" => Align::Start,
                 "top-right" | "bottom-right" => Align::End,
-                _ => Align::Centre,
+                _ => Align::Center,
             });
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
         let vertical_band = !matches!(placement.as_str(), "left" | "right");
@@ -1690,14 +1690,14 @@ impl<'a> Engine<'a> {
         match (axis, vertical_band) {
             (Axis::X, true) => match align {
                 Align::Start | Align::Stretch => bx + spec_pad[3],
-                Align::Centre => bx + rdiv(i128::from(bw - w), 2),
+                Align::Center => bx + rdiv(i128::from(bw - w), 2),
                 Align::End => bx + bw - w - spec_pad[1],
             },
             (Axis::Y, true) => by + rdiv(i128::from(bh - h), 2),
             (Axis::X, false) => bx + rdiv(i128::from(bw - w), 2),
             (Axis::Y, false) => match align {
                 Align::Start | Align::Stretch => by + spec_pad[0],
-                Align::Centre => by + rdiv(i128::from(bh - h), 2),
+                Align::Center => by + rdiv(i128::from(bh - h), 2),
                 Align::End => by + bh - h - spec_pad[2],
             },
         }

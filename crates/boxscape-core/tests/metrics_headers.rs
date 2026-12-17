@@ -21,7 +21,7 @@ fn source(name: &str) -> String {
 }
 
 #[test]
-fn every_table_header_records_font_version_licence_and_checksum() {
+fn every_table_header_records_font_version_license_and_checksum() {
     for (name, table) in TABLES {
         let text = source(name);
         let head: Vec<&str> = text.lines().take_while(|l| l.starts_with("//!")).collect();
@@ -37,7 +37,7 @@ fn every_table_header_records_font_version_licence_and_checksum() {
         assert!(!field("Font").is_empty());
         assert!(field("Version").contains('.'), "{name}");
         assert!(
-            field("Licence").contains("SIL Open Font License 1.1"),
+            field("License").contains("SIL Open Font License 1.1"),
             "{name}"
         );
         let sha = field("SHA-256");

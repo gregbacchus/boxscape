@@ -8,9 +8,9 @@ Each marker is defined in **marker space**: the tip at the origin `(0, 0)`, the 
 
 Per point, canvas coordinate = rotated and scaled marker coordinate: `round(coordinate × s / 1000)` (P-scale), then rotated by the final segment's direction (right: identity; down: `(x, y) → (−y, x)`; left: `(x, y) → (−x, −y)`; up: `(x, y) → (y, −x)`), then translated to the attachment point. Rotations are exact. For a curve, the final direction is the end's outward direction reversed (the arrival direction).
 
-## M2. Catalogue
+## M2. Catalog
 
-Primitives: `polygon` (closed), `polyline` (open), `circle` (centre, radius). `fill` is `line` (filled with the stroke colour) or `none` (outline only). `base` is the point where a renderer ends the visible line. Unit lengths below are fractions of `s`.
+Primitives: `polygon` (closed), `polyline` (open), `circle` (center, radius). `fill` is `line` (filled with the stroke color) or `none` (outline only). `base` is the point where a renderer ends the visible line. Unit lengths below are fractions of `s`.
 
 | Marker | Parts (marker space, thousandths of `s`) | Fill | Base |
 |---|---|---|---|
@@ -21,8 +21,8 @@ Primitives: `polygon` (closed), `polyline` (open), `circle` (centre, radius). `f
 | `soft` | polygon as `arrow`, round joins (`join: round`) | line | `(−1000, 0)` |
 | `chevron` | polyline `(−600,−500) (0,0) (−600,500)` | none | `(0, 0)` |
 | `double-chevron` | polylines `(−1100,−500) (−500,0) (−1100,500)` and `(−600,−500) (0,0) (−600,500)` | none | `(0, 0)` |
-| `dot` | circle centre `(−500, 0)` radius `500` | line | `(−1000, 0)` |
-| `circle` | circle centre `(−500, 0)` radius `500` | none | `(−1000, 0)` |
+| `dot` | circle center `(−500, 0)` radius `500` | line | `(−1000, 0)` |
+| `circle` | circle center `(−500, 0)` radius `500` | none | `(−1000, 0)` |
 | `square` | polygon `(−1000,−500) (0,−500) (0,500) (−1000,500)` | line | `(−1000, 0)` |
 | `bar` | polyline `(−250,−500) (−250,500)` | none | `(−250, 0)` |
 | `diamond` | polygon `(0,0) (−500,−500) (−1000,0) (−500,500)` | line | `(−1000, 0)` |

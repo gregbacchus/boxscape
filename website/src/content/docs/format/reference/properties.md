@@ -8,13 +8,13 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 
 | Property | Accepts | Inherited |
 |---|---|---|
-| `align` | one of start, centre, end, stretch | no |
-| `fill` | a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token | no |
+| `align` | one of start, center, end, stretch | no |
+| `fill` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
 | `font.family` | a font family name | yes |
 | `font.size` | a length greater than 0 (a number or a token) | yes |
 | `font.weight` | a whole number from 100 to 900, normal, or bold | yes |
 | `gap` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
-| `justify` | one of start, centre, end, space-between, space-around | no |
+| `justify` | one of start, center, end, space-between, space-around | no |
 | `jump.shape` | one of arc, gap, square | no |
 | `jump.size` | a length greater than 0 (a number or a token) | no |
 | `line.height` | a number greater than 0 | yes |
@@ -25,11 +25,11 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `radius` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `route.radius` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `route.stub` | a length greater than 0 (a number or a token) | no |
-| `stroke` | a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token | no |
+| `stroke` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
 | `stroke.style` | one of solid, dashed, dotted | no |
 | `stroke.width` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
-| `text.align` | one of start, centre, end | yes |
-| `text.colour` | a colour: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $colour.* token | yes |
+| `text.align` | one of start, center, end | yes |
+| `text.color` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | yes |
 | `text.valign` | one of top, middle, bottom | no |
 
 ## Slot placements
@@ -50,7 +50,7 @@ A theme positions a container slot with `placement`:
 
 Tokens are written `$namespace.name` and defined under `tokens:`.
 
-- `colour.*`
+- `color.*`
 - `font.*`
 - `space.*`
 - `stroke.*`

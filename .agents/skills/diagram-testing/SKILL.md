@@ -1,6 +1,6 @@
 ---
 name: diagram-testing
-description: Choose and write the right tests for boxscape (unit, proptest properties, insta snapshots, CLI and MCP protocol tests) tied to invariant IDs. Use when adding tests for parsing, validation, layout, rendering, CLI, or MCP behaviour.
+description: Choose and write the right tests for boxscape (unit, proptest properties, insta snapshots, CLI and MCP protocol tests) tied to invariant IDs. Use when adding tests for parsing, validation, layout, rendering, CLI, or MCP behavior.
 ---
 
 # diagram-testing

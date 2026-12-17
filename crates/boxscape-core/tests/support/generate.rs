@@ -55,7 +55,7 @@ fn hex() -> impl Strategy<Value = String> {
     prop_oneof!["#[0-9a-f]{3}", "#[0-9a-f]{6}", "#[0-9a-f]{8}"]
 }
 
-fn colour_value() -> impl Strategy<Value = Scalar> {
+fn color_value() -> impl Strategy<Value = Scalar> {
     prop_oneof![
         4 => hex().prop_map(Scalar::Text),
         1 => prop::sample::select(vec!["none", "transparent"]).prop_map(|s| Scalar::Text(s.to_string())),
@@ -73,9 +73,9 @@ fn style_entry() -> impl Strategy<Value = (String, Scalar)> {
             .prop_map(move |o| (name.to_string(), Scalar::Text(o.to_string())))
     };
     prop_oneof![
-        colour_value().prop_map(|v| ("fill".to_string(), v)),
-        colour_value().prop_map(|v| ("stroke".to_string(), v)),
-        colour_value().prop_map(|v| ("text.colour".to_string(), v)),
+        color_value().prop_map(|v| ("fill".to_string(), v)),
+        color_value().prop_map(|v| ("stroke".to_string(), v)),
+        color_value().prop_map(|v| ("text.color".to_string(), v)),
         non_neg().prop_map(|n| ("stroke.width".to_string(), Scalar::Number(n))),
         non_neg().prop_map(|n| ("radius".to_string(), Scalar::Number(n))),
         non_neg().prop_map(|n| ("gap".to_string(), Scalar::Number(n))),
@@ -93,7 +93,7 @@ fn style_entry() -> impl Strategy<Value = (String, Scalar)> {
         prop::collection::vec(non_neg().prop_map(Scalar::Number), 4..=4)
             .prop_map(|v| ("padding".to_string(), Scalar::List(v))),
         enumeration("stroke.style", &["solid", "dashed", "dotted"]),
-        enumeration("text.align", &["start", "centre", "end"]),
+        enumeration("text.align", &["start", "center", "end"]),
         enumeration("jump.shape", &["arc", "gap", "square"]),
     ]
 }
@@ -106,7 +106,7 @@ fn style() -> impl Strategy<Value = Option<Style>> {
 
 fn token_map() -> impl Strategy<Value = BTreeMap<String, Scalar>> {
     let entry = prop_oneof![
-        ("colour\\.[a-z][a-z0-9-]{0,5}", hex().prop_map(Scalar::Text)),
+        ("color\\.[a-z][a-z0-9-]{0,5}", hex().prop_map(Scalar::Text)),
         (
             "space\\.[a-z][a-z0-9-]{0,5}",
             non_neg().prop_map(Scalar::Number)
@@ -140,12 +140,12 @@ fn rules() -> impl Strategy<Value = Vec<boxscape_core::model::Rule>> {
     )
 }
 
-/// A reference every shape accepts: the element, a side (optionally with a fraction), or its centre.
+/// A reference every shape accepts: the element, a side (optionally with a fraction), or its center.
 fn reference(ids: Vec<Id>) -> impl Strategy<Value = Ref> {
     let anchor = prop_oneof![
         1 => Just((Vec::<&str>::new(), false)),
         4 => prop::sample::select(vec!["right", "left", "top", "bottom"]).prop_map(|s| (vec![s], true)),
-        1 => Just((vec!["centre"], false)),
+        1 => Just((vec!["center"], false)),
     ];
     (
         prop::sample::select(ids),
@@ -270,7 +270,7 @@ fn label() -> impl Strategy<Value = Label> {
         Just(LabelPos::End),
         (0i64..=1000).prop_map(|t| LabelPos::Fraction(Num::from_thousandths(t))),
     ];
-    let align = prop::sample::select(vec![LabelAlign::Start, LabelAlign::Centre, LabelAlign::End]);
+    let align = prop::sample::select(vec![LabelAlign::Start, LabelAlign::Center, LabelAlign::End]);
     (text(), pos, prop::option::of((length(), length())), align).prop_map(
         |(text, at, off, align)| Label {
             text,
@@ -347,7 +347,7 @@ fn connector(ids: Vec<Id>) -> impl Strategy<Value = Connector> {
         )
 }
 
-/// A random valid diagram (already normalised).
+/// A random valid diagram (already normalized).
 pub fn diagram() -> impl Strategy<Value = Diagram> {
     prop::collection::btree_set("[a-z][a-z0-9_-]{0,5}", 1..7)
         .prop_flat_map(|names| {

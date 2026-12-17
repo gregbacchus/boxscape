@@ -260,7 +260,7 @@ pub struct LabelBox {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum MarkerFill {
-    /// Filled with the stroke colour.
+    /// Filled with the stroke color.
     Line,
     /// Outline only.
     None,
@@ -287,8 +287,8 @@ pub enum MarkerPart {
     },
     /// A circle.
     Circle {
-        /// Centre.
-        centre: Point,
+        /// Center.
+        center: Point,
         /// Radius.
         radius: Num,
         /// Fill.

@@ -38,7 +38,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box

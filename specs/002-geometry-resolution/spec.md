@@ -14,7 +14,7 @@ Feature 001 defined the diagram file format: what an author writes. This feature
 
 The point of the feature is agreement: two independent implementations that follow the written rules must produce the same numbers, to the last digit. The format never stores computed geometry (001, FR-016a); resolution is a pure function of the document and theme.
 
-The algorithms are already drafted in `specs/001-diagram-file-format/contracts/algorithms.md` and `anchors.md`, several with values marked provisional. This feature finalises them, makes them testable, and delivers them as code, fixtures and exhaustive documentation (Constitution Principle VIII).
+The algorithms are already drafted in `specs/001-diagram-file-format/contracts/algorithms.md` and `anchors.md`, several with values marked provisional. This feature finalizes them, makes them testable, and delivers them as code, fixtures and exhaustive documentation (Constitution Principle VIII).
 
 Out of scope: rounded connector bends (added by feature 003 as the optional `corners` result field and the `route.radius` property), rendering to images, new element types (tables, callouts, mind maps, icons and custom SVG belong to 003 to 005), obstacle-avoiding routing, and any CLI or MCP surface (resolved geometry is a library capability here; frontends come later).
 
@@ -51,12 +51,12 @@ An agent (or a tool acting for it) has a valid document with nested containers: 
 
 **Why this priority**: Every other geometry result (anchors, routes, jumps) depends on element boxes. Without exact, shared box geometry nothing downstream is trustworthy. This is the MVP.
 
-**Independent Test**: Resolve a container with a title slot and three children in a horizontal stack with a gap and centre alignment; confirm each child's position and size match the documented expected numbers. Change only the stack direction to vertical and confirm child positions change while no child definition is touched.
+**Independent Test**: Resolve a container with a title slot and three children in a horizontal stack with a gap and center alignment; confirm each child's position and size match the documented expected numbers. Change only the stack direction to vertical and confirm child positions change while no child definition is touched.
 
 **Acceptance Scenarios**:
 
 1. **Given** a container with padding, a layout mode, spacing and alignment, **When** geometry is resolved, **Then** each child's position follows from those properties and the child's own margin and size rules, to the fixed precision the format defines.
-2. **Given** children with fixed, content-fit and fill-available sizes plus min and max constraints, **When** resolved, **Then** leftover space is shared among fill-available children by the documented rule and min/max limits are honoured.
+2. **Given** children with fixed, content-fit and fill-available sizes plus min and max constraints, **When** resolved, **Then** leftover space is shared among fill-available children by the documented rule and min/max limits are honored.
 3. **Given** a container mixing auto-laid-out and explicitly positioned children, **When** resolved, **Then** explicit children are removed from the flow and positioned in the container's content box per their value forms (fixed, percent, relative).
 4. **Given** a content-fit container with an explicitly positioned child extending past its content box, **When** resolved, **Then** the container grows to include it. **Given** a fixed-size container with the same child, **Then** the size is kept and an overflow warning is reported; with `clip` set, no warning is reported.
 5. **Given** nested containers where a child's size depends on its content and the parent's on its children, **When** resolved, **Then** the result is well-defined. **Given** a genuine sizing cycle or contradictory constraints, **Then** resolution reports the cycle with the ids involved and returns no geometry at all, only the full list of errors.
@@ -68,7 +68,7 @@ An agent (or a tool acting for it) has a valid document with nested containers: 
 
 An agent writes labels, multi-line text and wrapped paragraphs. Their sizes feed layout, so the format defines a text-measurement model with specified reference font metrics, line breaking and rounding. Fonts a theme asks for that are not in the reference set map to a reference font by a documented rule.
 
-**Why this priority**: Content-fit sizes, centring and wrapping all depend on text size. If measurement differs between tools, no layout agrees. It is a prerequisite of Story 1 for any diagram with text.
+**Why this priority**: Content-fit sizes, centering and wrapping all depend on text size. If measurement differs between tools, no layout agrees. It is a prerequisite of Story 1 for any diagram with text.
 
 **Independent Test**: Measure a fixed set of strings (short, long, multi-line, mixed scripts, emoji, right-to-left) at several sizes and weights and confirm width, height and line breaks equal the published expected values.
 
@@ -83,7 +83,7 @@ An agent writes labels, multi-line text and wrapped paragraphs. Their sizes feed
 
 ### User Story 3 - Attach connectors at exact anchor points (Priority: P1)
 
-An agent attaches connectors to built-in shapes using named anchors (edge midpoints, corners, centre, shape-specific points) and fractional edge positions such as `top@0.3`. Up to eight connectors can share one side at distinct, author-chosen points.
+An agent attaches connectors to built-in shapes using named anchors (edge midpoints, corners, center, shape-specific points) and fractional edge positions such as `top@0.3`. Up to eight connectors can share one side at distinct, author-chosen points.
 
 **Why this priority**: Precise attachment is the core connector differentiator (001, US5) and a prerequisite for routing.
 
@@ -91,7 +91,7 @@ An agent attaches connectors to built-in shapes using named anchors (edge midpoi
 
 **Acceptance Scenarios**:
 
-1. **Given** a built-in shape and a named anchor, **When** resolved, **Then** the anchor is one exactly defined point; the per-shape anchor list is complete and documented, including the cylinder's top and bottom ellipse centres.
+1. **Given** a built-in shape and a named anchor, **When** resolved, **Then** the anchor is one exactly defined point; the per-shape anchor list is complete and documented, including the cylinder's top and bottom ellipse centers.
 2. **Given** `side@f` with f in 0 to 1, **When** resolved on any built-in shape (rectangle, rounded rectangle, ellipse, diamond, cylinder), **Then** the point is the outline point reached by moving fraction f along the bounding-box side and projecting perpendicular onto the outline, per the format's rule.
 3. **Given** two connectors that name the same point, **When** resolved, **Then** they share it only because the author specified it; the tool never nudges one.
 4. **Given** an attachment fraction outside the valid range, **Then** it was already rejected by validation (001) and resolution never sees it.
@@ -137,7 +137,7 @@ An agent draws crossing connectors with jumps enabled. Where a horizontal segmen
 
 ### User Story 6 - Draw end markers with exact outlines (Priority: P2)
 
-An agent chooses end markers from the catalogue (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`). Each marker has one defined outline that scales with line weight and orients along the final segment's direction.
+An agent chooses end markers from the catalog (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`). Each marker has one defined outline that scales with line weight and orients along the final segment's direction.
 
 **Why this priority**: Required for arrowheads to look identical across tools, but lower risk than layout and routing.
 
@@ -218,8 +218,8 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Anchors and attachments (FR-023, FR-024, FR-024a, SC-007)**
 
-- **G-030**: Every built-in shape (rectangle, rounded rectangle, ellipse, diamond, cylinder) and every built-in container type MUST publish its full anchor list with exact definitions, including the cylinder's top and bottom ellipse centres.
-- **G-031**: `side@f` MUST resolve per FR-024a for every shape, including rounded and curved outlines, with documented behaviour at f = 0 and f = 1 and in corner regions.
+- **G-030**: Every built-in shape (rectangle, rounded rectangle, ellipse, diamond, cylinder) and every built-in container type MUST publish its full anchor list with exact definitions, including the cylinder's top and bottom ellipse centers.
+- **G-031**: `side@f` MUST resolve per FR-024a for every shape, including rounded and curved outlines, with documented behavior at f = 0 and f = 1 and in corner regions.
 - **G-032**: Up to 8 connectors on one side MUST be attachable at distinct author-specified points; the tool MUST NOT move an author-specified attachment point to avoid sharing.
 - **G-033**: Connector ends that attach to the same side of an element without an explicit position MUST be placed at evenly spaced points along that side. Two connector ends share a point only when the author explicitly says they share it. The order in which connector ends take the spaced points MUST be deterministic and independent of declaration order, and the spacing rule (including how it treats ends with explicit positions on the same side) MUST be specified exactly.
 - **G-033a**: A side name without a fraction, and a bare element id (whose side is chosen by the default-anchor rule), MUST mean "this side, spaced evenly with the other unpositioned ends"; only `side@f` is an explicit position. A single unpositioned end on a side MUST land at the side's midpoint. This amends the 001 anchor contract (`contracts/anchors.md`), which MUST be updated in the same change.
@@ -245,8 +245,8 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 
 **Markers (FR-029a)**
 
-- **G-060**: Every catalogue marker (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`) MUST have one exact outline defined in marker units, scaled by line weight through theme tokens, and oriented along the final segment's direction with defined rounding.
-- **G-061**: The resolved path MUST run to the attachment point and MUST NOT be shortened by markers. Each marker outline MUST publish a base point where a renderer ends the visible line, and the behaviour when the final segment is shorter than the marker MUST be defined.
+- **G-060**: Every catalog marker (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`) MUST have one exact outline defined in marker units, scaled by line weight through theme tokens, and oriented along the final segment's direction with defined rounding.
+- **G-061**: The resolved path MUST run to the attachment point and MUST NOT be shortened by markers. Each marker outline MUST publish a base point where a renderer ends the visible line, and the behavior when the final segment is shorter than the marker MUST be defined.
 
 **Output, determinism and limits**
 
@@ -259,7 +259,7 @@ Requirement IDs `FR-011` to `FR-029a` are defined in `specs/001-diagram-file-for
 **Fixtures and documentation (SC-009, SC-011, Constitution VIII)**
 
 - **G-080**: A conformance fixture set MUST pair documents with exact expected resolved geometry, covering every algorithm, every built-in shape and container type, every marker, and every edge case above.
-- **G-081**: Every algorithm this feature delivers (text measurement, container layout, anchors and spacing, default route, jumps, labels, markers, rounding points) MUST be finalised in this feature's contracts: every `[provisional]` value in them MUST be decided and recorded, and no value left provisional at release. The mind map (A5) and callout auto-placement (A6) algorithms stay in 001's contracts and are finalised by features 005 and 004.
+- **G-081**: Every algorithm this feature delivers (text measurement, container layout, anchors and spacing, default route, jumps, labels, markers, rounding points) MUST be finalized in this feature's contracts: every `[provisional]` value in them MUST be decided and recorded, and no value left provisional at release. The mind map (A5) and callout auto-placement (A6) algorithms stay in 001's contracts and are finalized by features 005 and 004.
 - **G-082**: Documentation MUST describe every algorithm, rounding point, anchor, marker, token and diagnostic with a worked, executed example (INV-Q4, INV-Q5), and the website MUST build.
 - **G-083**: Specification defects found while building fixtures MUST be fixed in the specification artifacts before the code (project workflow).
 - **G-084**: This feature adds two properties to the format: `max-width` (a positive length, on `text` and box-like elements; the author-set width of G-011a) and the style property `route.stub` (a positive length used by default routes, default 16 units). Each MUST be added test-first to the model, generated schemas, reference documentation and examples in the same change.
@@ -287,7 +287,7 @@ The identifiers below are this feature's own. 001's SC-007, SC-009 and SC-011 ar
 - **SC-001**: Every fixture in the conformance set resolves to exactly the expected geometry: 100% of coordinates, sizes and text boxes match, with zero tolerance. (Delivers 001's SC-011.)
 - **SC-002**: An independently written second resolver, built only from the written rules, matches the primary resolver on 100% of fixtures; each disagreement found is traced to a specification fix. (Delivers 001's SC-009 and SC-011.)
 - **SC-003**: Eight connectors can attach to one side of a box at eight distinct author-specified points, and none shares a point unless the author chose so. (Delivers 001's SC-007.)
-- **SC-004**: Resolving the same document 1,000 times, on at least three operating systems and in randomised internal processing order, yields byte-identical results every time.
+- **SC-004**: Resolving the same document 1,000 times, on at least three operating systems and in randomized internal processing order, yields byte-identical results every time.
 - **SC-005**: A 5,000-element document resolves in under 5 seconds in a release build on the reference machine (4 physical cores).
 - **SC-006**: For randomly generated valid documents, resolution never panics, never yields non-finite or overflowing values, never overlaps auto-laid-out siblings, and never exceeds its resource limits without a structured error.
 - **SC-007**: Reordering elements or connectors in a document (without changing meaning) changes no resolved coordinate.
@@ -304,5 +304,5 @@ The identifiers below are this feature's own. 001's SC-007, SC-009 and SC-011 ar
 - The line-height default and other values marked `[provisional]` in `contracts/algorithms.md` are decided during planning and clarification of this feature, not assumed final.
 - Curved routes (`curve`) are in scope because 001 already lets documents request them; their geometry is specified with the same fixed-precision rules.
 - Governing constraints: constitution Principles I, III, V, VI, VII, VIII and invariants INV-D1 to D3, INV-M2, INV-M5, INV-C1 to C3, INV-S1, INV-S2, INV-S5, INV-Q4, INV-Q5.
-- The reference metrics set is one open-licensed (SIL OFL) sans-serif family, Inter, plus one open-licensed monospace family, for example JetBrains Mono. Their metrics tables are derived from the fonts, committed to the repository and redistributable; the exact monospace family and the tables' provenance and licences are recorded during planning.
+- The reference metrics set is one open-licensed (SIL OFL) sans-serif family, Inter, plus one open-licensed monospace family, for example JetBrains Mono. Their metrics tables are derived from the fonts, committed to the repository and redistributable; the exact monospace family and the tables' provenance and licenses are recorded during planning.
 - Agreement (SC-002) is shown by expected values derived by hand from the written rules for most fixtures, plus a small independent oracle, written only from the rules and kept in the repository as a test, for the numerically tricky parts: rounding points, curve geometry and marker outlines.

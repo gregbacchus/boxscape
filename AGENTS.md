@@ -1,6 +1,6 @@
 # AGENTS.md — boxscape
 
-boxscape is a Rust CLI **and** MCP server for creating, editing, and rendering diagrams. Its primary users are **AI agents**, not humans: every design decision favours machine-readable, deterministic, self-describing interfaces over pretty ones.
+boxscape is a Rust CLI **and** MCP server for creating, editing, and rendering diagrams. Its primary users are **AI agents**, not humans: every design decision favors machine-readable, deterministic, self-describing interfaces over pretty ones.
 
 ## Workflow: Spec-Driven (Speckit)
 
@@ -41,7 +41,7 @@ Governing documents: `.specify/memory/constitution.md` (principles) and `.specif
 
 ## Documentation Is Part of Done
 - **The file format must be documented exhaustively, with examples (constitution Principle VIII, INV-Q5).** Every element, property, value form, enum value, token, anchor, algorithm, and diagnostic code needs a reference entry and a working example, updated in the same change. Examples live in `examples/`, are executed by tests, and feed the website.
-- Any change to user-visible behaviour (commands, flags, MCP tools, formats, error codes, limits) updates `README.md`, the relevant `website/` pages, and `examples/` **in the same change**. Not "later".
+- Any change to user-visible behavior (commands, flags, MCP tools, formats, error codes, limits) updates `README.md`, the relevant `website/` pages, and `examples/` **in the same change**. Not "later".
 - Every feature's `tasks.md` includes a documentation task; a feature isn't complete without it.
 - Prefer generated reference (help text, schemas, error codes) over hand-written copies; hand-written pages cover concepts and guides.
 - Documented examples must be exercised by tests so they can't rot (INV-Q4).
@@ -50,7 +50,7 @@ Governing documents: `.specify/memory/constitution.md` (principles) and `.specif
 
 ## Website (`website/`)
 - Astro Starlight; `cd website && npm ci && npm run build` must pass (INV-Q2).
-- Document only behaviour that exists. CLI/schema/error-code reference pages are generated from the binary, not hand-written.
+- Document only behavior that exists. CLI/schema/error-code reference pages are generated from the binary, not hand-written.
 - Website work doesn't touch Rust crates, and vice versa, except through generated artifacts.
 
 ## Architecture Principles
@@ -83,7 +83,7 @@ Governing documents: `.specify/memory/constitution.md` (principles) and `.specif
 
 ## Spelling
 
-- **All spelling is en-US**: code identifiers, comments, docs, commit messages, and format keywords (`center`, `color`, `gray`, `behavior`, `normalize`, `serialize`, `neighbor`). Never introduce British variants (`centre`, `colour`, `grey`, ...), and do not accept them as aliases in the format, so the canonical form stays unique.
+- **All spelling is en-US**: code identifiers, comments, docs, commit messages, and format keywords (`center`, `color`, `gray`, `behavior`, `normalize`, `serialize`, `neighbor`). Never introduce British variants (`centre`, `colour`, `grey`, ...; the full list is `OLD_SPELLINGS` in `crates/boxscape-core/src/spelling.rs`, enforced by `tests/spelling.rs`), and do not accept them as aliases in the format, so the canonical form stays unique.
 
 ## Quality Gates (must pass before claiming "done")
 
@@ -127,12 +127,12 @@ Also run `cargo deny check` and `cargo audit` when dependencies change. Never re
 | Skill | Use when |
 |---|---|
 | `speckit-*` | Spec-driven development workflow (see above) |
-| `boxscape-format` | Authoring, validating, and canonicalising `*.boxscape.yaml` diagrams |
+| `boxscape-format` | Authoring, validating, and canonicalizing `*.boxscape.yaml` diagrams |
 | `rust-quality` | Writing/reviewing Rust; running the quality gates; setting up lints |
 | `mcp-tool-design` | Adding or changing an MCP tool/resource/prompt |
 | `agent-cli-design` | Adding or changing a CLI command, flag, output format, or error |
 | `diagram-testing` | Adding tests for parsing, layout, rendering, CLI, or MCP |
-| `red-green-refactor` (user-level) | Any behaviour change |
+| `red-green-refactor` (user-level) | Any behavior change |
 | `adversarial-review` / `security-review` (user-level) | Before merging significant changes; anything handling file paths or untrusted input |
 
 ## Security

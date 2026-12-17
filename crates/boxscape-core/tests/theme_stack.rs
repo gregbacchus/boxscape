@@ -65,7 +65,7 @@ fn compact_alone_equals_default_then_compact() {
 }
 
 #[test]
-fn compact_changes_size_not_colour() {
+fn compact_changes_size_not_color() {
     let d = style(&run(&[]));
     let c = style(&run(&["boxscape/compact@2"]));
     let get = |s: &boxscape_core::model::Style, k: &str| s.0.get(k).cloned();
@@ -86,11 +86,11 @@ fn compact_and_vivid_both_apply() {
         run(&["boxscape/compact@2"]).themes.tokens.get("space.3")
     );
     assert_eq!(
-        t.get("colour.fill.blue"),
+        t.get("color.fill.blue"),
         run(&["boxscape/vivid@1"])
             .themes
             .tokens
-            .get("colour.fill.blue")
+            .get("color.fill.blue")
     );
 }
 

@@ -55,17 +55,17 @@ fn compact_touches_only_size_tokens() {
 }
 
 #[test]
-fn vivid_and_night_touch_only_colour_tokens() {
-    pure("boxscape/vivid@1", &["colour"], &[]);
-    pure("boxscape/night@1", &["colour"], &[]);
+fn vivid_and_night_touch_only_color_tokens() {
+    pure("boxscape/vivid@1", &["color"], &[]);
+    pure("boxscape/night@1", &["color"], &[]);
 }
 
 #[test]
-fn colour_overrides_define_the_same_names_as_default() {
+fn color_overrides_define_the_same_names_as_default() {
     let base: BTreeSet<_> = doc("boxscape/default@2")
         .tokens
         .keys()
-        .filter(|k| k.starts_with("colour."))
+        .filter(|k| k.starts_with("color."))
         .cloned()
         .collect();
     for n in ["boxscape/vivid@1", "boxscape/night@1"] {

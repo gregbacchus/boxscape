@@ -20,13 +20,13 @@ const RECT_NAMES: [&str; 9] = [
     "top-right",
     "bottom-left",
     "bottom-right",
-    "centre",
+    "center",
 ];
 const ELLIPSE_NAMES: [&str; 13] = [
-    "top", "right", "bottom", "left", "ne", "se", "sw", "nw", "centre", "n", "e", "s", "w",
+    "top", "right", "bottom", "left", "ne", "se", "sw", "nw", "center", "n", "e", "s", "w",
 ];
 const DIAMOND_NAMES: [&str; 9] = [
-    "top", "right", "bottom", "left", "ne", "se", "sw", "nw", "centre",
+    "top", "right", "bottom", "left", "ne", "se", "sw", "nw", "center",
 ];
 const CYLINDER_NAMES: [&str; 11] = [
     "top",
@@ -37,9 +37,9 @@ const CYLINDER_NAMES: [&str; 11] = [
     "top-right",
     "bottom-left",
     "bottom-right",
-    "centre",
-    "top-centre",
-    "bottom-centre",
+    "center",
+    "top-center",
+    "bottom-center",
 ];
 
 /// `round(a / d)`, halves away from zero; 0 when `d` is zero.
@@ -134,7 +134,7 @@ pub fn anchor(shape: Shape, r: [i64; 4], radius: i64, name: &str) -> Option<[i64
         "right" => [x1, cy],
         "bottom" => [cx, y1],
         "left" => [x0, cy],
-        "centre" => [cx, cy],
+        "center" => [cx, cy],
         "top-left" => corner(false, false),
         "top-right" => corner(true, false),
         "bottom-left" => corner(false, true),
@@ -143,8 +143,8 @@ pub fn anchor(shape: Shape, r: [i64; 4], radius: i64, name: &str) -> Option<[i64
         "se" => diag(true, true),
         "sw" => diag(false, true),
         "nw" => diag(false, false),
-        "top-centre" => [cx, y0 + cap(r)],
-        "bottom-centre" => [cx, y1 - cap(r)],
+        "top-center" => [cx, y0 + cap(r)],
+        "bottom-center" => [cx, y1 - cap(r)],
         _ => return None,
     })
 }

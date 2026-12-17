@@ -5,7 +5,7 @@
       "code": "ref.unknown_anchor",
       "severity": "error",
       "message": "'top-left' is not an anchor of 'oval' (ellipse).",
-      "hint": "Valid anchors here: top, right, bottom, left, n, ne, e, se, s, sw, w, nw, ellipse, centre.",
+      "hint": "Valid anchors here: top, right, bottom, left, n, ne, e, se, s, sw, w, nw, ellipse, center.",
       "location": {
         "path": "connectors.c1.from",
         "id": "c1",

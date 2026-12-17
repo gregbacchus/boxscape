@@ -339,7 +339,7 @@ impl<'a> Parser<'a, '_> {
             node.trailing = node.trailing.take().or(trailing);
             return node;
         }
-        // Virtualise: the content after "- " becomes a line of its own.
+        // Virtualize: the content after "- " becomes a line of its own.
         let virt_col = line.col + off;
         let raw_rest = line
             .text

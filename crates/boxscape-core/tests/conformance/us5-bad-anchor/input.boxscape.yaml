@@ -19,7 +19,7 @@ connectors:
     from: card.heder.bottom
     to: box1.top@1.5
   c3:
-    from: box1.centre@0.5
+    from: box1.center@0.5
     to: box1.rows.r1.right
     route:
       style: straight

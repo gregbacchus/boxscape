@@ -5,7 +5,7 @@ Sample diagrams used by the tests, the docs and the website. Everything here is 
 - `**/*.boxscape.yaml` are valid diagrams. `tests/conformance.rs` loads each one, requires **zero diagnostics** (no warnings either), and requires it to already be in canonical form.
 - `themes/*.boxscape.yaml` show each built-in theme (`compact`, `vivid`, `night`), stacking (`stacked`) and the palette (`palette-classes`, `palette-tokens`); `themed/architecture-*` is one diagram under two themes.
 - `**/*.theme.yaml` are theme files. The same harness loads each through a diagram that references it.
-- `errors/<code>.invalid.yaml` are deliberately invalid documents, one per diagnostic code this version raises, with an optional `<code>.setup.json` (tightened limits, in-memory theme files). `tests/error_catalogue.rs` checks each raises its code, and `cargo xtask docs` shows them with their real output on the errors reference page.
+- `errors/<code>.invalid.yaml` are deliberately invalid documents, one per diagnostic code this version raises, with an optional `<code>.setup.json` (tightened limits, in-memory theme files). `tests/error_catalog.rs` checks each raises its code, and `cargo xtask docs` shows them with their real output on the errors reference page.
 - `geometry/` holds fixtures for geometry resolution: each `*.boxscape.yaml` has a sibling `*.geometry.json` that `tests/geom_conformance.rs` compares byte for byte. The expected files are derived **by hand** from the contracts (the comment block at the top of each fixture); never regenerate them from the resolver to make a test pass.
 - `tests/doc_coverage.rs` fails if a property, enum value, anchor, marker, style property or built-in token has no example here.
 
@@ -23,4 +23,4 @@ A changed image leaves `expected.png`, `actual.png` and, when pixels differ, `di
 
 Review the image changes before accepting them. Use `INSTA_UPDATE=new` to stage candidates and `cargo insta review` to accept or reject the corresponding binary snapshots. Remove snapshots for deleted examples and regenerate the examples reference with `cargo xtask docs`.
 
-The PNG renderer bundles Inter and JetBrains Mono in regular and bold. The original font licences are in `crates/boxscape-core/fonts/`.
+The PNG renderer bundles Inter and JetBrains Mono in regular and bold. The original font licenses are in `crates/boxscape-core/fonts/`.

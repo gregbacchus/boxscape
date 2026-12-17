@@ -30,7 +30,7 @@ Cross-axis alignment.
 | Value | Meaning |
 |---|---|
 | `start` | At the start. |
-| `centre` | Centred. |
+| `center` | Centered. |
 | `end` | At the end. |
 | `stretch` | Stretched to fill. |
 
@@ -40,7 +40,7 @@ Canvas settings.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `background` | string | no | Background colour, or `transparent`. |
+| `background` | string | no | Background color, or `transparent`. |
 | `size` | `CanvasSize` | no | Canvas size (default `auto`). |
 
 ### `CanvasSize` values
@@ -61,7 +61,7 @@ A connector between two attachments.
 | `description` | string | no | Accessible description. |
 | `ends` | `Ends` | no | End markers. |
 | `from` | string | yes | Start attachment, `id[.target-path][.anchor][@fraction]`. |
-| `jumps` | `Jumps` | no | Line-jump behaviour; the theme decides when absent. |
+| `jumps` | `Jumps` | no | Line-jump behavior; the theme decides when absent. |
 | `labels` | list of `Label` | no | Text labels, sorted by (`at`, `text`) in canonical form. |
 | `meta` | object | no | Free-form metadata. |
 | `name` | string | no | Human-readable name. |
@@ -161,7 +161,7 @@ The markers at each end of a connector.
 
 ### `Jumps` values
 
-Line-jump behaviour at crossings (FR-028).
+Line-jump behavior at crossings (FR-028).
 
 | Value | Meaning |
 |---|---|
@@ -176,7 +176,7 @@ Main-axis distribution.
 | Value | Meaning |
 |---|---|
 | `start` | At the start. |
-| `centre` | Centred. |
+| `center` | Centered. |
 | `end` | At the end. |
 | `space-between` | Spread with equal space between. |
 
@@ -186,7 +186,7 @@ A text label on a connector (FR-030).
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `align` | `LabelAlign` | no | Text alignment (default `centre`). |
+| `align` | `LabelAlign` | no | Text alignment (default `center`). |
 | `at` | `LabelPos` | no | Position along the path (default `mid`). |
 | `offset` | list of `Length` | no | Displacement `[dx, dy]` of the label anchor point, in the connector's space. |
 | `text` | string | yes | The text. |
@@ -198,7 +198,7 @@ Horizontal alignment of label text.
 | Value | Meaning |
 |---|---|
 | `start` | Start-aligned. |
-| `centre` | Centred (default). |
+| `center` | Centered (default). |
 | `end` | End-aligned. |
 
 ### `Layout`
@@ -228,7 +228,7 @@ The layout mode of a container's children.
 
 ### `Marker` values
 
-The end-marker catalogue (FR-029a).
+The end-marker catalog (FR-029a).
 
 | Value | Meaning |
 |---|---|
@@ -325,5 +325,5 @@ One stylesheet rule: a selector and the properties it sets.
 
 ## Validation report
 
-Every validation result serialises as `{ "schema_version": "1", "diagnostics": [ ... ] }`; see `schemas/diagnostic.schema.json`.
+Every validation result serializes as `{ "schema_version": "1", "diagnostics": [ ... ] }`; see `schemas/diagnostic.schema.json`.
 

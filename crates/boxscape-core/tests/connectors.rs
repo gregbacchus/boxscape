@@ -69,7 +69,7 @@ fn a_full_route_round_trips_with_all_four_value_forms() {
 }
 
 #[test]
-fn every_catalogued_marker_is_accepted() {
+fn every_cataloged_marker_is_accepted() {
     for m in [
         "arrow",
         "arrow-open",

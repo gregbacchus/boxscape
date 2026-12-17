@@ -7,7 +7,7 @@ theme:
 styles:
   - select: .accent
     set:
-      stroke: $colour.ink.blue
+      stroke: $color.ink.blue
 
 elements:
   board:

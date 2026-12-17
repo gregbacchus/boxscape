@@ -1,4 +1,4 @@
-//! WCAG contrast of every built-in colour pairing (feature 003, contracts/builtin-themes.md rule 5).
+//! WCAG contrast of every built-in color pairing (feature 003, contracts/builtin-themes.md rule 5).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,
@@ -44,15 +44,15 @@ fn check(themes: &[&str]) {
         o => panic!("{k}: {o:?}"),
     };
     let mut pairs = vec![];
-    for h in ["grey", "blue", "indigo", "violet", "green", "amber", "rose"] {
-        pairs.push((format!("colour.ink.{h}"), format!("colour.fill.{h}")));
+    for h in ["gray", "blue", "indigo", "violet", "green", "amber", "rose"] {
+        pairs.push((format!("color.ink.{h}"), format!("color.fill.{h}")));
     }
-    for bg in ["colour.canvas", "colour.container.fill"] {
-        pairs.push(("colour.text".to_string(), bg.to_string()));
+    for bg in ["color.canvas", "color.container.fill"] {
+        pairs.push(("color.text".to_string(), bg.to_string()));
     }
-    // vivid's grey fill is mid-tone with white ink; plain text is never drawn on it (R9a).
+    // vivid's gray fill is mid-tone with white ink; plain text is never drawn on it (R9a).
     if !themes.contains(&"boxscape/vivid@1") {
-        pairs.push(("colour.text".to_string(), "colour.fill.grey".to_string()));
+        pairs.push(("color.text".to_string(), "color.fill.gray".to_string()));
     }
     for (fg, bg) in pairs {
         let r = ratio(&t(&fg), &t(&bg));

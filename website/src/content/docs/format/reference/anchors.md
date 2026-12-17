@@ -12,7 +12,7 @@ Implements FR-022 to FR-025b, FR-030b, FR-030j, FR-031a.
 ```
 attachment = id ["." target-path] ["." anchor] ["@" fraction]
 target-path = slot / "rows." row-id / "cells." row-id "." col-id
-anchor      = side / corner / "centre" / compass / "ellipse"
+anchor      = side / corner / "center" / compass / "ellipse"
 side        = "top" / "right" / "bottom" / "left"
 corner      = "top-left" / "top-right" / "bottom-left" / "bottom-right"
 compass     = "n" / "ne" / "e" / "se" / "s" / "sw" / "w" / "nw"
@@ -29,20 +29,20 @@ A bare side name (`web.right`) means "this side, auto-spaced among the other end
 
 `side@f`: move along the bounding-box side by fraction `f` from the **start** of the side, then project perpendicular to that side onto the outline, taking the outline point nearest the side. Side start points: `top` from left to right, `right` from top to bottom, `bottom` from left to right, `left` from top to bottom. `f=0` or `1` give the corner-side points. Values outside 0..1 → `anchor.fraction_range`. For `rectangle` and `rounded`, the projection lands on the straight part of the side; if the straight part is shorter than the fractional position (rounded corners), the point is clamped to the nearest end of the straight part. Rounded-corner radius is taken from the effective style (`radius.*`).
 
-## Built-in shape catalogue
+## Built-in shape catalog
 
 | Shape | Named anchors | Side fractions land on |
 |---|---|---|
-| rectangle | 4 side midpoints, 4 corners, centre | The side itself |
+| rectangle | 4 side midpoints, 4 corners, center | The side itself |
 | rounded | Same as rectangle; corners are the arc midpoints | Straight portion of the side (clamped) |
-| ellipse | `n ne e se s sw w nw` (inscribed ellipse points at 0°, 45°, …), centre; `ellipse@deg` any angle | Outline point reached by perpendicular projection from the box side; `top@0.5` = `n` |
-| diamond | 4 vertices (`top right bottom left` = side midpoints of the box), 4 edge midpoints (`ne se sw nw`), centre | The diamond edge nearest the box side |
-| cylinder | Rectangle's 4 sides, 4 corners, centre, plus `top-ellipse` and `bottom-ellipse` centres (`top-centre`, `bottom-centre`) | The silhouette outline (straight vertical sides; ellipse arcs at top and bottom) |
+| ellipse | `n ne e se s sw w nw` (inscribed ellipse points at 0°, 45°, …), center; `ellipse@deg` any angle | Outline point reached by perpendicular projection from the box side; `top@0.5` = `n` |
+| diamond | 4 vertices (`top right bottom left` = side midpoints of the box), 4 edge midpoints (`ne se sw nw`), center | The diamond edge nearest the box side |
+| cylinder | Rectangle's 4 sides, 4 corners, center, plus `top-ellipse` and `bottom-ellipse` centers (`top-center`, `bottom-center`) | The silhouette outline (straight vertical sides; ellipse arcs at top and bottom) |
 | text / icon / svg / table / container / entity / callout | Rectangle family on the element's box (svg: plus the ellipse family, FR-025a, plus declared anchors) | The side itself |
 
 `ellipse@deg`: angle in degrees, 0 at east, increasing clockwise in the Y-down space (so 90 is south). Coordinates are computed in exact integer arithmetic and rounded to thousandths (feature 002, `contracts/anchors-and-spacing.md`; this replaces research R3's `libm`). Ellipse-family anchors on an SVG object use the ellipse inscribed in its bounding box.
 
-> **Status (feature 002):** geometry resolution publishes the ellipse anchors `top right bottom left` (aliases `n e s w`), `ne se sw nw` and `centre` (`contracts/anchors-and-spacing.md` A1). An arbitrary `ellipse@degrees` is accepted by the format but **planned** (feature 005 may add an integer method): geometry resolution currently treats it as the `right` anchor.
+> **Status (feature 002):** geometry resolution publishes the ellipse anchors `top right bottom left` (aliases `n e s w`), `ne se sw nw` and `center` (`contracts/anchors-and-spacing.md` A1). An arbitrary `ellipse@degrees` is accepted by the format but **planned** (feature 005 may add an integer method): geometry resolution currently treats it as the `right` anchor.
 
 ## Containers and slots (FR-030j)
 
@@ -54,7 +54,7 @@ A container exposes the rectangle family on its box. Each **non-empty** slot (or
 
 ## Custom anchors (FR-025)
 
-`svg` elements declare `anchors` in `viewBox` space: a point `[x, y]` or an edge range `{ edge: top|right|bottom|left, from: f, to: f }` (then `name@f` interpolates within the range). Scaling follows `fit` (contain: uniform scale, centred; stretch: non-uniform). Custom names must be unique and not collide with the default families (`anchor.name_collision`).
+`svg` elements declare `anchors` in `viewBox` space: a point `[x, y]` or an edge range `{ edge: top|right|bottom|left, from: f, to: f }` (then `name@f` interpolates within the range). Scaling follows `fit` (contain: uniform scale, centered; stretch: non-uniform). Custom names must be unique and not collide with the default families (`anchor.name_collision`).
 
 ## Connector path points (lead-lines and markers)
 
@@ -68,11 +68,11 @@ Fractions let up to eight connectors attach to one side at distinct points; two 
 
 | Shape | Anchors |
 |---|---|
-| `Rectangle` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `centre` |
-| `Rounded` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `centre` |
-| `Ellipse` | `top`, `right`, `bottom`, `left`, `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `ellipse`, `centre` |
-| `Diamond` | `top`, `right`, `bottom`, `left`, `ne`, `se`, `sw`, `nw`, `centre` |
-| `Cylinder` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `top-centre`, `bottom-centre`, `centre` |
+| `Rectangle` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center` |
+| `Rounded` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `center` |
+| `Ellipse` | `top`, `right`, `bottom`, `left`, `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`, `ellipse`, `center` |
+| `Diamond` | `top`, `right`, `bottom`, `left`, `ne`, `se`, `sw`, `nw`, `center` |
+| `Cylinder` | `top`, `right`, `bottom`, `left`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `top-center`, `bottom-center`, `center` |
 
 Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1.
 
@@ -86,7 +86,7 @@ Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1
 - `top-right`
 - `bottom-left`
 - `bottom-right`
-- `centre`
+- `center`
 - `n`
 - `ne`
 - `e`
@@ -96,8 +96,8 @@ Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1
 - `w`
 - `nw`
 - `ellipse`
-- `top-centre`
-- `bottom-centre`
+- `top-center`
+- `bottom-center`
 
 ## Route styles
 

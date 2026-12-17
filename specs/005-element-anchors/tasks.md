@@ -6,17 +6,17 @@
 
 ## Phase 0: Setup
 
-- [ ] T001 Record baseline: run all quality gates on `main`-equivalent state and note counts (tests, fixtures, snapshots) at the top of `migration.md`.
-- [ ] T002 [P] Inventory British spellings: list every word from the grep inventory (research R8) and count per word and per top-level directory into `migration.md` ("Inventory").
+- [x] T001 Record baseline: run all quality gates on `main`-equivalent state and note counts (tests, fixtures, snapshots) at the top of `migration.md`.
+- [x] T002 [P] Inventory British spellings: list every word from the grep inventory (research R8) and count per word and per top-level directory into `migration.md` ("Inventory").
 
 ## Phase 1: en-US spelling (US0, FR-028 to FR-032) - blocking
 
-- [ ] T003 [US0] RED: add `OLD_SPELLINGS` table (empty body compiles) and `tests/spelling.rs` guard (R8 S3); it fails listing hundreds of hits. Add the allow-list file.
-- [ ] T004 [US0] RED: tests that `align: centre`, `$colour.fill.blue`, `text.colour`, `class: [grey]` and anchor `centre` each produce the existing error code plus a hint starting "Spelling is en-US: use '...'" (`schema.bad_enum`, unknown token, unknown property); add error examples under `examples/errors/` (`spelling.*.invalid.yaml`, expected diagnostics files in the existing format).
-- [ ] T005 [US0] Implement mechanical rename script (kept in `crates/xtask`? no: a one-off in the scratchpad, not committed) and apply it to Rust sources, built-in themes, examples, fixtures, expected files, docs, website content, README, AGENTS.md, skills and specs. Word table per research R8; capitalization and plural forms handled.
-- [ ] T006 [US0] Fill `OLD_SPELLINGS` and wire the hint into the diagnostics paths for enum, property, token and class (T004 green).
-- [ ] T007 [US0] Regenerate generated files: `cargo xtask schemas`, `cargo xtask docs`; run tests; review every changed snapshot/expected/hash diff: it must be purely the rename. Update the pinned built-in theme hashes deliberately.
-- [ ] T008 [US0] Gates (fmt, clippy, test, doc, deny, website build) and commit "refactor: en-US spelling (T003-T008)".
+- [x] T003 [US0] RED: add `OLD_SPELLINGS` table (empty body compiles) and `tests/spelling.rs` guard (R8 S3); it fails listing hundreds of hits. Add the allow-list file.
+- [x] T004 [US0] RED: tests that `align: centre`, `$colour.fill.blue`, `text.colour`, `class: [grey]` and anchor `centre` each produce the existing error code plus a hint starting "Spelling is en-US: use '...'" (`schema.bad_enum`, unknown token, unknown property); add error examples under `examples/errors/` (`spelling.*.invalid.yaml`, expected diagnostics files in the existing format).
+- [x] T005 [US0] Implement mechanical rename script (kept in `crates/xtask`? no: a one-off in the scratchpad, not committed) and apply it to Rust sources, built-in themes, examples, fixtures, expected files, docs, website content, README, AGENTS.md, skills and specs. Word table per research R8; capitalization and plural forms handled.
+- [x] T006 [US0] Fill `OLD_SPELLINGS` and wire the hint into the diagnostics paths for enum, property, token and class (T004 green).
+- [x] T007 [US0] Regenerate generated files: `cargo xtask schemas`, `cargo xtask docs`; run tests; review every changed snapshot/expected/hash diff: it must be purely the rename. Update the pinned built-in theme hashes deliberately.
+- [x] T008 [US0] Gates (fmt, clippy, test, doc, deny, website build) and commit "refactor: en-US spelling (T003-T008)".
 
 **Checkpoint**: no behavior changed; the tree is en-US.
 
@@ -24,11 +24,11 @@
 
 - [ ] T009 [US2] RED: tests (a) `BASE == "boxscape/default@1"`, no `@2` reference resolves, retirement hints name `@1`; (b) token namespace `size` accepts a number or `fit` and rejects other values (`schema.wrong_type`) in `tokens.rs`; (c) `size.box.width`/`size.box.height` appear in the token listing with kind `size` and a purpose (INV-Q5); (d) `compact` width 120.
 - [ ] T010 [US2] Collapse themes: move `default-v2`/`compact-v2` content into `default`/`compact` (version 1), delete the `-v2` files, change `BASE`, `BUILTIN`, `RETIRED`; rewrite every `@2` reference (grep). Add `size.box.*` tokens to default (160, fit) and compact (120).
-- [ ] T011 [US2] Implement `size` namespace in `tokens.rs`, catalogue entries and purposes in `catalogue.rs`.
+- [ ] T011 [US2] Implement `size` namespace in `tokens.rs`, catalog entries and purposes in `catalogue.rs`.
 - [ ] T012 [US2] RED then GREEN: geometry tests: unsized box is 160 wide with fitted height; `size: [fit, fit]` fits; `size: [200, auto]` is 200 × fit; theme token override via diagram `tokens:`; `size: [$size.box.width, $size.box.height]` resolves with `fit` meaning fit; text wraps at 160 minus padding; empty box keeps width; `align: stretch` still stretches a default-sized box; a `text` element and container ignore the tokens (contract D1 to D3). Implement in `layout.rs` `rule()` and the stretch test.
 - [ ] T013 [US2] RED then GREEN: default theme `box` rule uses the blue fill and ink; contrast test covers default, `vivid`, `night` box defaults; 003's "unstyled box is neutral" tests are updated deliberately.
 - [ ] T014 [US2] Update `examples/geometry/plain.theme.yaml` with `tokens: size.box.width: fit, size.box.height: fit` and its comment; confirm all 38 existing geometry fixtures are unchanged (SC-003 style check). Update other theme fixtures (`slots.theme.yaml`).
-- [ ] T015 [US2] Review and update affected snapshots, PNGs and examples one by one (record each in `migration.md` with a verdict); update conformance expected files that depended on grey/auto-width.
+- [ ] T015 [US2] Review and update affected snapshots, PNGs and examples one by one (record each in `migration.md` with a verdict); update conformance expected files that depended on gray/auto-width.
 - [ ] T016 [US2] Gates and commit.
 
 ## Phase 3: Element anchor (US1, US4; FR-001 to FR-008, FR-019 to FR-022, FR-039, FR-040)

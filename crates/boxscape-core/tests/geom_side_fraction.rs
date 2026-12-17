@@ -10,7 +10,7 @@ use boxscape_core::geom::anchors::side_point;
 use boxscape_core::model::connector::Side;
 use boxscape_core::model::element::Shape;
 
-/// Box (10, 20) 100 x 60 du: right 110, bottom 80, centre (60, 50).
+/// Box (10, 20) 100 x 60 du: right 110, bottom 80, center (60, 50).
 const R: [i64; 4] = [10_000, 20_000, 100_000, 60_000];
 
 fn p(shape: Shape, radius: i64, side: Side, f: i64) -> (i64, i64) {

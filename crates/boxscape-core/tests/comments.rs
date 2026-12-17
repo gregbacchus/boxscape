@@ -1,4 +1,4 @@
-//! Comments survive canonicalisation, attached to their node; comments of deleted nodes are dropped (FR-001b).
+//! Comments survive canonicalization, attached to their node; comments of deleted nodes are dropped (FR-001b).
 #![allow(
     clippy::panic,
     clippy::unwrap_used,

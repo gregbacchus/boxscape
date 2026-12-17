@@ -55,7 +55,7 @@ fn align_places_children_on_the_cross_axis() {
     // content height 100 (120 - 2x10); heights 20 and 10
     let kids = boxes(&[("a", 30, 20), ("b", 40, 10)]);
     let g = geo(&container(
-        "      mode: stack\n      align: centre\n",
+        "      mode: stack\n      align: center\n",
         220,
         120,
         &kids,
@@ -96,11 +96,11 @@ fn stretch_resizes_only_children_with_an_unset_or_fill_cross_size() {
 }
 
 #[test]
-fn justify_centre_rounds_half_away_from_zero() {
+fn justify_center_rounds_half_away_from_zero() {
     // content 200 wide; 30 + 5 + 40 = 75 used; free 125 -> offset 62.5
     let kids = boxes(&[("a", 30, 20), ("b", 40, 10)]);
     let doc = container(
-        "      mode: stack\n      gap: 5\n      justify: centre\n",
+        "      mode: stack\n      gap: 5\n      justify: center\n",
         220,
         120,
         &kids,

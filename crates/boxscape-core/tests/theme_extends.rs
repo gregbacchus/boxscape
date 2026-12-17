@@ -52,8 +52,8 @@ fn later_extends_override_earlier_and_own_rules_override_extends() {
 #[test]
 fn tokens_merge_by_name_with_later_winning() {
     let r = InMemoryResolver::new()
-        .with_theme("./a.theme.yaml", "theme: a\nextends:\n  - ./b.theme.yaml\ntokens:\n  colour.x: \"#111111\"\nrules:\n  - select: box\n    set:\n      fill: $colour.x\n      stroke: $colour.y\n")
-        .with_theme("./b.theme.yaml", "theme: b\ntokens:\n  colour.x: \"#999999\"\n  colour.y: \"#222222\"\n");
+        .with_theme("./a.theme.yaml", "theme: a\nextends:\n  - ./b.theme.yaml\ntokens:\n  color.x: \"#111111\"\nrules:\n  - select: box\n    set:\n      fill: $color.x\n      stroke: $color.y\n")
+        .with_theme("./b.theme.yaml", "theme: b\ntokens:\n  color.x: \"#999999\"\n  color.y: \"#222222\"\n");
     let l = run(DOC, &r);
     assert!(l.is_valid(), "{:?}", l.diagnostics);
     let s = effective_style(&l, &Id::parse("x").unwrap()).0;
@@ -109,7 +109,7 @@ fn unknown_themes_get_hints_and_unresolved_externals_are_errors() {
 fn token_cycles_and_unknown_tokens_are_reported() {
     let r = InMemoryResolver::new().with_theme(
         "./a.theme.yaml",
-        "theme: a\ntokens:\n  colour.a: $colour.b\n  colour.b: $colour.a\nrules:\n  - select: box\n    set:\n      fill: $colour.zzz\n",
+        "theme: a\ntokens:\n  color.a: $color.b\n  color.b: $color.a\nrules:\n  - select: box\n    set:\n      fill: $color.zzz\n",
     );
     let c = codes(&run(DOC, &r));
     assert!(c.contains(&"theme.token_cycle".to_string()), "{c:?}");

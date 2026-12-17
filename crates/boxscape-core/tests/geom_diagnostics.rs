@@ -3,7 +3,7 @@
 use boxscape_core::diag::{Severity, code};
 
 #[test]
-fn new_codes_are_catalogued_with_severity_and_description() {
+fn new_codes_are_cataloged_with_severity_and_description() {
     for (c, sev) in [
         ("resolve.overflow", Severity::Error),
         ("route.marker_clearance", Severity::Warning),

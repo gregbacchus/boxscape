@@ -515,7 +515,7 @@ theme:
 styles:
   - select: .accent
     set:
-      stroke: $colour.ink.blue
+      stroke: $color.ink.blue
 
 elements:
   board:
@@ -572,11 +572,11 @@ elements:
 
 ```yaml
 # Hand derivation (contracts/anchors-and-spacing.md A1): five 100 x 60 boxes at x = 0, 200, 400, 600, 800 (diagram space); half-axes a = 50, b = 30.
-# rect: top (50, 0), right (100, 30), bottom (50, 60), left (0, 30), centre (50, 30), corners at the box corners.
+# rect: top (50, 0), right (100, 30), bottom (50, 60), left (0, 30), center (50, 30), corners at the box corners.
 # round (r = 10): corners are arc midpoints, 10 - round(10 x 0.707107) = 10 - 7.071 = 2.929 in from each side: top-left (200 + 2.929, 2.929).
 # oval: dx = round(50 x 0.707107) = 35.355, dy = round(30 x 0.707107) = 21.213: ne = (400 + 50 + 35.355, 30 - 21.213) = (485.355, 8.787).
 # dia: ne is the midpoint of top (650, 0) and right (700, 30) = (675, 15).
-# cyl: cap half-height ry = round(60 / 6) = 10: top-centre (850, 10), bottom-centre (850, 50).
+# cyl: cap half-height ry = round(60 / 6) = 10: top-center (850, 10), bottom-center (850, 50).
 boxscape: "0.1"
 title: anchors-all-shapes
 
@@ -678,7 +678,7 @@ connectors:
 
 ```yaml
 # Hand derivation: Straight path (40,20) -> (100,20), length 60. A label at fraction 0.5 sits at (70, 20). Text "Hi" in mono 10 is 2 x 6 = 12 wide, 12.5 high.
-# Centred on the point: x = 70 - 6 = 64, y = 20 - 6.25 = 13.75.
+# Centered on the point: x = 70 - 6 = 64, y = 20 - 6.25 = 13.75.
 boxscape: "0.1"
 title: Connector label
 
@@ -1165,7 +1165,7 @@ connectors:
 ![Preview of geometry/jump-merged](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/jump-merged.snap.png)
 
 ```yaml
-# Hand derivation (routes-and-jumps.md J1): h runs (20, 50) -> (180, 50). Two verticals cross it at x = 98 and x = 102 (boxes 2 wide centred there).
+# Hand derivation (routes-and-jumps.md J1): h runs (20, 50) -> (180, 50). Two verticals cross it at x = 98 and x = 102 (boxes 2 wide centered there).
 # Each span is +- 3: [95, 101] and [99, 105]. They overlap, so they merge into one hop [95, 105] with merged = true.
 boxscape: "0.1"
 title: jump-merged
@@ -1416,9 +1416,9 @@ connectors:
 
 ```yaml
 # Hand derivation (contracts/routes-and-jumps.md L1): a is 40 x 40 at the origin, b at (200, 0). The path is (40,20) -> (200,20), length 160; fraction 0.5 is the point (120, 20).
-# The label "Hi" in mono 10 is 12 x 12.5. centre: the box centre is on the point: x = 120 - 6 = 114, y = 20 - 6.25 = 13.75.
+# The label "Hi" in mono 10 is 12 x 12.5. center: the box center is on the point: x = 120 - 6 = 114, y = 20 - 6.25 = 13.75.
 # start: the left edge midpoint is on the point: x = 120, y = 13.75. end: the right edge midpoint is: x = 120 - 12 = 108.
-# offset [0, -10] with centre: y = 13.75 - 10 = 3.75.
+# offset [0, -10] with center: y = 13.75 - 10 = 3.75.
 boxscape: "0.1"
 title: label-align
 
@@ -1507,7 +1507,7 @@ elements:
 
 ```yaml
 # Hand derivation (contracts/layout.md L4): three 100 x 40 stack rows, children a (20 x 10) and b (20 x 20), gap 5 where given.
-# c1: justify centre, align centre, gap 5. Main extent 20 + 5 + 20 = 45, free space 55, offset round(55 / 2) = 27.5. a at x 27.5, b at 27.5 + 25 = 52.5.
+# c1: justify center, align center, gap 5. Main extent 20 + 5 + 20 = 45, free space 55, offset round(55 / 2) = 27.5. a at x 27.5, b at 27.5 + 25 = 52.5.
 #  Cross axis: a y = (40 - 10) / 2 = 15, b y = (40 - 20) / 2 = 10.
 # c2: justify end, align end, gap 5. a at x 100 - 45 = 55, b at 80; y: a 40 - 10 = 30, b 40 - 20 = 20.
 # c3: justify space-between, no gap. Free space 100 - 40 = 60 goes between the two: a at x 0, b at 80.
@@ -1523,8 +1523,8 @@ elements:
     layout:
       mode: stack
       gap: 5
-      align: centre
-      justify: centre
+      align: center
+      justify: center
     at: [0, 0]
     size: [100, 40]
     children:
@@ -1573,7 +1573,7 @@ elements:
 ```yaml
 # Hand derivation (contracts/markers.md M1, M2): marker.size 12 on an arrow: a is 40 x 40 at the origin, b at (200, 0). The tip is b.left = (200, 20).
 # Coordinates are scaled by 12: (0,0) -> (200,20); (-1000,-500) -> (-12,-6) -> (188,14); (-1000,500) -> (188,26); base (188,20).
-# Second pair at y = 100 with a circle marker of size 20: the tip is (200, 120); the centre is (-500) x 20 / 1000 = -10 from it: (190, 120), radius 500 x 20 / 1000 = 10, base (180, 120).
+# Second pair at y = 100 with a circle marker of size 20: the tip is (200, 120); the center is (-500) x 20 / 1000 = -10 from it: (190, 120), radius 500 x 20 / 1000 = 10, base (180, 120).
 boxscape: "0.1"
 title: marker-size
 
@@ -1620,7 +1620,7 @@ connectors:
 ![Preview of geometry/markers-all](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/markers-all.snap.png)
 
 ```yaml
-# Hand derivation (contracts/markers.md M1, M2, M5): every catalogue marker on a straight 80 long connector pointing right, down, left and up,
+# Hand derivation (contracts/markers.md M1, M2, M5): every catalog marker on a straight 80 long connector pointing right, down, left and up,
 # at the default size s = 8, so a marker coordinate c becomes round(c x 8 / 1000) and the unit lengths 1000 and 500 become 8 and 4.
 # Rotations are exact: down (x, y) -> (-y, x), left -> (-x, -y), up -> (y, -x). The tip is the connector's end point; the base is the table's base point.
 # Example: arrow to the right ends at (100, 110) with points (100,110), (92,106), (92,114) and base (92,110).
@@ -3066,7 +3066,7 @@ elements:
 ```yaml
 # Hand derivation (contracts/numerics-and-text.md T2, T3, layout.md text in boxes): mono 10 is 6 wide per glyph; "AB" is 12 wide. The mono bold table has the same advances.
 # line.height 1.5 makes a line round(10 x 1.5) = 15 high. Each box is 100 x 40 and the text is vertically middle: y = box.y + (40 - 15) / 2 = box.y + 12.5.
-# s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default centre: x = (100 - 12) / 2 = 44.
+# s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default center: x = (100 - 12) / 2 = 44.
 boxscape: "0.1"
 title: text-align-weight
 
@@ -3113,7 +3113,7 @@ elements:
 ```yaml
 # Hand derivation (contracts/numerics-and-text.md): font mono, size 10 -> 6 units per glyph, line height 12.5.
 #   hello  "Hello"   5 glyphs -> text block 30 x 12.5
-#   centred  box 100 x 40 at (0, 30), text "AB" -> 12 x 12.5, centred: x = (100 - 12) / 2 = 44, y = 30 + (40 - 12.5) / 2 = 43.75
+#   centered  box 100 x 40 at (0, 30), text "AB" -> 12 x 12.5, centered: x = (100 - 12) / 2 = 44, y = 30 + (40 - 12.5) / 2 = 43.75
 boxscape: "0.1"
 title: Text measure
 
@@ -3121,7 +3121,7 @@ theme:
   - ./plain.theme.yaml
 
 elements:
-  centred:
+  centered:
     type: box
     text: AB
     at: [0, 30]
@@ -3207,8 +3207,8 @@ elements:
       mode: stack
       direction: column
       gap: 4
-      align: centre
-      justify: centre
+      align: center
+      justify: center
     at: [640, 0]
     size: [240, 160]
     slots:
@@ -3362,12 +3362,12 @@ elements:
     size: [160, 100]
   db-0:
     type: box
-    text: top-centre
+    text: top-center
     at: [500, 880]
     size: [90, 40]
   db-1:
     type: box
-    text: bottom-centre
+    text: bottom-center
     at: [610, 880]
     size: [90, 40]
   db-2:
@@ -3479,7 +3479,7 @@ elements:
     size: [90, 40]
   oval-9:
     type: box
-    text: centre
+    text: center
     at: [940, 500]
     size: [90, 40]
   rect:
@@ -3529,7 +3529,7 @@ elements:
     size: [90, 40]
   rect-8:
     type: box
-    text: centre
+    text: center
     at: [830, 60]
     size: [90, 40]
   round:
@@ -3575,7 +3575,7 @@ connectors:
     from: rect.bottom-right
     to: rect-7.top
   c09:
-    from: rect.centre
+    from: rect.center
     to: rect-8.top
   c10:
     from: round.top-left
@@ -3611,7 +3611,7 @@ connectors:
     from: oval.ellipse
     to: oval-8.top
   c21:
-    from: oval.centre
+    from: oval.center
     to: oval-9.top
   c22:
     from: gem.ne
@@ -3632,10 +3632,10 @@ connectors:
     from: gem.bottom
     to: gem-5.left
   c28:
-    from: db.top-centre
+    from: db.top-center
     to: db-0.left
   c29:
-    from: db.bottom-centre
+    from: db.bottom-center
     to: db-1.top
   c30:
     from: db.top-left
@@ -3695,7 +3695,7 @@ theme:
   - boxscape/default@2
 
 tokens:
-  colour.brand: "#0b7285"
+  color.brand: "#0b7285"
 
 elements:
   other:
@@ -3710,8 +3710,8 @@ elements:
     styles:
       - select: box
         set:
-          fill: $colour.brand
-          text.colour: "#ffffff"
+          fill: $color.brand
+          text.color: "#ffffff"
     slots:
       title: Services
     children:
@@ -3748,13 +3748,13 @@ theme:
   - boxscape/default@2
 
 tokens:
-  colour.brand: "#0b7285"
+  color.brand: "#0b7285"
   space.5: 20
 
 styles:
   - select: box.primary
     set:
-      fill: $colour.brand
+      fill: $color.brand
       font.family: $font.base
       font.size: $font.lg
       font.weight: bold
@@ -3762,16 +3762,16 @@ styles:
       margin: $space.1
       opacity: 0.9
       radius: $radius.box
-      stroke: $colour.line
+      stroke: $color.line
       stroke.style: dashed
       stroke.width: $stroke.line
-      text.align: centre
-      text.colour: $colour.fill.grey
+      text.align: center
+      text.color: $color.fill.gray
       text.valign: middle
   - select: container.cards
     set:
       align: stretch
-      fill: $colour.container.fill
+      fill: $color.container.fill
       gap: $space.2
       justify: space-around
       padding: [$space.2, $space.3, $space.4, $space.5]
@@ -3781,7 +3781,7 @@ styles:
       jump.size: $jump.md
       marker.size: $marker.md
       route.stub: 24
-      stroke: $colour.text
+      stroke: $color.text
       stroke.style: dotted
       stroke.width: $stroke.hairline
   - select: connector.gapped
@@ -3849,7 +3849,7 @@ theme:
 styles:
   - select: box.datastore
     set:
-      stroke: $colour.line
+      stroke: $color.line
       stroke.style: dashed
 
 elements:
@@ -3892,7 +3892,7 @@ theme:
 styles:
   - select: box.datastore
     set:
-      stroke: $colour.line
+      stroke: $color.line
       stroke.style: dashed
 
 elements:
@@ -3928,13 +3928,13 @@ connectors:
 theme: acme/brand
 version: 1
 tokens:
-  colour.brand: "#c2255c"
-  colour.fill.grey: "#fff0f6"
+  color.brand: "#c2255c"
+  color.fill.gray: "#fff0f6"
   radius.box: 10
 rules:
   - select: box
     set:
-      stroke: $colour.brand
+      stroke: $color.brand
       stroke.width: $stroke.hairline
   - select: container::header
     set:
@@ -3956,7 +3956,7 @@ containers:
 ```yaml
 boxscape: "0.1"
 title: Compact theme
-description: The default theme with boxscape/compact@2 on top. The boxes use less padding and smaller type. Colours are unchanged.
+description: The default theme with boxscape/compact@2 on top. The boxes use less padding and smaller type. Colors are unchanged.
 
 theme:
   - boxscape/compact@2
@@ -3994,7 +3994,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box
@@ -4137,7 +4137,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box
@@ -4196,7 +4196,7 @@ connectors:
 ```yaml
 boxscape: "0.1"
 title: Palette classes
-description: Colour by class name. The default theme maps each hue class to its fill and ink tokens, so a theme override recolours the whole diagram.
+description: Color by class name. The default theme maps each hue class to its fill and ink tokens, so a theme override recolors the whole diagram.
 
 elements:
   api:
@@ -4260,7 +4260,7 @@ connectors:
 ```yaml
 boxscape: "0.1"
 title: Palette tokens
-description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolours all of it with no edit here.
+description: Every palette hue used through its named tokens, plus the neutral and spacing tokens. A theme override such as boxscape/vivid@1 recolors all of it with no edit here.
 
 elements:
   note:
@@ -4269,7 +4269,7 @@ elements:
     at: [200, 200]
     style:
       font.size: $font.sm
-      text.colour: $colour.text-muted
+      text.color: $color.text-muted
   swatches:
     type: container
     layout:
@@ -4277,9 +4277,9 @@ elements:
       gap: $space.3
     padding: $space.4
     style:
-      fill: $colour.canvas
+      fill: $color.canvas
       radius: $radius.container
-      stroke: $colour.container.line
+      stroke: $color.container.line
     slots:
       title: Palette
     children:
@@ -4287,44 +4287,44 @@ elements:
         type: box
         text: Amber
         style:
-          fill: $colour.fill.amber
-          text.colour: $colour.ink.amber
+          fill: $color.fill.amber
+          text.color: $color.ink.amber
       blue:
         type: box
         text: Blue
         style:
-          fill: $colour.fill.blue
-          text.colour: $colour.ink.blue
+          fill: $color.fill.blue
+          text.color: $color.ink.blue
+      gray:
+        type: box
+        text: Gray
+        style:
+          fill: $color.fill.gray
+          text.color: $color.ink.gray
       green:
         type: box
         text: Green
         style:
-          fill: $colour.fill.green
-          text.colour: $colour.ink.green
-      grey:
-        type: box
-        text: Grey
-        style:
-          fill: $colour.fill.grey
-          text.colour: $colour.ink.grey
+          fill: $color.fill.green
+          text.color: $color.ink.green
       indigo:
         type: box
         text: Indigo
         style:
-          fill: $colour.fill.indigo
-          text.colour: $colour.ink.indigo
+          fill: $color.fill.indigo
+          text.color: $color.ink.indigo
       rose:
         type: box
         text: Rose
         style:
-          fill: $colour.fill.rose
-          text.colour: $colour.ink.rose
+          fill: $color.fill.rose
+          text.color: $color.ink.rose
       violet:
         type: box
         text: Violet
         style:
-          fill: $colour.fill.violet
-          text.colour: $colour.ink.violet
+          fill: $color.fill.violet
+          text.color: $color.ink.violet
 
 connectors:
   link:
@@ -4375,7 +4375,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box
@@ -4434,7 +4434,7 @@ connectors:
 ```yaml
 boxscape: "0.1"
 title: Stacked themes
-description: Overrides combine. Default comes first, then compact for size, then vivid for colour. Order between overrides of different aspects does not matter.
+description: Overrides combine. Default comes first, then compact for size, then vivid for color. Order between overrides of different aspects does not matter.
 
 theme:
   - boxscape/default@2
@@ -4474,7 +4474,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box
@@ -4571,7 +4571,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box

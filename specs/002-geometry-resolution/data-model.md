@@ -1,6 +1,6 @@
 # Data Model: Resolved Geometry
 
-All lengths are `Num` (thousandths of a diagram unit), serialised as in 001 (canonical decimals, up to 3 places). Maps are ordered by id (byte order). Nothing here is stored in a diagram file (FR-016a).
+All lengths are `Num` (thousandths of a diagram unit), serialized as in 001 (canonical decimals, up to 3 places). Maps are ordered by id (byte order). Nothing here is stored in a diagram file (FR-016a).
 
 ## Resolution
 
@@ -56,7 +56,7 @@ Hop: `{ segment, at, size, shape, merged }`; `at` is the span start and end alon
 
 LabelBox: `{ text, box, position }`.
 
-MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in diagram space (points or centre and radius) and `base` is the point where a renderer ends the visible line. A `polygon` and a `circle` carry `fill` (`line`: filled with the stroke colour, `none`: outline only); a `polygon` of the `soft` marker also carries `join: round`.
+MarkerOutline: `{ marker, parts, base }` where `parts` is a list of `polygon`, `polyline` or `circle` primitives in diagram space (points or center and radius) and `base` is the point where a renderer ends the visible line. A `polygon` and a `circle` carry `fill` (`line`: filled with the stroke color, `none`: outline only); a `polygon` of the `soft` marker also carries `join: round`.
 
 Rect `{ x, y, w, h }`, Point `{ x, y }`.
 

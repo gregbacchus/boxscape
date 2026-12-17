@@ -1,6 +1,6 @@
 # Hand derivation (contracts/numerics-and-text.md): font mono, size 10 -> 6 units per glyph, line height 12.5.
 #   hello  "Hello"   5 glyphs -> text block 30 x 12.5
-#   centred  box 100 x 40 at (0, 30), text "AB" -> 12 x 12.5, centred: x = (100 - 12) / 2 = 44, y = 30 + (40 - 12.5) / 2 = 43.75
+#   centered  box 100 x 40 at (0, 30), text "AB" -> 12 x 12.5, centered: x = (100 - 12) / 2 = 44, y = 30 + (40 - 12.5) / 2 = 43.75
 boxscape: "0.1"
 title: Text measure
 
@@ -8,7 +8,7 @@ theme:
   - ./plain.theme.yaml
 
 elements:
-  centred:
+  centered:
     type: box
     text: AB
     at: [0, 30]

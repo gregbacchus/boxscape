@@ -1,6 +1,6 @@
 # Hand derivation (contracts/numerics-and-text.md T2, T3, layout.md text in boxes): mono 10 is 6 wide per glyph; "AB" is 12 wide. The mono bold table has the same advances.
 # line.height 1.5 makes a line round(10 x 1.5) = 15 high. Each box is 100 x 40 and the text is vertically middle: y = box.y + (40 - 15) / 2 = box.y + 12.5.
-# s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default centre: x = (100 - 12) / 2 = 44.
+# s (at y 0): text.align start: x = 0. e (at y 60): text.align end: x = 100 - 12 = 88. w (at y 120): font.weight 700, default center: x = (100 - 12) / 2 = 44.
 boxscape: "0.1"
 title: text-align-weight
 

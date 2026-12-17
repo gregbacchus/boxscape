@@ -45,7 +45,7 @@ Design decisions and rejected alternatives: [research.md](./research.md). Behavi
 | VI. Bounded resources | ✅ | Panning adds no unbounded work; all evaluation stays under `limit.work`; cycles are diagnosed. |
 | VII. Simplicity | ✅ | No new switch for panning, no new alignment property, no aliases for old spellings. |
 | VIII. Exhaustive docs | ✅ | Reference entry plus executed example for `anchor`, each value, `size.*` tokens, panning, spelling; coverage test extended. |
-| INV-M1 | ✅ | `anchor` and `size` written values preserved; defaults never written by serialisation. |
+| INV-M1 | ✅ | `anchor` and `size` written values preserved; defaults never written by serialization. |
 | INV-M2 | ✅ | Relative references in panning axes yield `layout.cycle` rather than failing late. |
 | INV-M5 | ✅ | Auto-layout is unchanged for stack/flow/grid; explicit overlap is still permitted. |
 | INV-Q5 | ✅ | Coverage test extended. |
@@ -70,7 +70,7 @@ crates/boxscape-core/src/validate/…              anchor shape and values
 crates/boxscape-core/src/yaml/…                  emit `anchor` in canonical order
 crates/boxscape-core/src/geom/layout.rs          pos with anchor; none-mode origin; pan; size defaults; relative size
 crates/boxscape-core/src/geom/result.rs          ElementGeometry.origin
-crates/boxscape-core/src/theme/{tokens,catalogue,extends}.rs  `size` namespace and tokens; BASE; retirement hints
+crates/boxscape-core/src/theme/{tokens,catalog,extends}.rs  `size` namespace and tokens; BASE; retirement hints
 crates/boxscape-core/src/theme/builtin/*.yaml    four files
 crates/boxscape-core/src/diag.rs                 old-spelling hint table
 crates/xtask                                     docs generator entries; schemas

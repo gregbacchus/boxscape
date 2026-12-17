@@ -24,9 +24,9 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 | `description` | string | Optional; accessible text. |
 | `source` | absolute http(s) URL | Optional; rejected if malformed (`meta.bad_source`). |
 | `theme` | list of theme refs | Ordered extends list (FR-020). Built-in names `boxscape/default@1` (always the implicit first entry), `boxscape/compact@1`, `boxscape/vivid@1`, `boxscape/night@1` (feature 003; `light`, `dark` and `mono` are retired, `ref.retired_theme`), or relative paths starting `./` without any `..` segment (e.g. `./acme.theme.yaml`) resolved through the `Resolver` at the edge. |
-| `tokens` | map name → value | Diagram-level token overrides. Names `^(colour\|font\|space\|stroke\|radius\|marker\|jump\|slot)\.[a-z0-9.-]+$`; values are a colour (contracts/theme-rules.md), a length, a number, or a string; the value type must match the namespace (`colour.*` → colour, `space.*`/`stroke.*`/`radius.*` → length). |
+| `tokens` | map name → value | Diagram-level token overrides. Names `^(color\|font\|space\|stroke\|radius\|marker\|jump\|slot)\.[a-z0-9.-]+$`; values are a color (contracts/theme-rules.md), a length, a number, or a string; the value type must match the namespace (`color.*` → color, `space.*`/`stroke.*`/`radius.*` → length). |
 | `styles` | list of rules | Diagram-level stylesheet (FR-020b layer 2). |
-| `canvas` | `{ size?, background? }` | `size`: `auto` (default; content bounds plus the `space.canvas` token) or `[w, h]` fixed lengths ≥ 0; `background`: colour or `transparent`. |
+| `canvas` | `{ size?, background? }` | `size`: `auto` (default; content bounds plus the `space.canvas` token) or `[w, h]` fixed lengths ≥ 0; `background`: color or `transparent`. |
 | `elements` | map id → Element | Root-space elements. |
 | `connectors` | map id → Connector | All connectors live here (flat); coordinate space = owning container (FR-011d). |
 
@@ -82,9 +82,9 @@ Slot sets per FR-015a: `group` (title, body), `card` (header, body, footer), `pa
 |---|---|---|
 | `from`, `to` | Attachment string | `id[.slot\|row-path][.anchor][@fraction]`, e.g. `web.right`, `web.top@0.3`, `users.rows.email.right`, `db.ellipse@45` (FR-023–FR-025a) |
 | `route` | `{ style: elbow\|straight\|curve, via?, exit?, enter?, segments? }` | `via`: waypoints `[x, y]` (value forms). `segments`: map index → value form (pins segment coordinate; FR-027d). |
-| `ends` | `{ from?: marker, to?: marker }` | Markers from the catalogue (FR-029a) and cardinality (`crowfoot-one`, …). |
+| `ends` | `{ from?: marker, to?: marker }` | Markers from the catalog (FR-029a) and cardinality (`crowfoot-one`, …). |
 | `cardinality` | `{ from?, to?, notation?: crowfoot\|uml }` | FR-033, FR-033a. |
-| `line` | via classes; inline `style` | dash, weight, colour. |
+| `line` | via classes; inline `style` | dash, weight, color. |
 | `labels` | list of `{ text, at: start\|mid\|end\|"0.35", offset?, align? }` | FR-030. List order is significant only for ties; sorted by (`at`, text). |
 | `jumps` | `none` \| `over` \| `under` | Default from theme (FR-028a). |
 
@@ -112,11 +112,11 @@ Slot sets per FR-015a: `group` (title, body), `card` (header, body, footer), `pa
 | `theme` (header) | string | Theme name. |
 | `version` | integer | Built-in themes are immutable per version (FR-020a). |
 | `extends` | list of refs | Later overrides earlier. Cycle → `theme.cycle`. |
-| `tokens` | map | `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`. |
+| `tokens` | map | `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`. |
 | `rules` | list of `{ select, set }` | `select` per contracts/theme-rules.md; `set` is a flat property map. |
 | `containers` | map kind → slot layouts | Slot placement/size/align/padding/gap/direction (FR-015); cannot add/remove slots. |
 
-## Validation rules (summary; full catalogue in contracts/errors.md)
+## Validation rules (summary; full catalog in contracts/errors.md)
 
 - Reference integrity: every `from`/`to`/`target`/`ref`/class/token/icon exists (`ref.*`).
 - Uniqueness: ids diagram-wide (`id.duplicate`); marker numbers (warning).
@@ -128,4 +128,4 @@ Slot sets per FR-015a: `group` (title, body), `card` (header, body, footer), `pa
 
 ## State / lifecycle
 
-Document lifecycle: `bytes → Node tree (parse, subset check) → Model (deserialise) → References resolved (edge) → Validated (diagnostics) → Canonical text (emit)`. Resolution to geometry is a separate, later stage (increments 4+ in plan.md) and never writes back into the document (FR-016a).
+Document lifecycle: `bytes → Node tree (parse, subset check) → Model (deserialize) → References resolved (edge) → Validated (diagnostics) → Canonical text (emit)`. Resolution to geometry is a separate, later stage (increments 4+ in plan.md) and never writes back into the document (FR-016a).

@@ -1,4 +1,4 @@
-//! Result types serialise in the documented shape (data-model.md; INV-C3, INV-D1).
+//! Result types serialize in the documented shape (data-model.md; INV-C3, INV-D1).
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

@@ -135,7 +135,7 @@ An agent reads the generated schema, the reference page and the validator output
 1. **Given** an unknown anchor value, **When** validated, **Then** one diagnostic gives the property path, the value, and the full list of valid values, and all other problems in the document are reported in the same pass (INV-I4).
 2. **Given** an anchor of the wrong shape (not a pair), **When** validated, **Then** a diagnostic shows the correct form.
 3. **Given** the published schema, **When** inspected, **Then** `anchor` appears on every element type with its allowed values and default.
-4. **Given** a document, **When** parsed, serialised and parsed again, **Then** it is unchanged, and a default anchor or default size is not written out by canonical serialization (INV-M1).
+4. **Given** a document, **When** parsed, serialized and parsed again, **Then** it is unchanged, and a default anchor or default size is not written out by canonical serialization (INV-M1).
 
 ---
 

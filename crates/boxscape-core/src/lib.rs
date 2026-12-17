@@ -14,6 +14,7 @@ pub mod model;
 pub mod render;
 pub mod resolver;
 pub mod schema;
+pub mod spelling;
 pub mod theme;
 pub mod validate;
 pub mod value;
@@ -94,6 +95,7 @@ fn load_with_theme(
         diagnostics.extend(validate::theme::check(d, &merged, &spans));
         themes = merged;
     }
+    spelling::annotate(&mut diagnostics);
     sort_diagnostics(&mut diagnostics);
     Loaded {
         diagram: read.diagram,

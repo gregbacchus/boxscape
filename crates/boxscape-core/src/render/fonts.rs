@@ -43,7 +43,7 @@ impl OutlinePen for Pen {
 
 impl Canvas {
     pub(super) fn text(&mut self, t: &TextBox, s: &Style) -> Result<(), Diagnostic> {
-        let Some(ink) = color(word(s, "text.colour", "#1f2937"), number(s, "opacity", 1.)) else {
+        let Some(ink) = color(word(s, "text.color", "#1f2937"), number(s, "opacity", 1.)) else {
             return Ok(());
         };
         let font = Font {

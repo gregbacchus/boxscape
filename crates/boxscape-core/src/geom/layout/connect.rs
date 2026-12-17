@@ -42,7 +42,7 @@ struct End {
     rect: [i64; 4],
     shape: Shape,
     radius: i64,
-    centre: [i64; 2],
+    center: [i64; 2],
     place: Placement,
     anchor: Option<Anchor>,
     side: Side,
@@ -119,7 +119,7 @@ impl Engine<'_> {
         };
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
-        let centre = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
+        let center = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
         let (place, side) = match att.anchor {
             None => (Placement::Side(None), Side::Right),
             Some(a) if a.is_side() => {
@@ -139,12 +139,12 @@ impl Engine<'_> {
             rect,
             shape,
             radius,
-            centre,
+            center,
             place,
             anchor: att.anchor,
             side,
             fraction: 0,
-            point: centre,
+            point: center,
         })
     }
 
@@ -184,7 +184,7 @@ impl Engine<'_> {
             let Some(pair) = ends.get_mut(i).and_then(Option::as_mut) else {
                 continue;
             };
-            let centres = [pair[0].centre, pair[1].centre];
+            let centers = [pair[0].center, pair[1].center];
             for (k, forced) in [
                 c.route.as_ref().and_then(|r| r.exit),
                 c.route.as_ref().and_then(|r| r.enter),
@@ -192,7 +192,7 @@ impl Engine<'_> {
             .into_iter()
             .enumerate()
             {
-                let (this, other) = (centres[k], centres[1 - k]);
+                let (this, other) = (centers[k], centers[1 - k]);
                 if let Some(e) = pair.get_mut(k) {
                     if e.place == Placement::Side(None) && e.anchor.is_none() {
                         e.side = forced.unwrap_or_else(|| {
@@ -207,11 +207,11 @@ impl Engine<'_> {
         for pair in ends.iter_mut().flatten() {
             for e in pair.iter_mut() {
                 if e.place == Placement::Fixed {
-                    let name = e.anchor.map_or("centre", |a| match a {
+                    let name = e.anchor.map_or("center", |a| match a {
                         Anchor::Ellipse => "right",
                         a => a.as_str(),
                     });
-                    e.point = anchors::anchor(e.shape, e.rect, e.radius, name).unwrap_or(e.centre);
+                    e.point = anchors::anchor(e.shape, e.rect, e.radius, name).unwrap_or(e.center);
                 }
             }
         }
@@ -249,9 +249,9 @@ impl Engine<'_> {
                     let pair = ends.get(i)?.as_ref()?;
                     let (this, other) = (pair.get(k)?, pair.get(1 - k)?);
                     let along = if matches!(this.side, Side::Top | Side::Bottom) {
-                        other.centre[0]
+                        other.center[0]
                     } else {
-                        other.centre[1]
+                        other.center[1]
                     };
                     Some(SpacedEnd {
                         along,
@@ -551,9 +551,9 @@ impl Engine<'_> {
                                     grow(*p);
                                 }
                             }
-                            markers::Part::Circle { centre, radius, .. } => {
-                                grow([centre[0] - radius, centre[1] - radius]);
-                                grow([centre[0] + radius, centre[1] + radius]);
+                            markers::Part::Circle { center, radius, .. } => {
+                                grow([center[0] - radius, center[1] - radius]);
+                                grow([center[0] + radius, center[1] + radius]);
                             }
                         }
                     }
@@ -954,11 +954,11 @@ fn to_outline(marker: crate::model::connector::Marker, o: &markers::Outline) -> 
                 points: points.iter().map(|q| pt(*q)).collect(),
             },
             markers::Part::Circle {
-                centre,
+                center,
                 radius,
                 fill: f,
             } => MarkerPart::Circle {
-                centre: pt(*centre),
+                center: pt(*center),
                 radius: Num::from_thousandths(*radius),
                 fill: fill(*f),
             },

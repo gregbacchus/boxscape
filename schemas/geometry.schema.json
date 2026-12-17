@@ -405,7 +405,7 @@
       "description": "Whether a closed marker primitive is filled.",
       "oneOf": [
         {
-          "description": "Filled with the stroke colour.",
+          "description": "Filled with the stroke color.",
           "type": "string",
           "const": "line"
         },
@@ -503,8 +503,8 @@
           "description": "A circle.",
           "type": "object",
           "properties": {
-            "centre": {
-              "description": "Centre.",
+            "center": {
+              "description": "Center.",
               "$ref": "#/$defs/Point"
             },
             "fill": {
@@ -522,7 +522,7 @@
           },
           "required": [
             "kind",
-            "centre",
+            "center",
             "radius",
             "fill"
           ]

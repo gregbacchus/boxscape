@@ -29,7 +29,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **Purpose**: Dependencies, crate skeleton, test harness, CI.
 
-- [X] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser`, `diffy` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new licence is permitted by `deny.toml` (research R11, R1)
+- [X] T001 Add `serde` (derive), `serde_json`, `schemars`, `thiserror` and dev-dependencies `insta`, `proptest`, `saphyr-parser`, `diffy` to `[workspace.dependencies]` in `Cargo.toml` and reference them from `crates/boxscape-core/Cargo.toml`; run `cargo deny check` and confirm every new license is permitted by `deny.toml` (research R11, R1)
 - [X] T002 [P] Create the `xtask` crate in `crates/xtask/Cargo.toml` and `crates/xtask/src/main.rs` (`publish = false`, subcommands `schemas` and `docs` as stubs) and add the alias `xtask = "run -p xtask --"` in `.cargo/config.toml`
 - [X] T003 [P] Create the module skeleton with module-level docs in `crates/boxscape-core/src/` (`limits.rs`, `diag.rs`, `value.rs`, `canon.rs`, `resolver.rs`, `schema.rs`, `yaml/mod.rs`, `model/mod.rs`, `validate/mod.rs`, `theme/mod.rs`) so `cargo clippy` and `cargo doc` pass with `missing_docs`
 - [X] T004 [P] Create the fixture harness `crates/boxscape-core/tests/conformance.rs` that walks `crates/boxscape-core/tests/conformance/*/` (`input.boxscape.yaml`, `canonical.boxscape.yaml`, `diagnostics.json`) and every `examples/**/*.boxscape.yaml`, plus the convention doc `crates/boxscape-core/tests/conformance/README.md` (quickstart.md section 2); add `.gitattributes` forcing `eol=lf` for `*.yaml`, `*.json`, and `*.md` so byte-exact fixtures pass on the Windows CI runner
@@ -58,7 +58,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [X] T018 [P] Write failing tests for emitter quoting and layout in `crates/boxscape-core/tests/yaml_emit.rs`: always quote `yes no on off null ~ 1e3 0777 0x1F .5`, leading special characters, `: ` and ` #`; literal block for newlines; no wrapping; short flow pairs; 2-space indent; one final newline; one blank line between top-level sections
 - [X] T019 Implement the emitter (Node → canonical text, comment re-emission) in `crates/boxscape-core/src/yaml/emitter.rs`
 - [X] T020 [P] Write the oracle test in `crates/boxscape-core/tests/parser_oracle.rs`: every emitter output parses to the same structure under `saphyr-parser`, and `parse(emit(node)) == node` (research R1)
-- [X] T021 [P] Write the proptest in `crates/boxscape-core/tests/parser_fuzz.rs`: arbitrary bytes never panic, limits are honoured, no unbounded recursion (INV-S2, INV-S1)
+- [X] T021 [P] Write the proptest in `crates/boxscape-core/tests/parser_fuzz.rs`: arbitrary bytes never panic, limits are honored, no unbounded recursion (INV-S2, INV-S1)
 - [X] T022 Implement the `Resolver` trait and `InMemoryResolver` (theme text, named assets; no I/O) in `crates/boxscape-core/src/resolver.rs` with inline tests (research R6, INV-D2)
 - [X] T023 Expose the parse entry point `parse(bytes, &Limits) -> Parsed { node, diagnostics }` with docs in `crates/boxscape-core/src/lib.rs`
 
@@ -74,7 +74,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 1
 
-- [X] T024 [P] [US1] Add fixture `crates/boxscape-core/tests/conformance/us1-basic/` (`input.boxscape.yaml`: three boxes, two labelled connectors; expected canonical text; `diagnostics.json` empty)
+- [X] T024 [P] [US1] Add fixture `crates/boxscape-core/tests/conformance/us1-basic/` (`input.boxscape.yaml`: three boxes, two labeled connectors; expected canonical text; `diagnostics.json` empty)
 - [X] T025 [P] [US1] Add fixture `crates/boxscape-core/tests/conformance/us1-broken-refs/` (connector to a missing element with a near-miss name, plus a duplicate id; expected `ref.unknown_element` with hint and `id.duplicate`, both in one pass)
 - [X] T026 [P] [US1] Write failing tests for the value-form grammar in `crates/boxscape-core/src/value.rs`: fixed, `"N%"`, `"ref.anchor + 16"`, `"start + 20"`, `"end - 20"`, keywords `fit`/`fill`/`auto`, tokens `$name`, spaces required around the sign, `value.bad_form` otherwise (contracts/value-forms.md)
 
@@ -104,7 +104,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 - [X] T035 [P] [US2] Write the order-independence test in `crates/boxscape-core/tests/canonical_order.rs`: shuffled element order and property order in the input produce byte-identical canonical text (FR-003, US1 scenario 3)
 - [X] T036 [P] [US2] Write the edit-locality test in `crates/boxscape-core/tests/locality.rs`: one property change alters at most 3 canonical lines; one element add or remove alters exactly one contiguous block (SC-001, FR-005)
 - [X] T037 [P] [US2] Write the merge-cleanliness test in `crates/boxscape-core/tests/locality.rs`: edits to different elements three-way-merge cleanly with `diffy::merge` in at least 95% of 1 000 generated trials (SC-002; no external `git` binary, so the test is hermetic on every CI OS)
-- [X] T038 [P] [US2] Write the comment-preservation test in `crates/boxscape-core/tests/comments.rs`: leading and trailing comments survive canonicalisation attached to their node; comments of a deleted node are dropped; comment text is never altered (FR-001b)
+- [X] T038 [P] [US2] Write the comment-preservation test in `crates/boxscape-core/tests/comments.rs`: leading and trailing comments survive canonicalization attached to their node; comments of a deleted node are dropped; comment text is never altered (FR-001b)
 
 ### Implementation for User Story 2
 
@@ -125,7 +125,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 3
 
-- [X] T043 [P] [US3] Write failing tests in `crates/boxscape-core/src/theme/selector.rs` and `crates/boxscape-core/tests/theme_values.rs` for the selector grammar (excluded constructs → `theme.bad_selector`, implicit classes `depth-N`/`kind-*`, specificity ordering) and the style property vocabulary (value types, colour syntax, `theme.unsafe_value`, `schema.wrong_type`) from contracts/theme-rules.md
+- [X] T043 [P] [US3] Write failing tests in `crates/boxscape-core/src/theme/selector.rs` and `crates/boxscape-core/tests/theme_values.rs` for the selector grammar (excluded constructs → `theme.bad_selector`, implicit classes `depth-N`/`kind-*`, specificity ordering) and the style property vocabulary (value types, color syntax, `theme.unsafe_value`, `schema.wrong_type`) from contracts/theme-rules.md
 - [X] T044 [P] [US3] Write failing tests for the cascade in `crates/boxscape-core/tests/theme_cascade.rs`: layer order L1 < L2 < L4, the more local layer wins regardless of specificity, within a layer specificity then source order, per-property merge, inheritance list (FR-019, FR-020b)
 - [X] T045 [P] [US3] Write failing tests for `extends` and tokens in `crates/boxscape-core/tests/theme_extends.rs`: ordered override, token merge by name, `theme.cycle`, `limit.extends_depth` (> 8), `ref.unknown_theme` with hint, `theme.token_cycle`
 - [X] T046 [P] [US3] Write the SC-004 test in `crates/boxscape-core/tests/theme_switch.rs`: changing only the `theme` reference changes effective styles with zero element edits; inline `style` wins
@@ -148,7 +148,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ## Phase 6: User Story 4 - Lay out contents inside containers (Priority: P2, data and validity only)
 
-**Goal**: Containers, layout properties, slots, scoped stylesheets, and relative references are modelled and validated. Geometry outcomes are feature 002.
+**Goal**: Containers, layout properties, slots, scoped stylesheets, and relative references are modeled and validated. Geometry outcomes are feature 002.
 
 **Independent Test**: Load a card, panel, and lane fixture with layout, padding, slots, and relative values and get no diagnostics; load fixtures with an invalid slot and a reference cycle and get located diagnostics (spec US4, data and validity halves).
 
@@ -172,19 +172,19 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ## Phase 7: User Story 5 - Connect objects precisely with elbow connectors (Priority: P2, data and validity only)
 
-**Goal**: Attachment grammar, anchor names per shape, route controls, end markers, labels, and jumps are modelled and validated. Anchor geometry, the default route, and hops are feature 002.
+**Goal**: Attachment grammar, anchor names per shape, route controls, end markers, labels, and jumps are modeled and validated. Anchor geometry, the default route, and hops are feature 002.
 
 **Independent Test**: Four connectors attached to the top of one box at four distinct fractions validate with no diagnostics; an anchor name invalid for the target shape is reported with the valid choices (spec US5 data and validity halves, SC-007 data side).
 
 ### Tests for User Story 5
 
-- [X] T066 [P] [US5] Write failing tests for the attachment grammar in `crates/boxscape-core/tests/attachment.rs`: `id[.target-path][.anchor][@fraction]` parse and format, `anchor.fraction_range`, `ref.unknown_anchor` per shape catalogue, `ref.unknown_slot`; row and cell paths rejected with a hint until feature 003 (contracts/anchors.md)
-- [X] T067 [P] [US5] Write failing tests for connector route data in `crates/boxscape-core/tests/connectors.rs`: route style enum, `via` waypoints and `segments` with all four value forms, exit and enter enums, `jumps` enum, end-marker catalogue names (FR-029a), label positions (`start`, `mid`, `end`, fraction), `limit.waypoints`, `route.bad_segment`, `anchor.coincident` warning; cardinality markers rejected with a hint until feature 003
+- [X] T066 [P] [US5] Write failing tests for the attachment grammar in `crates/boxscape-core/tests/attachment.rs`: `id[.target-path][.anchor][@fraction]` parse and format, `anchor.fraction_range`, `ref.unknown_anchor` per shape catalog, `ref.unknown_slot`; row and cell paths rejected with a hint until feature 003 (contracts/anchors.md)
+- [X] T067 [P] [US5] Write failing tests for connector route data in `crates/boxscape-core/tests/connectors.rs`: route style enum, `via` waypoints and `segments` with all four value forms, exit and enter enums, `jumps` enum, end-marker catalog names (FR-029a), label positions (`start`, `mid`, `end`, fraction), `limit.waypoints`, `route.bad_segment`, `anchor.coincident` warning; cardinality markers rejected with a hint until feature 003
 
 ### Implementation for User Story 5
 
-- [X] T068 [US5] Implement `Attachment` parsing and the per-shape anchor-name catalogue (rectangle, rounded, ellipse, diamond, cylinder; sides, corners, compass, centre, `ellipse@deg`, cylinder `top-centre`/`bottom-centre`) as data in `crates/boxscape-core/src/model/attachment.rs` (contracts/anchors.md; geometry is feature 002)
-- [X] T069 [US5] Extend the connector model in `crates/boxscape-core/src/model/connector.rs` citing data-model.md `Connector.route`, `Connector.ends`, `Connector.jumps` and the end-marker catalogue enum (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`)
+- [X] T068 [US5] Implement `Attachment` parsing and the per-shape anchor-name catalog (rectangle, rounded, ellipse, diamond, cylinder; sides, corners, compass, center, `ellipse@deg`, cylinder `top-center`/`bottom-center`) as data in `crates/boxscape-core/src/model/attachment.rs` (contracts/anchors.md; geometry is feature 002)
+- [X] T069 [US5] Extend the connector model in `crates/boxscape-core/src/model/connector.rs` citing data-model.md `Connector.route`, `Connector.ends`, `Connector.jumps` and the end-marker catalog enum (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle`, `square`, `bar`, `diamond`, `diamond-open`)
 - [X] T070 [US5] Implement `crates/boxscape-core/src/validate/connectors.rs`: attachment targets exist, anchor valid for the target shape, fraction range, waypoint limit, coincident-attachment warning, route data checks
 - [X] T071 [US5] Add fixtures `crates/boxscape-core/tests/conformance/us5-fanout/` (four connectors at `top@0.2` to `top@0.8`) and `us5-bad-anchor/` and make T066 and T067 pass
 - [X] T072 [P] [US5] Add worked example `examples/connectors/fan-out.boxscape.yaml` (fractional attachments, waypoints, end markers, labels)
@@ -199,7 +199,7 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 ### Tests for User Story 9
 
-- [X] T073 [P] [US9] Write the error-catalogue completeness test in `crates/boxscape-core/tests/error_catalogue.rs`: parse `specs/001-diagram-file-format/contracts/errors.md`; every code owned by this feature exists in `Code`, is unique, and is triggered by at least one fixture
+- [X] T073 [P] [US9] Write the error-catalog completeness test in `crates/boxscape-core/tests/error_catalog.rs`: parse `specs/001-diagram-file-format/contracts/errors.md`; every code owned by this feature exists in `Code`, is unique, and is triggered by at least one fixture
 - [X] T074 [P] [US9] Write the multi-error fixture and test `crates/boxscape-core/tests/conformance/us9-three-errors/` (three distinct mistakes, three diagnostics with code, line and column, hint; no masking; SC-006)
 - [X] T075 [P] [US9] Write version tests in `crates/boxscape-core/tests/version.rs`: `version.missing`, `version.unsupported` (no further interpretation), newer minor with an unknown property → `version.unknown_property` warning, same minor → `schema.unknown_property`
 - [X] T076 [P] [US9] Write limit tests in `crates/boxscape-core/tests/limits.rs` for every `limit.*` code (including `limit.work` for the deterministic work budget) with generated oversize inputs: no panic, no hang, bounded memory (INV-S1)
@@ -222,12 +222,12 @@ description: "Task list for 001-diagram-file-format (format core)"
 
 **Purpose**: Exhaustive documentation with examples (Constitution Principle VIII, INV-Q4, INV-Q5), final gates.
 
-- [X] T084 Implement `xtask docs` generating `website/src/content/docs/format/reference/{errors,schema,properties,value-forms,anchors,themes,limits,metadata}.md` (limits from `Limits`, metadata fields from contracts/metadata-embedding.md) from the error catalogue, the generated schemas, and the model, in `crates/xtask/src/main.rs`
+- [X] T084 Implement `xtask docs` generating `website/src/content/docs/format/reference/{errors,schema,properties,value-forms,anchors,themes,limits,metadata}.md` (limits from `Limits`, metadata fields from contracts/metadata-embedding.md) from the error catalog, the generated schemas, and the model, in `crates/xtask/src/main.rs`
 - [X] T085 [P] Write the hand-written website pages in `website/src/content/docs/format/` (`index.md` overview, `first-diagram.md`, `canonical-form.md` with git/diff guidance, `layout-and-containers.md` (including coordinate space, units, and the value forms, FR-011d), `styling-and-themes.md`, `connectors-and-anchors.md`, `versioning.md`), each embedding examples from `examples/` rather than copying them
 - [X] T086 Complete the worked example set in `examples/` so every element type, property, value form, enum value, anchor name, built-in theme token, and end marker this feature ships appears in at least one example that passes the conformance harness (FR-041 for the core; architecture-style example included, ERD and mind map arrive with 003 and 005)
 - [X] T087 Write the INV-Q5 coverage test `crates/boxscape-core/tests/doc_coverage.rs`: enumerate properties and enum values from the generated schema, diagnostic codes, value forms, anchors, and tokens; fail when any lacks a reference entry in `website/src/content/docs/format/reference/` and an example in `examples/`
 - [X] T088 [P] Update `README.md` (format summary, link to the website docs), the AGENTS.md repository layout (`crates/xtask`), and the website sidebar in `website/astro.config.mjs`; run `cd website && npm ci && npm run build` (INV-Q2)
-- [X] T089 [P] Create the project skill `.agents/skills/boxscape-format/SKILL.md` for authoring agents (how to write, validate, and canonicalise a diagram), distilled from the website docs; add a row to the AGENTS.md skills table
+- [X] T089 [P] Create the project skill `.agents/skills/boxscape-format/SKILL.md` for authoring agents (how to write, validate, and canonicalize a diagram), distilled from the website docs; add a row to the AGENTS.md skills table
 - [X] T090 Run all quality gates (`cargo fmt --all --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace --all-features`, `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`, `cargo deny check`, `cargo xtask schemas && git diff --exit-code schemas/`) and fix findings
 - [X] T091 Run the quickstart.md validation steps 1 to 6, 8, and 9 and record the results in `specs/001-diagram-file-format/checklists/requirements.md` notes; update spec and plan status
 - [X] T092 Run the SC-005 agent trials from `specs/001-diagram-file-format/checklists/agent-trials.md` and record the results; adjust docs and diagnostics hints where trials fail
@@ -298,7 +298,7 @@ Task: "Implement basic connector in crates/boxscape-core/src/model/connector.rs"
 
 ## Phase 10: Convergence
 
-- [X] T093 CRITICAL: Give every diagnostic code owned by this feature a working example in the generated errors reference page (a minimal triggering document and its diagnostic), sourced from one shared set of trigger documents that `tests/error_catalogue.rs` also executes, and extend `tests/doc_coverage.rs` to fail when an owned code lacks one; reserved codes stay marked reserved per Constitution VIII / INV-Q5 (partial)
+- [X] T093 CRITICAL: Give every diagnostic code owned by this feature a working example in the generated errors reference page (a minimal triggering document and its diagnostic), sourced from one shared set of trigger documents that `tests/error_catalog.rs` also executes, and extend `tests/doc_coverage.rs` to fail when an owned code lacks one; reserved codes stay marked reserved per Constitution VIII / INV-Q5 (partial)
 - [X] T094 Run `cargo audit` (not installed or run so far) after the lockfile change that added `serde_json` to `xtask`, and fix or document findings per AGENTS.md quality gates (missing)
 - [X] T095 Confirm the pushed branch is green in CI, in particular the new `cargo xtask schemas && git diff --exit-code schemas/` step and the website job, and fix any failure per INV-C1 / INV-Q2
 - [X] T096 Update `examples/README.md`, which still says each example "should have a matching snapshot test", to describe the conformance harness that actually runs them, per Constitution VIII "docs describe only what exists" (partial)

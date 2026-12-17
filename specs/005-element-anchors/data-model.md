@@ -2,7 +2,7 @@
 
 ## `Place` (new enum)
 
-`start | center | end`, serialised lowercase. `Place::ALL` lists them in documentation order. Not `#[non_exhaustive]`-extensible without a MAJOR format change; marked `#[non_exhaustive]` per project rule.
+`start | center | end`, serialized lowercase. `Place::ALL` lists them in documentation order. Not `#[non_exhaustive]`-extensible without a MAJOR format change; marked `#[non_exhaustive]` per project rule.
 
 ## `Element.anchor`
 
@@ -17,7 +17,7 @@ JSON Schema: `{"type": "array", "prefixItems": [{"enum": ["start","center","end"
 | `size.box.width` | size (number or `fit`) | `160` | `120` | Width of a box with no `size`. |
 | `size.box.height` | size (number or `fit`) | `fit` | (inherits) | Height of a box with no `size`. |
 
-`tokens.rs`: `NAMESPACES` gains `"size"`. `check_definition`: a `size.*` value is a non-negative number or the text `fit`; otherwise `schema.wrong_type` with a hint listing the allowed forms. The token catalogue gets two entries so the token listing, doc coverage and `$size.box.width` references work. Kind name in the listing: `size`.
+`tokens.rs`: `NAMESPACES` gains `"size"`. `check_definition`: a `size.*` value is a non-negative number or the text `fit`; otherwise `schema.wrong_type` with a hint listing the allowed forms. The token catalog gets two entries so the token listing, doc coverage and `$size.box.width` references work. Kind name in the listing: `size`.
 
 ## Resolved geometry
 

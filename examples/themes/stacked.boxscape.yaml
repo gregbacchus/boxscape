@@ -1,6 +1,6 @@
 boxscape: "0.1"
 title: Stacked themes
-description: Overrides combine. Default comes first, then compact for size, then vivid for colour. Order between overrides of different aspects does not matter.
+description: Overrides combine. Default comes first, then compact for size, then vivid for color. Order between overrides of different aspects does not matter.
 
 theme:
   - boxscape/default@2
@@ -40,7 +40,7 @@ elements:
         text: SERVICES
         style:
           font.size: $font.sm
-          text.colour: $colour.text-muted
+          text.color: $color.text-muted
     children:
       api:
         type: box

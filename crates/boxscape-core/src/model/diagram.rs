@@ -62,7 +62,7 @@ pub struct Canvas {
     /// Canvas size (default `auto`).
     #[serde(default, skip_serializing_if = "is_auto")]
     pub size: CanvasSize,
-    /// Background colour, or `transparent`.
+    /// Background color, or `transparent`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
 }
@@ -169,10 +169,10 @@ impl Diagram {
     }
 }
 
-/// Hex colours are canonically lower-case.
+/// Hex colors are canonically lower-case.
 pub(crate) fn lower_hex(v: &mut Scalar) {
     match v {
-        Scalar::Text(t) if crate::theme::style::is_hex_colour(t) => *t = t.to_ascii_lowercase(),
+        Scalar::Text(t) if crate::theme::style::is_hex_color(t) => *t = t.to_ascii_lowercase(),
         Scalar::List(items) => items.iter_mut().for_each(lower_hex),
         _ => {}
     }

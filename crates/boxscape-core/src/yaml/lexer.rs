@@ -1,4 +1,4 @@
-//! Line splitting and scalar tokenising for the restricted YAML subset.
+//! Line splitting and scalar tokenizing for the restricted YAML subset.
 
 use crate::diag::{Diagnostic, Location, code};
 
@@ -56,7 +56,7 @@ impl LexError {
     }
 }
 
-/// A tokenised value.
+/// A tokenized value.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Tok {
     /// Nothing after the indicator.
@@ -350,7 +350,7 @@ fn lex_flow(text: &str, base: usize) -> Result<(Tok, Option<String>), LexError> 
     Ok((Tok::Flow(items), tail(after, base + end)?))
 }
 
-/// Tokenises the text after a `key:` or `- ` indicator (or a bare scalar line).
+/// Tokenizes the text after a `key:` or `- ` indicator (or a bare scalar line).
 ///
 /// `base` is the character offset of `text` within the physical line, for error positions.
 ///

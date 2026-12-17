@@ -6,13 +6,13 @@ theme:
   - boxscape/default@2
 
 tokens:
-  colour.brand: "#0b7285"
+  color.brand: "#0b7285"
   space.5: 20
 
 styles:
   - select: box.primary
     set:
-      fill: $colour.brand
+      fill: $color.brand
       font.family: $font.base
       font.size: $font.lg
       font.weight: bold
@@ -20,16 +20,16 @@ styles:
       margin: $space.1
       opacity: 0.9
       radius: $radius.box
-      stroke: $colour.line
+      stroke: $color.line
       stroke.style: dashed
       stroke.width: $stroke.line
-      text.align: centre
-      text.colour: $colour.fill.grey
+      text.align: center
+      text.color: $color.fill.gray
       text.valign: middle
   - select: container.cards
     set:
       align: stretch
-      fill: $colour.container.fill
+      fill: $color.container.fill
       gap: $space.2
       justify: space-around
       padding: [$space.2, $space.3, $space.4, $space.5]
@@ -39,7 +39,7 @@ styles:
       jump.size: $jump.md
       marker.size: $marker.md
       route.stub: 24
-      stroke: $colour.text
+      stroke: $color.text
       stroke.style: dotted
       stroke.width: $stroke.hairline
   - select: connector.gapped

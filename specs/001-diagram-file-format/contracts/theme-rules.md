@@ -9,7 +9,7 @@ rules:
   - select: container.card > text.title
     set:
       font.size: $font.lg
-      fill: $colour.text
+      fill: $color.text
 ```
 
 `select` is one selector string; `set` is a flat map of style properties. Rules appear in diagram `styles`, theme `rules`, container `styles` (scoped), and inline element `style` (a rule with an implicit self selector).
@@ -34,8 +34,8 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 | Property | Value | Applies to |
 |---|---|---|
-| `fill` | colour or `none` | box, container, callout (later), topic (later) |
-| `stroke` | colour or `none` | box, container, connector |
+| `fill` | color or `none` | box, container, callout (later), topic (later) |
+| `stroke` | color or `none` | box, container, connector |
 | `stroke.width` | length ≥ 0 | box, container, connector |
 | `stroke.style` | `solid` / `dashed` / `dotted` | box, container, connector |
 | `radius` | length ≥ 0 | box (rounded), container |
@@ -43,20 +43,20 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `font.family` | string (generic keyword or name) | text-bearing elements |
 | `font.size` | length > 0 | text-bearing elements |
 | `font.weight` | integer 100 to 900, `normal`, `bold` | text-bearing elements |
-| `text.colour` | colour | text-bearing elements |
-| `text.align` | `start` / `centre` / `end` | text-bearing elements |
+| `text.color` | color | text-bearing elements |
+| `text.align` | `start` / `center` / `end` | text-bearing elements |
 | `text.valign` | `top` / `middle` / `bottom` | text-bearing elements |
 | `line.height` | number > 0 | text-bearing elements |
 | `padding`, `gap`, `margin` | length or `[t, r, b, l]` (padding, margin) | container defaults |
-| `align` | `start` / `centre` / `end` / `stretch` | container defaults |
-| `justify` | `start` / `centre` / `end` / `space-between` / `space-around` | container defaults |
+| `align` | `start` / `center` / `end` / `stretch` | container defaults |
+| `justify` | `start` / `center` / `end` / `space-between` / `space-around` | container defaults |
 | `marker.size` | length > 0 | connector |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
 | `route.radius` | length >= 0 | connector (feature 003: rounds orthogonal bends; accepts `$radius.*`; default 0; derived `corners` geometry) |
 | `route.stub` | length > 0 | connector (how far a route leaves an end before turning; default 16) |
 
-**Colour syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$colour.*` token. No named CSS colours, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
+**Color syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$color.*` token. No named CSS colors, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
 
 Later features add properties (for example table and callout properties in 003/004) as minor versions.
 
@@ -77,11 +77,11 @@ Layers, least → most local:
 
 ### Inheritance
 
-Inherited (from nearest ancestor): `font.family`, `font.size`, `font.weight`, `text.colour`, `text.align`, `line.height`. Not inherited: everything else (fill, stroke, padding, radius, …). Tokens resolve after layering, so a later layer can redefine a token and affect earlier rules.
+Inherited (from nearest ancestor): `font.family`, `font.size`, `font.weight`, `text.color`, `text.align`, `line.height`. Not inherited: everything else (fill, stroke, padding, radius, …). Tokens resolve after layering, so a later layer can redefine a token and affect earlier rules.
 
 ## Tokens
 
-Namespaces: `colour.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. Token values may reference another token (`$name`), cycles → `theme.token_cycle`. Overriding order = same as cascade layers.
+Namespaces: `color.*`, `font.*`, `space.*`, `stroke.*`, `radius.*`, `marker.*`, `jump.*`, `slot.*`. Token values may reference another token (`$name`), cycles → `theme.token_cycle`. Overriding order = same as cascade layers.
 
 ## Theme `extends` (FR-020)
 

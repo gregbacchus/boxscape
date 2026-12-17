@@ -115,11 +115,11 @@ impl Canvas {
                 let mut p = PathBuilder::new();
                 let fill = match part {
                     MarkerPart::Circle {
-                        centre,
+                        center,
                         radius,
                         fill,
                     } => {
-                        p.push_circle(px(centre.x), px(centre.y), px(*radius));
+                        p.push_circle(px(center.x), px(center.y), px(*radius));
                         *fill
                     }
                     MarkerPart::Polygon { points, .. } | MarkerPart::Polyline { points } => {

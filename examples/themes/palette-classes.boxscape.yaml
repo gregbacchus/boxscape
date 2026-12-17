@@ -1,6 +1,6 @@
 boxscape: "0.1"
 title: Palette classes
-description: Colour by class name. The default theme maps each hue class to its fill and ink tokens, so a theme override recolours the whole diagram.
+description: Color by class name. The default theme maps each hue class to its fill and ink tokens, so a theme override recolors the whole diagram.
 
 elements:
   api:

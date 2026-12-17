@@ -8,7 +8,7 @@ theme:
 styles:
   - select: box.datastore
     set:
-      stroke: $colour.line
+      stroke: $color.line
       stroke.style: dashed
 
 elements:

@@ -31,7 +31,7 @@
       "description": "A free-form scalar: text, a number, or a boolean (token values, style values, metadata).",
       "anyOf": [
         {
-          "description": "Text (colours, tokens such as `$space-2`, names).",
+          "description": "Text (colors, tokens such as `$space-2`, names).",
           "type": "string"
         },
         {
@@ -60,7 +60,7 @@
           "$ref": "#/$defs/TokenKind"
         },
         "name": {
-          "description": "The token name without `$`, such as `colour.fill.blue`.",
+          "description": "The token name without `$`, such as `color.fill.blue`.",
           "type": "string"
         },
         "origin": {
@@ -97,9 +97,9 @@
       "description": "What kind of value a token holds, from its namespace and value.",
       "oneOf": [
         {
-          "description": "A colour.",
+          "description": "A color.",
           "type": "string",
-          "const": "colour"
+          "const": "color"
         },
         {
           "description": "A length in diagram units.",

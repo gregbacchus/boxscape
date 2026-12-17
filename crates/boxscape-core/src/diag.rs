@@ -115,7 +115,7 @@ impl Diagnostic {
         Self::new(code, Severity::Warning, message)
     }
 
-    /// A diagnostic using the catalogue's default severity for `code`.
+    /// A diagnostic using the catalog's default severity for `code`.
     #[must_use]
     pub fn coded(code: &str, message: impl Into<String>) -> Self {
         Self::new(code, code::default_severity(code), message)
@@ -167,7 +167,7 @@ pub fn sort_diagnostics(diags: &mut [Diagnostic]) {
     });
 }
 
-/// The serialised validation result (INV-C3).
+/// The serialized validation result (INV-C3).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct ValidationReport {
     /// Report schema version; only minor additions are allowed within `"1"`.
@@ -412,7 +412,7 @@ pub mod code {
         ),
         (
             "syntax.crlf",
-            "The file uses CRLF line endings. They are accepted and normalised to LF.",
+            "The file uses CRLF line endings. They are accepted and normalized to LF.",
         ),
         (
             "syntax.indent",
@@ -910,7 +910,7 @@ mod tests {
     }
 
     #[test]
-    fn catalogue_codes_are_unique_and_warnings_flagged() {
+    fn catalog_codes_are_unique_and_warnings_flagged() {
         let mut seen = std::collections::BTreeSet::new();
         for (c, _) in code::ALL {
             assert!(seen.insert(*c), "duplicate code {c}");

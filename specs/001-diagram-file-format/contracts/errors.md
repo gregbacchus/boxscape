@@ -4,7 +4,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 
 ## Diagnostic shape (JSON)
 
-**Report envelope** (INV-C3): every serialised validation result is `{ "schema_version": "1", "diagnostics": [ … ] }`; fields are only added in minor versions of this report schema.
+**Report envelope** (INV-C3): every serialized validation result is `{ "schema_version": "1", "diagnostics": [ … ] }`; fields are only added in minor versions of this report schema.
 
 ```json
 {
@@ -22,7 +22,7 @@ Implements FR-038, FR-039, INV-C2, INV-I4. Codes are **stable**: never reused, n
 - Validation returns **all** diagnostics in one pass, ordered by (line, path, code) for determinism (INV-I4, INV-D1).
 - `hint` is present whenever a likely fix exists (nearest name by edit distance ≤ 2, valid alternatives, etc.).
 
-## Catalogue (v0.1)
+## Catalog (v0.1)
 
 | Group | Codes |
 |---|---|

@@ -11,7 +11,7 @@ Read `.specify/memory/invariants.md` (INV-C2..C5, INV-I1, I3, I5) first.
 - Thin adapter over `boxscape-core`; no domain logic in the CLI.
 - stdout = result only; stderr = logs/diagnostics. `--format json` on every command; JSON carries `schema_version`.
 - Read input from a file argument or `-` (stdin); write to stdout or `--output <path>`.
-- Never prompt; never require a TTY; colour only with explicit flag.
+- Never prompt; never require a TTY; color only with explicit flag.
 - Exit codes: 0 ok, 1 internal, 2 usage, 3 invalid input, 4 I/O, 5 limit exceeded (INV-C4). Document new ones before using them.
 - Errors: stable `code`, `message`, `hint` (how to fix), and location. Report all validation problems in one pass.
 - `--help` is written for an LLM: purpose, inputs, outputs, an example, failure modes. Include a `schema` subcommand that emits JSON Schemas.

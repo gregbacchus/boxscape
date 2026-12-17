@@ -14,12 +14,12 @@ elements:
     size: [160, 100]
   db-0:
     type: box
-    text: top-centre
+    text: top-center
     at: [500, 880]
     size: [90, 40]
   db-1:
     type: box
-    text: bottom-centre
+    text: bottom-center
     at: [610, 880]
     size: [90, 40]
   db-2:
@@ -131,7 +131,7 @@ elements:
     size: [90, 40]
   oval-9:
     type: box
-    text: centre
+    text: center
     at: [940, 500]
     size: [90, 40]
   rect:
@@ -181,7 +181,7 @@ elements:
     size: [90, 40]
   rect-8:
     type: box
-    text: centre
+    text: center
     at: [830, 60]
     size: [90, 40]
   round:
@@ -227,7 +227,7 @@ connectors:
     from: rect.bottom-right
     to: rect-7.top
   c09:
-    from: rect.centre
+    from: rect.center
     to: rect-8.top
   c10:
     from: round.top-left
@@ -263,7 +263,7 @@ connectors:
     from: oval.ellipse
     to: oval-8.top
   c21:
-    from: oval.centre
+    from: oval.center
     to: oval-9.top
   c22:
     from: gem.ne
@@ -284,10 +284,10 @@ connectors:
     from: gem.bottom
     to: gem-5.left
   c28:
-    from: db.top-centre
+    from: db.top-center
     to: db-0.left
   c29:
-    from: db.bottom-centre
+    from: db.bottom-center
     to: db-1.top
   c30:
     from: db.top-left

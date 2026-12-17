@@ -4,7 +4,7 @@ Decisions and rejected alternatives. IDs are cited by plan, contracts and tasks.
 
 ## R1. Name, shape and values of the property
 
-**Decision**: `anchor: [h, v]`, a two-element array (like `at`, `size`), each element `start | center | end` (`start` = left/top, `end` = right/bottom). Optional on `box`, `text` and `container`; absent means `[center, center]`. A written value is preserved by canonical serialisation, even when equal to the default (the same rule as every other optional property; no normalisation of defaults).
+**Decision**: `anchor: [h, v]`, a two-element array (like `at`, `size`), each element `start | center | end` (`start` = left/top, `end` = right/bottom). Optional on `box`, `text` and `container`; absent means `[center, center]`. A written value is preserved by canonical serialization, even when equal to the default (the same rule as every other optional property; no normalization of defaults).
 
 **Why**: owner's answers (pair form, en-US `center`, name `anchor`); `start|center|end` is already the vocabulary of `align` and `justify`, so agents learn one set.
 
@@ -52,13 +52,13 @@ The default applies **per axis, only when the box has no `size` property**. When
 
 `rule()` returns the default for a `box` with `size` absent. Alignment `stretch` treats such an axis as unset (the author did not fix it), so default-sized boxes still stretch in `align: stretch`, same as before; `Rule::Fixed` is returned with a flag `from_default`. Text elements and containers do not read the tokens.
 
-**Where the tokens live**: `tokens.rs` namespaces list gains `size`; `check_definition` accepts a number or `fit` for `size.*`; the token catalogue (`theme/catalogue.rs`) lists them with kind `size`, so they appear in the token listing with purpose strings (INV-Q5). Inline `tokens:` in a diagram can override them (fixtures use this).
+**Where the tokens live**: `tokens.rs` namespaces list gains `size`; `check_definition` accepts a number or `fit` for `size.*`; the token catalog (`theme/catalogue.rs`) lists them with kind `size`, so they appear in the token listing with purpose strings (INV-Q5). Inline `tokens:` in a diagram can override them (fixtures use this).
 
 **Rejected**: a style property `size` (style properties are not placement data; FR-008); engine constants (owner wants a theme value).
 
 ## R6. Blue default
 
-The default theme's `box` rule uses `$colour.fill.blue`/`$colour.ink.blue` (after the rename: `$color.fill.blue`, `$color.ink.blue`) instead of grey. The grey/gray class stays. `vivid` and `night` already define blue pairs, so unstyled boxes pick up their blue. Contrast of default and night blue pairs is checked by the existing contrast test (extended).
+The default theme's `box` rule uses `$colour.fill.blue`/`$colour.ink.blue` (after the rename: `$color.fill.blue`, `$color.ink.blue`) instead of gray. The gray/gray class stays. `vivid` and `night` already define blue pairs, so unstyled boxes pick up their blue. Contrast of default and night blue pairs is checked by the existing contrast test (extended).
 
 ## R7. Theme versions
 

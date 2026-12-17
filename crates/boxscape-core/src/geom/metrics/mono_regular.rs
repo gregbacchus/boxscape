@@ -2,7 +2,7 @@
 //!
 //! - Font: `JetBrains Mono Regular`
 //! - Version: Version 2.304; ttfautohint (v1.8.4.7-5d5b)
-//! - Licence: SIL Open Font License 1.1 (see NOTICE in README.md)
+//! - License: SIL Open Font License 1.1 (see NOTICE in README.md)
 //! - Source file: JetBrainsMono-Regular.ttf
 //! - SHA-256: a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f
 //! - Units per em: 1000

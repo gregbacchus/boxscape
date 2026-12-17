@@ -56,7 +56,7 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
             page(
                 "Anchors, attachments and connector data",
                 "Where connectors attach, how they route, and which end markers exist.",
-                &format!("{}\n{}", contract("anchors.md")?, anchors_catalogue()),
+                &format!("{}\n{}", contract("anchors.md")?, anchors_catalog()),
             ),
         ),
         (
@@ -64,7 +64,7 @@ pub fn pages(root: &Path) -> std::io::Result<Vec<(&'static str, String)>> {
             page(
                 "Themes, selectors and the cascade",
                 "How styles are chosen, layered and resolved.",
-                &format!("{}\n{}", contract("theme-rules.md")?, themes_catalogue()),
+                &format!("{}\n{}", contract("theme-rules.md")?, themes_catalog()),
             ),
         ),
         ("limits.md", limits()),
@@ -206,7 +206,7 @@ fn geometry(root: &Path) -> std::io::Result<String> {
             .collect();
         let _ = writeln!(body, "| `{shape:?}` | {} |", names.join(", "));
     }
-    body.push_str("\n## Marker catalogue at size 1 (from the code)\n\nEach marker travelling right with its tip at the origin and size 1000 (one diagram unit), coordinates in thousandths. `extent` is how far the marker reaches back from the tip.\n\n| Marker | Extent | Parts |\n|---|---|---|\n");
+    body.push_str("\n## Marker catalog at size 1 (from the code)\n\nEach marker traveling right with its tip at the origin and size 1000 (one diagram unit), coordinates in thousandths. `extent` is how far the marker reaches back from the tip.\n\n| Marker | Extent | Parts |\n|---|---|---|\n");
     for m in Marker::ALL {
         let Some(o) = markers::outline(m, [0, 0], Side::Right, 1000) else {
             let _ = writeln!(body, "| `{}` | 0 | none |", m.as_str());
@@ -514,7 +514,7 @@ fn schema_page() -> String {
             }
         }
     }
-    s.push_str("## Validation report\n\nEvery validation result serialises as `{ \"schema_version\": \"1\", \"diagnostics\": [ ... ] }`; see `schemas/diagnostic.schema.json`.\n");
+    s.push_str("## Validation report\n\nEvery validation result serializes as `{ \"schema_version\": \"1\", \"diagnostics\": [ ... ] }`; see `schemas/diagnostic.schema.json`.\n");
     page(
         "File structure",
         "Every property of the diagram and theme documents.",
@@ -553,7 +553,7 @@ fn value_keywords() -> String {
     "\n## Keywords\n\n| Keyword | Where | Meaning |\n|---|---|---|\n| `fit` | sizes | Size to content |\n| `fill` | sizes | Fill the available space |\n| `auto` | sizes | Let the layout decide |\n| `start` | connector coordinates | The connector's start point, as in `start + 20` |\n| `end` | connector coordinates | The connector's end point, as in `end - 8` |\n".to_string()
 }
 
-fn anchors_catalogue() -> String {
+fn anchors_catalog() -> String {
     let mut s = String::from("\n## Anchors by shape\n\n| Shape | Anchors |\n|---|---|\n");
     for shape in [
         Shape::Rectangle,
@@ -594,8 +594,8 @@ fn anchors_catalogue() -> String {
     s
 }
 
-fn themes_catalogue() -> String {
-    let purposes = theme::token_catalogue();
+fn themes_catalog() -> String {
+    let purposes = theme::token_catalog();
     let mut s = String::from(
         "\n## Built-in themes\n\nImmutable per version: `@1` never changes. The first explicit default version is applied first. With no explicit version the base is `boxscape/default@2`. `compact`, `vivid` and `night` are overrides: they define tokens only, so list them after the default (or alone: the default is still applied first). Each table below lists the tokens the theme itself defines.\n\n",
     );
@@ -679,7 +679,7 @@ fn contrast(a: &str, b: &str) -> f64 {
 /// The palette hues of each palette-bearing theme with their fill, ink and contrast ratio.
 fn palette_table() -> String {
     let mut s = String::from(
-        "### Palette hues\n\nUse a hue by class (`class: [blue]`) or by token (`fill: $colour.fill.blue`, `text.colour: $colour.ink.blue`). The class is defined by the default theme, so a stack that recolours the tokens recolours every use. Every pair meets a contrast ratio of 4.5.\n\n",
+        "### Palette hues\n\nUse a hue by class (`class: [blue]`) or by token (`fill: $color.fill.blue`, `text.color: $color.ink.blue`). The class is defined by the default theme, so a stack that recolors the tokens recolors every use. Every pair meets a contrast ratio of 4.5.\n\n",
     );
     for (title, stack) in [
         ("default", vec![]),
@@ -711,8 +711,8 @@ fn palette_table() -> String {
         for hue in theme::HUES {
             let get = |n: String| loaded.themes.tokens.get(&n).map(scalar).unwrap_or_default();
             let (fill, ink) = (
-                get(format!("colour.fill.{hue}")),
-                get(format!("colour.ink.{hue}")),
+                get(format!("color.fill.{hue}")),
+                get(format!("color.ink.{hue}")),
             );
             let _ = writeln!(
                 s,
@@ -727,7 +727,7 @@ fn palette_table() -> String {
         let _ = writeln!(s, "| `{name}` | {hint} |");
     }
     s.push('\n');
-    s.push_str("### Token listing\n\nThe library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`colour`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.\n\n");
+    s.push_str("### Token listing\n\nThe library function `boxscape_core::theme::token_listing` returns every token of a theme stack, sorted by name: `name`, `kind` (`color`, `length`, `number`, `text`), the final `value`, `source` (the token it was written as, when it is a reference), `purpose` (for built-in tokens) and `origin` (the theme that defined it, or `diagram`). Its JSON shape is `schemas/token-listing.schema.json`.\n\n");
     s
 }
 

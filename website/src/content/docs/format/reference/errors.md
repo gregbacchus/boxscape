@@ -15,7 +15,7 @@ Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never
 |---|---|---|
 | `syntax.tab` | error | A tab character was used for indentation. Indentation is spaces only. |
 | `syntax.bom` | warning | The file starts with a byte-order mark. It is ignored; remove it to be canonical. |
-| `syntax.crlf` | warning | The file uses CRLF line endings. They are accepted and normalised to LF. |
+| `syntax.crlf` | warning | The file uses CRLF line endings. They are accepted and normalized to LF. |
 | `syntax.indent` | error | Indentation is inconsistent or unexpected for the structure. |
 | `syntax.unterminated_string` | error | A double-quoted string was not closed before the end of the line. |
 | `syntax.bad_escape` | error | A double-quoted string contains an escape sequence the format does not define. |
@@ -610,7 +610,7 @@ Reported:
 
 ```text
 Error ref.unknown_anchor at line 10, column 11: 'ellipse' is not an anchor of 'a' (rectangle).
-  hint: Valid anchors here: top, right, bottom, left, top-left, top-right, bottom-left, bottom-right, centre.
+  hint: Valid anchors here: top, right, bottom, left, top-left, top-right, bottom-left, bottom-right, center.
 ```
 
 ### Example: `ref.unknown_class`
@@ -640,7 +640,7 @@ title: T
 styles:
   - select: box
     set:
-      fill: $colour.nope
+      fill: $color.nope
 elements:
   a:
     type: box
@@ -649,8 +649,8 @@ elements:
 Reported:
 
 ```text
-Error ref.unknown_token at line 6, column 13: Unknown token '$colour.nope'.
-  hint: Defined colour tokens: colour.canvas, colour.container.fill, colour.container.line, colour.fill.amber, colour.fill.blue, colour.fill.green, colour.fill.grey, colour.fill.indigo, colour.fill.rose, colour.fill.violet, colour.ink.amber, colour.ink.blue, colour.ink.green, colour.ink.grey, colour.ink.indigo, colour.ink.rose, colour.ink.violet, colour.line, colour.text, colour.text-muted.
+Error ref.unknown_token at line 6, column 13: Unknown token '$color.nope'.
+  hint: Defined color tokens: color.canvas, color.container.fill, color.container.line, color.fill.amber, color.fill.blue, color.fill.gray, color.fill.green, color.fill.indigo, color.fill.rose, color.fill.violet, color.ink.amber, color.ink.blue, color.ink.gray, color.ink.green, color.ink.indigo, color.ink.rose, color.ink.violet, color.line, color.text, color.text-muted.
 ```
 
 ### Example: `ref.retired_theme`
@@ -1195,14 +1195,14 @@ Error theme.cycle at line 3, column 5: Theme './a.theme.yaml' extends itself (./
 boxscape: "0.1"
 title: T
 tokens:
-  colour.a: $colour.b
-  colour.b: $colour.a
+  color.a: $color.b
+  color.b: $color.a
 ```
 
 Reported:
 
 ```text
-Error theme.token_cycle at line 4, column 13: Tokens refer to each other in a loop: colour.a -> colour.b.
+Error theme.token_cycle at line 4, column 12: Tokens refer to each other in a loop: color.a -> color.b.
   hint: Give one of these tokens a literal value.
 ```
 
@@ -1482,57 +1482,35 @@ Reported:
 ```text
 Error limit.string at line 3, column 14: string length (bytes) 38 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 6, column 3: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 8, column 3: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 8, column 3: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 9, column 3: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 9, column 3: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 14, column 3: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 14, column 3: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 16, column 3: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 15, column 3: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 52, column 13: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 16, column 3: string length (bytes) 18 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 17, column 3: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 18, column 3: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 20, column 3: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 43, column 13: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 52, column 13: string length (bytes) 22 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 53, column 15: string length (bytes) 22 exceeds the limit of 16.
+Error limit.string at line 53, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
 Error limit.string at line 55, column 15: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
 Error limit.string at line 68, column 21: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 74, column 20: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 74, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 77, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 85, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 81, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 86, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 85, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 89, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 86, column 20: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 90, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 89, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 93, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 90, column 20: string length (bytes) 18 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 93, column 13: string length (bytes) 18 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 94, column 20: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 97, column 13: string length (bytes) 18 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 98, column 20: string length (bytes) 17 exceeds the limit of 16.
-  hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 101, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 97, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
 ```
 
