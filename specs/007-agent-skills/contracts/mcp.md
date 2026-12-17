@@ -38,8 +38,7 @@ Params: `_meta` (required by the protocol layer), optional `cursor`. Result: all
       "resources": [
         { "uri": "skill://draw-diagram/SKILL.md", "digest": "sha256:…", "size": 6123 },
         { "uri": "skill://draw-diagram/references/layout.md", "digest": "sha256:…", "size": 3012 }
-      ],
-      "_meta": { "io.modelcontextprotocol.skills/boxscape-tool-version": "0.1.0" }
+      ]
     }
   ]
 }

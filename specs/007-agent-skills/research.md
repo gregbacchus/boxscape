@@ -4,7 +4,7 @@ All unknowns from the plan's Technical Context, resolved. Sources: the MCP skill
 
 ## R1. Can `rmcp` serve the skills extension?
 
-**Decision**: Yes, with no library change and no fork. The repo's `rmcp = "3.9"` already resolves to 3.15.0 in `Cargo.lock`. Use only what `rmcp` provides:
+**Decision**: Yes, with no library change and no fork. The repo's `rmcp = "3.9"` already resolves to 3.15.0 in `Cargo.lock`, and 3.15 has **typed, first-class support for SEP-2640** (found while implementing T017): `ServerHandler::list_skills`, `get_skill`, `read_resource_directory`, the model types `Skill`, `SkillFrontmatter`, `SkillResource`, `SkillResources`, `CacheScope`, and `ServerCapabilities::builder().enable_skills_with_directory_read()`. We implement those typed handlers over the embedded skills (not rmcp's filesystem-backed `SkillCatalog`, which would read the disk at request time). The earlier plan to route `on_custom_request` is therefore unnecessary. Facilities used:
 
 | Need | `rmcp` 3.15.0 facility (verified in source) |
 |---|---|

@@ -343,3 +343,28 @@ pub fn check_diagrams(files: &FileSet<'_>) -> Vec<Problem> {
 pub fn check_shipped_diagrams() -> Vec<Problem> {
     check_diagrams(&super::embedded_files())
 }
+
+/// The canonical text of a diagram, or `None` when it has errors.
+#[must_use]
+pub fn canonical_of(text: &str) -> Option<String> {
+    diagnostics_of(text).1
+}
+
+/// Rewrites every diagram fence of a Markdown file into canonical form (fences with errors, and
+/// fences that expect diagnostics but do not load, are left alone). Used by the bless workflow.
+#[must_use]
+pub fn bless_markdown(text: &str) -> Option<String> {
+    let found = fences(text).ok()?;
+    let mut out = text.to_string();
+    for fence in found
+        .iter()
+        .filter(|f| f.lang == "yaml" && is_diagram(&f.body))
+    {
+        if let Some(canonical) = canonical_of(&fence.body) {
+            if canonical != fence.body {
+                out = out.replacen(&fence.body, &canonical, 1);
+            }
+        }
+    }
+    Some(out)
+}

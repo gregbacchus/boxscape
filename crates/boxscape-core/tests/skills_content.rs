@@ -140,3 +140,37 @@ fn shipped_diagrams_are_clean_and_canonical() {
     let problems = check::check_shipped_diagrams();
     assert!(problems.is_empty(), "{}", report(&problems));
 }
+
+/// `BOXSCAPE_BLESS=1 cargo test -p boxscape-core --test skills_content bless` rewrites every
+/// valid diagram in `skills/` (example files and yaml fences) into canonical form. Review the diff.
+#[test]
+fn bless_skill_diagrams_when_asked() {
+    if std::env::var_os("BOXSCAPE_BLESS").is_none() {
+        return;
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../skills");
+    let mut stack = vec![root];
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                stack.push(path);
+                continue;
+            }
+            let name = path.to_string_lossy().to_string();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let blessed = if name.ends_with(".boxscape.yaml") {
+                check::canonical_of(&text)
+            } else if name.ends_with(".md") {
+                check::bless_markdown(&text)
+            } else {
+                None
+            };
+            if let Some(new) = blessed {
+                if new != text {
+                    std::fs::write(&path, new).unwrap();
+                }
+            }
+        }
+    }
+}

@@ -8,6 +8,7 @@ pub mod digest;
 pub mod error;
 pub mod examples;
 pub mod frontmatter;
+pub mod view;
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
