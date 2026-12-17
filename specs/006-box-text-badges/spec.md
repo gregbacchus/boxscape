@@ -36,6 +36,11 @@ The feature is **additive**: a plain `text: Foo` and every existing diagram reso
 - Q: Does a connector attach to the box or the badge? → A: The attachment point stays on the box's anchor; if a badge covers it, the connector ends at the badge's outline instead of running under it (owner: "its anchor should probably take the badge into account").
 - Q: Colors? → A: Each badge can carry its own color (owner). The default is the theme's badge color; a badge in the map form may also be written as a mapping with its text and a hue class, see FR-009.
 - Q: Existing "badge" concepts? → A: 001 plans numbered markers (FR-030d) and a table-cell badge (FR-031a) but builds neither; they do not conflict, and they may later be defined in terms of this badge. The word "marker" is already taken by connector end markers, so this feature does not use it.
+- Q: How does an author give one badge its own color? → A: A badge value is a string, or a mapping `{text, class, style}` "to keep options open" (owner): `class` is the list of hue classes an element takes, and `style` is a mapping of style properties (for example `fill`, `text.color`) applied to that badge only, as an element's own `style` is. Only `text` is required.
+- Q: On a box with rounded corners, which point does a corner badge center on? → A: The point on the actual outline: the 45-degree point of the rounded corner arc (for a sharp rectangle, the corner itself), so a badge always straddles the drawn edge. The side positions (`top`, `right`, `bottom`, `left`) are the midpoints of the sides.
+- Q: Is a badge painted above neighboring elements? → A: Yes. All badges are painted after all elements (above everything, in the order of their boxes), so a neighbor or a later sibling never hides one; the paint order of everything else is unchanged.
+- Q: Which property sets the gap between texts that share a row or column? → A: A new box style property `text.gap` (a length of at least 0), default `$space.2` (8) in the built-in themes and the `compact` token set tighter, named for what it does so it is not confused with a container's layout `gap`.
+- Q: How wide may each text in a shared row be, and how is it aligned? → A: By column: left-column texts are left-aligned, center texts centered, right-column texts right-aligned (the box's `text.align` no longer applies to the placement of a zone, only to the lines inside a wrapped zone). Each text keeps its natural width, but never wider than the row's content width minus the other texts of that row and the gaps between them; a text that still does not fit wraps at that width, and the existing text-overflow warning fires if it cannot. A row's height is its tallest text.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,7 +118,7 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 - A badge and a text at the same position: both are shown; the badge sits on the outline and the text inside, and the overlap warning applies only when the badge covers the text block.
 - `center` as a badge position: not an outline point, so it is rejected with the valid outline positions listed.
-- A badge at a corner of a box with rounded corners: it is centered on the corner anchor point the shape publishes (the rounded outline passes inside the sharp corner); the contract states exactly which point is used.
+- A badge at a corner of a box with rounded corners: it is centered on the 45-degree point of the corner arc (FR-008), so it always touches the drawn outline; the geometry fixtures state the arithmetic.
 - A badge or text with an empty string: rejected like any empty text, with a hint.
 - Very long badge text: a badge does not wrap; it grows. The existing text and size limits bound it.
 - A badge hanging outside a container that clips: it is clipped with the box, like any other drawn part of the box.
@@ -139,13 +144,14 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 - **FR-006**: A `box` MUST accept an optional `badge`: a string (a badge at the default position, top-right) or, in Phase 2, a map from position to string. The same position names as FR-002 apply.
 - **FR-007**: The positions a shape accepts for `badge` MUST be the anchor points the shape has on its outline: for `rectangle` and `rounded`, the eight outline positions (not `center`); for `diamond` and `ellipse`, `top`, `right`, `bottom` and `left`; for the cylinders, their outline anchors. Any other position (including `center`) MUST be a validation error with the valid list in its hint, in the same style as an unknown connector anchor.
-- **FR-008**: A badge MUST be centered on the outline point of its position, so it straddles the box's edge. The box's own rectangle and size are unchanged by a badge.
-- **FR-009**: Each badge MUST be able to carry its own color. A badge value is a string, or a mapping `{text, class}` where `class` is the list of hue classes an element already accepts (`blue`, `rose`, …); with neither, the badge takes the theme's badge color. A badge's color never changes the box's.
+- **FR-008**: A badge MUST be centered on the outline point of its position, so it straddles the box's edge: a side position is the midpoint of that side, and a corner position is the point on the drawn outline at 45 degrees (the box's corner itself when the radius is 0; for a corner radius `r` it is the point `r x (1 - cos 45 degrees)` in from each side, about `0.293 r`). The box's own rectangle and size are unchanged by a badge.
+- **FR-009**: Each badge MUST be able to carry its own look. A badge value is a string, or a mapping `{text, class, style}`: `text` (required) is the badge text, `class` is the list of hue classes an element already accepts (`blue`, `rose`, …), and `style` is a mapping of badge style properties (the `badge.*` properties of FR-010 and the common `fill`, `stroke` and text properties) applied to that badge only. With no `class` or `style` the badge takes the theme's badge look. A badge's class and style never change the box's own.
 - **FR-010**: A badge MUST have its own themed look: a pill (fully rounded) with a fill, text color, padding, radius and text size taken from theme properties (`badge.*`), defined for the built-in themes so a badge with no styling is readable. A diagram's `styles` and `tokens` MAY override them like any other style.
 - **FR-011**: A badge's text MUST NOT wrap; the pill is as wide as the text plus its padding.
 - **FR-012**: A badge MUST NOT take part in fit sizing: two boxes that differ only by a badge resolve to equal sizes and positions, and layout (flow, stack, grid) ignores it.
 - **FR-013**: The canvas bounds (`canvas.size: auto`) MUST include every badge so none is cropped.
 - **FR-014**: A warning MUST be raised, naming the box and the badge position, when a badge's rectangle overlaps the box's own text block.
+- **FR-014a**: Badges MUST be painted after every element, so no element, whatever its `z` or position in the file, covers a badge. Badges are painted in the order of their boxes (and, within a box, in the order of the positions: `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom`, `bottom-right`), and a connector is drawn under badges.
 
 **Connectors and badges**
 
@@ -154,8 +160,8 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 
 **Text zone placement and fit (Phase 3)**
 
-- **FR-017**: Each text zone MUST be placed at its position inside the box's content area (inside the padding): left, center and right horizontally, top, middle and bottom vertically, using the box's text alignment for any wrapping within the zone.
-- **FR-018**: `size: fit` MUST size the box to hold every zone plus the box padding and a gap between texts that share a row or a column. The gap MUST come from a theme property so it can be changed. A text that is not centered on an axis also reserves one gap on the opposite side of that axis (a text only in `top-left` leaves one extra gap to its right and one below it), so the padding around a lone corner text is deliberately uneven; this is the expected result, not a defect.
+- **FR-017**: Each text zone MUST be placed at its position inside the box's content area (inside the padding): left-column texts left-aligned, `center` texts centered and right-column texts right-aligned horizontally; top, middle and bottom rows vertically. A text keeps its natural width but never exceeds the row's content width minus the other texts in that row and the gaps between them, wrapping at that width when it is longer; the box's `text.align` applies only to the lines inside a wrapped zone. A row's height is its tallest text.
+- **FR-018**: `size: fit` MUST size the box to hold every zone plus the box padding and a gap between texts that share a row or a column. The gap is the box style property `text.gap` (a length of at least 0, default `$space.2`), set by a theme rule, `styles` or the box's own `style`. A text that is not centered on an axis also reserves one gap on the opposite side of that axis (a text only in `top-left` leaves one extra gap to its right and one below it), so the padding around a lone corner text is deliberately uneven; this is the expected result, not a defect.
 - **FR-019**: A `center` text MUST stay centered in the box even when a left or right text shares its row; the width MUST then be at least `2 x max(left, right) + center + 2 x gap`.
 - **FR-020**: On a fixed-size axis the existing text-overflow warning MUST apply to any zone that does not fit.
 
@@ -189,9 +195,9 @@ An agent reading the format reference, the guide and the `boxscape-format` skill
 - Badges apply to `box` only in this version; containers, text elements and tables are later work.
 - A box's `text` stays a plain string in the common case; the map form is only for several places at once.
 - Per-text styling is not part of this feature: every zone inherits the box's text style, and the map values are strings so a later version can accept a mapping per entry without breaking documents.
-- The badge's color is expressed with the existing hue classes (`blue`, `rose`, …) in the `{text, class}` form; a separate color shorthand is not added (owner can revise in clarify).
+- A badge's own look is written with `class` and `style` in the `{text, class, style}` form (owner decision in clarify); no separate color shorthand is added.
 - The default badge position is the top-right corner; straddling the outline is the only placement; an inside-the-box placement is possible later through a theme property and is not built.
-- The gap between texts that share a row or column is a theme property with a small default; no new unit is introduced.
+- The gap between texts that share a row or column is the new style property `text.gap` (default `$space.2`, owner decision in clarify); no new unit is introduced.
 - A connector that ends at a badge keeps its attachment's anchor name and spacing; only the drawn end moves (FR-016).
 - Pre-1.0: the feature is additive, so no migration note is needed; the existing `text` string form is unchanged.
 - CLI and MCP surfaces gain no new flags or tools; they pick the change up through the core (INV-C5).
