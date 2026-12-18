@@ -1,0 +1,62 @@
+# title: How elbow routes bend for each pair of sides
+# description: Five boxes in a two-column grid show every default route: facing sides on one row give a straight line, bottom-to-top across columns gives a Z, bottom-to-right gives an L, and top-to-top gives a U. Pick the sides that give the simplest shape for your layout.
+# tags: connectors, routes, elbow, sides, straight, z-route, l-route, u-route
+boxscape: "0.1"
+title: Route shapes
+
+elements:
+  grid:
+    type: container
+    layout:
+      mode: grid
+      gap: 72
+      align: center
+      columns: 2
+    children:
+      a:
+        type: box
+        text: A
+        size: [100, 50]
+      b:
+        type: box
+        text: B
+        size: [100, 50]
+      c:
+        type: box
+        text: C
+        size: [100, 50]
+      d:
+        type: box
+        text: D
+        size: [100, 50]
+      e:
+        type: box
+        text: E
+        size: [100, 50]
+
+connectors:
+  l-shape:
+    from: d.bottom
+    to: e.right
+    ends:
+      to: arrow
+  straight:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+  straight-2:
+    from: c.right
+    to: d.left
+    ends:
+      to: arrow
+  u-shape:
+    from: a.top
+    to: b.top
+    ends:
+      to: arrow
+  z-shape:
+    from: b.bottom
+    to: c.top
+    ends:
+      to: arrow

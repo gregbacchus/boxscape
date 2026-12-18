@@ -1,0 +1,31 @@
+# title: Choosing the side a route leaves and arrives on
+# description: route.exit and route.enter force the sides when the anchors alone would give a worse shape. Here the connector leaves the right side and arrives at the right side of the box below, which makes a tidy bracket instead of a long Z.
+# tags: connectors, exit, enter, sides, route, bracket
+boxscape: "0.1"
+title: Exit and enter
+
+elements:
+  column:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 64
+      align: start
+    children:
+      top:
+        type: box
+        text: Top
+      bottom:
+        type: box
+        text: Bottom
+
+connectors:
+  bracket:
+    from: top.right
+    to: bottom.right
+    route:
+      exit: right
+      enter: right
+    ends:
+      to: arrow

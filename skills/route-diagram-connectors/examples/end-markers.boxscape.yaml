@@ -1,0 +1,44 @@
+# title: Choosing end markers
+# description: ends.to and ends.from pick a marker for each end; arrow for flow, arrow-open for a lighter flow, circle or dot for a start, and a different marker on each end for a two-way relation. Markers are 8 units long by default, so the boxes need a gap longer than that.
+# tags: connectors, markers, ends, arrow, circle, dot, two-way
+boxscape: "0.1"
+title: End markers
+
+elements:
+  col:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 40
+    children:
+      a:
+        type: box
+        text: A
+      b:
+        type: box
+        text: B
+      c:
+        type: box
+        text: C
+      d:
+        type: box
+        text: D
+
+connectors:
+  flow:
+    from: a.bottom
+    to: b.top
+    ends:
+      to: arrow
+  light:
+    from: b.bottom
+    to: c.top
+    ends:
+      to: arrow-open
+  owner:
+    from: c.bottom
+    to: d.top
+    ends:
+      from: dot
+      to: arrow

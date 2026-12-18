@@ -1,0 +1,39 @@
+# title: Crossing connectors and hops
+# description: Where two orthogonal connectors cross, one hops over the other by default (the horizontal one). jumps: over or under on a connector chooses which; jumps: none draws a plain crossing. Better still, rearrange so they do not cross. The boxes are placed by hand here because the crossing needs open space between them.
+# tags: connectors, jumps, crossing, hop, over, under
+boxscape: "0.1"
+title: Crossing connectors
+
+elements:
+  left:
+    type: box
+    text: Left
+    at: [80, 140]
+    size: [100, 50]
+  right:
+    type: box
+    text: Right
+    at: [440, 140]
+    size: [100, 50]
+  top:
+    type: box
+    text: Top
+    at: [260, 40]
+    size: [100, 50]
+  bottom:
+    type: box
+    text: Bottom
+    at: [260, 240]
+    size: [100, 50]
+
+connectors:
+  across:
+    from: left.right
+    to: right.left
+    ends:
+      to: arrow
+  down:
+    from: top.bottom
+    to: bottom.top
+    ends:
+      to: arrow
