@@ -11,32 +11,27 @@ elements:
   a:
     type: box
     text: A
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
   b:
     type: box
     text: B
-    at: [120, 0]
-    anchor: [start, start]
+    at: [170, 20]
     size: [100, 40]
   c:
     type: box
     text: C
-    at: [240, 0]
-    anchor: [start, start]
+    at: [290, 20]
     size: [100, 40]
   d:
     type: box
     text: D
-    at: [360, 0]
-    anchor: [start, start]
+    at: [410, 20]
     size: [100, 40]
   hub:
     type: box
     text: Hub
-    at: [200, 200]
-    anchor: [start, start]
+    at: [280, 230]
     size: [160, 60]
 
 connectors:

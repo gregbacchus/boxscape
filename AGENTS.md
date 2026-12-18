@@ -29,6 +29,7 @@ crates/boxscape-core   pure model, validation, geometry resolution (`geom/`), re
 crates/boxscape-cli    `boxscape` binary, thin adapter
 crates/boxscape-mcp    MCP server, thin adapter
 crates/xtask           `cargo xtask schemas|docs` generators (repo automation, not published)
+skills/                shipped agent skills (SKILL.md, references/, examples/), embedded in the binary and served by `boxscape skills` and the MCP skills extension
 schemas/               generated JSON Schemas (never hand-edit; CI drift check)
 examples/              sample diagrams shared by tests and docs (`geometry/`: hand-derived resolution fixtures)
 website/               Astro Starlight docs site (npm; separate from Cargo)
@@ -43,6 +44,7 @@ Governing documents: `.specify/memory/constitution.md` (principles) and `.specif
 - **The file format must be documented exhaustively, with examples (constitution Principle VIII, INV-Q5).** Every element, property, value form, enum value, token, anchor, algorithm, and diagnostic code needs a reference entry and a working example, updated in the same change. Examples live in `examples/`, are executed by tests, and feed the website.
 - Any change to user-visible behavior (commands, flags, MCP tools, formats, error codes, limits) updates `README.md`, the relevant `website/` pages, and `examples/` **in the same change**. Not "later".
 - Every feature's `tasks.md` includes a documentation task; a feature isn't complete without it.
+- **Shipped skills stay current (constitution Principle IX, INV-K).** Any change to the format, CLI commands or flags, MCP tools, or diagnostic codes updates the affected skills in `skills/` in the same change, and every feature's `tasks.md` includes a skills task. The tests in `crates/boxscape-core/tests/skills_content.rs` fail on stale examples, unknown diagnostic codes and drifted generated regions (`cargo xtask docs` rewrites them). Examples in skills and docs are minimal and show best practice: rely on defaults and container layout, and set `at`, `size` or `anchor` only where the example is about them. Website examples show the rendered image beside the YAML (`<Example name="..." />`).
 - Prefer generated reference (help text, schemas, error codes) over hand-written copies; hand-written pages cover concepts and guides.
 - Documented examples must be exercised by tests so they can't rot (INV-Q4).
 - Docs describe only what exists. Mark planned work explicitly as planned; remove docs for removed features.
@@ -127,7 +129,7 @@ Also run `cargo deny check` and `cargo audit` when dependencies change. Never re
 | Skill | Use when |
 |---|---|
 | `speckit-*` | Spec-driven development workflow (see above) |
-| `boxscape-format` | Authoring, validating, and canonicalizing `*.boxscape.yaml` diagrams |
+| `boxscape-format` | Pointer to the shipped skills (`boxscape skills show draw-diagram`), plus the "when you change the format" checklist; the authoring rules live in `skills/` |
 | `rust-quality` | Writing/reviewing Rust; running the quality gates; setting up lints |
 | `mcp-tool-design` | Adding or changing an MCP tool/resource/prompt |
 | `agent-cli-design` | Adding or changing a CLI command, flag, output format, or error |

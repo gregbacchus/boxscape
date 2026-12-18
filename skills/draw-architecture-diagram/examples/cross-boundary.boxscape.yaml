@@ -1,0 +1,67 @@
+# title: Connectors that cross group boundaries
+# description: A client outside the system calls a gateway inside a nested group, which calls a service in a second group. The connectors name the protocol on each hop; connectors may cross container borders freely, and only boxes in the way raise warnings.
+# tags: architecture, connectors, labels, boundary, cross-group, row
+boxscape: "0.1"
+title: Request path
+
+elements:
+  path:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 72
+      align: center
+    children:
+      client:
+        type: box
+        shape: rounded
+        text: Browser
+      edge:
+        type: container
+        slots:
+          title: Edge
+        children:
+          gateway:
+            type: box
+            text: API gateway
+      core:
+        type: container
+        layout:
+          mode: stack
+          direction: column
+          gap: 24
+        slots:
+          title: Core
+        children:
+          orders:
+            type: box
+            text: Orders service
+          db:
+            type: box
+            shape: cylinder
+            text: Orders DB
+            size: [160, 80]
+
+connectors:
+  c1:
+    from: client.right
+    to: gateway.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTPS
+  c2:
+    from: gateway.right
+    to: orders.left
+    ends:
+      to: arrow
+    labels:
+      - text: gRPC
+  c3:
+    from: orders.bottom
+    to: db.top
+    ends:
+      to: arrow
+    labels:
+      - text: SQL

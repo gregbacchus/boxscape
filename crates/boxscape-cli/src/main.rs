@@ -5,6 +5,9 @@ use boxscape_core::{
     diag::{Diagnostic, ValidationReport, code},
     render,
 };
+mod skills;
+mod skills_install;
+
 use clap::{Parser, Subcommand, ValueEnum};
 use serde_json::json;
 use std::{
@@ -18,7 +21,8 @@ use std::{
 #[command(
     name = "boxscape",
     version,
-    about = "Validate and render Boxscape diagrams"
+    about = "Validate and render Boxscape diagrams",
+    after_help = "New to boxscape? Run `boxscape skills show draw-diagram` for the how-to guide."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -28,7 +32,7 @@ struct Cli {
 enum Command {
     /// Render diagram YAML to a PNG file or stdout. Invalid diagrams exit 3, I/O errors 4, limits 5.
     #[command(
-        after_help = "Example: boxscape render examples/basic/three-boxes.boxscape.yaml -o boxes.png"
+        after_help = "Example: boxscape render examples/basic/three-boxes.boxscape.yaml -o boxes.png\n\nNew to boxscape? Run `boxscape skills show draw-diagram` for the how-to guide."
     )]
     Render {
         /// Input file or - for stdin. Local themes are relative to the input file.
@@ -42,6 +46,11 @@ enum Command {
         /// JSON returns dimensions and the file path or base64 PNG.
         #[arg(long, value_enum, default_value = "png")]
         format: Format,
+    },
+    /// Built-in how-to guides ("skills") for drawing diagrams; start with `boxscape skills show draw-diagram`.
+    Skills {
+        #[command(subcommand)]
+        command: skills::SkillsCommand,
     },
 }
 #[derive(Clone, Copy, ValueEnum)]
@@ -76,12 +85,15 @@ fn read(input: impl Read) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 fn run(cli: Cli) -> io::Result<u8> {
-    let Command::Render {
-        input,
-        output,
-        default_theme,
-        format,
-    } = cli.command;
+    let (input, output, default_theme, format) = match cli.command {
+        Command::Render {
+            input,
+            output,
+            default_theme,
+            format,
+        } => (input, output, default_theme, format),
+        Command::Skills { command } => return skills::run(command),
+    };
     let (bytes, root) = if input == Path::new("-") {
         (read(io::stdin().lock())?, None)
     } else {

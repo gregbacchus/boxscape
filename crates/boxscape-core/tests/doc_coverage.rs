@@ -333,7 +333,11 @@ fn geometry_reference_and_fixtures_are_documented() {
         if name.ends_with(".boxscape.yaml") {
             assert!(
                 guides.contains(&format!("examples/geometry/{name}"))
-                    || guides.contains(&format!("geometry/{name}")),
+                    || guides.contains(&format!("geometry/{name}"))
+                    || guides.contains(&format!(
+                        "<Example name=\"geometry/{}\"",
+                        name.trim_end_matches(".boxscape.yaml")
+                    )),
                 "{name} is not shown in any guide page"
             );
         }

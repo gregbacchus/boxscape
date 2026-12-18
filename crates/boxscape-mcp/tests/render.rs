@@ -39,8 +39,12 @@ fn render_png_over_stdio() {
     assert_eq!(init["result"]["serverInfo"]["name"], "boxscape");
     send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
     let list = send(json!({"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}));
-    let tool = &list["result"]["tools"][0];
-    assert_eq!(tool["name"], "render_png");
+    let tool = list["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "render_png")
+        .expect("render_png is listed");
     assert_eq!(
         tool["inputSchema"]["properties"]["diagram"]["type"],
         "string"

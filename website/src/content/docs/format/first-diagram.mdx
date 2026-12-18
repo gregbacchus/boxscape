@@ -2,18 +2,17 @@
 title: Your first diagram
 description: "Write, validate and read back the smallest useful diagram."
 ---
-import { Code } from '@astrojs/starlight/components';
-import three from '../../../../../examples/basic/three-boxes.boxscape.yaml?raw';
+import Example from '../../../components/Example.astro';
 
 A diagram is a mapping with a required `boxscape` version and, in practice, `elements` and `connectors`:
 
-<Code code={three} lang="yaml" title="examples/basic/three-boxes.boxscape.yaml" />
+<Example name="basic/three-boxes" />
 
 What to notice:
 
 - `boxscape: "0.1"` must be present. Without it nothing else is read (`version.missing`).
 - Every element and connector has an **id**: the key of its entry. Ids match `^[A-Za-z][A-Za-z0-9_-]{0,63}$` and are unique across the whole diagram, including nested elements.
-- `at: [x, y]` and `size: [w, h]` place and size an element in diagram units. Y points down; the origin is the top-left of the parent.
+- Nothing is positioned or sized. The root lays the three boxes out in a row, each box is as wide as the default and as tall as its text, and the gaps grow to fit the connector labels. Set `at: [x, y]` or `size: [w, h]` (diagram units, Y down) only where you need an exact spot or size. See [Layout and containers](../layout-and-containers/) and [Placing elements](../placing-elements/).
 - A connector attaches to an element with `id.anchor`, such as `web.right`. See [Connectors and anchors](../connectors-and-anchors/).
 - No `theme` is needed: `boxscape/default@1` is applied to documents without an explicit base. Add `theme: [boxscape/compact@1]` or `boxscape/night@1` to change size or color. See [Themes and palette](../themes-and-palette/).
 - A `title` is recommended; without one you get the warning `meta.no_title`.

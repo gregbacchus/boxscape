@@ -1,0 +1,95 @@
+# title: Three lanes with a decision and a side exit
+# description: A decision lives in one lane; its "yes" exit hands off to the next lane and its "no" exit stays in the same lane at the next column. Columns are 240 apart (x = 80, 320, 560) in every lane so steps line up across lanes.
+# tags: swimlane, lanes, decision, diamond, labels, columns, three-lanes
+boxscape: "0.1"
+title: Refund approval
+
+elements:
+  lanes:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 0
+    children:
+      customer:
+        type: container
+        class:
+          - blue
+        kind: lane
+        size: [760, 140]
+        slots:
+          header: Customer
+        children:
+          request:
+            type: box
+            text: Request refund
+            at: [80, 50%]
+            size: [140, 50]
+      support:
+        type: container
+        class:
+          - green
+        kind: lane
+        size: [760, 160]
+        slots:
+          header: Support
+        children:
+          review:
+            type: box
+            text: Review request
+            at: [80, 50%]
+            size: [140, 50]
+          eligible:
+            type: box
+            shape: diamond
+            text: Eligible?
+            at: [320, 50%]
+            size: [200, 100]
+          decline:
+            type: box
+            class:
+              - rose
+            text: Send decline
+            at: [560, 50%]
+            size: [140, 50]
+      finance:
+        type: container
+        class:
+          - amber
+        kind: lane
+        size: [760, 140]
+        slots:
+          header: Finance
+        children:
+          pay:
+            type: box
+            text: Issue refund
+            at: [320, 50%]
+            size: [140, 50]
+
+connectors:
+  c1:
+    from: request.bottom
+    to: review.top
+    ends:
+      to: arrow
+  c2:
+    from: review.right
+    to: eligible.left
+    ends:
+      to: arrow
+  c3:
+    from: eligible.bottom
+    to: pay.top
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"
+  c4:
+    from: eligible.right
+    to: decline.left
+    ends:
+      to: arrow
+    labels:
+      - text: "no"

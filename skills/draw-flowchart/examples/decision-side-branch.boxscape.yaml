@@ -1,0 +1,61 @@
+# title: Decision with the main path down and the exception to the side
+# description: A column keeps the main flow reading top to bottom; the exception box sits to the right of the decision using a relative position and a start anchor so its left edge, not its center, is 80 units from the diamond.
+# tags: flowchart, decision, diamond, labels, branch, yes-no, column
+boxscape: "0.1"
+title: Sign-in flow
+
+elements:
+  main:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 40
+      align: center
+    children:
+      start:
+        type: box
+        shape: rounded
+        text: Open app
+      form:
+        type: box
+        text: Enter credentials
+      valid:
+        type: box
+        shape: diamond
+        text: Valid?
+      home:
+        type: box
+        shape: rounded
+        text: Home screen
+  retry:
+    type: box
+    text: Show error
+    at: [valid.right + 80, valid.center]
+    anchor: [start, center]
+
+connectors:
+  c1:
+    from: start.bottom
+    to: form.top
+    ends:
+      to: arrow
+  c2:
+    from: form.bottom
+    to: valid.top
+    ends:
+      to: arrow
+  c3:
+    from: valid.bottom
+    to: home.top
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"
+  c4:
+    from: valid.right
+    to: retry.left
+    ends:
+      to: arrow
+    labels:
+      - text: "no"

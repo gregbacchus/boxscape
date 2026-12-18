@@ -45,6 +45,13 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Agent skills',
+					items: [
+						{ label: 'Overview', slug: 'skills' },
+						{ label: 'Skills reference (generated)', slug: 'skills/reference' },
+					],
+				},
+				{
 					label: 'Format reference (generated)',
 					items: [{ autogenerate: { directory: 'format/reference' } }],
 				},

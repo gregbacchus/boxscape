@@ -56,6 +56,4 @@ elements:
           t2:
             type: box
             text: Review
-            at: [t1.right + 8, t1.top]
-            anchor: [start, start]
             size: [110, 40]

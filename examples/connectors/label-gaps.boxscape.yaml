@@ -10,33 +10,25 @@ elements:
     type: container
     class:
       - blue
+    layout:
+      mode: grid
+      gap: 100
+      columns: 2
     slots:
       title: Group
     children:
       a:
         type: box
         text: A
-        at: [0, 0]
-        anchor: [start, start]
-        size: [100, 50]
       b:
         type: box
         text: B
-        at: [a.right + 180, a.top]
-        anchor: [start, start]
-        size: [100, 50]
       c:
         type: box
         text: C
-        at: [a.left, a.bottom + 70]
-        anchor: [start, start]
-        size: [100, 50]
       d:
         type: box
         text: D
-        at: [b.left, c.top]
-        anchor: [start, start]
-        size: [100, 50]
 
 connectors:
   default:

@@ -39,25 +39,37 @@ elements:
   web:
     type: box
     text: Web server
-    at: [100, 70]
-    size: [120, 60]
   api:
     type: box
     shape: rounded
     text: API
-    at: [300, 70]
-    size: [120, 60]
 connectors:
   c1:
     from: web.right
     to: api.left
+    labels:
+      - text: HTTP
 ```
 
-`at` is where the element's **anchor** goes; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
+The root lays the boxes out in a row and widens the gap to fit the connector label, so nothing needs a position or size. Add `at` or `size` only where you want an exact spot or size. `at` places an element by its **anchor**; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
 
 A `box` can carry a `badge` (`badge: "3"`): a small pill centered on its top-right outline point, styled by the theme, that never changes the box's size and that connectors ending there stop at. A box's `text` can also be a map from position to text (`text: {top-left: Title, bottom: Caption}`), and `size: fit` makes room for every text. See [Badges and text zones](website/src/content/docs/format/badges-and-text-zones.mdx).
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
+
+### Agent skills
+
+boxscape ships skills that teach an agent to draw diagrams, embedded in the binary: `draw-diagram` (start here), `draw-flowchart`, `draw-swimlane-diagram`, `draw-architecture-diagram`, `route-diagram-connectors` and `fit-diagram-text`.
+
+```sh
+boxscape skills list                         # names and descriptions
+boxscape skills show draw-diagram            # read a skill (or <name>/<file>)
+boxscape skills examples "decision diamond"  # find an example by what it shows
+boxscape skills install --user --host claude # or --claude <dir>, --agents <dir>
+boxscape skills export ./skills-out          # plain folders, no marker
+```
+
+The MCP server serves the same skills through the `io.modelcontextprotocol/skills` extension, with the `get_skill` and `find_example` tools for clients without it. See the [guide](website/src/content/docs/skills/index.mdx); the skill sources are in `skills/`.
 
 ### Resolving geometry
 
@@ -67,7 +79,7 @@ Documentation lives in `website/` (`format/` guides and a generated `format/refe
 
 ```bash
 cargo xtask schemas   # schemas/*.schema.json (CI fails on drift)
-cargo xtask docs      # website/src/content/docs/format/reference/*.md
+cargo xtask docs      # website/src/content/docs/format/reference/*.md, the skills reference, skill tables
 cd website && npm ci && npm run build
 ```
 
@@ -79,6 +91,7 @@ cd website && npm ci && npm run build
 | `crates/boxscape-cli` | `boxscape` binary (thin adapter) |
 | `crates/boxscape-mcp` | MCP server (thin adapter) |
 | `crates/xtask` | `cargo xtask schemas` and `cargo xtask docs` generators |
+| `skills/` | Shipped agent skills, embedded in the binary |
 | `schemas/` | Generated JSON Schemas (committed, drift-checked) |
 | `examples/` | Sample diagrams shared by tests and docs |
 | `website/` | Astro Starlight docs site |

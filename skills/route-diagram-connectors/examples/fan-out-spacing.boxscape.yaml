@@ -1,0 +1,52 @@
+# title: Several connectors on one side are spaced evenly
+# description: A hub sends three connectors out of its right side. Ends on one side spread evenly with no fractions at all; add a fraction (hub.right@0.5) only to pin one to a point, and give two ends the same fraction only when they should merge.
+# tags: connectors, fan-out, spacing, anchors, even-spacing, hub, columns
+boxscape: "0.1"
+title: Fan-out
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 96
+      align: center
+    children:
+      hub:
+        type: box
+        text: Hub
+        size: [120, 120]
+      targets:
+        type: container
+        layout:
+          mode: stack
+          direction: column
+          gap: 24
+        children:
+          one:
+            type: box
+            text: First
+          two:
+            type: box
+            text: Second
+          three:
+            type: box
+            text: Third
+
+connectors:
+  c1:
+    from: hub.right
+    to: one.left
+    ends:
+      to: arrow
+  c2:
+    from: hub.right
+    to: two.left
+    ends:
+      to: arrow
+  c3:
+    from: hub.right
+    to: three.left
+    ends:
+      to: arrow

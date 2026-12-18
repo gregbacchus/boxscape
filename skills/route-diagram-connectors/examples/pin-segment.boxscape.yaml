@@ -1,0 +1,25 @@
+# title: Pinning a segment of an elbow route
+# description: A Z route has three segments; pinning the middle one (index 1) with a number moves the vertical run to x = 260 instead of the midpoint. Index 0 and the last cannot be pinned, and a percentage needs an owner whose size is fixed.
+# tags: connectors, segments, pin, route, elbow, z-route
+boxscape: "0.1"
+title: Pinned segment
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [100, 100]
+  b:
+    type: box
+    text: B
+    at: [400, 260]
+
+connectors:
+  c1:
+    from: a.right
+    to: b.left
+    route:
+      segments:
+        "1": 260
+    ends:
+      to: arrow

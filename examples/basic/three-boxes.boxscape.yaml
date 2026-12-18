@@ -2,32 +2,24 @@
 #
 # Everything an agent needs to remember about the canonical form is visible here:
 # ids are sorted, properties are in a fixed order, and a one-line edit is a one-line diff.
+# Nothing is positioned or sized: the root lays the boxes out in a row, and the gaps grow
+# to fit the connector labels.
 boxscape: "0.1"
 title: Web application
 description: A web server calls an API, which reads from a database.
 
 elements:
+  web:
+    type: box
+    text: Web server
   api:
     type: box
     shape: rounded
     text: API
-    at: [240, 40]
-    anchor: [start, start]
-    size: [120, 60]
   db:
     type: box
     shape: cylinder
     text: Database
-    at: [440, 40]
-    anchor: [start, start]
-    size: [120, 60]
-  # The entry point; try moving it with `at`.
-  web:
-    type: box
-    text: Web server
-    at: [40, 40]
-    anchor: [start, start]
-    size: [120, 60]
 
 connectors:
   c1:

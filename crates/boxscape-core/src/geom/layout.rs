@@ -1163,7 +1163,7 @@ impl<'a> Engine<'a> {
             // (contract C5). Solving for size gives 1.5 * text, or text + cross / 3 once the cross
             // size is the smaller side.
             let other = if axis == Axis::X { Axis::Y } else { Axis::X };
-            let cross = self.size(n, other);
+            let cross = self.cap_cross(n, other);
             raw = if 3 * raw <= 2 * cross {
                 rdiv(i128::from(3 * raw), 2)
             } else {
@@ -1177,6 +1177,20 @@ impl<'a> Engine<'a> {
             }
         }
         raw
+    }
+
+    /// The cross size a cylinder's cap follows while its own size is being worked out. Asking for the
+    /// arranged size would be circular for an in-flow child (the arrangement needs this size first),
+    /// so a size that fits or is unset uses its natural size.
+    fn cap_cross(&mut self, n: usize, other: Axis) -> i64 {
+        match self.rule(n, other) {
+            Rule::Fixed(v) => self.clamp(n, other, v),
+            Rule::Fit { .. } => {
+                let raw = self.natural(n, other);
+                self.clamp(n, other, raw)
+            }
+            _ => self.size(n, other),
+        }
     }
 
     /// The tight `(lo, hi)` bounds of container `n`'s content on `axis`, in its local coordinates

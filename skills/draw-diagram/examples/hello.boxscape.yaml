@@ -1,0 +1,36 @@
+# title: Three boxes with labeled connectors
+# description: The smallest useful diagram: a web server calls an API that reads from a database, in the root's default row with the gaps growing to fit the labels.
+# tags: starter, connectors, labels, row, cylinder
+boxscape: "0.1"
+title: Web application
+description: A web server calls an API, which reads from a database.
+
+elements:
+  web:
+    type: box
+    text: Web server
+  api:
+    type: box
+    shape: rounded
+    text: API
+  db:
+    type: box
+    shape: cylinder
+    text: Database
+    size: [160, 80]
+
+connectors:
+  c1:
+    from: web.right
+    to: api.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTP
+  c2:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+    labels:
+      - text: SQL

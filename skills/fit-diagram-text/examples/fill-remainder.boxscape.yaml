@@ -1,0 +1,28 @@
+# title: Sharing the leftover width with fill
+# description: In a container of known width, a fixed sidebar and a fill box share the row: fill takes whatever width the fixed boxes leave, so the layout survives a change to the container width. fill needs a parent whose width does not depend on its content.
+# tags: text, fill, sizing, row, layout, remainder
+boxscape: "0.1"
+title: Fill the remainder
+
+elements:
+  bar:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 16
+      align: center
+    size: [520, fit]
+    children:
+      logo:
+        type: box
+        text: Logo
+        size: [100, 56]
+      title:
+        type: box
+        text: Page title takes the rest of the row
+        size: [fill, 56]
+      menu:
+        type: box
+        text: Menu
+        size: [100, 56]

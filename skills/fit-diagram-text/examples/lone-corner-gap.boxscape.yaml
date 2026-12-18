@@ -1,0 +1,24 @@
+# title: A lone corner text leaves extra room on the opposite sides
+# description: When a box's only text is in a corner, fit sizing reserves one gap on the opposite side, so the box is a little wider and taller than the text alone. That is expected, not a bug; put the main text in the center zone if you want a snug box.
+# tags: text, zones, fit, gap, corner, padding
+boxscape: "0.1"
+title: Lone corner text
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 32
+      align: start
+    children:
+      corner:
+        type: box
+        text:
+          top-left: Corner only
+        size: [fit, fit]
+      centered:
+        type: box
+        text: Centered
+        size: [fit, fit]

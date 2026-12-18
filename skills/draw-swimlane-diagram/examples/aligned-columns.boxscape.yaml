@@ -1,0 +1,68 @@
+# title: Shared columns keep lanes readable
+# description: Every lane places its steps at the same x columns (80, 260, 440) so a step's column tells you the order of events, and straight vertical handoffs line up. Compare with ragged x values, which bend every connector.
+# tags: swimlane, lanes, columns, grid, alignment, sequence
+boxscape: "0.1"
+title: Release pipeline
+
+elements:
+  lanes:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 0
+    children:
+      dev:
+        type: container
+        class:
+          - blue
+        kind: lane
+        size: [640, 130]
+        slots:
+          header: Developer
+        children:
+          commit:
+            type: box
+            text: Commit
+            at: [80, 50%]
+            size: [120, 50]
+      ci:
+        type: container
+        class:
+          - amber
+        kind: lane
+        size: [640, 130]
+        slots:
+          header: CI
+        children:
+          build:
+            type: box
+            text: Build and test
+            at: [260, 50%]
+            size: [140, 50]
+      ops:
+        type: container
+        class:
+          - green
+        kind: lane
+        size: [640, 130]
+        slots:
+          header: Operations
+        children:
+          deploy:
+            type: box
+            text: Deploy
+            at: [440, 50%]
+            size: [120, 50]
+
+connectors:
+  c1:
+    from: commit.right
+    to: build.top
+    ends:
+      to: arrow
+  c2:
+    from: build.right
+    to: deploy.top
+    ends:
+      to: arrow

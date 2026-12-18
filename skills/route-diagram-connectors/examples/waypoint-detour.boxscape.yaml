@@ -1,0 +1,35 @@
+# title: Steering a connector around a box with a waypoint
+# description: The direct route from Start to End would cross the Blocker in the middle. Two waypoints in route.via, placed in the free space below the row, steer the route down, along and up again, so it arrives at End.bottom vertically. Waypoint values can be relative (blocker.bottom + 48) so they follow the layout; use one waypoint per bend you want.
+# tags: connectors, via, waypoint, detour, route, avoid, crossing
+boxscape: "0.1"
+title: Detour with a waypoint
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 80
+      align: center
+    children:
+      start:
+        type: box
+        text: Start
+      blocker:
+        type: box
+        text: Blocker
+      end:
+        type: box
+        text: End
+
+connectors:
+  around:
+    from: start.bottom
+    to: end.bottom
+    route:
+      via:
+        - [start.center, blocker.bottom + 48]
+        - [end.center, blocker.bottom + 48]
+    ends:
+      to: arrow

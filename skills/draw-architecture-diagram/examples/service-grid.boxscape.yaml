@@ -1,0 +1,49 @@
+# title: A grid of services in one container
+# description: Six services in a three-column grid inside one panel. The grid gives equal rows and columns, which keeps a large set of similar things tidy, and connectors are drawn only for the relationships that matter.
+# tags: architecture, grid, services, microservices, panel
+boxscape: "0.1"
+title: Platform services
+
+elements:
+  platform:
+    type: container
+    class:
+      - violet
+    kind: panel
+    layout:
+      mode: grid
+      gap: 32
+      columns: 3
+    slots:
+      title: Platform
+    children:
+      gateway:
+        type: box
+        text: Gateway
+      auth:
+        type: box
+        text: Auth
+      users:
+        type: box
+        text: Users
+      orders:
+        type: box
+        text: Orders
+      billing:
+        type: box
+        text: Billing
+      search:
+        type: box
+        text: Search
+
+connectors:
+  c1:
+    from: gateway.right
+    to: auth.left
+    ends:
+      to: arrow
+  c2:
+    from: gateway.bottom
+    to: orders.top
+    ends:
+      to: arrow

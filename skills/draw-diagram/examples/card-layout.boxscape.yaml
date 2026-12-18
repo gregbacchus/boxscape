@@ -1,0 +1,20 @@
+# title: Card with two aligned boxes
+# description: A container card that lays out two boxes in a row; the card sizes itself around them.
+# tags: starter, container, card, alignment, layout
+boxscape: "0.1"
+title: Card layout
+
+elements:
+  card:
+    type: container
+    kind: card
+    layout:
+      mode: stack
+      direction: row
+    children:
+      left:
+        type: box
+        text: Left
+      right:
+        type: box
+        text: Right

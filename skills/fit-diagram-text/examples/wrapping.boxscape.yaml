@@ -1,0 +1,28 @@
+# title: Wrapping long text at a width
+# description: Text wraps only when it has a definite width. The first box has no width and stays on one line; the second wraps at a max-width of 160; the third has a fixed width of 160 and a fit height, which wraps and grows the box. A word wider than the width still overflows.
+# tags: text, wrap, max-width, fit, height, sizing, long-text
+boxscape: "0.1"
+title: Wrapping
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 32
+      align: start
+    children:
+      one-line:
+        type: box
+        text: This label stays on one line because it has no width
+        size: [fit, fit]
+      wrapped:
+        type: box
+        text: This label wraps because max-width gives it a definite width
+        size: [fit, fit]
+        max-width: 160
+      fixed:
+        type: box
+        text: This label wraps inside a fixed width and grows taller
+        size: [160, fit]

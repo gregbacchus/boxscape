@@ -2,10 +2,8 @@
 title: Styling and themes
 description: "Classes, rules, tokens and the cascade."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import themed from '../../../../../examples/themed/architecture-default.boxscape.yaml?raw';
-import styleProps from '../../../../../examples/styling/properties-and-tokens.boxscape.yaml?raw';
-import scoped from '../../../../../examples/styling/container-scoped.boxscape.yaml?raw';
 import acme from '../../../../../examples/themes/acme.theme.yaml?raw';
 
 Appearance is separate from structure. Elements carry `class` names; **rules** decide what a class looks like.
@@ -33,7 +31,7 @@ Tokens are named values written `$namespace.name`: `color.*`, `font.*`, `space.*
 
 `boxscape/default@1` is applied to documents without an explicit base first, so a diagram that names no theme still looks finished: pastel fills, rounded corners, no outline on boxes, a faint outline on containers, rounded connector elbows. Anything in a later layer overrides it.
 
-<Code code={themed} lang="yaml" title="examples/themed/architecture-default.boxscape.yaml" />
+<Example name="themed/architecture-default" />
 
 `boxscape/compact@1`, `boxscape/vivid@1` and `boxscape/night@1` are token-only overrides you stack on top of it; see [Themes and palette](../themes-and-palette/).
 
@@ -43,13 +41,13 @@ The three built-ins that shipped with the first release (`light`, `dark`, `mono`
 
 A container's own `styles:` list uses the same rules, but they apply only to that container's descendants. Here the group's `box` rule styles `api` and `worker` but not `other`:
 
-<Code code={scoped} lang="yaml" title="examples/styling/container-scoped.boxscape.yaml" />
+<Example name="styling/container-scoped" />
 
 A container-scoped rule that matches nothing inside that container gets the warning `theme.no_effect`.
 
 ## Every property and token
 
-<Code code={styleProps} lang="yaml" title="examples/styling/properties-and-tokens.boxscape.yaml" />
+<Example name="styling/properties-and-tokens" />
 
 ## A custom theme
 

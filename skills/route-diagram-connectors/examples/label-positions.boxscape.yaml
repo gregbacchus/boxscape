@@ -1,0 +1,43 @@
+# title: Where a label sits on its connector
+# description: A label defaults to the middle of the path. at: start or end moves it to that end, a fraction such as 0.25 places it along the path, offset nudges it, and the gap in the line grows with label.padding. Two labels on one connector need a long path, so this example uses 110 between boxes; short labels (one to three words) read best.
+# tags: connectors, labels, position, offset, padding, start, end
+boxscape: "0.1"
+title: Label positions
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 110
+    children:
+      a:
+        type: box
+        text: Client
+      b:
+        type: box
+        text: Server
+      c:
+        type: box
+        text: Cache
+
+connectors:
+  lookup:
+    from: b.bottom
+    to: c.top
+    ends:
+      from: arrow
+      to: arrow
+    labels:
+      - text: lookup
+  request:
+    from: a.bottom
+    to: b.top
+    ends:
+      to: arrow
+    labels:
+      - text: request
+        at: "0.25"
+      - text: 200 OK
+        at: "0.75"

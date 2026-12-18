@@ -1,0 +1,43 @@
+# title: Rounding the bends of elbow connectors
+# description: style route.radius rounds each bend of an orthogonal route; 0 is sharp and larger values are rounder. The default theme already rounds by 10, so set it on a connector only when you want a different look.
+# tags: connectors, rounded, radius, style, elbow, bends
+boxscape: "0.1"
+title: Rounded bends
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [80, 40]
+    size: [100, 50]
+  b:
+    type: box
+    text: B
+    at: [260, 160]
+    size: [100, 50]
+  c:
+    type: box
+    text: C
+    at: [480, 40]
+    size: [100, 50]
+  d:
+    type: box
+    text: D
+    at: [660, 160]
+    size: [100, 50]
+
+connectors:
+  sharp:
+    from: c.right
+    to: d.top
+    ends:
+      to: arrow
+    style:
+      route.radius: 0
+  soft:
+    from: a.right
+    to: b.top
+    ends:
+      to: arrow
+    style:
+      route.radius: 24

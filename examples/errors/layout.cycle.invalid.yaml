@@ -12,15 +12,12 @@ elements:
   anchor-point:
     type: box
     at: [300, 0]
-    anchor: [start, start]
     size: [20, 20]
   panned:
     type: container
     at: [0, 100]
-    anchor: [start, start]
     children:
       b:
         type: box
         at: ["anchor-point.left", 0]
-        anchor: [start, start]
         size: [20, 20]

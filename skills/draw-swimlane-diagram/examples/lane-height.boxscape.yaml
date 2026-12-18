@@ -1,0 +1,59 @@
+# title: Sizing a lane for its tallest step
+# description: One lane holds a tall wrapped step. A lane's content box is its height minus about 56 of padding, so the 120-tall step needs a lane at least 176 tall; 200 leaves a margin. A step's x is its center, so keep x at least half the step width from the content box's left edge. Size every lane for its tallest step, then give all lanes the same width.
+# tags: swimlane, lanes, sizing, height, wrap, fit
+boxscape: "0.1"
+title: Tall step
+
+elements:
+  lanes:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 0
+    children:
+      review:
+        type: container
+        class:
+          - violet
+        kind: lane
+        size: [600, 200]
+        slots:
+          header: Review
+        children:
+          notes:
+            type: box
+            text: Collect written feedback from every reviewer and merge it into one list
+            at: [120, 50%]
+            size: [200, 120]
+          sign:
+            type: box
+            text: Sign off
+            at: [420, 50%]
+            size: [140, 50]
+      release:
+        type: container
+        class:
+          - green
+        kind: lane
+        size: [600, 120]
+        slots:
+          header: Release
+        children:
+          ship:
+            type: box
+            text: Ship
+            at: [420, 50%]
+            size: [140, 50]
+
+connectors:
+  c1:
+    from: notes.right
+    to: sign.left
+    ends:
+      to: arrow
+  c2:
+    from: sign.bottom
+    to: ship.top
+    ends:
+      to: arrow

@@ -6,12 +6,17 @@ use boxscape_core::{
     render,
     resolver::InMemoryResolver,
 };
+use boxscape_mcp::skills;
 use rmcp::{
-    ServerHandler, ServiceExt,
+    ErrorData, RoleServer, ServerHandler, ServiceExt,
     handler::server::router::tool::ToolRouter,
     model::{
-        CallToolResult, ContentBlock, Implementation, JsonObject, ServerCapabilities, ServerConfig,
+        CallToolResult, ContentBlock, GetSkillRequestParams, GetSkillResult, Implementation,
+        JsonObject, ListResourcesResult, ListSkillsResult, PaginatedRequestParams,
+        ReadResourceDirectoryRequestParams, ReadResourceDirectoryResult, ReadResourceRequestParams,
+        ReadResourceResponse, ServerCapabilities, ServerConfig,
     },
+    service::RequestContext,
     tool, tool_handler, tool_router,
 };
 use serde_json::{Value, json};
@@ -72,15 +77,118 @@ impl Server {
             Err(report) => CallToolResult::structured_error(json!(report)),
         }
     }
+
+    #[tool(
+        description = "Read boxscape's built-in how-to guides ('skills') for drawing diagrams. With no arguments, lists the skills. With `name`, returns that skill's SKILL.md. With `name` and `path`, returns a supporting file (a reference or an example). Start with name `draw-diagram`. Use this when your client does not show boxscape skills as resources. Example: {\"name\":\"draw-diagram\"}",
+        input_schema = rmcp::model::object(json!(schemars::schema_for!(skills::GetSkillInput))),
+        annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
+    )]
+    fn get_skill(arguments: JsonObject) -> CallToolResult {
+        let input: skills::GetSkillInput = match serde_json::from_value(Value::Object(arguments)) {
+            Ok(input) => input,
+            Err(err) => {
+                return CallToolResult::structured_error(json!({
+                    "schema_version": "1",
+                    "error": {"code": "schema.wrong_type", "message": err.to_string(),
+                        "hint": "Provide optional string fields `name` and `path` only."}
+                }));
+            }
+        };
+        match skills::get_skill_tool(&input) {
+            Ok((value, text)) => {
+                let mut result = CallToolResult::structured(value);
+                result.content = vec![ContentBlock::text(text)];
+                result
+            }
+            Err(err) => CallToolResult::structured_error(err.envelope()),
+        }
+    }
+
+    #[tool(
+        description = "Find a worked boxscape example diagram by what it shows, for example 'swim lane with labeled connectors' or 'badge on a box'. Returns ranked matches (skill, path, title, tags). Set include_content to get the full YAML to adapt. No match returns an empty list and a hint listing the available tags. Example: {\"query\":\"decision diamond\",\"include_content\":true}",
+        input_schema = rmcp::model::object(json!(schemars::schema_for!(skills::FindExampleInput))),
+        annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
+    )]
+    fn find_example(arguments: JsonObject) -> CallToolResult {
+        let input: skills::FindExampleInput = match serde_json::from_value(Value::Object(arguments))
+        {
+            Ok(input) => input,
+            Err(err) => {
+                return CallToolResult::structured_error(
+                    boxscape_core::skills::SkillsError::ExampleQuery {
+                        reason: err.to_string(),
+                    }
+                    .envelope(),
+                );
+            }
+        };
+        match skills::find_example_tool(&input) {
+            Ok((value, text)) => {
+                let mut result = CallToolResult::structured(value);
+                result.content = vec![ContentBlock::text(text)];
+                result
+            }
+            Err(err) => CallToolResult::structured_error(err.envelope()),
+        }
+    }
 }
 
 #[allow(clippy::unused_async_trait_impl)] // rmcp generates async trait methods.
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for Server {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build()).with_server_info(
-            Implementation::new(boxscape_mcp::SERVER_NAME, boxscape_core::version()),
+        ServerConfig::new(
+            ServerCapabilities::builder()
+                .enable_tools()
+                .enable_resources()
+                .enable_skills_with_directory_read()
+                .build(),
         )
+        .with_instructions(skills::INSTRUCTIONS)
+        .with_server_info(Implementation::new(
+            boxscape_mcp::SERVER_NAME,
+            boxscape_core::version(),
+        ))
+    }
+
+    async fn list_skills(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListSkillsResult, ErrorData> {
+        Ok(skills::list_skills())
+    }
+
+    async fn get_skill(
+        &self,
+        request: GetSkillRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<GetSkillResult, ErrorData> {
+        skills::get_skill(&request.uri)
+    }
+
+    async fn read_resource_directory(
+        &self,
+        request: ReadResourceDirectoryRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceDirectoryResult, ErrorData> {
+        skills::read_directory(&request.uri)
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        Ok(ListResourcesResult::with_all_items(skills::resources()))
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        skills::read_resource(&request.uri).map(Into::into)
     }
 }
 

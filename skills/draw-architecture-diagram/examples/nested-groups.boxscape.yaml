@@ -1,0 +1,64 @@
+# title: Nested groups for a cloud network
+# description: A region contains a network, which contains two subnets, each a group with its own boxes. Containers fit their children, so nothing is sized by hand; the outer containers grow around the inner ones. Nesting depth reads as scope.
+# tags: architecture, nested, groups, cloud, network, fit, containers
+boxscape: "0.1"
+title: Cloud network
+
+elements:
+  region:
+    type: container
+    class:
+      - gray
+    kind: panel
+    slots:
+      title: Region eu-west
+    children:
+      network:
+        type: container
+        class:
+          - indigo
+        kind: panel
+        layout:
+          mode: stack
+          direction: row
+          gap: 32
+        slots:
+          title: Private network
+        children:
+          public:
+            type: container
+            layout:
+              mode: stack
+              direction: column
+              gap: 24
+            slots:
+              title: Public subnet
+            children:
+              lb:
+                type: box
+                text: Load balancer
+              bastion:
+                type: box
+                text: Bastion host
+          private:
+            type: container
+            layout:
+              mode: stack
+              direction: column
+              gap: 24
+            slots:
+              title: Private subnet
+            children:
+              api:
+                type: box
+                text: API servers
+              jobs:
+                type: box
+                text: Job workers
+
+connectors:
+  c1:
+    from: lb.right
+    to: api.left
+    ends:
+      to: arrow

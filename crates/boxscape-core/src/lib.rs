@@ -14,6 +14,7 @@ pub mod model;
 pub mod render;
 pub mod resolver;
 pub mod schema;
+pub mod skills;
 pub mod spelling;
 pub mod theme;
 pub mod validate;

@@ -2,19 +2,10 @@
 title: "Placing elements: anchors and panning"
 description: "Where `at` puts an element (the element anchor), default box sizes, and containers that pan to wrap their content."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import tinted from '../../../../../examples/containers/tinted-groups.boxscape.yaml?raw';
-import cylinders from '../../../../../examples/shapes/cylinders.boxscape.yaml?raw';
-import nine from '../../../../../examples/geometry/anchor-all-nine.boxscape.yaml?raw';
 import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
-import noAt from '../../../../../examples/geometry/anchor-no-at.boxscape.yaml?raw';
-import oddSize from '../../../../../examples/geometry/anchor-odd-size.boxscape.yaml?raw';
-import relSize from '../../../../../examples/geometry/anchor-relative-size.boxscape.yaml?raw';
-import inStack from '../../../../../examples/geometry/anchor-in-stack-ignored.boxscape.yaml?raw';
-import pan from '../../../../../examples/geometry/pan-add-left.boxscape.yaml?raw';
 import panOut from '../../../../../examples/geometry/pan-add-left.geometry.json?raw';
-import room from '../../../../../examples/layout/connector-room.boxscape.yaml?raw';
-import sizes from '../../../../../examples/layout/default-box-sizes.boxscape.yaml?raw';
 
 ## The element anchor
 
@@ -29,34 +20,34 @@ The default is `[center, center]`, so `at: [100, 100]` puts the *center* of the 
 
 With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10, 20}` for `start`, `center` and `end`. A size with an odd thousandth rounds half away from zero. Nine boxes at the same `at`, one per anchor:
 
-<Code code={nine} lang="yaml" title="examples/geometry/anchor-all-nine.boxscape.yaml" />
+<Example name="geometry/anchor-all-nine" />
 <Code code={nineOut} lang="json" title="examples/geometry/anchor-all-nine.geometry.json" />
 
 A percent `at` is the anchor point's position in the parent's content box. A relative size (`size: [a.right, 10]`) is measured from the `at` coordinate. Children of `stack`, `flow` and `grid` containers are placed by the layout, so their `anchor` has no effect there.
 
 Three more executed fixtures, each opening with its hand derivation. An odd size rounds half away from zero on thousandths (a 41 × 21 box centered on (100, 100) starts at 79.5, 89.5):
 
-<Code code={oddSize} lang="yaml" title="examples/geometry/anchor-odd-size.boxscape.yaml" />
+<Example name="geometry/anchor-odd-size" />
 
 A relative size is the reference coordinate minus the `at` coordinate, whatever the anchor, and never goes below 0:
 
-<Code code={relSize} lang="yaml" title="examples/geometry/anchor-relative-size.boxscape.yaml" />
+<Example name="geometry/anchor-relative-size" />
 
 In a `flow` or `stack` container the `anchor` of an in-flow child is ignored:
 
-<Code code={inStack} lang="yaml" title="examples/geometry/anchor-in-stack-ignored.boxscape.yaml" />
+<Example name="geometry/anchor-in-stack-ignored" />
 
 ### Auto-layout by default, and no `at`
 
 A container with no `layout`, and the diagram root, lays its children out as a `flow` row. A child with `at` leaves the flow and is placed by `at` and `anchor`; children without `at` follow each other. Only in an explicit `layout: {mode: none}` container does an element without `at` have its anchor point at the container's local origin (0, 0):
 
-<Code code={noAt} lang="yaml" title="examples/geometry/anchor-no-at.boxscape.yaml" />
+<Example name="geometry/anchor-no-at" />
 
 ## Default box size and color
 
 A box with no `size` takes its size per axis from two theme tokens, `size.box.width` (`160`; `120` in `compact`) and `size.box.height` (`fit`). A token is a length of at least 0 or the word `fit`. A written `size` always wins. A box without a color is blue. Because the tokens are ordinary tokens, a theme or a diagram's `tokens:` can change them:
 
-<Code code={sizes} lang="yaml" title="examples/layout/default-box-sizes.boxscape.yaml" />
+<Example name="layout/default-box-sizes" />
 
 `text` elements and containers are `fit` on both axes.
 
@@ -64,13 +55,13 @@ A box with no `size` takes its size per axis from two theme tokens, `size.box.wi
 
 An unclassed box inside a container that carries a color class (`gray`, `blue`, `indigo`, `violet`, `green`, `amber` or `rose`) is drawn as a surface-colored card, so it stands out from the tint. A box that names a color class keeps it, and boxes in unclassed containers stay blue.
 
-<Code code={tinted} lang="yaml" title="examples/containers/tinted-groups.boxscape.yaml" />
+<Example name="containers/tinted-groups" />
 
 ## Cylinders
 
 `cylinder` has its caps on the top and bottom; `cylinder-horizontal` lies on its side with the caps left and right, which suits queues and pipes. Its extra anchors are `left-center` and `right-center` (the centers of the end ellipses), and a connector to `top-center` or `left-center` points into the visible end face. The far caps (`bottom-center`, `right-center`) are inside the plain body, so a connector there ends on the outline.
 
-<Code code={cylinders} lang="yaml" title="examples/shapes/cylinders.boxscape.yaml" />
+<Example name="shapes/cylinders" />
 
 ## Diamonds
 
@@ -80,7 +71,7 @@ A `diamond` box keeps its text inside the inscribed rectangle: half the width by
 
 A container whose size on an axis is `fit` (the default for a container) wraps the tight bounds of its content on that axis, **including negative coordinates**. Its local origin (where children's `at` is measured from) moves so everything fits; this is the **pan**. Add a child to the left of the others and the container grows leftward; no other child's `at` changes, and the offsets between the other children do not change. The resolved geometry publishes the container's `origin` in diagram space.
 
-<Code code={pan} lang="yaml" title="examples/geometry/pan-add-left.boxscape.yaml" />
+<Example name="geometry/pan-add-left" />
 <Code code={panOut} lang="json" title="examples/geometry/pan-add-left.geometry.json" />
 
 Rules:
@@ -100,7 +91,7 @@ Rules:
 
 In a `stack` or `flow` container, the gap between two neighbors grows to fit the label of a connector joining their facing sides (`a.right` to `b.left` in a row, `a.bottom` to `b.top` in a column, or bare ids). The room is the label's extent along the flow, plus both end markers, plus the `marker.size` as clearance on each side. Only the pairs that need it grow; other gaps keep `gap`.
 
-<Code code={room} lang="yaml" title="examples/layout/connector-room.boxscape.yaml" />
+<Example name="layout/connector-room" />
 
 ## Migrating older diagrams
 

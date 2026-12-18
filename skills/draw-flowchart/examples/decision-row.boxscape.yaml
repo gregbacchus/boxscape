@@ -1,0 +1,50 @@
+# title: Decision in a row with the exception routed underneath
+# description: A horizontal flow where the "no" exit leaves the bottom of the diamond and returns under the row to the exception box. Both boxes share one row, so the U-shaped route needs no waypoints.
+# tags: flowchart, decision, diamond, labels, row, u-route
+boxscape: "0.1"
+title: Order check
+
+elements:
+  flow:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 56
+      align: center
+    children:
+      start:
+        type: box
+        shape: rounded
+        text: Order received
+      check:
+        type: box
+        shape: diamond
+        text: In stock?
+      ship:
+        type: box
+        text: Ship order
+      backorder:
+        type: box
+        text: Back-order
+
+connectors:
+  a:
+    from: start.right
+    to: check.left
+    ends:
+      to: arrow
+  b:
+    from: check.right
+    to: ship.left
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"
+  c:
+    from: check.bottom
+    to: backorder.bottom
+    ends:
+      to: arrow
+    labels:
+      - text: "no"

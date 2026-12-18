@@ -6,8 +6,6 @@ elements:
   note:
     type: text
     text: Muted caption in the small size
-    at: [200, 200]
-    anchor: [start, start]
     style:
       font.size: $font.sm
       text.color: $color.text-muted
@@ -17,8 +15,6 @@ elements:
       mode: flow
       gap: $space.3
     padding: $space.4
-    at: [0, 0]
-    anchor: [start, start]
     style:
       fill: $color.canvas
       radius: $radius.container
