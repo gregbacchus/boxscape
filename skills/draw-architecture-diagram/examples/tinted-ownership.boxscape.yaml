@@ -1,0 +1,71 @@
+# title: Color by owner with a legend
+# description: Three team groups tinted with hue classes and a legend panel that uses the same classes, so color carries meaning and the reader can decode it. Unclassed boxes inside a tinted group render as white cards.
+# tags: architecture, tinted, classes, color, legend, ownership, groups
+boxscape: "0.1"
+title: Who owns what
+
+elements:
+  teams:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 40
+      align: start
+    children:
+      payments:
+        type: container
+        class:
+          - green
+        kind: panel
+        layout:
+          mode: stack
+          direction: column
+          gap: 16
+        slots:
+          title: Payments
+        children:
+          ledger:
+            type: box
+            text: Ledger
+          checkout:
+            type: box
+            text: Checkout
+      growth:
+        type: container
+        class:
+          - amber
+        kind: panel
+        layout:
+          mode: stack
+          direction: column
+          gap: 16
+        slots:
+          title: Growth
+        children:
+          campaigns:
+            type: box
+            text: Campaigns
+          emails:
+            type: box
+            text: Email sender
+      legend:
+        type: container
+        kind: panel
+        layout:
+          mode: stack
+          direction: column
+          gap: 12
+        slots:
+          title: Legend
+        children:
+          paid:
+            type: box
+            class:
+              - green
+            text: Payments team
+          grown:
+            type: box
+            class:
+              - amber
+            text: Growth team

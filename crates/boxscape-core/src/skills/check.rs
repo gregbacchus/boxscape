@@ -417,9 +417,33 @@ fn looks_like_code(span: &str) -> bool {
     })
 }
 
-/// A cited code is checked only when its group is one boxscape uses (so `a.yaml` is ignored).
+/// Format keys written with a dot that share a prefix with diagnostic groups (`route.via`).
+const FORMAT_KEYS: &[&str] = &[
+    "route.via",
+    "route.exit",
+    "route.enter",
+    "route.segments",
+    "layout.mode",
+    "layout.direction",
+    "layout.gap",
+    "layout.columns",
+    "layout.wrap",
+    "layout.justify",
+    "layout.align",
+];
+
+fn is_format_key(span: &str) -> bool {
+    FORMAT_KEYS.contains(&span)
+        || crate::theme::style::property_forms()
+            .iter()
+            .any(|(name, _)| *name == span)
+}
+
+/// A cited code is checked only when its group is one boxscape uses (so `a.yaml` and
+/// `route.stub` are ignored).
 fn code_problem(span: &str, known: &BTreeSet<&str>) -> bool {
     looks_like_code(span)
+        && !is_format_key(span)
         && span.split_once('.').is_some_and(|(group, _)| {
             known
                 .iter()

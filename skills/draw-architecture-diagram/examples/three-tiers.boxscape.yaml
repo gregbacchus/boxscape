@@ -1,0 +1,92 @@
+# title: Three tiers stacked top to bottom
+# description: Presentation, services and data as panel containers in one stretched column, so every tier is the same width. Each tier lays out its own boxes in a row; connectors go straight down between tiers. No positions are set anywhere.
+# tags: architecture, tiers, layers, panel, column, stretch, starter
+boxscape: "0.1"
+title: Three tier web application
+
+elements:
+  tiers:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 56
+      align: stretch
+    children:
+      presentation:
+        type: container
+        class:
+          - blue
+        kind: panel
+        layout:
+          mode: stack
+          direction: row
+          gap: 32
+          justify: center
+        slots:
+          title: Presentation
+        children:
+          web:
+            type: box
+            text: Web app
+          mobile:
+            type: box
+            text: Mobile app
+      services:
+        type: container
+        class:
+          - green
+        kind: panel
+        layout:
+          mode: stack
+          direction: row
+          gap: 32
+          justify: center
+        slots:
+          title: Services
+        children:
+          orders:
+            type: box
+            text: Orders
+          billing:
+            type: box
+            text: Billing
+      data:
+        type: container
+        class:
+          - amber
+        kind: panel
+        layout:
+          mode: stack
+          direction: row
+          justify: center
+        slots:
+          title: Data
+        children:
+          db:
+            type: box
+            shape: cylinder
+            text: Database
+            size: [160, 80]
+
+connectors:
+  c1:
+    from: web.bottom
+    to: orders.top
+    ends:
+      to: arrow
+  c2:
+    from: mobile.bottom
+    to: billing.top
+    ends:
+      to: arrow
+  c3:
+    from: orders.bottom
+    to: db.top
+    ends:
+      to: arrow
+  c4:
+    from: billing.bottom
+    to: db.top
+    ends:
+      to: arrow

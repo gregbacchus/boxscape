@@ -185,7 +185,7 @@ fn msgs(files: &FileSet, f: impl Fn(&FileSet) -> Vec<check::Problem>) -> String 
 
 #[test]
 fn cited_codes_must_exist_and_other_dotted_words_are_ignored() {
-    let body = "# s\n\nUse `route.marker_clearance` and `skills.not_found`. Files like `a.yaml` or `x.md` are fine. `layout.nonsense` is not. Also `ref.unknown_anchor`.\n\n```yaml expect=route.nope\nboxscape: x\n```\n";
+    let body = "# s\n\nUse `route.marker_clearance` and `skills.not_found`. Files like `a.yaml` or `x.md` are fine. `layout.nonsense` is not. Also `ref.unknown_anchor`. Keys `route.via` and `route.stub` are not codes.\n\n```yaml expect=route.nope\nboxscape: x\n```\n";
     let text = md("s", body);
     let files: FileSet = vec![("s/SKILL.md", text.as_bytes())];
     let out = msgs(&files, check::check_codes);
