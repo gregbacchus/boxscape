@@ -375,15 +375,20 @@ fn is_markdown(path: &str) -> bool {
         .is_some_and(|e| e == "md")
 }
 
-/// Lines outside fenced code blocks, with 1-based line numbers.
+/// Lines outside fenced code blocks and generated regions, with 1-based line numbers.
 fn prose_lines(text: &str) -> Vec<(u32, &str)> {
     let mut inside = false;
+    let mut generated = false;
     let mut out = Vec::new();
     for (index, line) in text.lines().enumerate() {
         let number = u32::try_from(index + 1).unwrap_or(u32::MAX);
-        if line.starts_with("```") {
+        if line.starts_with("<!-- boxscape:generated ") {
+            generated = true;
+        } else if line.starts_with("<!-- /boxscape:generated") {
+            generated = false;
+        } else if line.starts_with("```") {
             inside = !inside;
-        } else if !inside {
+        } else if !inside && !generated {
             out.push((number, line));
         }
     }
@@ -672,6 +677,219 @@ pub fn check_gotchas(files: &FileSet<'_>) -> Vec<Problem> {
     out
 }
 
+/// A `boxscape ...` command line found in a ` ```sh ` block.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ShellCommand {
+    /// Skill folder name.
+    pub skill: String,
+    /// Path of the Markdown file.
+    pub path: String,
+    /// 1-based line of the command.
+    pub line: u32,
+    /// The command line, as written.
+    pub text: String,
+}
+
+/// Every line starting `boxscape ` inside a ` ```sh ` block of the given files (research R8).
+#[must_use]
+pub fn shell_commands(files: &FileSet<'_>) -> Vec<ShellCommand> {
+    let mut out = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| is_markdown(p)) {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        for fence in fences(text).unwrap_or_default() {
+            if fence.lang != "sh" {
+                continue;
+            }
+            for (offset, line) in fence.body.lines().enumerate() {
+                if line.starts_with("boxscape ") {
+                    let n = u32::try_from(offset).unwrap_or(0) + fence.line + 1;
+                    out.push(ShellCommand {
+                        skill: skill.to_string(),
+                        path: (*path).to_string(),
+                        line: n,
+                        text: line.trim_end().to_string(),
+                    });
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Splits a command line into words, honoring single and double quotes (no expansion).
+///
+/// # Errors
+/// A message for an unterminated quote.
+pub fn split_command(line: &str) -> Result<Vec<String>, String> {
+    let mut words = Vec::new();
+    let mut current = String::new();
+    let mut quote: Option<char> = None;
+    let mut started = false;
+    for c in line.chars() {
+        match (quote, c) {
+            (Some(q), c) if c == q => quote = None,
+            (None, '"' | '\'') => {
+                quote = Some(c);
+                started = true;
+            }
+            (None, c) if c.is_whitespace() => {
+                if started || !current.is_empty() {
+                    words.push(std::mem::take(&mut current));
+                    started = false;
+                }
+            }
+            (Some(_) | None, c) => current.push(c),
+        }
+    }
+    if quote.is_some() {
+        return Err(format!("unterminated quote in `{line}`"));
+    }
+    if started || !current.is_empty() {
+        words.push(current);
+    }
+    Ok(words)
+}
+
+/// A ` ```json tool=<name> ` block: an example MCP tool call.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToolCall {
+    /// Skill folder name.
+    pub skill: String,
+    /// Path of the Markdown file.
+    pub path: String,
+    /// 1-based line of the opening fence.
+    pub line: u32,
+    /// The tool name from the info string.
+    pub tool: String,
+    /// The arguments, or the JSON parse error.
+    pub arguments: Result<serde_json::Value, String>,
+}
+
+/// Every ` ```json tool=<name> ` block of the given files.
+#[must_use]
+pub fn tool_calls(files: &FileSet<'_>) -> Vec<ToolCall> {
+    let mut out = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| is_markdown(p)) {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        for fence in fences(text).unwrap_or_default() {
+            let Some(tool) = fence.attr("tool") else {
+                continue;
+            };
+            if fence.lang != "json" {
+                continue;
+            }
+            out.push(ToolCall {
+                skill: skill.to_string(),
+                path: (*path).to_string(),
+                line: fence.line,
+                tool: tool.to_string(),
+                arguments: serde_json::from_str(&fence.body).map_err(|e| e.to_string()),
+            });
+        }
+    }
+    out
+}
+
+/// Checks tool arguments against a flat JSON Schema (`properties`, `required`, scalar and array
+/// `type`s): unknown keys, missing required keys and wrong types are reported. Nested schemas are
+/// not inspected (the skill examples only use flat arguments).
+#[must_use]
+pub fn check_tool_arguments(
+    schema: &serde_json::Value,
+    arguments: &serde_json::Value,
+) -> Vec<String> {
+    let mut out = Vec::new();
+    let Some(args) = arguments.as_object() else {
+        return vec!["arguments must be a JSON object".to_string()];
+    };
+    let empty = serde_json::Map::new();
+    let props = schema
+        .get("properties")
+        .and_then(serde_json::Value::as_object)
+        .unwrap_or(&empty);
+    for (key, value) in args {
+        let Some(prop) = props.get(key) else {
+            out.push(format!("unknown argument `{key}`"));
+            continue;
+        };
+        if value.is_null() {
+            continue;
+        }
+        let allowed: Vec<&str> = match prop.get("type") {
+            Some(serde_json::Value::String(s)) => vec![s.as_str()],
+            Some(serde_json::Value::Array(a)) => {
+                a.iter().filter_map(serde_json::Value::as_str).collect()
+            }
+            _ => continue,
+        };
+        let ok = allowed.iter().any(|t| match *t {
+            "string" => value.is_string(),
+            "integer" => value.is_i64() || value.is_u64(),
+            "number" => value.is_number(),
+            "boolean" => value.is_boolean(),
+            "array" => value.is_array(),
+            "object" => value.is_object(),
+            "null" => value.is_null(),
+            _ => true,
+        });
+        if !ok {
+            out.push(format!("argument `{key}` must be {}", allowed.join(" or ")));
+        }
+    }
+    if let Some(required) = schema.get("required").and_then(serde_json::Value::as_array) {
+        for key in required.iter().filter_map(serde_json::Value::as_str) {
+            if !args.contains_key(key) {
+                out.push(format!("missing required argument `{key}`"));
+            }
+        }
+    }
+    out
+}
+
+/// Generated regions must match what `cargo xtask docs` would write (INV-K5).
+#[must_use]
+pub fn check_generated(files: &FileSet<'_>) -> Vec<Problem> {
+    let mut out = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| is_markdown(p)) {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        match super::generated::regions(text) {
+            Err(message) => out.push(Problem::new(skill, path, 0, message)),
+            Ok(regions) => {
+                for region in regions {
+                    match super::generated::generate(&region.name) {
+                        None => out.push(Problem::new(
+                            skill,
+                            path,
+                            region.line,
+                            format!("unknown generated region `{}`", region.name),
+                        )),
+                        Some(fresh) if fresh != region.body => out.push(Problem::new(
+                            skill,
+                            path,
+                            region.line,
+                            format!(
+                                "generated region `{}` is stale; run `cargo xtask docs`",
+                                region.name
+                            ),
+                        )),
+                        Some(_) => {}
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Every content check over a set of skill files.
 #[must_use]
 pub fn check_all(files: &FileSet<'_>) -> Vec<Problem> {
@@ -680,6 +898,7 @@ pub fn check_all(files: &FileSet<'_>) -> Vec<Problem> {
     out.extend(check_codes(files));
     out.extend(check_links(files));
     out.extend(check_gotchas(files));
+    out.extend(check_generated(files));
     out
 }
 

@@ -31,6 +31,32 @@ fn write_docs() -> std::io::Result<()> {
     for (name, text) in docs::pages(&root)? {
         std::fs::write(dir.join(name), text)?;
     }
+    write_skill_regions(&root.join("skills"))
+}
+
+/// Rewrites the generated regions of every Markdown file below `skills/` (INV-K5).
+fn write_skill_regions(dir: &Path) -> std::io::Result<()> {
+    let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        if path.is_dir() {
+            write_skill_regions(&path)?;
+        } else if path.extension().is_some_and(|e| e == "md") {
+            let text = std::fs::read_to_string(&path)?;
+            if !text.contains("<!-- boxscape:generated ") {
+                continue;
+            }
+            let fresh = boxscape_core::skills::generated::rewrite(&text).map_err(|message| {
+                std::io::Error::other(format!("{}: {message}", path.display()))
+            })?;
+            if fresh != text {
+                std::fs::write(&path, fresh)?;
+            }
+        }
+    }
     Ok(())
 }
 

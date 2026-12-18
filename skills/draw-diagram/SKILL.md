@@ -22,6 +22,8 @@ boxscape skills examples "labeled connectors"
 
 ## Format primer
 
+The full tables (element types, hue classes, theme tokens, limits, every diagnostic code) are in [references/format-primer.md](references/format-primer.md).
+
 - First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`.
 - Block-style YAML with 2-space indentation only. No anchors, aliases, tags, or merge keys. Flow style only for short coordinate pairs (`at: [40, 40]`).
 - Quote strings YAML might retype: `"yes"`, `"50%"`, `"web.right + 16"`.

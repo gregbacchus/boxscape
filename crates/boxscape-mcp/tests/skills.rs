@@ -379,3 +379,48 @@ fn skills_code_never_touches_the_filesystem_or_stdout() {
         }
     }
 }
+
+#[test]
+fn tool_calls_in_shipped_skills_match_the_tool_schemas() {
+    use boxscape_core::skills::{
+        check::{check_tool_arguments, tool_calls},
+        embedded_files,
+    };
+    let (mut c, _) = Client::start("2026-07-28");
+    let listed = c.call("tools/list", json!({}));
+    let tools = listed["result"]["tools"].as_array().unwrap().clone();
+    let files = embedded_files();
+    let mut bad = Vec::new();
+    let calls = tool_calls(&files);
+    for call in &calls {
+        let place = format!("{}:{}", call.path, call.line);
+        let Some(tool) = tools.iter().find(|t| t["name"] == call.tool.as_str()) else {
+            bad.push(format!("{place}: unknown tool `{}`", call.tool));
+            continue;
+        };
+        match &call.arguments {
+            Err(e) => bad.push(format!("{place}: invalid JSON: {e}")),
+            Ok(args) => bad.extend(
+                check_tool_arguments(&tool["inputSchema"], args)
+                    .into_iter()
+                    .map(|m| format!("{place}: {m}")),
+            ),
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn the_tool_call_checker_rejects_unknown_tools_keys_and_types() {
+    use boxscape_core::skills::check::check_tool_arguments;
+    let (mut c, _) = Client::start("2026-07-28");
+    let listed = c.call("tools/list", json!({}));
+    let tools = listed["result"]["tools"].as_array().unwrap();
+    let find = tools.iter().find(|t| t["name"] == "find_example").unwrap();
+    let schema = &find["inputSchema"];
+    assert!(check_tool_arguments(schema, &json!({"query": "labels"})).is_empty());
+    assert!(!check_tool_arguments(schema, &json!({"query": "labels", "bogus": 1})).is_empty());
+    assert!(!check_tool_arguments(schema, &json!({"query": 5})).is_empty());
+    assert!(!check_tool_arguments(schema, &json!({})).is_empty());
+    assert!(tools.iter().all(|t| t["name"] != "nope"));
+}

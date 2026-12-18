@@ -296,3 +296,96 @@ fn skill_examples_do_not_pin_the_top_left_corner_needlessly() {
         "set `anchor` only where the example is about it: {bad:?}"
     );
 }
+
+#[test]
+fn shell_commands_and_tool_calls_are_extracted_with_lines() {
+    use boxscape_core::skills::check::{shell_commands, split_command, tool_calls};
+    let body = "# s\n\n```sh\n# a comment\nboxscape render a.yaml -o \"a b.png\"\nls\n```\n\n```json tool=get_skill\n{\"name\": \"x\"}\n```\n\n```json\n{}\n```\n";
+    let files: FileSet = vec![("s/SKILL.md", body.as_bytes())];
+    let cmds = shell_commands(&files);
+    assert_eq!(cmds.len(), 1);
+    assert_eq!(cmds[0].line, 5);
+    assert_eq!(
+        split_command(&cmds[0].text).unwrap(),
+        ["boxscape", "render", "a.yaml", "-o", "a b.png"]
+    );
+    assert!(split_command("boxscape 'x").is_err());
+    let calls = tool_calls(&files);
+    assert_eq!(calls.len(), 1);
+    assert_eq!(calls[0].tool, "get_skill");
+    assert_eq!(calls[0].arguments.as_ref().unwrap()["name"], "x");
+}
+
+#[test]
+fn tool_arguments_are_checked_against_a_flat_schema() {
+    use boxscape_core::skills::check::check_tool_arguments;
+    use serde_json::json;
+    let schema = json!({"type":"object","properties":{"query":{"type":"string"},"limit":{"type":["integer","null"]}},"required":["query"]});
+    assert!(check_tool_arguments(&schema, &json!({"query":"x","limit":3})).is_empty());
+    assert!(check_tool_arguments(&schema, &json!({"query":"x","limit":null})).is_empty());
+    let bad = check_tool_arguments(&schema, &json!({"limit":"3","extra":1}));
+    assert_eq!(bad.len(), 3, "{bad:?}");
+    assert!(bad.iter().any(|m| m.contains("unknown argument `extra`")));
+    assert!(bad.iter().any(|m| m.contains("`limit` must be integer")));
+    assert!(
+        bad.iter()
+            .any(|m| m.contains("missing required argument `query`"))
+    );
+    assert_eq!(check_tool_arguments(&schema, &json!([])).len(), 1);
+}
+
+#[test]
+fn generated_regions_are_checked_and_rewritten() {
+    use boxscape_core::skills::{check::check_generated, generated};
+    let stale = "# s\n\n<!-- boxscape:generated hue-classes -->\nold\n<!-- /boxscape:generated -->\n\nend\n";
+    let files: FileSet = vec![("s/SKILL.md", stale.as_bytes())];
+    let problems = check_generated(&files);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(problems[0].message.contains("stale"), "{problems:?}");
+    assert_eq!(problems[0].line, 3);
+    let fixed = generated::rewrite(stale).unwrap();
+    assert!(fixed.contains("| `blue` | `class: [blue]` |"), "{fixed}");
+    assert!(
+        fixed.ends_with("<!-- /boxscape:generated -->\n\nend\n"),
+        "{fixed}"
+    );
+    let files: FileSet = vec![("s/SKILL.md", fixed.as_bytes())];
+    assert!(check_generated(&files).is_empty());
+    assert_eq!(
+        generated::rewrite(&fixed).unwrap(),
+        fixed,
+        "rewrite is idempotent"
+    );
+
+    let unknown = "<!-- boxscape:generated nope -->\n<!-- /boxscape:generated -->\n";
+    let files: FileSet = vec![("s/SKILL.md", unknown.as_bytes())];
+    assert!(check_generated(&files)[0].message.contains("unknown"));
+    assert!(generated::rewrite(unknown).is_err());
+    let open = "<!-- boxscape:generated limits -->\nx\n";
+    let files: FileSet = vec![("s/SKILL.md", open.as_bytes())];
+    assert!(check_generated(&files)[0].message.contains("never closed"));
+}
+
+#[test]
+fn every_generator_produces_a_table() {
+    for name in boxscape_core::skills::generated::NAMES {
+        let text = boxscape_core::skills::generated::generate(name).unwrap();
+        assert!(text.starts_with("| "), "{name}: {text}");
+        assert!(text.lines().count() > 3, "{name}");
+    }
+    assert!(boxscape_core::skills::generated::generate("nope").is_none());
+}
+
+#[test]
+fn the_developer_skill_is_a_pointer_to_the_shipped_skills() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../.agents/skills/boxscape-format/SKILL.md");
+    let text = std::fs::read_to_string(path).unwrap();
+    assert!(
+        text.lines().count() < 40,
+        "it must not grow back into a rule list"
+    );
+    assert!(text.contains("boxscape skills show draw-diagram"));
+    assert!(text.contains("Principle IX"));
+    assert!(text.contains("BOXSCAPE_BLESS"));
+}
