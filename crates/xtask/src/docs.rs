@@ -907,3 +907,64 @@ fn examples(root: &Path) -> std::io::Result<String> {
         &s,
     ))
 }
+
+/// Output directory for the skills reference page.
+#[must_use]
+pub fn skills_out_dir(root: &Path) -> PathBuf {
+    root.join("website/src/content/docs/skills")
+}
+
+/// The generated skills reference: the shipped catalog, the CLI and MCP contracts and the error codes.
+///
+/// # Errors
+/// An I/O error reading the contracts.
+pub fn skills_reference(root: &Path) -> std::io::Result<String> {
+    use std::fmt::Write as _;
+    let contracts = root.join("specs/007-agent-skills/contracts");
+    let contract = |name: &str| -> std::io::Result<String> {
+        let text = std::fs::read_to_string(contracts.join(name))?;
+        // Drop the contract's own `# Contract: ...` heading and shift the rest down one level.
+        Ok(text
+            .lines()
+            .skip_while(|l| l.starts_with("# "))
+            .map(|l| {
+                if l.starts_with('#') {
+                    format!("#{l}")
+                } else {
+                    l.to_string()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n"))
+    };
+    let mut out =
+        String::from("## Shipped skills\n\n| Skill | Description | Examples |\n|---|---|---|\n");
+    for skill in boxscape_core::skills::list() {
+        let _ = writeln!(
+            out,
+            "| `{}` | {} | {} |",
+            skill.name().as_str(),
+            skill.description().replace('|', "\\|"),
+            boxscape_core::skills::view::example_count(skill)
+        );
+    }
+    out.push_str("\n## Example catalog\n\n| Skill | Example | Title |\n|---|---|---|\n");
+    for example in boxscape_core::skills::examples::index() {
+        let _ = writeln!(
+            out,
+            "| `{}` | `{}` | {} |",
+            example.skill, example.path, example.title
+        );
+    }
+    out.push_str("\n## Command line\n\n");
+    out.push_str(&contract("cli.md")?);
+    out.push_str("\n\n## MCP\n\n");
+    out.push_str(&contract("mcp.md")?);
+    out.push_str("\n\n## Error codes\n\n");
+    out.push_str(&contract("errors.md")?);
+    Ok(page(
+        "Skills reference",
+        "Every shipped skill and example, the skills commands and MCP methods, and the skills error codes.",
+        &out,
+    ))
+}

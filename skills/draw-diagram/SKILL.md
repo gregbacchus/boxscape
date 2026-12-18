@@ -38,7 +38,7 @@ More detail: [references/workflow.md](references/workflow.md).
 | Connectors that cross boxes, overlap or look wrong; labels and markers | `route-diagram-connectors` |
 | Clipped text, wrong box sizes, captions, badges | `fit-diagram-text` |
 
-Read one with `boxscape skills show <name>` (or `get_skill` over MCP).
+Read one with `boxscape skills show <name>` (or `get_skill` over MCP). To keep them in a project or your home folder for your agent host, run `boxscape skills install --claude .`, `--agents .` or `--user --host claude`.
 
 ## Format primer
 

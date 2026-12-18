@@ -31,6 +31,12 @@ fn write_docs() -> std::io::Result<()> {
     for (name, text) in docs::pages(&root)? {
         std::fs::write(dir.join(name), text)?;
     }
+    let skills_dir = docs::skills_out_dir(&root);
+    std::fs::create_dir_all(&skills_dir)?;
+    std::fs::write(
+        skills_dir.join("reference.md"),
+        docs::skills_reference(&root)?,
+    )?;
     write_skill_regions(&root.join("skills"))
 }
 

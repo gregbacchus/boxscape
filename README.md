@@ -45,6 +45,20 @@ A `box` can carry a `badge` (`badge: "3"`): a small pill centered on its top-rig
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
 
+### Agent skills
+
+boxscape ships skills that teach an agent to draw diagrams, embedded in the binary: `draw-diagram` (start here), `draw-flowchart`, `draw-swimlane-diagram`, `draw-architecture-diagram`, `route-diagram-connectors` and `fit-diagram-text`.
+
+```sh
+boxscape skills list                         # names and descriptions
+boxscape skills show draw-diagram            # read a skill (or <name>/<file>)
+boxscape skills examples "decision diamond"  # find an example by what it shows
+boxscape skills install --user --host claude # or --claude <dir>, --agents <dir>
+boxscape skills export ./skills-out          # plain folders, no marker
+```
+
+The MCP server serves the same skills through the `io.modelcontextprotocol/skills` extension, with the `get_skill` and `find_example` tools for clients without it. See the [guide](website/src/content/docs/skills/index.mdx); the skill sources are in `skills/`.
+
 ### Resolving geometry
 
 `resolve(&loaded, &Limits::default())` returns `{ schema_version, geometry?, diagnostics }`. Resolution is all or nothing: on any error there is no geometry and every problem is listed. The guides under `format/` (resolving geometry, text, layout, anchors and spacing, routes and jumps, markers) and the generated `format/reference/geometry/` page document the rules; hand-derived fixtures are in `examples/geometry/`. The schema is `schemas/geometry.schema.json`. Library only for now; no command or tool exposes it yet.
@@ -53,7 +67,7 @@ Documentation lives in `website/` (`format/` guides and a generated `format/refe
 
 ```bash
 cargo xtask schemas   # schemas/*.schema.json (CI fails on drift)
-cargo xtask docs      # website/src/content/docs/format/reference/*.md
+cargo xtask docs      # website/src/content/docs/format/reference/*.md, the skills reference, skill tables
 cd website && npm ci && npm run build
 ```
 
@@ -65,6 +79,7 @@ cd website && npm ci && npm run build
 | `crates/boxscape-cli` | `boxscape` binary (thin adapter) |
 | `crates/boxscape-mcp` | MCP server (thin adapter) |
 | `crates/xtask` | `cargo xtask schemas` and `cargo xtask docs` generators |
+| `skills/` | Shipped agent skills, embedded in the binary |
 | `schemas/` | Generated JSON Schemas (committed, drift-checked) |
 | `examples/` | Sample diagrams shared by tests and docs |
 | `website/` | Astro Starlight docs site |

@@ -1,0 +1,77 @@
+---
+title: Agent skills
+description: "Skills that teach an AI agent to draw diagrams with boxscape, built into the binary and served over the CLI and MCP."
+---
+
+boxscape ships **agent skills**: short guides in the [Agent Skills](https://agentskills.io) format (a folder with a `SKILL.md`, plus `references/` and `examples/`) that teach an AI agent how to draw diagrams. They are embedded in the `boxscape` binary, so the tool you run is the tool that taught the agent; the skills cannot drift from the format they describe.
+
+## The skills
+
+Named for the activity, so an agent finds the right one by what it was asked to do.
+
+| Skill | Use it for |
+|---|---|
+| `draw-diagram` | Start here: the workflow (write, validate, render, look, fix), a format primer, core layout, alignment and sizing rules, the top gotchas. Links to the rest. |
+| `draw-flowchart` | Processes, decisions with yes/no branches, loops. |
+| `draw-swimlane-diagram` | Who does what, with handoffs between lanes. |
+| `draw-architecture-diagram` | Tiers, regions and nested groups. |
+| `route-diagram-connectors` | Choosing sides, routes, waypoints, markers, labels and crossings. |
+| `fit-diagram-text` | Sizing boxes to their text, wrapping, text zones, badges, captions. |
+
+Each specialist has many small examples and a **Gotchas** section. A gotcha names the diagnostic code that reveals a mistake (or says that none does), shows a broken diagram next to a fixed one, and says how to avoid the mistake in the first place, for example leaving room for a connector's label. The full catalog is in the [skills reference](/skills/reference/).
+
+## Read a skill from the command line
+
+```sh
+boxscape skills list
+boxscape skills show draw-diagram
+boxscape skills show draw-diagram/references/layout.md
+boxscape skills examples "decision diamond"
+```
+
+Every command accepts `--format json`. `skills examples` searches the examples of all skills by what they show; `--content` includes the YAML.
+
+## Install into an agent host
+
+```sh
+# Your own skills folder, for every project
+boxscape skills install --user --host claude
+boxscape skills install --user --host agents
+
+# One project
+boxscape skills install --claude .
+boxscape skills install --agents .
+
+# See what would happen first
+boxscape skills install --claude . --dry-run
+```
+
+`--claude <dir>` writes `<dir>/.claude/skills`; `--agents <dir>` writes `<dir>/.agents/skills`; `--user` writes under your home directory and needs `--host`. Installing:
+
+- writes only the skill folders boxscape owns; other folders in the skills directory are never touched;
+- leaves a `.boxscape-skill.json` marker with a digest of every file, so re-running updates untouched skills and does nothing when they are current;
+- refuses a folder you edited or one boxscape did not install (exit 3, `skills.modified` or `skills.unmanaged`) unless you pass `--force`;
+- replaces a skill atomically, so a failure never leaves it half-written.
+
+Use `--skill <name>` (repeatable) to install only some skills.
+
+## Export plain folders
+
+```sh
+boxscape skills export ./skills-out
+```
+
+`export` writes the same files without the marker, as plain Agent Skills folders you can commit, copy or package. A non-empty destination folder is refused unless you pass `--force`.
+
+## Use skills over MCP
+
+The MCP server implements the `io.modelcontextprotocol/skills` extension: it declares the capability and answers `skills/list` and `skills/get`, and serves every file as a `skill://<name>/<path>` resource. Clients that do not support the extension have two fallbacks:
+
+- the `get_skill` tool returns a skill's `SKILL.md` or any of its files (call it with no arguments to list the skills);
+- the `find_example` tool searches the examples by what they show and can return the YAML.
+
+The server instructions tell the client about both. The CLI and MCP serve identical content from one source.
+
+## For maintainers
+
+Skills live in `skills/` at the repository root and are checked by tests: frontmatter and size limits, working links, every YAML example parsing, validating and being canonical (an example that deliberately fails says which codes it expects), every cited diagnostic code existing, and generated tables (theme tokens, hue classes, limits, error codes) matching the code. `cargo xtask docs` rewrites the generated parts. Any change to the format, the commands or the diagnostics updates the affected skills in the same change.
