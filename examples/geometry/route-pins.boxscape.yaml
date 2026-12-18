@@ -13,53 +13,43 @@ canvas:
 elements:
   a0:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 30]
     size: [100, 60]
   a1:
     type: box
-    at: [0, 200]
-    anchor: [start, start]
+    at: [50, 230]
     size: [100, 60]
   a2:
     type: box
-    at: [0, 400]
-    anchor: [start, start]
+    at: [50, 430]
     size: [100, 60]
   a3:
     type: box
-    at: [0, 600]
-    anchor: [start, start]
+    at: [50, 630]
     size: [100, 60]
   a4:
     type: box
-    at: [0, 800]
-    anchor: [start, start]
+    at: [50, 830]
     size: [100, 60]
   b0:
     type: box
-    at: [200, 100]
-    anchor: [start, start]
+    at: [250, 130]
     size: [100, 60]
   b1:
     type: box
-    at: [200, 300]
-    anchor: [start, start]
+    at: [250, 330]
     size: [100, 60]
   b2:
     type: box
-    at: [200, 500]
-    anchor: [start, start]
+    at: [250, 530]
     size: [100, 60]
   b3:
     type: box
-    at: [200, 700]
-    anchor: [start, start]
+    at: [250, 730]
     size: [100, 60]
   b4:
     type: box
-    at: [200, 900]
-    anchor: [start, start]
+    at: [250, 930]
     size: [100, 60]
 
 connectors:

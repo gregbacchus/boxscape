@@ -31,8 +31,6 @@ elements:
   t:
     type: text
     text: ab cd ef
-    at: [0, 0]
-    anchor: [start, start]
     max-width: 30
     style:
       font.family: mono

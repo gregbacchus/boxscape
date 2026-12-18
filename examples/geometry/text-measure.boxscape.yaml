@@ -11,8 +11,7 @@ elements:
   centered:
     type: box
     text: AB
-    at: [0, 30]
-    anchor: [start, start]
+    at: [50, 50]
     size: [100, 40]
     style:
       font.family: mono
@@ -20,8 +19,6 @@ elements:
   hello:
     type: box
     text: Hello
-    at: [0, 0]
-    anchor: [start, start]
     style:
       font.family: mono
       font.size: 10

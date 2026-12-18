@@ -9,13 +9,11 @@ theme:
 elements:
   a:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 30]
     size: [100, 60]
   b:
     type: box
-    at: [105, 0]
-    anchor: [start, start]
+    at: [155, 30]
     size: [100, 60]
 
 connectors:

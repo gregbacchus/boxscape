@@ -15,8 +15,7 @@ elements:
   c1:
     type: container
     kind: card
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 50]
     size: [100, 100]
     slots:
       footer: F
@@ -24,13 +23,11 @@ elements:
     children:
       b1:
         type: box
-        anchor: [start, start]
         size: [fill, fill]
   c2:
     type: container
     kind: panel
-    at: [200, 0]
-    anchor: [start, start]
+    at: [250, 50]
     size: [100, 100]
     slots:
       subtitle: S
@@ -38,30 +35,25 @@ elements:
     children:
       b2:
         type: box
-        anchor: [start, start]
         size: [fill, fill]
   c3:
     type: container
     kind: lane
-    at: [400, 0]
-    anchor: [start, start]
+    at: [500, 50]
     size: [200, 100]
     slots:
       header: L
     children:
       b3:
         type: box
-        anchor: [start, start]
         size: [fill, fill]
   c4:
     type: container
-    at: [700, 0]
-    anchor: [start, start]
+    at: [750, 50]
     size: [100, 100]
     slots:
       title: G
     children:
       b4:
         type: box
-        anchor: [start, start]
         size: [fill, fill]

@@ -14,5 +14,4 @@ elements:
   z:
     type: box
     at: [50, 10]
-    anchor: [start, start]
     size: [0, 0]

@@ -273,7 +273,7 @@
       "location": {
         "path": "connectors.c2",
         "id": "c2",
-        "line": 31,
+        "line": 28,
         "column": 3,
         "length": 2
       }
@@ -286,7 +286,7 @@
       "location": {
         "path": "connectors.c1",
         "id": "c1",
-        "line": 28,
+        "line": 25,
         "column": 3,
         "length": 2
       },
@@ -294,7 +294,7 @@
         {
           "path": "connectors.c2",
           "id": "c2",
-          "line": 31,
+          "line": 28,
           "column": 3,
           "length": 2
         }

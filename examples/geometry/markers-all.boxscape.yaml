@@ -11,523 +11,419 @@ theme:
 elements:
   arrow-down-a:
     type: box
-    at: [400, 100]
-    anchor: [start, start]
+    at: [410, 110]
     size: [20, 20]
   arrow-down-b:
     type: box
-    at: [400, 200]
-    anchor: [start, start]
+    at: [410, 210]
     size: [20, 20]
   arrow-left-a:
     type: box
-    at: [800, 100]
-    anchor: [start, start]
+    at: [810, 110]
     size: [20, 20]
   arrow-left-b:
     type: box
-    at: [700, 100]
-    anchor: [start, start]
+    at: [710, 110]
     size: [20, 20]
   arrow-open-down-a:
     type: box
-    at: [400, 400]
-    anchor: [start, start]
+    at: [410, 410]
     size: [20, 20]
   arrow-open-down-b:
     type: box
-    at: [400, 500]
-    anchor: [start, start]
+    at: [410, 510]
     size: [20, 20]
   arrow-open-left-a:
     type: box
-    at: [800, 400]
-    anchor: [start, start]
+    at: [810, 410]
     size: [20, 20]
   arrow-open-left-b:
     type: box
-    at: [700, 400]
-    anchor: [start, start]
+    at: [710, 410]
     size: [20, 20]
   arrow-open-right-a:
     type: box
-    at: [0, 400]
-    anchor: [start, start]
+    at: [10, 410]
     size: [20, 20]
   arrow-open-right-b:
     type: box
-    at: [100, 400]
-    anchor: [start, start]
+    at: [110, 410]
     size: [20, 20]
   arrow-open-up-a:
     type: box
-    at: [1200, 400]
-    anchor: [start, start]
+    at: [1210, 410]
     size: [20, 20]
   arrow-open-up-b:
     type: box
-    at: [1200, 300]
-    anchor: [start, start]
+    at: [1210, 310]
     size: [20, 20]
   arrow-right-a:
     type: box
-    at: [0, 100]
-    anchor: [start, start]
+    at: [10, 110]
     size: [20, 20]
   arrow-right-b:
     type: box
-    at: [100, 100]
-    anchor: [start, start]
+    at: [110, 110]
     size: [20, 20]
   arrow-up-a:
     type: box
-    at: [1200, 100]
-    anchor: [start, start]
+    at: [1210, 110]
     size: [20, 20]
   arrow-up-b:
     type: box
-    at: [1200, 0]
-    anchor: [start, start]
+    at: [1210, 10]
     size: [20, 20]
   bar-down-a:
     type: box
-    at: [400, 3100]
-    anchor: [start, start]
+    at: [410, 3110]
     size: [20, 20]
   bar-down-b:
     type: box
-    at: [400, 3200]
-    anchor: [start, start]
+    at: [410, 3210]
     size: [20, 20]
   bar-left-a:
     type: box
-    at: [800, 3100]
-    anchor: [start, start]
+    at: [810, 3110]
     size: [20, 20]
   bar-left-b:
     type: box
-    at: [700, 3100]
-    anchor: [start, start]
+    at: [710, 3110]
     size: [20, 20]
   bar-right-a:
     type: box
-    at: [0, 3100]
-    anchor: [start, start]
+    at: [10, 3110]
     size: [20, 20]
   bar-right-b:
     type: box
-    at: [100, 3100]
-    anchor: [start, start]
+    at: [110, 3110]
     size: [20, 20]
   bar-up-a:
     type: box
-    at: [1200, 3100]
-    anchor: [start, start]
+    at: [1210, 3110]
     size: [20, 20]
   bar-up-b:
     type: box
-    at: [1200, 3000]
-    anchor: [start, start]
+    at: [1210, 3010]
     size: [20, 20]
   chevron-down-a:
     type: box
-    at: [400, 1600]
-    anchor: [start, start]
+    at: [410, 1610]
     size: [20, 20]
   chevron-down-b:
     type: box
-    at: [400, 1700]
-    anchor: [start, start]
+    at: [410, 1710]
     size: [20, 20]
   chevron-left-a:
     type: box
-    at: [800, 1600]
-    anchor: [start, start]
+    at: [810, 1610]
     size: [20, 20]
   chevron-left-b:
     type: box
-    at: [700, 1600]
-    anchor: [start, start]
+    at: [710, 1610]
     size: [20, 20]
   chevron-right-a:
     type: box
-    at: [0, 1600]
-    anchor: [start, start]
+    at: [10, 1610]
     size: [20, 20]
   chevron-right-b:
     type: box
-    at: [100, 1600]
-    anchor: [start, start]
+    at: [110, 1610]
     size: [20, 20]
   chevron-up-a:
     type: box
-    at: [1200, 1600]
-    anchor: [start, start]
+    at: [1210, 1610]
     size: [20, 20]
   chevron-up-b:
     type: box
-    at: [1200, 1500]
-    anchor: [start, start]
+    at: [1210, 1510]
     size: [20, 20]
   circle-down-a:
     type: box
-    at: [400, 2500]
-    anchor: [start, start]
+    at: [410, 2510]
     size: [20, 20]
   circle-down-b:
     type: box
-    at: [400, 2600]
-    anchor: [start, start]
+    at: [410, 2610]
     size: [20, 20]
   circle-left-a:
     type: box
-    at: [800, 2500]
-    anchor: [start, start]
+    at: [810, 2510]
     size: [20, 20]
   circle-left-b:
     type: box
-    at: [700, 2500]
-    anchor: [start, start]
+    at: [710, 2510]
     size: [20, 20]
   circle-right-a:
     type: box
-    at: [0, 2500]
-    anchor: [start, start]
+    at: [10, 2510]
     size: [20, 20]
   circle-right-b:
     type: box
-    at: [100, 2500]
-    anchor: [start, start]
+    at: [110, 2510]
     size: [20, 20]
   circle-up-a:
     type: box
-    at: [1200, 2500]
-    anchor: [start, start]
+    at: [1210, 2510]
     size: [20, 20]
   circle-up-b:
     type: box
-    at: [1200, 2400]
-    anchor: [start, start]
+    at: [1210, 2410]
     size: [20, 20]
   diamond-down-a:
     type: box
-    at: [400, 3400]
-    anchor: [start, start]
+    at: [410, 3410]
     size: [20, 20]
   diamond-down-b:
     type: box
-    at: [400, 3500]
-    anchor: [start, start]
+    at: [410, 3510]
     size: [20, 20]
   diamond-left-a:
     type: box
-    at: [800, 3400]
-    anchor: [start, start]
+    at: [810, 3410]
     size: [20, 20]
   diamond-left-b:
     type: box
-    at: [700, 3400]
-    anchor: [start, start]
+    at: [710, 3410]
     size: [20, 20]
   diamond-open-down-a:
     type: box
-    at: [400, 3700]
-    anchor: [start, start]
+    at: [410, 3710]
     size: [20, 20]
   diamond-open-down-b:
     type: box
-    at: [400, 3800]
-    anchor: [start, start]
+    at: [410, 3810]
     size: [20, 20]
   diamond-open-left-a:
     type: box
-    at: [800, 3700]
-    anchor: [start, start]
+    at: [810, 3710]
     size: [20, 20]
   diamond-open-left-b:
     type: box
-    at: [700, 3700]
-    anchor: [start, start]
+    at: [710, 3710]
     size: [20, 20]
   diamond-open-right-a:
     type: box
-    at: [0, 3700]
-    anchor: [start, start]
+    at: [10, 3710]
     size: [20, 20]
   diamond-open-right-b:
     type: box
-    at: [100, 3700]
-    anchor: [start, start]
+    at: [110, 3710]
     size: [20, 20]
   diamond-open-up-a:
     type: box
-    at: [1200, 3700]
-    anchor: [start, start]
+    at: [1210, 3710]
     size: [20, 20]
   diamond-open-up-b:
     type: box
-    at: [1200, 3600]
-    anchor: [start, start]
+    at: [1210, 3610]
     size: [20, 20]
   diamond-right-a:
     type: box
-    at: [0, 3400]
-    anchor: [start, start]
+    at: [10, 3410]
     size: [20, 20]
   diamond-right-b:
     type: box
-    at: [100, 3400]
-    anchor: [start, start]
+    at: [110, 3410]
     size: [20, 20]
   diamond-up-a:
     type: box
-    at: [1200, 3400]
-    anchor: [start, start]
+    at: [1210, 3410]
     size: [20, 20]
   diamond-up-b:
     type: box
-    at: [1200, 3300]
-    anchor: [start, start]
+    at: [1210, 3310]
     size: [20, 20]
   dot-down-a:
     type: box
-    at: [400, 2200]
-    anchor: [start, start]
+    at: [410, 2210]
     size: [20, 20]
   dot-down-b:
     type: box
-    at: [400, 2300]
-    anchor: [start, start]
+    at: [410, 2310]
     size: [20, 20]
   dot-left-a:
     type: box
-    at: [800, 2200]
-    anchor: [start, start]
+    at: [810, 2210]
     size: [20, 20]
   dot-left-b:
     type: box
-    at: [700, 2200]
-    anchor: [start, start]
+    at: [710, 2210]
     size: [20, 20]
   dot-right-a:
     type: box
-    at: [0, 2200]
-    anchor: [start, start]
+    at: [10, 2210]
     size: [20, 20]
   dot-right-b:
     type: box
-    at: [100, 2200]
-    anchor: [start, start]
+    at: [110, 2210]
     size: [20, 20]
   dot-up-a:
     type: box
-    at: [1200, 2200]
-    anchor: [start, start]
+    at: [1210, 2210]
     size: [20, 20]
   dot-up-b:
     type: box
-    at: [1200, 2100]
-    anchor: [start, start]
+    at: [1210, 2110]
     size: [20, 20]
   double-chevron-down-a:
     type: box
-    at: [400, 1900]
-    anchor: [start, start]
+    at: [410, 1910]
     size: [20, 20]
   double-chevron-down-b:
     type: box
-    at: [400, 2000]
-    anchor: [start, start]
+    at: [410, 2010]
     size: [20, 20]
   double-chevron-left-a:
     type: box
-    at: [800, 1900]
-    anchor: [start, start]
+    at: [810, 1910]
     size: [20, 20]
   double-chevron-left-b:
     type: box
-    at: [700, 1900]
-    anchor: [start, start]
+    at: [710, 1910]
     size: [20, 20]
   double-chevron-right-a:
     type: box
-    at: [0, 1900]
-    anchor: [start, start]
+    at: [10, 1910]
     size: [20, 20]
   double-chevron-right-b:
     type: box
-    at: [100, 1900]
-    anchor: [start, start]
+    at: [110, 1910]
     size: [20, 20]
   double-chevron-up-a:
     type: box
-    at: [1200, 1900]
-    anchor: [start, start]
+    at: [1210, 1910]
     size: [20, 20]
   double-chevron-up-b:
     type: box
-    at: [1200, 1800]
-    anchor: [start, start]
+    at: [1210, 1810]
     size: [20, 20]
   soft-down-a:
     type: box
-    at: [400, 1300]
-    anchor: [start, start]
+    at: [410, 1310]
     size: [20, 20]
   soft-down-b:
     type: box
-    at: [400, 1400]
-    anchor: [start, start]
+    at: [410, 1410]
     size: [20, 20]
   soft-left-a:
     type: box
-    at: [800, 1300]
-    anchor: [start, start]
+    at: [810, 1310]
     size: [20, 20]
   soft-left-b:
     type: box
-    at: [700, 1300]
-    anchor: [start, start]
+    at: [710, 1310]
     size: [20, 20]
   soft-right-a:
     type: box
-    at: [0, 1300]
-    anchor: [start, start]
+    at: [10, 1310]
     size: [20, 20]
   soft-right-b:
     type: box
-    at: [100, 1300]
-    anchor: [start, start]
+    at: [110, 1310]
     size: [20, 20]
   soft-up-a:
     type: box
-    at: [1200, 1300]
-    anchor: [start, start]
+    at: [1210, 1310]
     size: [20, 20]
   soft-up-b:
     type: box
-    at: [1200, 1200]
-    anchor: [start, start]
+    at: [1210, 1210]
     size: [20, 20]
   square-down-a:
     type: box
-    at: [400, 2800]
-    anchor: [start, start]
+    at: [410, 2810]
     size: [20, 20]
   square-down-b:
     type: box
-    at: [400, 2900]
-    anchor: [start, start]
+    at: [410, 2910]
     size: [20, 20]
   square-left-a:
     type: box
-    at: [800, 2800]
-    anchor: [start, start]
+    at: [810, 2810]
     size: [20, 20]
   square-left-b:
     type: box
-    at: [700, 2800]
-    anchor: [start, start]
+    at: [710, 2810]
     size: [20, 20]
   square-right-a:
     type: box
-    at: [0, 2800]
-    anchor: [start, start]
+    at: [10, 2810]
     size: [20, 20]
   square-right-b:
     type: box
-    at: [100, 2800]
-    anchor: [start, start]
+    at: [110, 2810]
     size: [20, 20]
   square-up-a:
     type: box
-    at: [1200, 2800]
-    anchor: [start, start]
+    at: [1210, 2810]
     size: [20, 20]
   square-up-b:
     type: box
-    at: [1200, 2700]
-    anchor: [start, start]
+    at: [1210, 2710]
     size: [20, 20]
   stealth-down-a:
     type: box
-    at: [400, 1000]
-    anchor: [start, start]
+    at: [410, 1010]
     size: [20, 20]
   stealth-down-b:
     type: box
-    at: [400, 1100]
-    anchor: [start, start]
+    at: [410, 1110]
     size: [20, 20]
   stealth-left-a:
     type: box
-    at: [800, 1000]
-    anchor: [start, start]
+    at: [810, 1010]
     size: [20, 20]
   stealth-left-b:
     type: box
-    at: [700, 1000]
-    anchor: [start, start]
+    at: [710, 1010]
     size: [20, 20]
   stealth-right-a:
     type: box
-    at: [0, 1000]
-    anchor: [start, start]
+    at: [10, 1010]
     size: [20, 20]
   stealth-right-b:
     type: box
-    at: [100, 1000]
-    anchor: [start, start]
+    at: [110, 1010]
     size: [20, 20]
   stealth-up-a:
     type: box
-    at: [1200, 1000]
-    anchor: [start, start]
+    at: [1210, 1010]
     size: [20, 20]
   stealth-up-b:
     type: box
-    at: [1200, 900]
-    anchor: [start, start]
+    at: [1210, 910]
     size: [20, 20]
   vee-down-a:
     type: box
-    at: [400, 700]
-    anchor: [start, start]
+    at: [410, 710]
     size: [20, 20]
   vee-down-b:
     type: box
-    at: [400, 800]
-    anchor: [start, start]
+    at: [410, 810]
     size: [20, 20]
   vee-left-a:
     type: box
-    at: [800, 700]
-    anchor: [start, start]
+    at: [810, 710]
     size: [20, 20]
   vee-left-b:
     type: box
-    at: [700, 700]
-    anchor: [start, start]
+    at: [710, 710]
     size: [20, 20]
   vee-right-a:
     type: box
-    at: [0, 700]
-    anchor: [start, start]
+    at: [10, 710]
     size: [20, 20]
   vee-right-b:
     type: box
-    at: [100, 700]
-    anchor: [start, start]
+    at: [110, 710]
     size: [20, 20]
   vee-up-a:
     type: box
-    at: [1200, 700]
-    anchor: [start, start]
+    at: [1210, 710]
     size: [20, 20]
   vee-up-b:
     type: box
-    at: [1200, 600]
-    anchor: [start, start]
+    at: [1210, 610]
     size: [20, 20]
 
 connectors:

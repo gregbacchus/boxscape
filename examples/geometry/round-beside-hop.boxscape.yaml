@@ -11,23 +11,19 @@ theme:
 elements:
   a:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
   b:
     type: box
-    at: [200, 100]
-    anchor: [start, start]
+    at: [250, 120]
     size: [100, 40]
   m:
     type: box
-    at: [232, 40]
-    anchor: [start, start]
+    at: [240, 55]
     size: [16, 30]
   t:
     type: box
-    at: [232, -60]
-    anchor: [start, start]
+    at: [240, -45]
     size: [16, 30]
 
 connectors:

@@ -12,8 +12,7 @@ theme:
 elements:
   w:
     type: box
-    at: [300, 200]
-    anchor: [start, start]
+    at: [305, 205]
     size: [10, 10]
   b:
     type: box

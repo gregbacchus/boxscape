@@ -11,18 +11,14 @@ elements:
     type: container
     layout:
       mode: stack
-    anchor: [start, start]
     size: [100, 20]
     children:
       a:
         type: box
-        anchor: [start, start]
         size: [60, 10]
       b:
         type: box
-        anchor: [start, start]
         size: [40, 10]
       f:
         type: box
-        anchor: [start, start]
         size: [fill, 10]

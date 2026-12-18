@@ -10,8 +10,7 @@ theme:
 elements:
   a:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [20, 20]
     size: [40, 40]
 
 connectors:

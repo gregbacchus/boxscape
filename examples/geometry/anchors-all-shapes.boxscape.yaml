@@ -14,31 +14,26 @@ elements:
   cyl:
     type: box
     shape: cylinder
-    at: [800, 0]
-    anchor: [start, start]
+    at: [850, 30]
     size: [100, 60]
   dia:
     type: box
     shape: diamond
-    at: [600, 0]
-    anchor: [start, start]
+    at: [650, 30]
     size: [100, 60]
   oval:
     type: box
     shape: ellipse
-    at: [400, 0]
-    anchor: [start, start]
+    at: [450, 30]
     size: [100, 60]
   rect:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 30]
     size: [100, 60]
   round:
     type: box
     shape: rounded
-    at: [200, 0]
-    anchor: [start, start]
+    at: [250, 30]
     size: [100, 60]
     style:
       radius: 10

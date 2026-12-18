@@ -11,18 +11,14 @@ theme:
 elements:
   c:
     type: container
-    at: [0, 0]
-    anchor: [start, start]
     children:
       p:
         type: box
-        at: [-50, 0]
-        anchor: [start, start]
+        at: [-45, 5]
         size: [10, 10]
       q:
         type: box
-        at: [10, 20]
-        anchor: [start, start]
+        at: [25, 25]
         size: [30, 10]
       r:
         type: box
