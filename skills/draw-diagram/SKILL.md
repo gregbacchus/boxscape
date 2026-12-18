@@ -27,11 +27,11 @@ boxscape skills examples "labeled connectors"
 - Quote strings YAML might retype: `"yes"`, `"50%"`, `"web.right + 16"`.
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
 - Element types: `box` (shapes `rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`, `cylinder-horizontal`), `text`, and `container` (kinds `group`, `card`, `panel`, `lane`).
-- Position with `at: [x, y]` and size with `size: [w, h]` in diagram units (Y points down). `anchor: [start, start]` says which point of the element `at` names; the default is the center.
+- Start with no position and no size: containers (and the root) lay children out, and boxes size to their text. Add `size: [w, h]` or `at: [x, y]` (diagram units, Y points down) only when the diagram needs them. `at` names the element's center unless `anchor` says otherwise; add `anchor` only when you want a corner or edge at that point.
 - Connect with `from: id.anchor` and `to: id.anchor`, for example `web.right` to `api.left`. Add `labels: [{text: HTTP}]` to name a connector and `ends: {to: arrow}` to show direction (connectors have no arrowheads unless you ask).
 - Color with hue classes (`class: [blue]`; hues gray, blue, indigo, violet, green, amber, rose), never hex, so a theme change recolors everything.
 
-A complete, canonical diagram (from `examples/hello.boxscape.yaml`; read it with `boxscape skills show draw-diagram/examples/hello.boxscape.yaml`):
+A complete, canonical diagram (from `examples/hello.boxscape.yaml`; read it with `boxscape skills show draw-diagram/examples/hello.boxscape.yaml`). It sets nothing it does not need: the root lays the boxes out in a row, each box takes its default size, and the label makes room for itself.
 
 ```yaml
 boxscape: "0.1"
@@ -41,20 +41,18 @@ elements:
   a:
     type: box
     text: A
-    at: [40, 40]
-    anchor: [start, start]
-    size: [120, 60]
   b:
     type: box
     text: B
-    at: [240, 40]
-    anchor: [start, start]
-    size: [120, 60]
 
 connectors:
   c1:
     from: a.right
     to: b.left
+    ends:
+      to: arrow
+    labels:
+      - text: calls
 ```
 
 ## Layout and sizing rules
@@ -63,7 +61,7 @@ connectors:
 - **In a stack or flow, the gap grows to fit a connector label** between facing sides, so a label never gets squeezed. When you place boxes by hand you must leave that room yourself.
 - **Hand placement needs a grid.** Give every box in a column the same x and every box in a row the same y; mixed offsets look sloppy and make connectors bend.
 - **One size per kind.** Give all steps the same `size`; vary only when the content demands it. The default box is 160 wide with a height that fits its text.
-- **Center with `"50%"`**, not arithmetic: `at: [20, "50%"]` with `anchor: [start, center]` centers a child vertically in its parent whatever its height.
+- **Center with `"50%"`**, not arithmetic: `at: ["50%", "50%"]` centers a child in its parent whatever its size (the default anchor is the center).
 - **A child's `at` is inside its parent's content box** (the container size minus padding and slot bands), not at the parent's corner. See `examples/card-layout.boxscape.yaml`.
 - **Make boxes big enough for their text.** For long text use a wider box or `size: [160, fit]`; a box too small gives `layout.text_overflow`.
 
@@ -71,27 +69,28 @@ connectors:
 
 ### Boxes closer together than the arrowhead
 
-**Cite:** `route.marker_clearance`. **Avoid:** keep at least 40 units between boxes joined by a connector, and 80 or more when the connector has a label (in a stack or flow container the gap grows for you). **Fix:** move the boxes apart.
+**Cite:** `route.marker_clearance`. **Avoid:** leave the gap to the layout (the default is roomy and grows for labels) instead of forcing a small one. **Fix:** remove the small `gap`.
 
-Here the boxes are 5 units apart but the arrowhead is 8 long, so it does not fit on the line:
+A row with a 5-unit gap is shorter than the 8-unit arrowhead, so it does not fit on the line:
 
 ```yaml expect=route.marker_clearance
 boxscape: "0.1"
 title: Boxes too close
 
 elements:
-  a:
-    type: box
-    text: A
-    at: [0, 0]
-    anchor: [start, start]
-    size: [100, 60]
-  b:
-    type: box
-    text: B
-    at: [105, 0]
-    anchor: [start, start]
-    size: [100, 60]
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 5
+    children:
+      a:
+        type: box
+        text: A
+      b:
+        type: box
+        text: B
 
 connectors:
   c1:
@@ -101,25 +100,25 @@ connectors:
       to: arrow
 ```
 
-With 80 units between them the connector has room for its marker and a label:
+Without the `gap`, the row uses its default spacing and the connector has room for its marker and label:
 
 ```yaml
 boxscape: "0.1"
 title: Boxes with room
 
 elements:
-  a:
-    type: box
-    text: A
-    at: [0, 0]
-    anchor: [start, start]
-    size: [100, 60]
-  b:
-    type: box
-    text: B
-    at: [180, 0]
-    anchor: [start, start]
-    size: [100, 60]
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+    children:
+      a:
+        type: box
+        text: A
+      b:
+        type: box
+        text: B
 
 connectors:
   c1:
@@ -143,14 +142,10 @@ elements:
   a:
     type: box
     text: A
-    at: [40, 40]
-    anchor: [start, start]
     size: [b.width, 60]
   b:
     type: box
     text: B
-    at: [240, 40]
-    anchor: [start, start]
     size: [a.width, 60]
 ```
 
@@ -164,14 +159,10 @@ elements:
   a:
     type: box
     text: A
-    at: [40, 40]
-    anchor: [start, start]
     size: [120, 60]
   b:
     type: box
     text: B
-    at: [240, 40]
-    anchor: [start, start]
     size: [a.width, 60]
 ```
 
@@ -187,15 +178,9 @@ elements:
   a:
     type: box
     text: A
-    at: [40, 40]
-    anchor: [start, start]
-    size: [120, 60]
   b:
     type: box
     text: B
-    at: [240, 40]
-    anchor: [start, start]
-    size: [120, 60]
 
 connectors:
   c1:
@@ -213,15 +198,9 @@ elements:
   a:
     type: box
     text: A
-    at: [40, 40]
-    anchor: [start, start]
-    size: [120, 60]
   b:
     type: box
     text: B
-    at: [240, 40]
-    anchor: [start, start]
-    size: [120, 60]
 
 connectors:
   c1:

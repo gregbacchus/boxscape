@@ -273,3 +273,26 @@ fn all_checks_pass_for_the_shipped_skills() {
     let problems = check::check_shipped();
     assert!(problems.is_empty(), "{}", report(&problems));
 }
+
+#[test]
+fn skill_examples_do_not_pin_the_top_left_corner_needlessly() {
+    // FR-028a: examples rely on defaults; only an example tagged `anchor` may set it.
+    let mut bad = Vec::new();
+    for (path, bytes) in boxscape_core::skills::embedded_files() {
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        if text.contains("anchor: [start, start]")
+            && !text
+                .lines()
+                .take(4)
+                .any(|l| l.starts_with("# tags:") && l.contains("anchor"))
+        {
+            bad.push(path);
+        }
+    }
+    assert!(
+        bad.is_empty(),
+        "set `anchor` only where the example is about it: {bad:?}"
+    );
+}

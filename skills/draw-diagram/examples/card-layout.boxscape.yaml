@@ -1,6 +1,6 @@
 # title: Card with two aligned boxes
-# description: A container card holding two boxes centered vertically with "50%", showing content-box positioning and a shared grid.
-# tags: starter, container, card, alignment, grid
+# description: A container card that lays out two boxes in a row; the card sizes itself around them.
+# tags: starter, container, card, alignment, layout
 boxscape: "0.1"
 title: Card layout
 
@@ -8,19 +8,13 @@ elements:
   card:
     type: container
     kind: card
-    at: [40, 40]
-    anchor: [start, start]
-    size: [360, 140]
+    layout:
+      mode: stack
+      direction: row
     children:
       left:
         type: box
         text: Left
-        at: [0, 50%]
-        anchor: [start, center]
-        size: [130, 60]
       right:
         type: box
         text: Right
-        at: [174, 50%]
-        anchor: [start, center]
-        size: [130, 60]
