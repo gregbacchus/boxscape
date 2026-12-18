@@ -1,0 +1,27 @@
+# title: Boxes sized to their text
+# description: size [fit, fit] makes each box as wide and tall as its text plus padding, so short and long labels each get the right size with no measuring. Use it for labels you do not control; use a shared fixed size when you want a tidy grid of equal boxes.
+# tags: text, fit, sizing, labels, row, starter
+boxscape: "0.1"
+title: Fit to text
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 32
+      align: center
+    children:
+      short:
+        type: box
+        text: API
+        size: [fit, fit]
+      medium:
+        type: box
+        text: Order service
+        size: [fit, fit]
+      long:
+        type: box
+        text: Notification delivery pipeline
+        size: [fit, fit]

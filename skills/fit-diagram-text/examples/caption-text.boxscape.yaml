@@ -1,0 +1,24 @@
+# title: Muted small caption under a box
+# description: A text element with the muted and small classes makes a quiet caption. In a column stack it sits under the box with the container's gap, and it sizes itself to its text.
+# tags: text, caption, muted, small, stack
+boxscape: "0.1"
+title: Caption
+
+elements:
+  figure:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 12
+      align: center
+    children:
+      service:
+        type: box
+        text: Billing
+      note:
+        type: text
+        class:
+          - muted
+          - small
+        text: Owned by the payments team

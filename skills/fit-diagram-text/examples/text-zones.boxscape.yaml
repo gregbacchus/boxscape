@@ -1,0 +1,37 @@
+# title: Several texts in one box
+# description: A text map puts a title, a caption and a version in the corners of one box; the muted and small classes give secondary text. size [fit, fit] holds every zone plus the gap, so nothing is clipped.
+# tags: text, zones, corners, muted, small, caption, version
+boxscape: "0.1"
+title: Text zones
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 32
+      align: start
+    children:
+      service:
+        type: box
+        text:
+          top-left: Orders
+          center: Order service
+          bottom-right:
+            text: v2.4
+            class:
+              - muted
+              - small
+        size: [fit, fit]
+      store:
+        type: box
+        shape: cylinder
+        text:
+          center: Orders DB
+          bottom:
+            text: postgres
+            class:
+              - muted
+              - small
+        size: [180, 130]

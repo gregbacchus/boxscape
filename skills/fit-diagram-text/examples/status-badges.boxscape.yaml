@@ -1,0 +1,30 @@
+# title: Badges for counts and status
+# description: A badge is a pill centered on the box outline: it never changes the box's size or layout. The default position is top-right; a map places several, and a hue class colors one. Leave the badge's corner clear of text by giving the box its normal height.
+# tags: text, badges, status, count, pill, rose, outline
+boxscape: "0.1"
+title: Badges
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 40
+      align: center
+    children:
+      inbox:
+        type: box
+        text: Inbox
+        badge: "3"
+      queue:
+        type: box
+        class:
+          - violet
+        text: Queue
+        badge:
+          top-right:
+            text: NEW
+            class:
+              - rose
+          bottom-left: v2

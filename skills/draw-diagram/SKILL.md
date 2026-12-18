@@ -1,37 +1,59 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape
 
-boxscape turns a YAML description into an exact, deterministic diagram. Containers can lay out their children for you (`layout: {mode: stack|flow|grid}`), or you can place everything yourself with `at`. Pick one style per container: let layout do the spacing, and reserve `at` for the few things that must sit at exact spots.
+boxscape turns a YAML description into an exact, deterministic diagram. Containers lay out their children for you (`layout: {mode: stack|flow|grid}`), or you can place things yourself with `at`. Let layout do the spacing, and reserve `at` for the few things that must sit at exact spots.
 
 ## Workflow
 
-1. **Sketch the structure**: which things exist, which are grouped, which connect. Prefer a container with `layout` for each row, column or grid.
-2. **Write the diagram** as `<name>.boxscape.yaml`.
-3. **Validate and render**: `boxscape render <name>.boxscape.yaml -o <name>.png`. Errors are listed all at once with a code, a location and a hint; fix them in one pass.
-4. **Look at the PNG.** Passing validation does not mean it looks right: check that text fits, connectors do not cross boxes, and labels are readable.
-5. **Fix and repeat** until there are no errors and no warnings.
+1. **Sketch the structure**: what exists, what is grouped, what connects. Prefer a container with `layout` for each row, column or grid.
+2. **Write the diagram** as `<name>.boxscape.yaml`, starting minimal (see the example below) and adding one setting at a time.
+3. **Validate and render**: `boxscape render <name>.boxscape.yaml -o <name>.png`. Problems are listed all at once as JSON on stderr: a `code`, a `location`, a `message` and usually a `hint`. Errors (exit 3) stop the render; warnings (exit 0) still produce the picture but mean something is wrong. Fix everything in one pass.
+4. **Look at the PNG.** Passing validation does not mean it looks right: check that text fits, connectors do not cross boxes, labels are readable and nothing overlaps. Some mistakes give no diagnostic at all.
+5. **Fix and repeat** until there are no errors, no warnings and the picture reads well.
 
 ```sh
 boxscape render web.boxscape.yaml -o web.png
 boxscape skills examples "labeled connectors"
 ```
 
+Over MCP the same loop is the `render_png` tool (inline YAML in, PNG and diagnostics out). To find a worked example, call `find_example`:
+
+```json tool=find_example
+{"query": "decision diamond", "include_content": true}
+```
+
+More detail: [references/workflow.md](references/workflow.md).
+
+## Pick the right skill
+
+| You are drawing | Read |
+|---|---|
+| Process, decisions, loops | `draw-flowchart` |
+| Who does what, handoffs between teams or systems | `draw-swimlane-diagram` |
+| Tiers, regions, networks, services, ownership | `draw-architecture-diagram` |
+| Connectors that cross boxes, overlap or look wrong; labels and markers | `route-diagram-connectors` |
+| Clipped text, wrong box sizes, captions, badges | `fit-diagram-text` |
+
+Read one with `boxscape skills show <name>` (or `get_skill` over MCP).
+
 ## Format primer
 
 The full tables (element types, hue classes, theme tokens, limits, every diagnostic code) are in [references/format-primer.md](references/format-primer.md).
 
 - First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`.
-- Block-style YAML with 2-space indentation only. No anchors, aliases, tags, or merge keys. Flow style only for short coordinate pairs (`at: [40, 40]`).
-- Quote strings YAML might retype: `"yes"`, `"50%"`, `"web.right + 16"`.
+- Block-style YAML with 2-space indentation only. No anchors, aliases, tags, merge keys or folded scalars. Flow style only for 2 to 4 short scalars (`at: [40, 40]`, `class: [muted, small]`); a single class or a list of maps is written in block style (`class:` then `- blue`).
+- Quote strings YAML might retype: `"yes"`, `"50%"`. Scalars are never implicitly typed.
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
 - Element types: `box` (shapes `rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`, `cylinder-horizontal`), `text`, and `container` (kinds `group`, `card`, `panel`, `lane`).
 - Start with no position and no size: containers (and the root) lay children out, and boxes size to their text. Add `size: [w, h]` or `at: [x, y]` (diagram units, Y points down) only when the diagram needs them. `at` names the element's center unless `anchor` says otherwise; add `anchor` only when you want a corner or edge at that point.
-- Connect with `from: id.anchor` and `to: id.anchor`, for example `web.right` to `api.left`. Add `labels: [{text: HTTP}]` to name a connector and `ends: {to: arrow}` to show direction (connectors have no arrowheads unless you ask).
-- Color with hue classes (`class: [blue]`; hues gray, blue, indigo, violet, green, amber, rose), never hex, so a theme change recolors everything.
+- Values can be numbers, percentages (`"50%"`), `fit`, `fill`, or a reference with one offset (`"web.right + 16"`).
+- Connect with `from: id.side` and `to: id.side` (`top`, `right`, `bottom`, `left`; the id is the global id even when the element is nested). Add `labels` (a list of `text`) to name a connector and `ends: {to: arrow}` as a block to show direction; connectors have no arrowheads unless you ask.
+- Color with hue classes (`gray`, `blue`, `indigo`, `violet`, `green`, `amber`, `rose`), never hex, so a theme change recolors everything. Themes are a `theme:` list; the default is always applied first.
+- Anything computed (positions, sizes) is never stored in the file; boxscape resolves geometry all at once, so any error means no picture and a full list of problems.
 
 A complete, canonical diagram (from `examples/hello.boxscape.yaml`; read it with `boxscape skills show draw-diagram/examples/hello.boxscape.yaml`). It sets nothing it does not need: the root lays the boxes out in a row, each box takes its default size, and the label makes room for itself.
 
@@ -59,13 +81,14 @@ connectors:
 
 ## Layout and sizing rules
 
-- **Let containers lay out children.** `layout: {mode: stack, direction: row, gap: 24}` puts children in a row; `flow` wraps; `grid` uses `columns`. A container without `layout`, and the diagram root, lays children out as a row. A child with `at` leaves the flow and is placed by hand.
+- **Let containers lay out children.** `layout: {mode: stack, direction: row, gap: 24}` puts children in a row; `flow` wraps; `grid` uses `columns`. A container without `layout`, and the diagram root, lays children out as a row. A child with `at` leaves the flow and is placed by hand. See [references/layout.md](references/layout.md) and `examples/card-layout.boxscape.yaml`.
 - **In a stack or flow, the gap grows to fit a connector label** between facing sides, so a label never gets squeezed. When you place boxes by hand you must leave that room yourself.
 - **Hand placement needs a grid.** Give every box in a column the same x and every box in a row the same y; mixed offsets look sloppy and make connectors bend.
 - **One size per kind.** Give all steps the same `size`; vary only when the content demands it. The default box is 160 wide with a height that fits its text.
 - **Center with `"50%"`**, not arithmetic: `at: ["50%", "50%"]` centers a child in its parent whatever its size (the default anchor is the center).
-- **A child's `at` is inside its parent's content box** (the container size minus padding and slot bands), not at the parent's corner. See `examples/card-layout.boxscape.yaml`.
-- **Make boxes big enough for their text.** For long text use a wider box or `size: [160, fit]`; a box too small gives `layout.text_overflow`.
+- **A child's `at` is inside its parent's content box** (the container size minus padding and slot bands), not at the parent's corner.
+- **Make boxes big enough for their text.** For long text use a wider box or `size: [160, fit]`; a box too small gives `layout.text_overflow` (see `fit-diagram-text`).
+- **Spacing scale**: 24 to 32 between related boxes in a container, 48 to 64 between boxes joined by connectors, at least 80 where a connector carries a label and you place by hand.
 
 ## Gotchas
 
@@ -210,6 +233,94 @@ connectors:
     to: b.left
 ```
 
+### A misspelled property
+
+**Cite:** `schema.unknown_property`. **Avoid:** copy property names from the examples (`size`, `at`, `anchor`, `text`, `class`); an unknown property is an error and the hint suggests the nearest valid name. **Fix:** use the name in the hint.
+
+```yaml expect=schema.unknown_property
+boxscape: "0.1"
+title: Misspelled property
+
+elements:
+  a:
+    type: box
+    text: A
+    sizee: [120, 60]
+```
+
+The same box with the property spelled `size`:
+
+```yaml
+boxscape: "0.1"
+title: Property spelled correctly
+
+elements:
+  a:
+    type: box
+    text: A
+    size: [120, 60]
+```
+
+### A percentage inside a container that fits its content
+
+**Cite:** `layout.cycle`. **Avoid:** a container with no `size` takes its size from its children, so a child cannot be a percentage of it; give the container or the child a fixed size. **Fix:** set a number on one side (see `draw-architecture-diagram`).
+
+```yaml expect=layout.cycle
+boxscape: "0.1"
+title: Percent size inside a fit container
+
+elements:
+  group:
+    type: container
+    children:
+      half:
+        type: box
+        text: Half
+        size: [50%, 60]
+```
+
+A fixed-size container gives the percentage something to measure:
+
+```yaml
+boxscape: "0.1"
+title: Fixed container with a percent child
+
+elements:
+  group:
+    type: container
+    size: [400, 120]
+    children:
+      half:
+        type: box
+        text: Half
+        size: [50%, 60]
+```
+
+### Hand-placed boxes that drift off the grid
+
+**Cite:** No diagnostic. **Avoid:** nothing warns when boxes in a row sit at y 40, 43 and 38, but every connector between them bends and the diagram looks careless. Prefer a container with `layout`, which aligns for you; when you must place by hand, reuse one x per column and one y per row. See [references/layout.md](references/layout.md).
+
+```yaml
+boxscape: "0.1"
+title: Boxes on one row
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [100, 60]
+  b:
+    type: box
+    text: B
+    at: [300, 60]
+  c:
+    type: box
+    text: C
+    at: [500, 60]
+```
+
+More gotchas, with the diagnostic that reveals each, are in the specialist skills; [references/gotchas.md](references/gotchas.md) indexes them.
+
 ## Where to go next
 
-Use `boxscape skills list` to see every skill. Specialists add depth for flowcharts, swim lanes, layered architecture, connector routing and text fitting, each with worked examples and gotchas.
+Use `boxscape skills list` to see every skill. Find a worked example by what it shows with `boxscape skills examples "<words>"`.
