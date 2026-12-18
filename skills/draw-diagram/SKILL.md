@@ -5,11 +5,11 @@ description: Draw, validate and render diagrams with boxscape (boxes, containers
 
 # Draw a diagram with boxscape
 
-boxscape turns a YAML description into an exact, deterministic diagram. There is no auto-layout: **you choose every position and size**, so planning a grid before writing is what makes a diagram good.
+boxscape turns a YAML description into an exact, deterministic diagram. Containers can lay out their children for you (`layout: {mode: stack|flow|grid}`), or you can place everything yourself with `at`. Pick one style per container: let layout do the spacing, and reserve `at` for the few things that must sit at exact spots.
 
 ## Workflow
 
-1. **Plan the grid** on paper: columns and rows, one box size per kind of thing, gaps of at least 40 units between boxes and 80 where a connector carries a label.
+1. **Sketch the structure**: which things exist, which are grouped, which connect. Prefer a container with `layout` for each row, column or grid.
 2. **Write the diagram** as `<name>.boxscape.yaml`.
 3. **Validate and render**: `boxscape render <name>.boxscape.yaml -o <name>.png`. Errors are listed all at once with a code, a location and a hint; fix them in one pass.
 4. **Look at the PNG.** Passing validation does not mean it looks right: check that text fits, connectors do not cross boxes, and labels are readable.
@@ -28,7 +28,7 @@ boxscape skills examples "labeled connectors"
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
 - Element types: `box` (shapes `rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`, `cylinder-horizontal`), `text`, and `container` (kinds `group`, `card`, `panel`, `lane`).
 - Position with `at: [x, y]` and size with `size: [w, h]` in diagram units (Y points down). `anchor: [start, start]` says which point of the element `at` names; the default is the center.
-- Connect with `from: id.anchor` and `to: id.anchor`, for example `web.right` to `api.left`. Add `labels: [{text: HTTP}]` to name a connector.
+- Connect with `from: id.anchor` and `to: id.anchor`, for example `web.right` to `api.left`. Add `labels: [{text: HTTP}]` to name a connector and `ends: {to: arrow}` to show direction (connectors have no arrowheads unless you ask).
 - Color with hue classes (`class: [blue]`; hues gray, blue, indigo, violet, green, amber, rose), never hex, so a theme change recolors everything.
 
 A complete, canonical diagram (from `examples/hello.boxscape.yaml`; read it with `boxscape skills show draw-diagram/examples/hello.boxscape.yaml`):
@@ -59,26 +59,175 @@ connectors:
 
 ## Layout and sizing rules
 
-- **Use a grid.** Pick one x for every box in a column and one y for every box in a row; mixed offsets look sloppy and make connectors bend.
-- **One size per kind.** Give all steps the same `size`; vary only when the content demands it.
+- **Let containers lay out children.** `layout: {mode: stack, direction: row, gap: 24}` puts children in a row; `flow` wraps; `grid` uses `columns`. A container without `layout`, and the diagram root, lays children out as a row. A child with `at` leaves the flow and is placed by hand.
+- **In a stack or flow, the gap grows to fit a connector label** between facing sides, so a label never gets squeezed. When you place boxes by hand you must leave that room yourself.
+- **Hand placement needs a grid.** Give every box in a column the same x and every box in a row the same y; mixed offsets look sloppy and make connectors bend.
+- **One size per kind.** Give all steps the same `size`; vary only when the content demands it. The default box is 160 wide with a height that fits its text.
 - **Center with `"50%"`**, not arithmetic: `at: [20, "50%"]` with `anchor: [start, center]` centers a child vertically in its parent whatever its height.
-- **A child's `at` is inside its parent's content box**, not at the parent's corner. See `examples/card-layout.boxscape.yaml`.
-- **Leave room for connector labels.** Text on a connector needs a straight stretch about as long as the label plus 24 units; a gap shorter than that squeezes the label against the markers (`route.marker_clearance`).
-- **Make boxes big enough for their text.** Default box width is 160. For long text use a wider box or `size: [160, fit]` for automatic height; a box too small gives `layout.text_overflow`.
+- **A child's `at` is inside its parent's content box** (the container size minus padding and slot bands), not at the parent's corner. See `examples/card-layout.boxscape.yaml`.
+- **Make boxes big enough for their text.** For long text use a wider box or `size: [160, fit]`; a box too small gives `layout.text_overflow`.
 
 ## Gotchas
 
-### Connector label with no room
+### Boxes closer together than the arrowhead
 
-**Cite:** `route.marker_clearance`. **Avoid:** place boxes at least 80 units apart whenever the connector between them has a label. **Fix:** move the boxes apart or shorten the label.
+**Cite:** `route.marker_clearance`. **Avoid:** keep at least 40 units between boxes joined by a connector, and 80 or more when the connector has a label (in a stack or flow container the gap grows for you). **Fix:** move the boxes apart.
+
+Here the boxes are 5 units apart but the arrowhead is 8 long, so it does not fit on the line:
+
+```yaml expect=route.marker_clearance
+boxscape: "0.1"
+title: Boxes too close
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 60]
+  b:
+    type: box
+    text: B
+    at: [105, 0]
+    anchor: [start, start]
+    size: [100, 60]
+
+connectors:
+  c1:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+```
+
+With 80 units between them the connector has room for its marker and a label:
+
+```yaml
+boxscape: "0.1"
+title: Boxes with room
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [0, 0]
+    anchor: [start, start]
+    size: [100, 60]
+  b:
+    type: box
+    text: B
+    at: [180, 0]
+    anchor: [start, start]
+    size: [100, 60]
+
+connectors:
+  c1:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTP
+```
 
 ### Two relative values that depend on each other
 
 **Cite:** `value.cycle`. **Avoid:** give at least one of two linked sizes or positions a fixed number. **Fix:** replace one reference with a number.
 
+```yaml expect=value.cycle
+boxscape: "0.1"
+title: Sizes that chase each other
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [40, 40]
+    anchor: [start, start]
+    size: [b.width, 60]
+  b:
+    type: box
+    text: B
+    at: [240, 40]
+    anchor: [start, start]
+    size: [a.width, 60]
+```
+
+Give one of them a number and let the other follow it:
+
+```yaml
+boxscape: "0.1"
+title: One size leads
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [40, 40]
+    anchor: [start, start]
+    size: [120, 60]
+  b:
+    type: box
+    text: B
+    at: [240, 40]
+    anchor: [start, start]
+    size: [a.width, 60]
+```
+
 ### A misspelled anchor name
 
 **Cite:** `ref.unknown_anchor`. **Avoid:** use `top`, `right`, `bottom`, `left` (and the corners on rectangles) after the dot. **Fix:** use the anchors listed in the hint.
+
+```yaml expect=ref.unknown_anchor
+boxscape: "0.1"
+title: Typo in an anchor
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [40, 40]
+    anchor: [start, start]
+    size: [120, 60]
+  b:
+    type: box
+    text: B
+    at: [240, 40]
+    anchor: [start, start]
+    size: [120, 60]
+
+connectors:
+  c1:
+    from: a.rigth
+    to: b.left
+```
+
+The same connector with the anchor spelled `right`:
+
+```yaml
+boxscape: "0.1"
+title: Anchor spelled correctly
+
+elements:
+  a:
+    type: box
+    text: A
+    at: [40, 40]
+    anchor: [start, start]
+    size: [120, 60]
+  b:
+    type: box
+    text: B
+    at: [240, 40]
+    anchor: [start, start]
+    size: [120, 60]
+
+connectors:
+  c1:
+    from: a.right
+    to: b.left
+```
 
 ## Where to go next
 

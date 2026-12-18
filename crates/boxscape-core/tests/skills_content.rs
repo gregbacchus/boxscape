@@ -174,3 +174,102 @@ fn bless_skill_diagrams_when_asked() {
         }
     }
 }
+
+fn md(name: &str, body: &str) -> String {
+    skill(name, body)
+}
+
+fn msgs(files: &FileSet, f: impl Fn(&FileSet) -> Vec<check::Problem>) -> String {
+    report(&f(files))
+}
+
+#[test]
+fn cited_codes_must_exist_and_other_dotted_words_are_ignored() {
+    let body = "# s\n\nUse `route.marker_clearance` and `skills.not_found`. Files like `a.yaml` or `x.md` are fine. `layout.nonsense` is not. Also `ref.unknown_anchor`.\n\n```yaml expect=route.nope\nboxscape: x\n```\n";
+    let text = md("s", body);
+    let files: FileSet = vec![("s/SKILL.md", text.as_bytes())];
+    let out = msgs(&files, check::check_codes);
+    assert!(out.contains("layout.nonsense"), "{out}");
+    assert!(out.contains("route.nope"), "{out}");
+    assert!(!out.contains("route.marker_clearance"), "{out}");
+    assert!(!out.contains("skills.not_found"), "{out}");
+    assert!(!out.contains("a.yaml"), "{out}");
+    assert!(
+        out.contains("s/SKILL.md:"),
+        "line numbers are reported: {out}"
+    );
+}
+
+#[test]
+fn links_must_resolve_inside_the_shipped_set() {
+    let main = md(
+        "s",
+        "# s\n[ok](references/a.md) [up](../t/SKILL.md) [frag](references/a.md#x) [web](https://example.com) [bad](references/missing.md) [abs](/etc/passwd) [esc](../../x.md) [anchor](#top)\n",
+    );
+    let other = md("t", "# t\n");
+    let files: FileSet = vec![
+        ("s/SKILL.md", main.as_bytes()),
+        ("s/references/a.md", b"# a\n"),
+        ("t/SKILL.md", other.as_bytes()),
+    ];
+    let out = msgs(&files, check::check_links);
+    assert!(out.contains("references/missing.md"), "{out}");
+    assert!(out.contains("/etc/passwd"), "{out}");
+    assert!(out.contains("../../x.md"), "{out}");
+    for fine in ["references/a.md)", "../t/SKILL.md", "example.com", "#top"] {
+        assert!(!out.contains(&format!("`{fine}`")), "{fine}: {out}");
+    }
+    assert_eq!(out.lines().count(), 3, "{out}");
+}
+
+const MISTAKE: &str = "```yaml expect=layout.text_overflow\nboxscape: \"0.1\"\ntitle: T\n\nelements:\n  a:\n    type: box\n    text: A\n    at: [10, 10]\n    anchor: [start, start]\n    size: [20, 10]\n```\n";
+const CLEAN: &str = "```yaml\nboxscape: \"0.1\"\ntitle: T\n\nelements:\n  a:\n    type: box\n    text: A\n    at: [10, 10]\n    anchor: [start, start]\n    size: [120, 60]\n```\n";
+
+fn gotchas(body: &str) -> String {
+    let text = md("s", &format!("# s\n\n## Gotchas\n\n{body}"));
+    let files: FileSet = vec![("s/SKILL.md", text.leak().as_bytes())];
+    msgs(&files, check::check_gotchas)
+}
+
+#[test]
+fn a_gotcha_needs_cite_avoid_demonstration_and_clean_example() {
+    let good = format!(
+        "### Too small\n\n**Cite:** `layout.text_overflow`.\n\n{MISTAKE}\n**Avoid:** size the box for its text.\n\n{CLEAN}\n**Fix:** widen it.\n"
+    );
+    assert_eq!(gotchas(&good), "", "a complete gotcha passes");
+    let no_cite = format!("### Too small\n\n**Avoid:** size it.\n\n{MISTAKE}\n{CLEAN}");
+    assert!(gotchas(&no_cite).contains("**Cite:**"));
+    let no_avoid =
+        format!("### Too small\n\n**Cite:** `layout.text_overflow`.\n\n{MISTAKE}\n{CLEAN}");
+    assert!(gotchas(&no_avoid).contains("**Avoid:**"));
+    let no_demo = format!(
+        "### Too small\n\n**Cite:** `layout.text_overflow`.\n**Avoid:** size it.\n\n{CLEAN}"
+    );
+    assert!(gotchas(&no_demo).contains("demonstrat"));
+    let no_clean = format!(
+        "### Too small\n\n**Cite:** `layout.text_overflow`.\n**Avoid:** size it.\n\n{MISTAKE}"
+    );
+    assert!(gotchas(&no_clean).contains("clean example"));
+    let fake = format!("### Too small\n\n**Cite:** `layout.nope`.\n**Avoid:** size it.\n\n{CLEAN}");
+    assert!(gotchas(&fake).contains("layout.nope"));
+    let none =
+        format!("### Drift\n\n**Cite:** No diagnostic.\n**Avoid:** snap to a grid.\n\n{CLEAN}");
+    assert_eq!(
+        gotchas(&none),
+        "",
+        "No diagnostic needs only the avoidance example"
+    );
+}
+
+#[test]
+fn skills_need_a_gotchas_section() {
+    let text = md("s", "# s\n\nNo gotchas here.\n");
+    let files: FileSet = vec![("s/SKILL.md", text.as_bytes())];
+    assert!(msgs(&files, check::check_gotchas).contains("## Gotchas"));
+}
+
+#[test]
+fn all_checks_pass_for_the_shipped_skills() {
+    let problems = check::check_shipped();
+    assert!(problems.is_empty(), "{}", report(&problems));
+}

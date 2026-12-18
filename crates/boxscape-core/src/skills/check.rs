@@ -368,3 +368,323 @@ pub fn bless_markdown(text: &str) -> Option<String> {
     }
     Some(out)
 }
+
+fn is_markdown(path: &str) -> bool {
+    std::path::Path::new(path)
+        .extension()
+        .is_some_and(|e| e == "md")
+}
+
+/// Lines outside fenced code blocks, with 1-based line numbers.
+fn prose_lines(text: &str) -> Vec<(u32, &str)> {
+    let mut inside = false;
+    let mut out = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let number = u32::try_from(index + 1).unwrap_or(u32::MAX);
+        if line.starts_with("```") {
+            inside = !inside;
+        } else if !inside {
+            out.push((number, line));
+        }
+    }
+    out
+}
+
+/// Inline code spans of a line.
+fn code_spans(line: &str) -> Vec<&str> {
+    line.split('`').skip(1).step_by(2).collect()
+}
+
+fn known_codes() -> BTreeSet<&'static str> {
+    crate::diag::code::ALL
+        .iter()
+        .map(|(c, _)| *c)
+        .chain(super::SkillsError::CODES.iter().copied())
+        .collect()
+}
+
+fn looks_like_code(span: &str) -> bool {
+    span.split_once('.').is_some_and(|(group, name)| {
+        !group.is_empty()
+            && !name.is_empty()
+            && group.bytes().all(|b| b.is_ascii_lowercase())
+            && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+    })
+}
+
+/// A cited code is checked only when its group is one boxscape uses (so `a.yaml` is ignored).
+fn code_problem(span: &str, known: &BTreeSet<&str>) -> bool {
+    looks_like_code(span)
+        && span.split_once('.').is_some_and(|(group, _)| {
+            known
+                .iter()
+                .any(|c| c.split_once('.').is_some_and(|(g, _)| g == group))
+        })
+        && !known.contains(span)
+}
+
+/// Every diagnostic code a skill cites (in code spans, `expect=`, `# expect:`) must exist.
+#[must_use]
+pub fn check_codes(files: &FileSet<'_>) -> Vec<Problem> {
+    let known = known_codes();
+    let mut out = Vec::new();
+    for (path, bytes) in files {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        if is_markdown(path) {
+            for (line, content) in prose_lines(text) {
+                for span in code_spans(content) {
+                    if code_problem(span, &known) {
+                        out.push(Problem::new(
+                            skill,
+                            path,
+                            line,
+                            format!("cites `{span}`, which is not a diagnostic code"),
+                        ));
+                    }
+                }
+            }
+            for fence in fences(text).unwrap_or_default() {
+                for code in fence.expect() {
+                    if !known.contains(code.as_str()) {
+                        out.push(Problem::new(
+                            skill,
+                            path,
+                            fence.line,
+                            format!("expect={code} is not a diagnostic code"),
+                        ));
+                    }
+                }
+            }
+        } else if is_example_path(path) {
+            if let Ok(header) = examples::parse_header(text) {
+                for code in header.expect.iter().filter(|c| !known.contains(c.as_str())) {
+                    out.push(Problem::new(
+                        skill,
+                        path,
+                        1,
+                        format!("`# expect: {code}` is not a diagnostic code"),
+                    ));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Resolves `target` relative to the directory of `from`; `None` when it escapes the skills root.
+fn resolve_link(from: &str, target: &str) -> Option<String> {
+    let mut parts: Vec<&str> = from.split('/').collect();
+    parts.pop();
+    for segment in target.split('/') {
+        match segment {
+            "" | "." => {}
+            ".." => {
+                parts.pop()?;
+            }
+            other => parts.push(other),
+        }
+    }
+    Some(parts.join("/"))
+}
+
+/// Markdown link targets of a line: `[text](target)`.
+fn link_targets(line: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = line;
+    while let Some(start) = rest.find("](") {
+        let after = rest.get(start + 2..).unwrap_or("");
+        let Some(end) = after.find(')') else { break };
+        out.push(after.get(..end).unwrap_or(""));
+        rest = after.get(end..).unwrap_or("");
+    }
+    out
+}
+
+/// Every relative link must resolve to a shipped file; absolute and escaping links are errors.
+#[must_use]
+pub fn check_links(files: &FileSet<'_>) -> Vec<Problem> {
+    let present: BTreeSet<&str> = files.iter().map(|(p, _)| *p).collect();
+    let mut out = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| is_markdown(p)) {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        for (line, content) in prose_lines(text) {
+            for raw in link_targets(content) {
+                if raw.starts_with('#') || raw.contains("://") || raw.starts_with("mailto:") {
+                    continue;
+                }
+                let target = raw.split('#').next().unwrap_or(raw);
+                if target.starts_with('/') || target.contains('\\') {
+                    out.push(Problem::new(
+                        skill,
+                        path,
+                        line,
+                        format!("link `{raw}` must be a relative path inside the skill set"),
+                    ));
+                    continue;
+                }
+                match resolve_link(path, target) {
+                    None => out.push(Problem::new(
+                        skill,
+                        path,
+                        line,
+                        format!("link `{raw}` leaves the skills directory"),
+                    )),
+                    Some(resolved) if !present.contains(resolved.as_str()) => {
+                        out.push(Problem::new(
+                            skill,
+                            path,
+                            line,
+                            format!("link `{raw}` does not resolve to a shipped file"),
+                        ));
+                    }
+                    Some(_) => {}
+                }
+            }
+        }
+    }
+    out
+}
+
+struct Entry<'a> {
+    title: &'a str,
+    line: u32,
+    body: String,
+}
+
+fn gotcha_entries(text: &str) -> Option<Vec<Entry<'_>>> {
+    let lines: Vec<&str> = text.lines().collect();
+    let start = lines.iter().position(|l| l.trim_end() == "## Gotchas")?;
+    let mut entries: Vec<Entry<'_>> = Vec::new();
+    for (offset, line) in lines.iter().enumerate().skip(start + 1) {
+        let number = u32::try_from(offset + 1).unwrap_or(u32::MAX);
+        if line.starts_with("## ") {
+            break;
+        }
+        if let Some(title) = line.strip_prefix("### ") {
+            entries.push(Entry {
+                title: title.trim(),
+                line: number,
+                body: String::new(),
+            });
+        } else if let Some(entry) = entries.last_mut() {
+            entry.body.push_str(line);
+            entry.body.push('\n');
+        }
+    }
+    Some(entries)
+}
+
+/// The `# expect:` codes of an example file linked from `from` by `target`, if it is one.
+fn linked_example_expect(files: &FileSet<'_>, from: &str, target: &str) -> Option<Vec<String>> {
+    let resolved = resolve_link(from, target.split('#').next().unwrap_or(target))?;
+    let (_, bytes) = files.iter().find(|(p, _)| *p == resolved)?;
+    is_example_path(&resolved).then_some(())?;
+    examples::parse_header(std::str::from_utf8(bytes).ok()?)
+        .ok()
+        .map(|h| h.expect)
+}
+
+/// Gotchas structure (contracts/skill-format.md rule 11, INV-K8).
+#[must_use]
+pub fn check_gotchas(files: &FileSet<'_>) -> Vec<Problem> {
+    let known = known_codes();
+    let mut out = Vec::new();
+    for (path, bytes) in files.iter().filter(|(p, _)| p.ends_with("/SKILL.md")) {
+        let skill = path.split('/').next().unwrap_or(path);
+        let Ok(text) = std::str::from_utf8(bytes) else {
+            continue;
+        };
+        let Some(entries) = gotcha_entries(text) else {
+            out.push(Problem::new(
+                skill,
+                path,
+                0,
+                "the skill has no `## Gotchas` section",
+            ));
+            continue;
+        };
+        for entry in entries {
+            let mut problem = |msg: String| {
+                out.push(Problem::new(
+                    skill,
+                    path,
+                    entry.line,
+                    format!("gotcha `{}` {msg}", entry.title),
+                ));
+            };
+            let cite = entry.body.lines().find(|l| l.contains("**Cite:**"));
+            let Some(cite) = cite else {
+                problem("has no **Cite:** line naming a diagnostic code or `No diagnostic`".into());
+                continue;
+            };
+            if !entry.body.contains("**Avoid:**") {
+                problem("has no **Avoid:** paragraph".into());
+            }
+            let codes: Vec<&str> = code_spans(cite)
+                .into_iter()
+                .filter(|s| looks_like_code(s))
+                .collect();
+            let none = cite.to_lowercase().contains("no diagnostic");
+            if codes.is_empty() && !none {
+                problem("cites no diagnostic code (write `No diagnostic` if none exists)".into());
+            }
+            let fences = fences(&entry.body).unwrap_or_default();
+            let links: Vec<String> = entry
+                .body
+                .lines()
+                .flat_map(link_targets)
+                .map(str::to_string)
+                .collect();
+            let linked: Vec<Vec<String>> = links
+                .iter()
+                .filter_map(|l| linked_example_expect(files, path, l))
+                .collect();
+            for code in &codes {
+                if !known.contains(code) {
+                    problem(format!("cites `{code}`, which is not a diagnostic code"));
+                    continue;
+                }
+                let shown = fences
+                    .iter()
+                    .any(|f| f.lang == "yaml" && f.expect().iter().any(|c| c == code))
+                    || linked.iter().any(|e| e.iter().any(|c| c == code));
+                if !shown {
+                    problem(format!(
+                        "cites `{code}` but nothing in the entry demonstrates it (add a yaml block with `expect={code}` or link an example that expects it)"
+                    ));
+                }
+            }
+            let clean = fences
+                .iter()
+                .any(|f| f.lang == "yaml" && is_diagram(&f.body) && f.expect().is_empty())
+                || linked.iter().any(Vec::is_empty);
+            if !clean {
+                problem("has no clean example showing how to avoid the mistake (a diagram block without `expect=`, or a link to a clean example)".into());
+            }
+        }
+    }
+    out
+}
+
+/// Every content check over a set of skill files.
+#[must_use]
+pub fn check_all(files: &FileSet<'_>) -> Vec<Problem> {
+    let mut out = validate_files(files);
+    out.extend(check_diagrams(files));
+    out.extend(check_codes(files));
+    out.extend(check_links(files));
+    out.extend(check_gotchas(files));
+    out
+}
+
+/// Every content check over the embedded skills.
+#[must_use]
+pub fn check_shipped() -> Vec<Problem> {
+    check_all(&super::embedded_files())
+}
