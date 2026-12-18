@@ -1,0 +1,69 @@
+# title: Two lanes with a handoff each way
+# description: The smallest swim lane diagram. A column container stacks two lanes of the same width; steps sit at fixed x columns with a percent y so they center in their lane; the lane is 140 tall for 50-tall steps.
+# tags: swimlane, lanes, handoff, starter, columns
+boxscape: "0.1"
+title: Order handoff
+
+elements:
+  lanes:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 0
+    children:
+      customer:
+        type: container
+        class:
+          - blue
+        kind: lane
+        size: [800, 140]
+        slots:
+          header: Customer
+        children:
+          order:
+            type: box
+            text: Place order
+            at: [80, 50%]
+            size: [140, 50]
+          receive:
+            type: box
+            text: Receive parcel
+            at: [620, 50%]
+            size: [140, 50]
+      warehouse:
+        type: container
+        class:
+          - amber
+        kind: lane
+        size: [800, 140]
+        slots:
+          header: Warehouse
+        children:
+          pack:
+            type: box
+            text: Pick and pack
+            at: [350, 50%]
+            size: [140, 50]
+          ship:
+            type: box
+            text: Ship
+            at: [620, 50%]
+            size: [140, 50]
+
+connectors:
+  c1:
+    from: order.bottom
+    to: pack.top
+    ends:
+      to: arrow
+  c2:
+    from: pack.right
+    to: ship.left
+    ends:
+      to: arrow
+  c3:
+    from: ship.top
+    to: receive.bottom
+    ends:
+      to: arrow

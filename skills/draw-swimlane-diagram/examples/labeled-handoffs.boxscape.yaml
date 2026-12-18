@@ -1,0 +1,63 @@
+# title: Labeled handoffs between two lanes
+# description: Work goes down to the reviewer and the approval comes back up to a later column. Each handoff has its own column and its own sides, so the two lines never share a stretch, and the labels name what is handed over.
+# tags: swimlane, lanes, handoff, labels, columns, return
+boxscape: "0.1"
+title: Review handoffs
+
+elements:
+  lanes:
+    type: container
+    layout:
+      mode: stack
+      direction: column
+      gap: 0
+    children:
+      author:
+        type: container
+        class:
+          - blue
+        kind: lane
+        size: [720, 150]
+        slots:
+          header: Author
+        children:
+          write:
+            type: box
+            text: Write change
+            at: [200, 50%]
+            size: [140, 50]
+          merge:
+            type: box
+            text: Merge
+            at: [560, 50%]
+            size: [140, 50]
+      reviewer:
+        type: container
+        class:
+          - violet
+        kind: lane
+        size: [720, 150]
+        slots:
+          header: Reviewer
+        children:
+          review:
+            type: box
+            text: Review
+            at: [380, 50%]
+            size: [140, 50]
+
+connectors:
+  approve:
+    from: review.right
+    to: merge.bottom
+    ends:
+      to: arrow
+    labels:
+      - text: approve
+  submit:
+    from: write.bottom
+    to: review.left
+    ends:
+      to: arrow
+    labels:
+      - text: submit
