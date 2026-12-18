@@ -1,0 +1,46 @@
+# title: Linear process in one row
+# description: Start, steps and end in a centered row; the stack sets the spacing and shapes mark the start and end. The simplest flowchart, no positions at all.
+# tags: flowchart, process, row, start-end, starter
+boxscape: "0.1"
+title: Support ticket flow
+
+elements:
+  flow:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 48
+      align: center
+    children:
+      open:
+        type: box
+        shape: rounded
+        text: Ticket opened
+      triage:
+        type: box
+        text: Triage
+      fix:
+        type: box
+        text: Fix
+      close:
+        type: box
+        shape: rounded
+        text: Closed
+
+connectors:
+  c1:
+    from: open.right
+    to: triage.left
+    ends:
+      to: arrow
+  c2:
+    from: triage.right
+    to: fix.left
+    ends:
+      to: arrow
+  c3:
+    from: fix.right
+    to: close.left
+    ends:
+      to: arrow

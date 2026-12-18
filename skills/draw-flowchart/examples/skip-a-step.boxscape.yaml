@@ -1,0 +1,42 @@
+# title: A shortcut that goes around a step
+# description: The shortcut leaves the top of the first box and enters the top of the last, so it passes over the middle step instead of through it. Joining the right side to the left side would cut across Review.
+# tags: flowchart, skip, shortcut, route, top-to-top, row
+boxscape: "0.1"
+title: Skipping a step
+
+elements:
+  row:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 60
+    children:
+      a:
+        type: box
+        text: Draft
+      b:
+        type: box
+        text: Review
+      c:
+        type: box
+        text: Publish
+
+connectors:
+  c1:
+    from: a.right
+    to: b.left
+    ends:
+      to: arrow
+  c2:
+    from: b.right
+    to: c.left
+    ends:
+      to: arrow
+  skip:
+    from: a.top
+    to: c.top
+    ends:
+      to: arrow
+    labels:
+      - text: skip review

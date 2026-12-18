@@ -623,7 +623,11 @@ pub fn check_gotchas(files: &FileSet<'_>) -> Vec<Problem> {
                     format!("gotcha `{}` {msg}", entry.title),
                 ));
             };
-            let cite = entry.body.lines().find(|l| l.contains("**Cite:**"));
+            let cite = entry
+                .body
+                .lines()
+                .find(|l| l.contains("**Cite:**"))
+                .map(|l| l.split("**Avoid:**").next().unwrap_or(l));
             let Some(cite) = cite else {
                 problem("has no **Cite:** line naming a diagnostic code or `No diagnostic`".into());
                 continue;

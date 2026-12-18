@@ -1,0 +1,49 @@
+# title: Two exits from the same side of a decision
+# description: Two connectors leave the right side of the diamond and fan out to two stacked outcomes. Ends on one side are spaced evenly on their own, so the exits never share a line; labels sit on each branch.
+# tags: flowchart, decision, diamond, labels, branches, fan-out, nested
+boxscape: "0.1"
+title: Two exits from one decision
+
+elements:
+  flow:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 64
+      align: center
+    children:
+      triage:
+        type: box
+        shape: diamond
+        text: Urgent?
+        size: [200, fit]
+      outcomes:
+        type: container
+        layout:
+          mode: stack
+          direction: column
+          gap: 32
+        children:
+          now:
+            type: box
+            text: Page on-call
+          later:
+            type: box
+            text: Add to backlog
+
+connectors:
+  "no":
+    from: triage.right
+    to: later.left
+    ends:
+      to: arrow
+    labels:
+      - text: "no"
+  "yes":
+    from: triage.right
+    to: now.left
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"

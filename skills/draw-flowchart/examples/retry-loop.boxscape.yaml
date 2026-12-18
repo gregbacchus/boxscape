@@ -1,0 +1,48 @@
+# title: Retry loop back to an earlier step
+# description: The "no, retry" edge leaves the bottom of the decision and re-enters the bottom of the first step, so it runs under the row and never crosses a box. The diamond is 200 wide because its one-word label sits in the middle half of the shape.
+# tags: flowchart, loop, retry, back-edge, decision, diamond, labels
+boxscape: "0.1"
+title: Retry loop
+
+elements:
+  main:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      gap: 56
+      align: center
+    children:
+      request:
+        type: box
+        text: Send request
+      ok:
+        type: box
+        shape: diamond
+        text: Success?
+        size: [200, fit]
+      done:
+        type: box
+        shape: rounded
+        text: Done
+
+connectors:
+  go:
+    from: request.right
+    to: ok.left
+    ends:
+      to: arrow
+  retry:
+    from: ok.bottom
+    to: request.bottom
+    ends:
+      to: arrow
+    labels:
+      - text: no, retry
+  "yes":
+    from: ok.right
+    to: done.left
+    ends:
+      to: arrow
+    labels:
+      - text: "yes"
