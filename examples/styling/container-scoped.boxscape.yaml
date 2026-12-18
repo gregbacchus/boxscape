@@ -12,13 +12,11 @@ elements:
   other:
     type: box
     text: Not styled by the group
-    at: [340, 0]
-    anchor: [start, start]
+    at: [450, 30]
     size: [220, 60]
   services:
     type: container
-    at: [0, 0]
-    anchor: [start, start]
+    at: [145, 78]
     size: [290, 156]
     styles:
       - select: box
@@ -31,14 +29,12 @@ elements:
       api:
         type: box
         text: API
-        at: [10, 30]
-        anchor: [start, start]
+        at: [60, 56]
         size: [100, 52]
       worker:
         type: box
         text: Worker
-        at: [146, 30]
-        anchor: [start, start]
+        at: [196, 56]
         size: [100, 52]
 
 connectors:

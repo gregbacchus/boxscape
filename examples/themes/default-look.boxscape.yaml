@@ -5,12 +5,8 @@ elements:
   b:
     type: box
     text: Request
-    at: [0, 0]
-    anchor: [start, start]
   g:
     type: container
-    at: [160, 80]
-    anchor: [start, start]
     children:
       inner:
         type: box
@@ -19,4 +15,4 @@ elements:
 connectors:
   c:
     from: b.right
-    to: g.top
+    to: g.left

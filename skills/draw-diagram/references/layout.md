@@ -8,8 +8,9 @@
 | `layout.direction` | `row`, `column` | stack direction |
 | `layout.gap` | number | space between children |
 | `layout.columns` | number | grid columns |
+| `layout.wrap` | boolean | whether a stack wraps on overflow |
 | `layout.align` | `start`, `center`, `end`, `stretch` | across the stack direction (`stretch` makes children the same width or height) |
-| `layout.justify` | `start`, `center`, `end`, `space-between` | along the stack direction |
+| `layout.justify` | `start`, `center`, `end`, `space-between`, `space-around` | along the stack direction |
 
 A container without `layout`, and the root, lays children out as a row. `order: n` on a child sets its sequence. A child with `at` leaves the flow.
 

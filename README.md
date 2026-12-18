@@ -25,21 +25,19 @@ elements:
   web:
     type: box
     text: Web server
-    at: [100, 70]
-    size: [120, 60]
   api:
     type: box
     shape: rounded
     text: API
-    at: [300, 70]
-    size: [120, 60]
 connectors:
   c1:
     from: web.right
     to: api.left
+    labels:
+      - text: HTTP
 ```
 
-`at` is where the element's **anchor** goes; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
+The root lays the boxes out in a row and widens the gap to fit the connector label, so nothing needs a position or size. Add `at` or `size` only where you want an exact spot or size. `at` places an element by its **anchor**; the default `anchor: [center, center]` puts the element's center there (use `anchor: [start, start]` for its top-left corner). A box with no `size` is 160 wide (the `size.box.width` token) and as tall as its text, and is blue (white on a container that has a color class). A container with no `size` wraps its content, including children at negative coordinates, so you can keep adding elements in any direction without editing the others. See [Placing elements](website/src/content/docs/format/placing-elements.mdx).
 
 A `box` can carry a `badge` (`badge: "3"`): a small pill centered on its top-right outline point, styled by the theme, that never changes the box's size and that connectors ending there stop at. A box's `text` can also be a map from position to text (`text: {top-left: Title, bottom: Caption}`), and `size: fit` makes room for every text. See [Badges and text zones](website/src/content/docs/format/badges-and-text-zones.mdx).
 

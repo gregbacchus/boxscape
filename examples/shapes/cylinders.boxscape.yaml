@@ -10,8 +10,7 @@ elements:
     type: box
     shape: cylinder
     text: Database
-    at: [0, 0]
-    anchor: [start, start]
+    at: [70, 50]
     size: [140, 100]
   queue:
     type: box

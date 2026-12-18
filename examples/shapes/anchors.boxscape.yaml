@@ -10,233 +10,195 @@ elements:
     type: box
     shape: cylinder
     text: cylinder
-    at: [200, 940]
-    anchor: [start, start]
+    at: [280, 990]
     size: [160, 100]
   db-0:
     type: box
     text: top-center
-    at: [500, 880]
-    anchor: [start, start]
+    at: [545, 900]
     size: [90, 40]
   db-1:
     type: box
     text: bottom-center
-    at: [610, 880]
-    anchor: [start, start]
+    at: [655, 900]
     size: [90, 40]
   db-2:
     type: box
     text: top-left
-    at: [720, 880]
-    anchor: [start, start]
+    at: [765, 900]
     size: [90, 40]
   db-3:
     type: box
     text: bottom-right
-    at: [830, 880]
-    anchor: [start, start]
+    at: [875, 900]
     size: [90, 40]
   db-4:
     type: box
     text: left
-    at: [940, 880]
-    anchor: [start, start]
+    at: [985, 900]
     size: [90, 40]
   db-5:
     type: box
     text: right
-    at: [500, 940]
-    anchor: [start, start]
+    at: [545, 960]
     size: [90, 40]
   gem:
     type: box
     shape: diamond
     text: diamond
-    at: [200, 720]
-    anchor: [start, start]
+    at: [280, 770]
     size: [160, 100]
   gem-0:
     type: box
     text: ne
-    at: [500, 660]
-    anchor: [start, start]
+    at: [545, 680]
     size: [90, 40]
   gem-1:
     type: box
     text: se
-    at: [610, 660]
-    anchor: [start, start]
+    at: [655, 680]
     size: [90, 40]
   gem-2:
     type: box
     text: sw
-    at: [720, 660]
-    anchor: [start, start]
+    at: [765, 680]
     size: [90, 40]
   gem-3:
     type: box
     text: nw
-    at: [830, 660]
-    anchor: [start, start]
+    at: [875, 680]
     size: [90, 40]
   gem-4:
     type: box
     text: top
-    at: [940, 660]
-    anchor: [start, start]
+    at: [985, 680]
     size: [90, 40]
   gem-5:
     type: box
     text: bottom
-    at: [500, 720]
-    anchor: [start, start]
+    at: [545, 740]
     size: [90, 40]
   oval:
     type: box
     shape: ellipse
     text: ellipse
-    at: [200, 500]
-    anchor: [start, start]
+    at: [280, 550]
     size: [160, 100]
   oval-0:
     type: box
     text: n
-    at: [500, 440]
-    anchor: [start, start]
+    at: [545, 460]
     size: [90, 40]
   oval-1:
     type: box
     text: ne
-    at: [610, 440]
-    anchor: [start, start]
+    at: [655, 460]
     size: [90, 40]
   oval-2:
     type: box
     text: e
-    at: [720, 440]
-    anchor: [start, start]
+    at: [765, 460]
     size: [90, 40]
   oval-3:
     type: box
     text: se
-    at: [830, 440]
-    anchor: [start, start]
+    at: [875, 460]
     size: [90, 40]
   oval-4:
     type: box
     text: s
-    at: [940, 440]
-    anchor: [start, start]
+    at: [985, 460]
     size: [90, 40]
   oval-5:
     type: box
     text: sw
-    at: [500, 500]
-    anchor: [start, start]
+    at: [545, 520]
     size: [90, 40]
   oval-6:
     type: box
     text: w
-    at: [610, 500]
-    anchor: [start, start]
+    at: [655, 520]
     size: [90, 40]
   oval-7:
     type: box
     text: nw
-    at: [720, 500]
-    anchor: [start, start]
+    at: [765, 520]
     size: [90, 40]
   oval-8:
     type: box
     text: ellipse
-    at: [830, 500]
-    anchor: [start, start]
+    at: [875, 520]
     size: [90, 40]
   oval-9:
     type: box
     text: center
-    at: [940, 500]
-    anchor: [start, start]
+    at: [985, 520]
     size: [90, 40]
   rect:
     type: box
     text: rectangle
-    at: [200, 60]
-    anchor: [start, start]
+    at: [280, 110]
     size: [160, 100]
   rect-0:
     type: box
     text: top
-    at: [500, 0]
-    anchor: [start, start]
+    at: [545, 20]
     size: [90, 40]
   rect-1:
     type: box
     text: right
-    at: [610, 0]
-    anchor: [start, start]
+    at: [655, 20]
     size: [90, 40]
   rect-2:
     type: box
     text: bottom
-    at: [720, 0]
-    anchor: [start, start]
+    at: [765, 20]
     size: [90, 40]
   rect-3:
     type: box
     text: left
-    at: [830, 0]
-    anchor: [start, start]
+    at: [875, 20]
     size: [90, 40]
   rect-4:
     type: box
     text: top-left
-    at: [940, 0]
-    anchor: [start, start]
+    at: [985, 20]
     size: [90, 40]
   rect-5:
     type: box
     text: top-right
-    at: [500, 60]
-    anchor: [start, start]
+    at: [545, 80]
     size: [90, 40]
   rect-6:
     type: box
     text: bottom-left
-    at: [610, 60]
-    anchor: [start, start]
+    at: [655, 80]
     size: [90, 40]
   rect-7:
     type: box
     text: bottom-right
-    at: [720, 60]
-    anchor: [start, start]
+    at: [765, 80]
     size: [90, 40]
   rect-8:
     type: box
     text: center
-    at: [830, 60]
-    anchor: [start, start]
+    at: [875, 80]
     size: [90, 40]
   round:
     type: box
     shape: rounded
     text: rounded
-    at: [200, 280]
-    anchor: [start, start]
+    at: [280, 330]
     size: [160, 100]
   round-0:
     type: box
     text: top-left
-    at: [500, 220]
-    anchor: [start, start]
+    at: [545, 240]
     size: [90, 40]
   round-1:
     type: box
     text: top-right
-    at: [610, 220]
-    anchor: [start, start]
+    at: [655, 240]
     size: [90, 40]
 
 connectors:

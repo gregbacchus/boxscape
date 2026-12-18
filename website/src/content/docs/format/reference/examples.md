@@ -15,32 +15,25 @@ Every example loads without errors and is in canonical form. The test suite comp
 #
 # Everything an agent needs to remember about the canonical form is visible here:
 # ids are sorted, properties are in a fixed order, and a one-line edit is a one-line diff.
+# Nothing is positioned or sized: the root lays the boxes out in a row, and the gaps grow
+# to fit the connector labels.
 boxscape: "0.1"
 title: Web application
 description: A web server calls an API, which reads from a database.
 
 elements:
+  web:
+    type: box
+    text: Web server
   api:
     type: box
     shape: rounded
     text: API
-    at: [240, 40]
-    anchor: [start, start]
-    size: [120, 60]
   db:
     type: box
     shape: cylinder
     text: Database
-    at: [440, 40]
-    anchor: [start, start]
-    size: [120, 60]
-  # The entry point; try moving it with `at`.
-  web:
-    type: box
-    text: Web server
-    at: [40, 40]
-    anchor: [start, start]
-    size: [120, 60]
+    size: [160, fit]
 
 connectors:
   c1:
@@ -74,32 +67,27 @@ elements:
   a:
     type: box
     text: A
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
   b:
     type: box
     text: B
-    at: [120, 0]
-    anchor: [start, start]
+    at: [170, 20]
     size: [100, 40]
   c:
     type: box
     text: C
-    at: [240, 0]
-    anchor: [start, start]
+    at: [290, 20]
     size: [100, 40]
   d:
     type: box
     text: D
-    at: [360, 0]
-    anchor: [start, start]
+    at: [410, 20]
     size: [100, 40]
   hub:
     type: box
     text: Hub
-    at: [200, 200]
-    anchor: [start, start]
+    at: [280, 230]
     size: [160, 60]
 
 connectors:
@@ -156,8 +144,7 @@ elements:
       a:
         type: box
         text: A
-        at: [0, 0]
-        anchor: [start, start]
+        at: [50, 25]
         size: [100, 50]
       b:
         type: box
@@ -226,218 +213,182 @@ elements:
   a00:
     type: box
     text: none
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
   a01:
     type: box
     text: arrow
-    at: [0, 60]
-    anchor: [start, start]
+    at: [50, 80]
     size: [100, 40]
   a02:
     type: box
     text: arrow-open
-    at: [0, 120]
-    anchor: [start, start]
+    at: [50, 140]
     size: [100, 40]
   a03:
     type: box
     text: vee
-    at: [0, 180]
-    anchor: [start, start]
+    at: [50, 200]
     size: [100, 40]
   a04:
     type: box
     text: stealth
-    at: [0, 240]
-    anchor: [start, start]
+    at: [50, 260]
     size: [100, 40]
   a05:
     type: box
     text: soft
-    at: [0, 300]
-    anchor: [start, start]
+    at: [50, 320]
     size: [100, 40]
   a06:
     type: box
     text: chevron
-    at: [0, 360]
-    anchor: [start, start]
+    at: [50, 380]
     size: [100, 40]
   a07:
     type: box
     text: double-chevron
-    at: [0, 420]
-    anchor: [start, start]
+    at: [50, 440]
     size: [100, 40]
   a08:
     type: box
     text: dot
-    at: [0, 480]
-    anchor: [start, start]
+    at: [50, 500]
     size: [100, 40]
   a09:
     type: box
     text: circle
-    at: [0, 540]
-    anchor: [start, start]
+    at: [50, 560]
     size: [100, 40]
   a10:
     type: box
     text: square
-    at: [0, 600]
-    anchor: [start, start]
+    at: [50, 620]
     size: [100, 40]
   a11:
     type: box
     text: bar
-    at: [0, 660]
-    anchor: [start, start]
+    at: [50, 680]
     size: [100, 40]
   a12:
     type: box
     text: diamond
-    at: [0, 720]
-    anchor: [start, start]
+    at: [50, 740]
     size: [100, 40]
   a13:
     type: box
     text: diamond-open
-    at: [0, 780]
-    anchor: [start, start]
+    at: [50, 800]
     size: [100, 40]
   b00:
     type: box
     text: end
-    at: [300, 0]
-    anchor: [start, start]
+    at: [350, 20]
     size: [100, 40]
   b01:
     type: box
     text: end
-    at: [300, 60]
-    anchor: [start, start]
+    at: [350, 80]
     size: [100, 40]
   b02:
     type: box
     text: end
-    at: [300, 120]
-    anchor: [start, start]
+    at: [350, 140]
     size: [100, 40]
   b03:
     type: box
     text: end
-    at: [300, 180]
-    anchor: [start, start]
+    at: [350, 200]
     size: [100, 40]
   b04:
     type: box
     text: end
-    at: [300, 240]
-    anchor: [start, start]
+    at: [350, 260]
     size: [100, 40]
   b05:
     type: box
     text: end
-    at: [300, 300]
-    anchor: [start, start]
+    at: [350, 320]
     size: [100, 40]
   b06:
     type: box
     text: end
-    at: [300, 360]
-    anchor: [start, start]
+    at: [350, 380]
     size: [100, 40]
   b07:
     type: box
     text: end
-    at: [300, 420]
-    anchor: [start, start]
+    at: [350, 440]
     size: [100, 40]
   b08:
     type: box
     text: end
-    at: [300, 480]
-    anchor: [start, start]
+    at: [350, 500]
     size: [100, 40]
   b09:
     type: box
     text: end
-    at: [300, 540]
-    anchor: [start, start]
+    at: [350, 560]
     size: [100, 40]
   b10:
     type: box
     text: end
-    at: [300, 600]
-    anchor: [start, start]
+    at: [350, 620]
     size: [100, 40]
   b11:
     type: box
     text: end
-    at: [300, 660]
-    anchor: [start, start]
+    at: [350, 680]
     size: [100, 40]
   b12:
     type: box
     text: end
-    at: [300, 720]
-    anchor: [start, start]
+    at: [350, 740]
     size: [100, 40]
   b13:
     type: box
     text: end
-    at: [300, 780]
-    anchor: [start, start]
+    at: [350, 800]
     size: [100, 40]
   p:
     type: box
     text: p
-    at: [0, 880]
-    anchor: [start, start]
+    at: [50, 900]
     size: [100, 40]
   q:
     type: box
     text: q
-    at: [300, 880]
-    anchor: [start, start]
+    at: [350, 900]
     size: [100, 40]
   r:
     type: box
     text: r
-    at: [0, 980]
-    anchor: [start, start]
+    at: [50, 1000]
     size: [100, 40]
   s:
     type: box
     text: s
-    at: [300, 980]
-    anchor: [start, start]
+    at: [350, 1000]
     size: [100, 40]
   u:
     type: box
     text: u
-    at: [800, 820]
-    anchor: [start, start]
+    at: [850, 840]
     size: [100, 40]
   v:
     type: box
     text: v
-    at: [800, 1040]
-    anchor: [start, start]
+    at: [850, 1060]
     size: [100, 40]
   x:
     type: box
     text: x
-    at: [600, 820]
-    anchor: [start, start]
+    at: [650, 840]
     size: [100, 40]
   y:
     type: box
     text: y
-    at: [600, 1040]
-    anchor: [start, start]
+    at: [650, 1060]
     size: [100, 40]
 
 connectors:
@@ -592,20 +543,17 @@ elements:
   a:
     type: box
     text: Source
-    at: [0, 0]
-    anchor: [start, start]
+    at: [60, 24]
     size: [120, 48]
   b:
     type: box
     text: Target
-    at: [260, 140]
-    anchor: [start, start]
+    at: [320, 164]
     size: [120, 48]
   c:
     type: box
     text: Sharp
-    at: [0, 140]
-    anchor: [start, start]
+    at: [60, 164]
     size: [120, 48]
 
 connectors:
@@ -688,8 +636,6 @@ elements:
           t2:
             type: box
             text: Review
-            at: [t1.right + 8, t1.top]
-            anchor: [start, start]
             size: [110, 40]
 ```
 
@@ -712,8 +658,7 @@ elements:
     class:
       - blue
     kind: lane
-    at: [0, 0]
-    anchor: [start, start]
+    at: [430, 85]
     size: [860, 170]
     slots:
       header: Customer
@@ -733,8 +678,7 @@ elements:
     class:
       - green
     kind: lane
-    at: [0, 170]
-    anchor: [start, start]
+    at: [430, 255]
     size: [860, 170]
     slots:
       header: Sales
@@ -762,8 +706,7 @@ elements:
     class:
       - amber
     kind: lane
-    at: [0, 340]
-    anchor: [start, start]
+    at: [430, 425]
     size: [860, 170]
     slots:
       header: Warehouse
@@ -4077,8 +4020,7 @@ elements:
       gap: 4
       align: center
       justify: center
-    at: [640, 0]
-    anchor: [start, start]
+    at: [760, 80]
     size: [240, 160]
     slots:
       subtitle: subtitle text
@@ -4102,8 +4044,7 @@ elements:
       gap: 6
       align: start
       justify: start
-    at: [0, 200]
-    anchor: [start, start]
+    at: [200, 300]
     size: [400, 200]
     slots:
       header: flow
@@ -4125,8 +4066,7 @@ elements:
     name: Free placement
     layout:
       mode: none
-    at: [0, 0]
-    anchor: [start, start]
+    at: [150, 80]
     size: [300, 160]
     slots:
       title: mode none
@@ -4134,15 +4074,13 @@ elements:
       one:
         type: box
         text: one
-        at: [10, 10]
-        anchor: [start, start]
+        at: [50, 30]
         size: [80, 40]
         z: 2
       two:
         type: box
         text: two
-        at: [70, 40]
-        anchor: [start, start]
+        at: [110, 60]
         size: [80, 40]
         z: 1
         meta:
@@ -4159,8 +4097,7 @@ elements:
       columns: 3
     padding: 12
     clip: true
-    at: [440, 200]
-    anchor: [start, start]
+    at: [660, 300]
     size: [440, 200]
     slots:
       title:
@@ -4191,8 +4128,7 @@ elements:
       justify: space-between
       wrap: true
     padding: [8, 8, 8, 8]
-    at: [320, 0]
-    anchor: [start, start]
+    at: [470, 80]
     size: [300, 160]
     slots:
       footer: footer text
@@ -4273,233 +4209,195 @@ elements:
     type: box
     shape: cylinder
     text: cylinder
-    at: [200, 940]
-    anchor: [start, start]
+    at: [280, 990]
     size: [160, 100]
   db-0:
     type: box
     text: top-center
-    at: [500, 880]
-    anchor: [start, start]
+    at: [545, 900]
     size: [90, 40]
   db-1:
     type: box
     text: bottom-center
-    at: [610, 880]
-    anchor: [start, start]
+    at: [655, 900]
     size: [90, 40]
   db-2:
     type: box
     text: top-left
-    at: [720, 880]
-    anchor: [start, start]
+    at: [765, 900]
     size: [90, 40]
   db-3:
     type: box
     text: bottom-right
-    at: [830, 880]
-    anchor: [start, start]
+    at: [875, 900]
     size: [90, 40]
   db-4:
     type: box
     text: left
-    at: [940, 880]
-    anchor: [start, start]
+    at: [985, 900]
     size: [90, 40]
   db-5:
     type: box
     text: right
-    at: [500, 940]
-    anchor: [start, start]
+    at: [545, 960]
     size: [90, 40]
   gem:
     type: box
     shape: diamond
     text: diamond
-    at: [200, 720]
-    anchor: [start, start]
+    at: [280, 770]
     size: [160, 100]
   gem-0:
     type: box
     text: ne
-    at: [500, 660]
-    anchor: [start, start]
+    at: [545, 680]
     size: [90, 40]
   gem-1:
     type: box
     text: se
-    at: [610, 660]
-    anchor: [start, start]
+    at: [655, 680]
     size: [90, 40]
   gem-2:
     type: box
     text: sw
-    at: [720, 660]
-    anchor: [start, start]
+    at: [765, 680]
     size: [90, 40]
   gem-3:
     type: box
     text: nw
-    at: [830, 660]
-    anchor: [start, start]
+    at: [875, 680]
     size: [90, 40]
   gem-4:
     type: box
     text: top
-    at: [940, 660]
-    anchor: [start, start]
+    at: [985, 680]
     size: [90, 40]
   gem-5:
     type: box
     text: bottom
-    at: [500, 720]
-    anchor: [start, start]
+    at: [545, 740]
     size: [90, 40]
   oval:
     type: box
     shape: ellipse
     text: ellipse
-    at: [200, 500]
-    anchor: [start, start]
+    at: [280, 550]
     size: [160, 100]
   oval-0:
     type: box
     text: n
-    at: [500, 440]
-    anchor: [start, start]
+    at: [545, 460]
     size: [90, 40]
   oval-1:
     type: box
     text: ne
-    at: [610, 440]
-    anchor: [start, start]
+    at: [655, 460]
     size: [90, 40]
   oval-2:
     type: box
     text: e
-    at: [720, 440]
-    anchor: [start, start]
+    at: [765, 460]
     size: [90, 40]
   oval-3:
     type: box
     text: se
-    at: [830, 440]
-    anchor: [start, start]
+    at: [875, 460]
     size: [90, 40]
   oval-4:
     type: box
     text: s
-    at: [940, 440]
-    anchor: [start, start]
+    at: [985, 460]
     size: [90, 40]
   oval-5:
     type: box
     text: sw
-    at: [500, 500]
-    anchor: [start, start]
+    at: [545, 520]
     size: [90, 40]
   oval-6:
     type: box
     text: w
-    at: [610, 500]
-    anchor: [start, start]
+    at: [655, 520]
     size: [90, 40]
   oval-7:
     type: box
     text: nw
-    at: [720, 500]
-    anchor: [start, start]
+    at: [765, 520]
     size: [90, 40]
   oval-8:
     type: box
     text: ellipse
-    at: [830, 500]
-    anchor: [start, start]
+    at: [875, 520]
     size: [90, 40]
   oval-9:
     type: box
     text: center
-    at: [940, 500]
-    anchor: [start, start]
+    at: [985, 520]
     size: [90, 40]
   rect:
     type: box
     text: rectangle
-    at: [200, 60]
-    anchor: [start, start]
+    at: [280, 110]
     size: [160, 100]
   rect-0:
     type: box
     text: top
-    at: [500, 0]
-    anchor: [start, start]
+    at: [545, 20]
     size: [90, 40]
   rect-1:
     type: box
     text: right
-    at: [610, 0]
-    anchor: [start, start]
+    at: [655, 20]
     size: [90, 40]
   rect-2:
     type: box
     text: bottom
-    at: [720, 0]
-    anchor: [start, start]
+    at: [765, 20]
     size: [90, 40]
   rect-3:
     type: box
     text: left
-    at: [830, 0]
-    anchor: [start, start]
+    at: [875, 20]
     size: [90, 40]
   rect-4:
     type: box
     text: top-left
-    at: [940, 0]
-    anchor: [start, start]
+    at: [985, 20]
     size: [90, 40]
   rect-5:
     type: box
     text: top-right
-    at: [500, 60]
-    anchor: [start, start]
+    at: [545, 80]
     size: [90, 40]
   rect-6:
     type: box
     text: bottom-left
-    at: [610, 60]
-    anchor: [start, start]
+    at: [655, 80]
     size: [90, 40]
   rect-7:
     type: box
     text: bottom-right
-    at: [720, 60]
-    anchor: [start, start]
+    at: [765, 80]
     size: [90, 40]
   rect-8:
     type: box
     text: center
-    at: [830, 60]
-    anchor: [start, start]
+    at: [875, 80]
     size: [90, 40]
   round:
     type: box
     shape: rounded
     text: rounded
-    at: [200, 280]
-    anchor: [start, start]
+    at: [280, 330]
     size: [160, 100]
   round-0:
     type: box
     text: top-left
-    at: [500, 220]
-    anchor: [start, start]
+    at: [545, 240]
     size: [90, 40]
   round-1:
     type: box
     text: top-right
-    at: [610, 220]
-    anchor: [start, start]
+    at: [655, 240]
     size: [90, 40]
 
 connectors:
@@ -4621,8 +4519,7 @@ elements:
     type: box
     shape: cylinder
     text: Database
-    at: [0, 0]
-    anchor: [start, start]
+    at: [70, 50]
     size: [140, 100]
   queue:
     type: box
@@ -4704,8 +4601,7 @@ elements:
     text: |-
       A fixed width also wraps the text, and a
       newline always breaks
-    at: [20, 205]
-    anchor: [start, start]
+    at: [120, 261]
     size: [200, 112]
   one-line:
     type: box
@@ -4740,13 +4636,11 @@ elements:
   other:
     type: box
     text: Not styled by the group
-    at: [340, 0]
-    anchor: [start, start]
+    at: [450, 30]
     size: [220, 60]
   services:
     type: container
-    at: [0, 0]
-    anchor: [start, start]
+    at: [145, 78]
     size: [290, 156]
     styles:
       - select: box
@@ -4759,14 +4653,12 @@ elements:
       api:
         type: box
         text: API
-        at: [10, 30]
-        anchor: [start, start]
+        at: [60, 56]
         size: [100, 52]
       worker:
         type: box
         text: Worker
-        at: [146, 30]
-        anchor: [start, start]
+        at: [196, 56]
         size: [100, 52]
 
 connectors:
@@ -5062,22 +4954,19 @@ elements:
   api:
     type: box
     text: API
-    at: [145, 0]
-    anchor: [start, start]
+    at: [205, 25]
     size: [120, 50]
   db:
     type: box
     class:
       - datastore
     text: Database
-    at: [290, 0]
-    anchor: [start, start]
+    at: [350, 25]
     size: [120, 50]
   web:
     type: box
     text: Web
-    at: [0, 0]
-    anchor: [start, start]
+    at: [60, 25]
     size: [120, 50]
 
 connectors:
@@ -5111,22 +5000,19 @@ elements:
   api:
     type: box
     text: API
-    at: [145, 0]
-    anchor: [start, start]
+    at: [205, 25]
     size: [120, 50]
   db:
     type: box
     class:
       - datastore
     text: Database
-    at: [290, 0]
-    anchor: [start, start]
+    at: [350, 25]
     size: [120, 50]
   web:
     type: box
     text: Web
-    at: [0, 0]
-    anchor: [start, start]
+    at: [60, 25]
     size: [120, 50]
 
 connectors:
@@ -5180,35 +5066,12 @@ theme:
   - boxscape/compact@1
 
 elements:
-  cache:
-    type: box
-    class:
-      - amber
-    text: Cache
-    at: [api.left, api.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  database:
-    type: box
-    class:
-      - green
-    text: Database
-    at: [web.left, web.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  queue:
-    type: box
-    class:
-      - rose
-    text: Queue
-    at: [auth.left, auth.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
   services:
     type: container
     layout:
-      mode: stack
-      direction: row
+      mode: grid
+      gap: 48
+      columns: 3
     slots:
       title:
         type: text
@@ -5217,27 +5080,36 @@ elements:
           font.size: $font.sm
           text.color: $color.text-muted
     children:
-      api:
-        type: box
-        class:
-          - indigo
-        text: API
-        size: [120, fit]
-        order: 2
-      auth:
-        type: box
-        class:
-          - violet
-        text: Auth
-        size: [120, fit]
-        order: 3
       web:
         type: box
         class:
           - blue
         text: Web
-        size: [120, fit]
-        order: 1
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+      database:
+        type: box
+        class:
+          - green
+        text: Database
+      cache:
+        type: box
+        class:
+          - amber
+        text: Cache
+      queue:
+        type: box
+        class:
+          - rose
+        text: Queue
 
 connectors:
   api-auth:
@@ -5279,12 +5151,8 @@ elements:
   b:
     type: box
     text: Request
-    at: [0, 0]
-    anchor: [start, start]
   g:
     type: container
-    at: [160, 80]
-    anchor: [start, start]
     children:
       inner:
         type: box
@@ -5293,7 +5161,7 @@ elements:
 connectors:
   c:
     from: b.right
-    to: g.top
+    to: g.left
 ```
 
 ## `examples/themes/legacy.boxscape.yaml`
@@ -5328,35 +5196,12 @@ theme:
   - boxscape/night@1
 
 elements:
-  cache:
-    type: box
-    class:
-      - amber
-    text: Cache
-    at: [api.left, api.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  database:
-    type: box
-    class:
-      - green
-    text: Database
-    at: [web.left, web.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  queue:
-    type: box
-    class:
-      - rose
-    text: Queue
-    at: [auth.left, auth.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
   services:
     type: container
     layout:
-      mode: stack
-      direction: row
+      mode: grid
+      gap: 48
+      columns: 3
     slots:
       title:
         type: text
@@ -5365,27 +5210,36 @@ elements:
           font.size: $font.sm
           text.color: $color.text-muted
     children:
-      api:
-        type: box
-        class:
-          - indigo
-        text: API
-        size: [120, fit]
-        order: 2
-      auth:
-        type: box
-        class:
-          - violet
-        text: Auth
-        size: [120, fit]
-        order: 3
       web:
         type: box
         class:
           - blue
         text: Web
-        size: [120, fit]
-        order: 1
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+      database:
+        type: box
+        class:
+          - green
+        text: Database
+      cache:
+        type: box
+        class:
+          - amber
+        text: Cache
+      queue:
+        type: box
+        class:
+          - rose
+        text: Queue
 
 connectors:
   api-auth:
@@ -5430,54 +5284,47 @@ elements:
     class:
       - indigo
     text: API
-    at: [145, 0]
-    anchor: [start, start]
+    at: [195, 20]
     size: [100, 40]
   auth:
     type: box
     class:
       - violet
     text: Auth
-    at: [0, 90]
-    anchor: [start, start]
+    at: [50, 110]
     size: [100, 40]
   cache:
     type: box
     class:
       - amber
     text: Cache
-    at: [115, 90]
-    anchor: [start, start]
+    at: [165, 110]
     size: [100, 40]
   db:
     type: box
     class:
       - green
     text: Database
-    at: [290, 0]
-    anchor: [start, start]
+    at: [340, 20]
     size: [100, 40]
   plain:
     type: box
     text: No class
-    at: [230, 90]
-    anchor: [start, start]
+    at: [280, 110]
     size: [100, 40]
   queue:
     type: box
     class:
       - rose
     text: Queue
-    at: [345, 90]
-    anchor: [start, start]
+    at: [395, 110]
     size: [100, 40]
   web:
     type: box
     class:
       - blue
     text: Web
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
 
 connectors:
@@ -5506,8 +5353,6 @@ elements:
   note:
     type: text
     text: Muted caption in the small size
-    at: [200, 200]
-    anchor: [start, start]
     style:
       font.size: $font.sm
       text.color: $color.text-muted
@@ -5517,8 +5362,6 @@ elements:
       mode: flow
       gap: $space.3
     padding: $space.4
-    at: [0, 0]
-    anchor: [start, start]
     style:
       fill: $color.canvas
       radius: $radius.container
@@ -5593,35 +5436,12 @@ boxscape: "0.1"
 title: Services in the default theme
 
 elements:
-  cache:
-    type: box
-    class:
-      - amber
-    text: Cache
-    at: [api.left, api.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  database:
-    type: box
-    class:
-      - green
-    text: Database
-    at: [web.left, web.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  queue:
-    type: box
-    class:
-      - rose
-    text: Queue
-    at: [auth.left, auth.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
   services:
     type: container
     layout:
-      mode: stack
-      direction: row
+      mode: grid
+      gap: 48
+      columns: 3
     slots:
       title:
         type: text
@@ -5630,27 +5450,36 @@ elements:
           font.size: $font.sm
           text.color: $color.text-muted
     children:
-      api:
-        type: box
-        class:
-          - indigo
-        text: API
-        size: [120, fit]
-        order: 2
-      auth:
-        type: box
-        class:
-          - violet
-        text: Auth
-        size: [120, fit]
-        order: 3
       web:
         type: box
         class:
           - blue
         text: Web
-        size: [120, fit]
-        order: 1
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+      database:
+        type: box
+        class:
+          - green
+        text: Database
+      cache:
+        type: box
+        class:
+          - amber
+        text: Cache
+      queue:
+        type: box
+        class:
+          - rose
+        text: Queue
 
 connectors:
   api-auth:
@@ -5695,35 +5524,12 @@ theme:
   - boxscape/vivid@1
 
 elements:
-  cache:
-    type: box
-    class:
-      - amber
-    text: Cache
-    at: [api.left, api.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  database:
-    type: box
-    class:
-      - green
-    text: Database
-    at: [web.left, web.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  queue:
-    type: box
-    class:
-      - rose
-    text: Queue
-    at: [auth.left, auth.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
   services:
     type: container
     layout:
-      mode: stack
-      direction: row
+      mode: grid
+      gap: 48
+      columns: 3
     slots:
       title:
         type: text
@@ -5732,27 +5538,36 @@ elements:
           font.size: $font.sm
           text.color: $color.text-muted
     children:
-      api:
-        type: box
-        class:
-          - indigo
-        text: API
-        size: [120, fit]
-        order: 2
-      auth:
-        type: box
-        class:
-          - violet
-        text: Auth
-        size: [120, fit]
-        order: 3
       web:
         type: box
         class:
           - blue
         text: Web
-        size: [120, fit]
-        order: 1
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+      database:
+        type: box
+        class:
+          - green
+        text: Database
+      cache:
+        type: box
+        class:
+          - amber
+        text: Cache
+      queue:
+        type: box
+        class:
+          - rose
+        text: Queue
 
 connectors:
   api-auth:
@@ -5795,35 +5610,12 @@ theme:
   - boxscape/vivid@1
 
 elements:
-  cache:
-    type: box
-    class:
-      - amber
-    text: Cache
-    at: [api.left, api.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  database:
-    type: box
-    class:
-      - green
-    text: Database
-    at: [web.left, web.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
-  queue:
-    type: box
-    class:
-      - rose
-    text: Queue
-    at: [auth.left, auth.bottom + 96]
-    anchor: [start, start]
-    size: [120, fit]
   services:
     type: container
     layout:
-      mode: stack
-      direction: row
+      mode: grid
+      gap: 48
+      columns: 3
     slots:
       title:
         type: text
@@ -5832,27 +5624,36 @@ elements:
           font.size: $font.sm
           text.color: $color.text-muted
     children:
-      api:
-        type: box
-        class:
-          - indigo
-        text: API
-        size: [120, fit]
-        order: 2
-      auth:
-        type: box
-        class:
-          - violet
-        text: Auth
-        size: [120, fit]
-        order: 3
       web:
         type: box
         class:
           - blue
         text: Web
-        size: [120, fit]
-        order: 1
+      api:
+        type: box
+        class:
+          - indigo
+        text: API
+      auth:
+        type: box
+        class:
+          - violet
+        text: Auth
+      database:
+        type: box
+        class:
+          - green
+        text: Database
+      cache:
+        type: box
+        class:
+          - amber
+        text: Cache
+      queue:
+        type: box
+        class:
+          - rose
+        text: Queue
 
 connectors:
   api-auth:

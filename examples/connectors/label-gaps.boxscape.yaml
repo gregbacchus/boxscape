@@ -16,8 +16,7 @@ elements:
       a:
         type: box
         text: A
-        at: [0, 0]
-        anchor: [start, start]
+        at: [50, 25]
         size: [100, 50]
       b:
         type: box
