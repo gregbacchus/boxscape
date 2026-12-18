@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Draft
+**Status**: Implemented (agent trials, T057, still to run)
 
 **Input**: User description: "Agent skills for boxscape. Boxscape ships agent skills (Agent Skills format) embedded in the binary so AI agents can learn to draw diagrams from the tool itself, exposed through the CLI (`skills list|show|install|export`) and through MCP (the `io.modelcontextprotocol/skills` extension plus a `get_skill` tool fallback). A general `draw-diagram` skill plus specialist skills named for the activity, each with a Gotchas section tied to diagnostic codes. Per constitution Principle IX (v0.5.0)."
 
