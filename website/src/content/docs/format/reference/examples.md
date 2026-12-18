@@ -45,7 +45,6 @@ connectors:
     to: db.left
     labels:
       - text: SQL
-        at: end
 ```
 
 ## `examples/connectors/fan-out.boxscape.yaml`

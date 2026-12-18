@@ -32,4 +32,3 @@ connectors:
     to: db.left
     labels:
       - text: SQL
-        at: end
