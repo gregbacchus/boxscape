@@ -9,18 +9,15 @@ theme:
 elements:
   a:
     type: box
-    at: [0, 0]
-    anchor: [start, start]
+    at: [50, 20]
     size: [100, 40]
   b:
     type: box
-    at: [0, 200]
-    anchor: [start, start]
+    at: [50, 220]
     size: [100, 40]
   c:
     type: box
-    at: [200, 200]
-    anchor: [start, start]
+    at: [250, 220]
     size: [100, 40]
 
 connectors:

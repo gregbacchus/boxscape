@@ -10,8 +10,7 @@ theme:
 elements:
   n1:
     type: box
-    at: [100, 100]
-    anchor: [start, start]
+    at: [120, 110]
     size: [40, 20]
   n2:
     type: box

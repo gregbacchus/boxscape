@@ -14,14 +14,11 @@ elements:
       mode: stack
       gap: 5
     padding: 10
-    anchor: [start, start]
     size: [220, 120]
     children:
       a:
         type: box
-        anchor: [start, start]
         size: [30, 20]
       b:
         type: box
-        anchor: [start, start]
         size: [40, 10]

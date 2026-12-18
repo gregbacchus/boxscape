@@ -29,8 +29,7 @@ elements:
     type: container
     layout:
       mode: stack
-    at: [200, 0]
-    anchor: [start, start]
+    at: [225, 15]
     size: [50, 30]
     children:
       top:

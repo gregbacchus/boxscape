@@ -9,33 +9,27 @@ theme:
 elements:
   l:
     type: box
-    at: [0, 40]
-    anchor: [start, start]
+    at: [10, 50]
     size: [20, 20]
   m1:
     type: box
-    at: [97, 100]
-    anchor: [start, start]
+    at: [98, 110]
     size: [2, 20]
   m2:
     type: box
-    at: [101, 100]
-    anchor: [start, start]
+    at: [102, 110]
     size: [2, 20]
   r:
     type: box
-    at: [180, 40]
-    anchor: [start, start]
+    at: [190, 50]
     size: [20, 20]
   t1:
     type: box
-    at: [97, 0]
-    anchor: [start, start]
+    at: [98, 10]
     size: [2, 20]
   t2:
     type: box
-    at: [101, 0]
-    anchor: [start, start]
+    at: [102, 10]
     size: [2, 20]
 
 connectors:
