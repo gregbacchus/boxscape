@@ -2,12 +2,11 @@
 title: Your first diagram
 description: "Write, validate and read back the smallest useful diagram."
 ---
-import { Code } from '@astrojs/starlight/components';
-import three from '../../../../../examples/basic/three-boxes.boxscape.yaml?raw';
+import Example from '../../../components/Example.astro';
 
 A diagram is a mapping with a required `boxscape` version and, in practice, `elements` and `connectors`:
 
-<Code code={three} lang="yaml" title="examples/basic/three-boxes.boxscape.yaml" />
+<Example name="basic/three-boxes" />
 
 What to notice:
 

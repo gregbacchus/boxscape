@@ -2,11 +2,9 @@
 title: Markers
 description: "End marker outlines."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import ms from '../../../../../examples/geometry/marker-size.boxscape.yaml?raw';
-import arrow from '../../../../../examples/geometry/connector-arrow.boxscape.yaml?raw';
 import arrowOut from '../../../../../examples/geometry/connector-arrow.geometry.json?raw';
-import short from '../../../../../examples/geometry/edge-short-final-segment.boxscape.yaml?raw';
 
 `ends.from` and `ends.to` choose one of fourteen markers. Resolution publishes each marker as exact primitives (polygons, polylines and circles) in diagram space, plus the **base point** where a renderer should end the visible line.
 
@@ -14,12 +12,12 @@ import short from '../../../../../examples/geometry/edge-short-final-segment.box
 - A marker points along the last segment (the first, reversed, for a start marker). Rotation is exact: only right, down, left and up occur. A curve ends in the direction of its end side.
 - If the final segment is shorter than the marker, the marker is still drawn and `route.marker_clearance` warns.
 
-<Code code={arrow} lang="yaml" title="examples/geometry/connector-arrow.boxscape.yaml" />
+<Example name="geometry/connector-arrow" />
 <Code code={arrowOut} lang="json" title="examples/geometry/connector-arrow.geometry.json" />
 
 The arrow's tip is the end point (100, 20), its base is 8 back at (92, 20) and its barbs are ±4 across.
 
-<Code code={short} lang="yaml" title="examples/geometry/edge-short-final-segment.boxscape.yaml" />
+<Example name="geometry/edge-short-final-segment" />
 
 The table of every marker's coordinates is in the [geometry reference](/format/reference/geometry/).
 
@@ -31,4 +29,4 @@ The table of every marker's coordinates is in the [geometry reference](/format/r
 
 `marker.size` (default 8) scales every coordinate of the catalog:
 
-<Code code={ms} lang="yaml" title="examples/geometry/marker-size.boxscape.yaml" />
+<Example name="geometry/marker-size" />

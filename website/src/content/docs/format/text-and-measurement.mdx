@@ -2,10 +2,8 @@
 title: Text and measurement
 description: "How text is measured and wrapped."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import taw from '../../../../../examples/geometry/text-align-weight.boxscape.yaml?raw';
-import tw from '../../../../../examples/geometry/text-wrap.boxscape.yaml?raw';
-import text from '../../../../../examples/geometry/text-measure.boxscape.yaml?raw';
 import textOut from '../../../../../examples/geometry/text-measure.geometry.json?raw';
 
 Text size comes from committed font tables, not from any renderer, so every machine measures the same.
@@ -16,7 +14,7 @@ Text size comes from committed font tables, not from any renderer, so every mach
 - **Height**: `lines × round(font.size × line.height)`. The `line.height` token defaults to 1.25.
 - **Wrapping**: explicit `\n` always breaks. Text wraps at spaces and after `-` only when it has a definite width (a fixed width or `max-width`). A word wider than the width gets its own line and triggers `layout.text_overflow`.
 
-<Code code={text} lang="yaml" title="examples/geometry/text-measure.boxscape.yaml" />
+<Example name="geometry/text-measure" />
 <Code code={textOut} lang="json" title="examples/geometry/text-measure.geometry.json" />
 
 In `mono` at size 10 every glyph is 6 units wide and a line is 12.5 high, so `Hello` is 30 × 12.5 and `AB` is 12 wide, centered in its 100 × 40 box at x 44. The full rules are in the [geometry reference](/format/reference/geometry/).
@@ -25,10 +23,10 @@ In `mono` at size 10 every glyph is 6 units wide and a line is 12.5 high, so `He
 
 `max-width` sets the width a text wraps at (less horizontal padding). A word wider than that gets its own line and the box stays capped at `max-width`, with the warning `layout.text_overflow`:
 
-<Code code={tw} lang="yaml" title="examples/geometry/text-wrap.boxscape.yaml" />
+<Example name="geometry/text-wrap" />
 
 ## Alignment, weight and line height
 
 `text.align` places the block horizontally (`start`, `center`, `end`); `font.weight` 600 and above selects the bold table; `line.height` is a ratio (`1.5`, default `1.25`) and a line is `round(font.size × line.height)` high:
 
-<Code code={taw} lang="yaml" title="examples/geometry/text-align-weight.boxscape.yaml" />
+<Example name="geometry/text-align-weight" />

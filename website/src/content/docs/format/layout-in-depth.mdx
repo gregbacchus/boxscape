@@ -2,18 +2,10 @@
 title: Layout in depth
 description: "Stack, flow and grid layout, fill sizing, overflow and canvas."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import lfo from '../../../../../examples/geometry/layout-flow-order.boxscape.yaml?raw';
-import lja from '../../../../../examples/geometry/layout-justify-align.boxscape.yaml?raw';
-import fmm from '../../../../../examples/geometry/fill-min-max.boxscape.yaml?raw';
 import slotsTheme from '../../../../../examples/geometry/slots.theme.yaml?raw';
-import cs from '../../../../../examples/geometry/container-slots.boxscape.yaml?raw';
-import fn from '../../../../../examples/geometry/edge-fill-none.boxscape.yaml?raw';
-import col from '../../../../../examples/geometry/stack-column.boxscape.yaml?raw';
-import fill from '../../../../../examples/geometry/fill-remainder.boxscape.yaml?raw';
 import fillOut from '../../../../../examples/geometry/fill-remainder.geometry.json?raw';
-import grid from '../../../../../examples/geometry/grid.boxscape.yaml?raw';
-import empty from '../../../../../examples/geometry/edge-empty-fit.boxscape.yaml?raw';
 
 A container places its children inside its **content box**: its own box minus padding and any slot bands (header, footer, title and so on). A child's `box` is relative to that content box.
 
@@ -22,22 +14,22 @@ A container places its children inside its **content box**: its own box minus pa
 - **grid** needs `columns`; a column is as wide as its widest cell and a row as tall as its tallest.
 - **none** leaves children where their own `at` puts them.
 
-<Code code={col} lang="yaml" title="examples/geometry/stack-column.boxscape.yaml" />
+<Example name="geometry/stack-column" />
 
 ## fill
 
 A `fill` size takes the space left after fixed siblings and gaps. Fill children split it equally; the remainder after rounding to thousandths goes to the earliest children, so 100 ÷ 3 is 33.334, 33.333, 33.333 and the total is exact.
 
-<Code code={fill} lang="yaml" title="examples/geometry/fill-remainder.boxscape.yaml" />
+<Example name="geometry/fill-remainder" />
 <Code code={fillOut} lang="json" title="examples/geometry/fill-remainder.geometry.json" />
 
 ## Grid and empty containers
 
-<Code code={grid} lang="yaml" title="examples/geometry/grid.boxscape.yaml" />
+<Example name="geometry/grid" />
 
 A `fit` container with no children and no padding is 0 × 0:
 
-<Code code={empty} lang="yaml" title="examples/geometry/edge-empty-fit.boxscape.yaml" />
+<Example name="geometry/edge-empty-fit" />
 
 ## Failures
 
@@ -47,29 +39,29 @@ A `fit` container with no children and no padding is 0 × 0:
 
 When fixed siblings use all the space, a `fill` child is 0 wide and sits at the end:
 
-<Code code={fn} lang="yaml" title="examples/geometry/edge-fill-none.boxscape.yaml" />
+<Example name="geometry/edge-fill-none" />
 
 ## justify and align
 
 `justify` distributes children along the main axis (`start`, `center`, `end`, `space-between`); `align` places them on the cross axis (`start`, `center`, `end`, `stretch`). Half units round away from zero, so centering 45 units in 100 puts the first child at 27.5:
 
-<Code code={lja} lang="yaml" title="examples/geometry/layout-justify-align.boxscape.yaml" />
+<Example name="geometry/layout-justify-align" />
 
 ## fill with min and max
 
 A fill child that would end up over its `max-size` or under its `min-size` is frozen at that bound and the rest is shared again among the others:
 
-<Code code={fmm} lang="yaml" title="examples/geometry/fill-min-max.boxscape.yaml" />
+<Example name="geometry/fill-min-max" />
 
 ## Container kinds and slots
 
 A container kind (`group`, `card`, `panel`, `lane`) has slots (title, header, footer, subtitle). The **theme** places each slot (`placement`, `size`, `padding`) and the band it needs is subtracted from the content box before the children are laid out. This example uses the theme below; slot and content boxes are published in diagram space.
 
 <Code code={slotsTheme} lang="yaml" title="examples/geometry/slots.theme.yaml" />
-<Code code={cs} lang="yaml" title="examples/geometry/container-slots.boxscape.yaml" />
+<Example name="geometry/container-slots" />
 
 ## Flow, order and clip
 
 `flow` wraps onto a new line only when the next child would end strictly past the content width. Children are placed by `order` (default 0), then id. `clip: true` hides what leaves the content box and silences `layout.overflow` for it:
 
-<Code code={lfo} lang="yaml" title="examples/geometry/layout-flow-order.boxscape.yaml" />
+<Example name="geometry/layout-flow-order" />

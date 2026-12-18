@@ -1,0 +1,47 @@
+---
+// A documented example: the rendered diagram above the YAML that produced it.
+// `name` is the path below `examples/` without `.boxscape.yaml`, e.g. "layout/connector-room".
+import { Code } from '@astrojs/starlight/components';
+
+interface Props {
+	name: string;
+	/** Alternative text for the rendered image; defaults to the example's own title. */
+	alt?: string;
+}
+const { name, alt } = Astro.props;
+
+const sources = import.meta.glob('../../../examples/**/*.boxscape.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const images = import.meta.glob('../../../crates/boxscape-cli/tests/snapshots/**/*.snap.png', { import: 'default', eager: true }) as Record<string, ImageMetadata | string>;
+
+const source = sources[`../../../examples/${name}.boxscape.yaml`];
+if (source === undefined) throw new Error(`Example not found: examples/${name}.boxscape.yaml`);
+
+// The tests write one PNG per example; prefer a hand-checked ("authored") render.
+const base = '../../../crates/boxscape-cli/tests/snapshots';
+const picked = ['authored', 'default', 'themed', 'themes']
+	.map((dir) => images[`${base}/${dir}/${name}.snap.png`])
+	.find((image) => image !== undefined);
+if (picked === undefined) throw new Error(`No rendered image for examples/${name}.boxscape.yaml; run the CLI snapshot tests`);
+const src = typeof picked === 'string' ? picked : picked.src;
+const title = /^title:\s*(.+)$/m.exec(source)?.[1]?.replace(/^["']|["']$/g, '') ?? name;
+---
+
+<figure class="example">
+	<img src={src} alt={alt ?? `Rendered diagram: ${title}`} loading="lazy" />
+	<Code code={source} lang="yaml" title={`examples/${name}.boxscape.yaml`} />
+</figure>
+
+<style>
+	.example {
+		margin: 1.5rem 0;
+	}
+	.example img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 0 auto 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		background: #fff;
+	}
+</style>

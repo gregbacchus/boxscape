@@ -2,10 +2,7 @@
 title: Layout and containers
 description: "Units, coordinates, value forms and nesting."
 ---
-import { Code } from '@astrojs/starlight/components';
-import cards from '../../../../../examples/containers/nested-cards.boxscape.yaml?raw';
-import lanes from '../../../../../examples/containers/swim-lanes.boxscape.yaml?raw';
-import layout from '../../../../../examples/layout/containers-and-sizing.boxscape.yaml?raw';
+import Example from '../../../components/Example.astro';
 
 ## Units and coordinates
 
@@ -41,11 +38,11 @@ Relative values may use tokens: `"web.right + $space.4"`. A reference cycle is `
 
 `layout` is optional: leave it out when the children carry their own `at`. Slot content is text, or an element mapping without an id. `layout.mode` is `none`, `stack`, `flow` or `grid`. `grid` needs `columns`; `direction` applies to `stack` and `flow`; `wrap` applies to `stack`.
 
-<Code code={cards} lang="yaml" title="examples/containers/nested-cards.boxscape.yaml" />
+<Example name="containers/nested-cards" />
 
 Every layout mode, kind, alignment and sizing property in one file:
 
-<Code code={layout} lang="yaml" title="examples/layout/containers-and-sizing.boxscape.yaml" />
+<Example name="layout/containers-and-sizing" />
 
 ## Swim lanes
 
@@ -60,4 +57,4 @@ Stack lanes with `at` and a shared width, then place each step inside its lane. 
 
 Connectors run between lanes freely: crossing a container is not a warning (`route.crosses_element` is for boxes and other non-container elements). If a step does not fit, `layout.overflow` says how far it spans and how big the content box is, so you can size the lane from the message.
 
-<Code code={lanes} lang="yaml" title="examples/containers/swim-lanes.boxscape.yaml" />
+<Example name="containers/swim-lanes" />

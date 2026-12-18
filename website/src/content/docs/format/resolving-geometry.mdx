@@ -2,8 +2,8 @@
 title: Resolving geometry
 description: "What resolution is, the units it uses, and what it promises."
 ---
+import Example from '../../../components/Example.astro';
 import { Code } from '@astrojs/starlight/components';
-import row from '../../../../../examples/geometry/stack-row.boxscape.yaml?raw';
 import rowOut from '../../../../../examples/geometry/stack-row.geometry.json?raw';
 
 A boxscape file says *what* is in a diagram. **Resolution** works out *where* everything is: the box of every element, the points where connectors attach, the path of every connector, where crossing connectors hop, and the outline of every end marker. The result is the same on every platform, byte for byte.
@@ -34,7 +34,7 @@ If resolution finds any error (`layout.cycle`, `resolve.overflow`, a `limit.*` e
 
 ## An example
 
-<Code code={row} lang="yaml" title="examples/geometry/stack-row.boxscape.yaml" />
+<Example name="geometry/stack-row" />
 <Code code={rowOut} lang="json" title="examples/geometry/stack-row.geometry.json" />
 
 Every expected result under `examples/geometry/` was derived by hand; each fixture opens with its derivation. See the [geometry reference](/format/reference/geometry/) for the full rules.
