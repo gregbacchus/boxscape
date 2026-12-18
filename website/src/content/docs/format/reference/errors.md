@@ -929,17 +929,14 @@ elements:
   anchor-point:
     type: box
     at: [300, 0]
-    anchor: [start, start]
     size: [20, 20]
   panned:
     type: container
     at: [0, 100]
-    anchor: [start, start]
     children:
       b:
         type: box
         at: ["anchor-point.left", 0]
-        anchor: [start, start]
         size: [20, 20]
 ```
 
@@ -948,7 +945,7 @@ Reported:
 ```text
 Error layout.cycle at line 4, column 3: The size or position of 'card', the diagram, 'a' depends on itself.
   hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
-Error layout.cycle at line 17, column 3: The size or position of 'panned', 'b' depends on itself.
+Error layout.cycle at line 16, column 3: The size or position of 'panned', 'b' depends on itself.
   hint: Give one of these elements a fixed size, or replace the percentage or relative reference with a fixed value. A percentage, 'fill' or relative size or position needs a container (or the diagram, via `canvas.size`) whose size does not depend on its content, and a child cannot be placed relative to the container itself or to an element outside a container that fits its content: give that container a fixed size on that axis, use fixed coordinates, or reference a sibling.
 ```
 

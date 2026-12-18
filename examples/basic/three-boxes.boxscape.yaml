@@ -20,7 +20,6 @@ elements:
     type: box
     shape: cylinder
     text: Database
-    size: [160, fit]
 
 connectors:
   c1:

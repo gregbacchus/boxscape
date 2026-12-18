@@ -34,7 +34,7 @@ Search more with `boxscape skills examples "tiers"`.
 - A container sized `fit` (the default) wraps its children; a container with a fixed `size` does not grow, and a child that does not fit gives `layout.overflow`.
 - A percentage or `fill` size needs a parent whose size does not depend on its content; against a fit parent it gives `layout.cycle`.
 - A box inside a container is placed by the container's layout; give a child `at` only to take it out of the flow.
-- Data stores: `shape: cylinder` with a `size` (for example `[160, 80]`).
+- Data stores: `shape: cylinder`.
 
 ## Check before you finish
 

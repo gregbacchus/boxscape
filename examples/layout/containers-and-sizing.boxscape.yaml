@@ -152,5 +152,4 @@ elements:
     type: box
     text: percentage size
     at: [25%, 450]
-    anchor: [start, start]
     size: [30%, 60]

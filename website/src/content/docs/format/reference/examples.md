@@ -33,7 +33,6 @@ elements:
     type: box
     shape: cylinder
     text: Database
-    size: [160, fit]
 
 connectors:
   c1:
@@ -138,32 +137,25 @@ elements:
     type: container
     class:
       - blue
+    layout:
+      mode: grid
+      gap: 100
+      columns: 2
     slots:
       title: Group
     children:
       a:
         type: box
         text: A
-        at: [50, 25]
-        size: [100, 50]
       b:
         type: box
         text: B
-        at: [a.right + 180, a.top]
-        anchor: [start, start]
-        size: [100, 50]
       c:
         type: box
         text: C
-        at: [a.left, a.bottom + 70]
-        anchor: [start, start]
-        size: [100, 50]
       d:
         type: box
         text: D
-        at: [b.left, c.top]
-        anchor: [start, start]
-        size: [100, 50]
 
 connectors:
   default:
@@ -4151,7 +4143,6 @@ elements:
     type: box
     text: percentage size
     at: [25%, 450]
-    anchor: [start, start]
     size: [30%, 60]
 ```
 
@@ -4569,8 +4560,6 @@ elements:
       - amber
     shape: diamond
     text: Is the issue accepted?
-    at: [0, 0]
-    anchor: [start, start]
     size: [fit, fit]
   wrapped:
     type: box
@@ -4578,8 +4567,6 @@ elements:
       - amber
     shape: diamond
     text: Having a problem or a business reason?
-    at: [decision.right + 40, decision.top]
-    anchor: [start, start]
     size: [220, fit]
 ```
 
@@ -4601,19 +4588,14 @@ elements:
     text: |-
       A fixed width also wraps the text, and a
       newline always breaks
-    at: [120, 261]
     size: [200, 112]
   one-line:
     type: box
     text: This label has no width limit so it stays on one line
-    at: [20, 20]
-    anchor: [start, start]
     size: [fit, fit]
   wrapped:
     type: box
     text: This label wraps because max-width gives it a definite width
-    at: [20, 80]
-    anchor: [start, start]
     max-width: 160
 ```
 

@@ -12,7 +12,7 @@ What to notice:
 
 - `boxscape: "0.1"` must be present. Without it nothing else is read (`version.missing`).
 - Every element and connector has an **id**: the key of its entry. Ids match `^[A-Za-z][A-Za-z0-9_-]{0,63}$` and are unique across the whole diagram, including nested elements.
-- Nothing is positioned or sized. The root lays the three boxes out in a row, each box is as wide as the default and as tall as its text, and the gaps grow to fit the connector labels. Set `at: [x, y]` or `size: [w, h]` (diagram units, Y down) only where you need an exact spot or size; the cylinder asks for `size: [160, fit]` to match the other boxes' height. See [Layout and containers](/format/layout-and-containers/) and [Placing elements](/format/placing-elements/).
+- Nothing is positioned or sized. The root lays the three boxes out in a row, each box is as wide as the default and as tall as its text, and the gaps grow to fit the connector labels. Set `at: [x, y]` or `size: [w, h]` (diagram units, Y down) only where you need an exact spot or size. See [Layout and containers](/format/layout-and-containers/) and [Placing elements](/format/placing-elements/).
 - A connector attaches to an element with `id.anchor`, such as `web.right`. See [Connectors and anchors](/format/connectors-and-anchors/).
 - No `theme` is needed: `boxscape/default@1` is applied to documents without an explicit base. Add `theme: [boxscape/compact@1]` or `boxscape/night@1` to change size or color. See [Themes and palette](/format/themes-and-palette/).
 - A `title` is recommended; without one you get the warning `meta.no_title`.

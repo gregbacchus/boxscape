@@ -12,8 +12,6 @@ elements:
       - amber
     shape: diamond
     text: Is the issue accepted?
-    at: [0, 0]
-    anchor: [start, start]
     size: [fit, fit]
   wrapped:
     type: box
@@ -21,6 +19,4 @@ elements:
       - amber
     shape: diamond
     text: Having a problem or a business reason?
-    at: [decision.right + 40, decision.top]
-    anchor: [start, start]
     size: [220, fit]

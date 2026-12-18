@@ -12,7 +12,7 @@ Read `draw-diagram` first for the write, render, look, fix loop and the format b
 - **Start and end**: `shape: rounded`.
 - **Step**: the default rectangle. Keep step text to a few words.
 - **Decision**: `shape: diamond`, text ending in `?`. Its text sits in the middle half of the shape (see Gotchas), so give it a width of 160 for a short phrase and about 200 for a one-word label.
-- **Data store**: `shape: cylinder` (give it a `size`); **queue**: `cylinder-horizontal`.
+- **Data store**: `shape: cylinder`; **queue**: `cylinder-horizontal`.
 - Color sparingly with hue classes (`class:` list with one hue such as `green` for success, `rose` for failure) so the meaning is in the color and the label.
 
 ## Lay out the main path first
