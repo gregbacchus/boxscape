@@ -59,6 +59,17 @@ pub fn list_skills() -> ListSkillsResult {
     result
 }
 
+/// A URI cut to a length that is safe to echo in an error message.
+fn shown(uri: &str) -> String {
+    const MAX: usize = 120;
+    if uri.chars().count() <= MAX {
+        uri.to_string()
+    } else {
+        let head: String = uri.chars().take(MAX).collect();
+        format!("{head}...")
+    }
+}
+
 fn split_uri(uri: &str) -> Option<(&str, &str)> {
     let rest = uri.strip_prefix("skill://")?;
     Some(rest.split_once('/').unwrap_or((rest, "")))
@@ -73,7 +84,7 @@ pub fn get_skill(uri_text: &str) -> Result<GetSkillResult, McpError> {
         .filter(|(_, path)| *path == "SKILL.md")
         .and_then(|(name, _)| skills::get(name).ok());
     let skill = found.ok_or_else(|| {
-        McpError::invalid_params(format!("No skill is served at {uri_text}"), None)
+        McpError::invalid_params(format!("No skill is served at {}", shown(uri_text)), None)
     })?;
     let mut result = GetSkillResult::new(to_mcp(skill));
     result.ttl_ms = Some(TTL_MS);
@@ -110,7 +121,10 @@ pub fn resources() -> Vec<Resource> {
 pub fn read_resource(uri_text: &str) -> Result<ReadResourceResult, McpError> {
     let found = split_uri(uri_text).and_then(|(name, path)| skills::file(name, path).ok());
     let file = found.ok_or_else(|| {
-        McpError::invalid_params(format!("No skill file is served at {uri_text}"), None)
+        McpError::invalid_params(
+            format!("No skill file is served at {}", shown(uri_text)),
+            None,
+        )
     })?;
     Ok(ReadResourceResult::new(vec![
         ResourceContents::text(file.text(), uri_text).with_mime_type(file.media_type()),
@@ -122,8 +136,12 @@ pub fn read_resource(uri_text: &str) -> Result<ReadResourceResult, McpError> {
 /// # Errors
 /// `-32602` when `uri_text` is not a directory of a shipped skill.
 pub fn read_directory(uri_text: &str) -> Result<ReadResourceDirectoryResult, McpError> {
-    let not_dir =
-        || McpError::invalid_params(format!("{uri_text} is not a directory resource."), None);
+    let not_dir = || {
+        McpError::invalid_params(
+            format!("{} is not a directory resource.", shown(uri_text)),
+            None,
+        )
+    };
     let (name, dir) = split_uri(uri_text).ok_or_else(not_dir)?;
     let dir = dir.trim_end_matches('/');
     let skill = skills::get(name).map_err(|_| not_dir())?;
@@ -221,4 +239,19 @@ pub fn find_example_tool(
         skills::examples::result_value(&result),
         skills::examples::result_text(&result),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_oversized_uri_is_not_echoed_in_full() {
+        let uri = format!("skill://{}", "a".repeat(100_000));
+        let message = get_skill(&uri).err().map(|e| e.message.to_string());
+        assert!(
+            message.is_some_and(|m| m.len() < 400),
+            "error message must stay short"
+        );
+    }
 }
