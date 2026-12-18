@@ -32,7 +32,7 @@ jobs:
       - run: cargo xtask schemas && git diff --exit-code schemas/
       - run: cargo xtask docs && git diff --exit-code website/ skills/
         if: matrix.os == 'ubuntu-latest'
-      - run: cargo test --release -p boxscape-core --test perf --test geom_perf -- --ignored
+      - run: cargo test --release -p boxscape-core --test perf --test geom_perf --test skills_perf -- --ignored
         if: matrix.os == 'ubuntu-latest'
   website:
     runs-on: ubuntu-latest
