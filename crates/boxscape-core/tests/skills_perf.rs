@@ -52,7 +52,7 @@ fn planning_every_skill_is_fast() {
             mode: Mode::Install,
         };
         for skill in skills::list() {
-            plan(skill, &TargetState::Absent, &options, "0.0.0");
+            let _ = plan(skill, &TargetState::Absent, &options, "0.0.0");
         }
     });
 }
