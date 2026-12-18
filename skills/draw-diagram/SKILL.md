@@ -79,6 +79,12 @@ connectors:
       - text: calls
 ```
 
+## Themes and styling
+
+- `boxscape/default@1` is always applied first, so listing it or omitting it gives the same result. Later entries override it: `boxscape/compact@1` (spacing, radii, type), `boxscape/vivid@1` and `boxscape/night@1` (colors only). `light`, `dark` and `mono` are retired (`ref.retired_theme`).
+- Style through themes, classes and `styles:` rules (`select`, `set`), not on every element. Tokens look like `$color.line` or `$space.2`; the list is in the format primer.
+- `route.radius` (a style property) rounds connector bends.
+
 ## Layout and sizing rules
 
 - **Let containers lay out children.** `layout: {mode: stack, direction: row, gap: 24}` puts children in a row; `flow` wraps; `grid` uses `columns`. A container without `layout`, and the diagram root, lays children out as a row. A child with `at` leaves the flow and is placed by hand. See [references/layout.md](references/layout.md) and `examples/card-layout.boxscape.yaml`.

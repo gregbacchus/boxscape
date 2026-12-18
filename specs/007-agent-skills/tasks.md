@@ -132,7 +132,7 @@ Quality gates (referred to as "gates"): `cargo fmt --all --check`, `cargo clippy
 
 **Goal**: no duplicated authoring rules.
 
-- [ ] T052 [US5] Verify with a grep-based checklist in `specs/007-agent-skills/migration.md` that every one of the 14 developer-skill rules appears in a shipped skill (file and heading cited), and that `.agents/skills/boxscape-format/SKILL.md` holds only the pointer and contributor-only parts (T037 test passes); commit "docs: skills migration record (T052)"
+- [x] T052 [US5] Verify with a grep-based checklist in `specs/007-agent-skills/migration.md` that every one of the 14 developer-skill rules appears in a shipped skill (file and heading cited), and that `.agents/skills/boxscape-format/SKILL.md` holds only the pointer and contributor-only parts (T037 test passes); commit "docs: skills migration record (T052)"
 
 ---
 
