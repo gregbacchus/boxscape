@@ -1,8 +1,16 @@
 //! `boxscape skills ...`: list, read, search and install the skills shipped in the binary.
 use std::io::{self, Write};
 
-use boxscape_core::skills::{self, SkillsError, examples, view};
+use std::path::PathBuf;
+
+use boxscape_core::skills::{
+    self, SkillsError, examples,
+    install::{Action, Mode, Options},
+    view,
+};
 use clap::{Subcommand, ValueEnum};
+
+use crate::skills_install::{self as fsx, Host, Outcome, Target};
 
 /// Output format of the skills commands.
 #[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -70,6 +78,142 @@ pub enum SkillsCommand {
         #[arg(long, value_enum, default_value = "text")]
         format: Format,
     },
+    /// Copy the skills into a host's skills folder, ready for an agent to use.
+    ///
+    /// Choose exactly one target: `--user --host claude|agents` (your home directory),
+    /// `--claude <dir>` (`<dir>/.claude/skills`) or `--agents <dir>` (`<dir>/.agents/skills`).
+    /// Each skill folder gets a marker file recording what was installed, so re-running updates
+    /// untouched skills safely and does nothing when they are current. A folder you edited, or
+    /// one boxscape did not install, is refused (exit 3) unless you pass `--force`; other
+    /// folders in the skills directory are never touched. Use `--dry-run` to see the plan.
+    #[command(
+        after_help = "Examples:\n  boxscape skills install --claude .\n  boxscape skills install --user --host claude --dry-run\n\nFailure modes: skills.target_required, skills.host_required (exit 2); skills.unmanaged, skills.modified, skills.bad_marker, skills.path_escape (exit 3); skills.home_unknown, skills.io (exit 4)."
+    )]
+    Install {
+        /// Install into your home directory (needs `--host`).
+        #[arg(long)]
+        user: bool,
+        /// With `--user`: `claude` (`~/.claude/skills`) or `agents` (`~/.agents/skills`).
+        #[arg(long, value_enum)]
+        host: Option<Host>,
+        /// Install into `<dir>/.claude/skills`; `<dir>` must exist.
+        #[arg(long, value_name = "DIR")]
+        claude: Option<PathBuf>,
+        /// Install into `<dir>/.agents/skills`; `<dir>` must exist.
+        #[arg(long, value_name = "DIR")]
+        agents: Option<PathBuf>,
+        /// Only this skill (repeatable); default is all.
+        #[arg(long)]
+        skill: Vec<String>,
+        /// Replace folders that are edited or not installed by boxscape.
+        #[arg(long)]
+        force: bool,
+        /// Report what would happen and write nothing.
+        #[arg(long)]
+        dry_run: bool,
+        /// text (default) or json.
+        #[arg(long, value_enum, default_value = "text")]
+        format: Format,
+    },
+    /// Write the skills as plain Agent Skills folders into any directory (no marker file).
+    ///
+    /// Use it to hand the skills to a tool that has no install target. Writes `<dir>/<skill>/...`
+    /// with the exact shipped bytes. `<dir>` is created when its parent exists. A skill folder
+    /// that already has content is refused (`skills.not_empty`, exit 3) unless you pass `--force`.
+    #[command(
+        after_help = "Example: boxscape skills export ./agent-skills\n\nFailure modes: skills.not_empty, skills.not_found (exit 3); skills.io (exit 4)."
+    )]
+    Export {
+        /// The directory to write into.
+        dir: PathBuf,
+        /// Only this skill (repeatable); default is all.
+        #[arg(long)]
+        skill: Vec<String>,
+        /// Replace skill folders that already have content.
+        #[arg(long)]
+        force: bool,
+        /// Report what would happen and write nothing.
+        #[arg(long)]
+        dry_run: bool,
+        /// text (default) or json.
+        #[arg(long, value_enum, default_value = "text")]
+        format: Format,
+    },
+}
+
+fn home() -> Option<PathBuf> {
+    ["HOME", "USERPROFILE"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .find(|v| !v.is_empty())
+        .map(PathBuf::from)
+}
+
+fn report(
+    target: &Target,
+    outcomes: &[Outcome],
+    dry_run: bool,
+    marker: bool,
+    format: Format,
+) -> io::Result<u8> {
+    let version = env!("CARGO_PKG_VERSION");
+    if format == Format::Json {
+        let value = fsx::result_value(target, outcomes, dry_run, marker, version);
+        writeln!(io::stdout(), "{value}")?;
+    } else {
+        let mut out = io::stdout();
+        writeln!(
+            out,
+            "{} {}{}",
+            if marker { "install into" } else { "export to" },
+            target.root.display(),
+            if dry_run { " (dry run)" } else { "" }
+        )?;
+        for o in outcomes {
+            writeln!(
+                out,
+                "  {}: {}",
+                o.plan.skill.as_str(),
+                o.plan.action.as_str()
+            )?;
+        }
+    }
+    let mut refused = false;
+    for o in outcomes {
+        if let (Action::Refuse(_), Some(err)) = (o.plan.action, &o.error) {
+            refused = true;
+            if format == Format::Text {
+                writeln!(
+                    io::stderr(),
+                    "error[{}]: {err}\nhint: {}",
+                    err.code(),
+                    err.hint()
+                )?;
+            }
+        }
+    }
+    Ok(if refused { 3 } else { 0 })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn install(
+    names: &[String],
+    force: bool,
+    dry_run: bool,
+    format: Format,
+    mode: Mode,
+    target: Result<Target, SkillsError>,
+) -> io::Result<u8> {
+    let target = match target {
+        Ok(t) => t,
+        Err(err) => return emit_error(&err, format),
+    };
+    let options = Options { force, mode };
+    let version = env!("CARGO_PKG_VERSION");
+    match fsx::run_all(names, &target, options, dry_run, version) {
+        Ok(outcomes) => report(&target, &outcomes, dry_run, mode == Mode::Install, format),
+        Err(err) => emit_error(&err, format),
+    }
 }
 
 fn emit_error(err: &SkillsError, format: Format) -> io::Result<u8> {
@@ -124,6 +268,36 @@ pub fn run(command: SkillsCommand) -> io::Result<u8> {
                 }
                 Err(err) => emit_error(&err, format),
             }
+        }
+        SkillsCommand::Install {
+            user,
+            host,
+            claude,
+            agents,
+            skill,
+            force,
+            dry_run,
+            format,
+        } => {
+            let target = fsx::install_target(
+                user,
+                host,
+                claude.as_deref(),
+                agents.as_deref(),
+                home(),
+                dry_run,
+            );
+            install(&skill, force, dry_run, format, Mode::Install, target)
+        }
+        SkillsCommand::Export {
+            dir,
+            skill,
+            force,
+            dry_run,
+            format,
+        } => {
+            let target = fsx::export_target(&dir, dry_run);
+            install(&skill, force, dry_run, format, Mode::Export, target)
         }
         SkillsCommand::Show {
             target,

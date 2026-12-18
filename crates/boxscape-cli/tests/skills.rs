@@ -177,8 +177,20 @@ fn help_points_agents_at_the_skills() {
             .clone(),
     )
     .unwrap();
-    for word in ["list", "show"] {
+    for word in ["list", "show", "examples", "install", "export"] {
         assert!(out.contains(word), "{word}");
+    }
+    for sub in ["install", "export"] {
+        let help = String::from_utf8(
+            cli(&["skills", sub, "--help"])
+                .success()
+                .get_output()
+                .stdout
+                .clone(),
+        )
+        .unwrap();
+        assert!(help.contains("Failure modes"), "{sub}: {help}");
+        assert!(help.contains("Example"), "{sub}: {help}");
     }
 }
 

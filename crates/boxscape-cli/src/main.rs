@@ -6,6 +6,7 @@ use boxscape_core::{
     render,
 };
 mod skills;
+mod skills_install;
 
 use clap::{Parser, Subcommand, ValueEnum};
 use serde_json::json;

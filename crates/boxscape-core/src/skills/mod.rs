@@ -9,6 +9,7 @@ pub mod error;
 pub mod examples;
 pub mod frontmatter;
 pub mod generated;
+pub mod install;
 pub mod view;
 
 use std::collections::BTreeMap;
