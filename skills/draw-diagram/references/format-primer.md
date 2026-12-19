@@ -50,7 +50,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$color.fill.blue` | Color | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
 | `$color.fill.gray` | Color | `#f1f5f9` | Fill of the gray hue; the neutral hue is the default box fill. |
 | `$color.fill.green` | Color | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$color.fill.indigo` | Color | `#c7b9f1` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | Color | `#d3cbe7` | Fill of the indigo hue; the neutral hue is the default box fill. |
 | `$color.fill.rose` | Color | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
 | `$color.fill.violet` | Color | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
 | `$color.ink.amber` | Color | `#1f2937` | Text color for use on the amber fill. |

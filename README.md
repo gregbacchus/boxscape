@@ -2,7 +2,7 @@
 
 A Rust CLI and MCP server for creating, validating, and rendering diagrams — designed for AI agents.
 
-Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@1`, with pastel fills, a deeper indigo accent, and slate connectors. The `compact@1`, `vivid@1` and `night@1` overrides adjust spacing or color. The format is in development, so built-in themes change in place at `@1`. Gradient fills are planned.
+Boxscape parses diagram YAML, resolves geometry and renders PNGs. The default is `boxscape/default@1`, with pastel fills, a muted indigo accent, and slate connectors. The `compact@1`, `vivid@1` and `night@1` overrides adjust spacing or color. The format is in development, so built-in themes change in place at `@1`. Gradient fills are planned.
 
 ## Install
 

@@ -115,7 +115,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$color.fill.blue` | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
 | `$color.fill.gray` | `#f1f5f9` | Fill of the gray hue; the neutral hue is the default box fill. |
 | `$color.fill.green` | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$color.fill.indigo` | `#c7b9f1` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | `#d3cbe7` | Fill of the indigo hue; the neutral hue is the default box fill. |
 | `$color.fill.rose` | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
 | `$color.fill.violet` | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
 | `$color.ink.amber` | `#1f2937` | Text color for use on the amber fill. |
@@ -286,7 +286,7 @@ Use a hue by class (`class: [blue]`) or by token (`fill: $color.fill.blue`, `tex
 |---|---|---|---|
 | `gray` | `#f1f5f9` | `#1f2937` | 13.4 |
 | `blue` | `#dbeafe` | `#1f2937` | 12.0 |
-| `indigo` | `#c7b9f1` | `#1f2937` | 8.1 |
+| `indigo` | `#d3cbe7` | `#1f2937` | 9.4 |
 | `violet` | `#ede9fe` | `#1f2937` | 12.4 |
 | `green` | `#d1fae5` | `#1f2937` | 12.9 |
 | `amber` | `#fef3c7` | `#1f2937` | 13.2 |

@@ -74,7 +74,7 @@ fn default_blue_and_indigo_use_distinct_fills() {
     let loaded = load(diagram, &Limits::default(), &InMemoryResolver::new());
     assert!(loaded.is_valid(), "{:?}", loaded.diagnostics);
     assert_eq!(get(&loaded, "web", "fill"), Some(t("#dbeafe")));
-    assert_eq!(get(&loaded, "api", "fill"), Some(t("#c7b9f1")));
+    assert_eq!(get(&loaded, "api", "fill"), Some(t("#d3cbe7")));
 }
 
 #[test]
