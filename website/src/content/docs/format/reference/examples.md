@@ -3907,307 +3907,500 @@ elements:
 ```yaml
 boxscape: "0.1"
 title: Anchors by shape
-description: Every anchor name, attached to the shapes that have it.
+description: Short leaders point to connector anchors on centered shapes.
 
-theme:
-  - boxscape/default@1
+styles:
+  - select: text.anchor-label
+    set:
+      font.family: mono
+      font.size: 12
+  - select: connector
+    set:
+      marker.size: 5
 
 elements:
-  db:
-    type: box
-    shape: cylinder
-    text: cylinder
-    at: [280, 990]
-    size: [160, 100]
-  db-0:
-    type: box
-    text: top-center
-    at: [545, 900]
-    size: [90, 40]
-  db-1:
-    type: box
-    text: bottom-center
-    at: [655, 900]
-    size: [90, 40]
-  db-2:
-    type: box
-    text: top-left
-    at: [765, 900]
-    size: [90, 40]
-  db-3:
-    type: box
-    text: bottom-right
-    at: [875, 900]
-    size: [90, 40]
-  db-4:
-    type: box
-    text: left
-    at: [985, 900]
-    size: [90, 40]
-  db-5:
-    type: box
-    text: right
-    at: [545, 960]
-    size: [90, 40]
-  gem:
-    type: box
-    shape: diamond
-    text: diamond
-    at: [280, 770]
-    size: [160, 100]
-  gem-0:
-    type: box
-    text: ne
-    at: [545, 680]
-    size: [90, 40]
-  gem-1:
-    type: box
-    text: se
-    at: [655, 680]
-    size: [90, 40]
-  gem-2:
-    type: box
-    text: sw
-    at: [765, 680]
-    size: [90, 40]
-  gem-3:
-    type: box
-    text: nw
-    at: [875, 680]
-    size: [90, 40]
-  gem-4:
-    type: box
-    text: top
-    at: [985, 680]
-    size: [90, 40]
-  gem-5:
-    type: box
-    text: bottom
-    at: [545, 740]
-    size: [90, 40]
-  oval:
-    type: box
-    shape: ellipse
-    text: ellipse
-    at: [280, 550]
-    size: [160, 100]
-  oval-0:
-    type: box
-    text: n
-    at: [545, 460]
-    size: [90, 40]
-  oval-1:
-    type: box
-    text: ne
-    at: [655, 460]
-    size: [90, 40]
-  oval-2:
-    type: box
-    text: e
-    at: [765, 460]
-    size: [90, 40]
-  oval-3:
-    type: box
-    text: se
-    at: [875, 460]
-    size: [90, 40]
-  oval-4:
-    type: box
-    text: s
-    at: [985, 460]
-    size: [90, 40]
-  oval-5:
-    type: box
-    text: sw
-    at: [545, 520]
-    size: [90, 40]
-  oval-6:
-    type: box
-    text: w
-    at: [655, 520]
-    size: [90, 40]
-  oval-7:
-    type: box
-    text: nw
-    at: [765, 520]
-    size: [90, 40]
-  oval-8:
-    type: box
-    text: ellipse
-    at: [875, 520]
-    size: [90, 40]
-  oval-9:
-    type: box
-    text: center
-    at: [985, 520]
-    size: [90, 40]
-  rect:
-    type: box
-    text: rectangle
-    at: [280, 110]
-    size: [160, 100]
-  rect-0:
-    type: box
-    text: top
-    at: [545, 20]
-    size: [90, 40]
-  rect-1:
-    type: box
-    text: right
-    at: [655, 20]
-    size: [90, 40]
-  rect-2:
-    type: box
-    text: bottom
-    at: [765, 20]
-    size: [90, 40]
-  rect-3:
-    type: box
-    text: left
-    at: [875, 20]
-    size: [90, 40]
-  rect-4:
-    type: box
-    text: top-left
-    at: [985, 20]
-    size: [90, 40]
-  rect-5:
-    type: box
-    text: top-right
-    at: [545, 80]
-    size: [90, 40]
-  rect-6:
-    type: box
-    text: bottom-left
-    at: [655, 80]
-    size: [90, 40]
-  rect-7:
-    type: box
-    text: bottom-right
-    at: [765, 80]
-    size: [90, 40]
-  rect-8:
-    type: box
-    text: center
-    at: [875, 80]
-    size: [90, 40]
-  round:
-    type: box
-    shape: rounded
-    text: rounded
-    at: [280, 330]
-    size: [160, 100]
-  round-0:
-    type: box
-    text: top-left
-    at: [545, 240]
-    size: [90, 40]
-  round-1:
-    type: box
-    text: top-right
-    at: [655, 240]
-    size: [90, 40]
+  rectangle-panel:
+    type: container
+    kind: panel
+    at: [166, 119]
+    size: [332, 238]
+    slots:
+      title: Rectangle
+    children:
+      rectangle:
+        type: box
+        at: [138, 91]
+        size: [116, 72]
+      rectangle-top-left:
+        type: text
+        class:
+          - anchor-label
+        text: top-left
+        at: [44, 24]
+      rectangle-top:
+        type: text
+        class:
+          - anchor-label
+        text: top
+        at: [138, 19]
+      rectangle-top-right:
+        type: text
+        class:
+          - anchor-label
+        text: top-right
+        at: [232, 24]
+      rectangle-right:
+        type: text
+        class:
+          - anchor-label
+        text: right
+        at: [244, 91]
+      rectangle-bottom-right:
+        type: text
+        class:
+          - anchor-label
+        text: bottom-right
+        at: [232, 155]
+      rectangle-bottom:
+        type: text
+        class:
+          - anchor-label
+        text: bottom
+        at: [138, 163]
+      rectangle-bottom-left:
+        type: text
+        class:
+          - anchor-label
+        text: bottom-left
+        at: [44, 155]
+      rectangle-left:
+        type: text
+        class:
+          - anchor-label
+        text: left
+        at: [32, 91]
+      rectangle-center:
+        type: text
+        class:
+          - anchor-label
+        text: center
+        at: [138, 113]
+  rounded-panel:
+    type: container
+    kind: panel
+    at: [514, 119]
+    size: [332, 238]
+    slots:
+      title: Rounded rectangle
+    children:
+      rounded:
+        type: box
+        shape: rounded
+        at: [138, 91]
+        size: [116, 72]
+      rounded-top-left:
+        type: text
+        class:
+          - anchor-label
+        text: top-left
+        at: [44, 24]
+      rounded-top-right:
+        type: text
+        class:
+          - anchor-label
+        text: top-right
+        at: [232, 24]
+  ellipse-panel:
+    type: container
+    kind: panel
+    at: [166, 369]
+    size: [332, 238]
+    slots:
+      title: Ellipse
+    children:
+      ellipse:
+        type: box
+        shape: ellipse
+        at: [138, 91]
+        size: [116, 72]
+      ellipse-nw:
+        type: text
+        class:
+          - anchor-label
+        text: nw
+        at: [44, 24]
+      ellipse-n:
+        type: text
+        class:
+          - anchor-label
+        text: n
+        at: [138, 19]
+      ellipse-ne:
+        type: text
+        class:
+          - anchor-label
+        text: ne
+        at: [232, 24]
+      ellipse-ellipse:
+        type: text
+        class:
+          - anchor-label
+        text: e
+        at: [244, 91]
+      ellipse-se:
+        type: text
+        class:
+          - anchor-label
+        text: se
+        at: [232, 155]
+      ellipse-s:
+        type: text
+        class:
+          - anchor-label
+        text: s
+        at: [138, 163]
+      ellipse-sw:
+        type: text
+        class:
+          - anchor-label
+        text: sw
+        at: [44, 155]
+      ellipse-w:
+        type: text
+        class:
+          - anchor-label
+        text: w
+        at: [32, 91]
+      ellipse-center:
+        type: text
+        class:
+          - anchor-label
+        text: center
+        at: [138, 113]
+  diamond-panel:
+    type: container
+    kind: panel
+    at: [514, 369]
+    size: [332, 238]
+    slots:
+      title: Diamond
+    children:
+      diamond:
+        type: box
+        shape: diamond
+        at: [138, 91]
+        size: [116, 72]
+      diamond-nw:
+        type: text
+        class:
+          - anchor-label
+        text: nw
+        at: [44, 24]
+      diamond-top:
+        type: text
+        class:
+          - anchor-label
+        text: top
+        at: [138, 19]
+      diamond-ne:
+        type: text
+        class:
+          - anchor-label
+        text: ne
+        at: [232, 24]
+      diamond-se:
+        type: text
+        class:
+          - anchor-label
+        text: se
+        at: [232, 155]
+      diamond-bottom:
+        type: text
+        class:
+          - anchor-label
+        text: bottom
+        at: [138, 163]
+      diamond-sw:
+        type: text
+        class:
+          - anchor-label
+        text: sw
+        at: [44, 155]
+  cylinder-panel:
+    type: container
+    kind: panel
+    at: [340, 619]
+    size: [332, 238]
+    slots:
+      title: Cylinder
+    children:
+      cylinder:
+        type: box
+        shape: cylinder
+        at: [138, 91]
+        size: [116, 72]
+      cylinder-top-left:
+        type: text
+        class:
+          - anchor-label
+        text: top-left
+        at: [44, 24]
+      cylinder-top-center:
+        type: text
+        class:
+          - anchor-label
+        text: top-center
+        at: [138, 19]
+      cylinder-right:
+        type: text
+        class:
+          - anchor-label
+        text: right
+        at: [244, 91]
+      cylinder-bottom-right:
+        type: text
+        class:
+          - anchor-label
+        text: bottom-right
+        at: [232, 155]
+      cylinder-bottom-center:
+        type: text
+        class:
+          - anchor-label
+        text: bottom-center
+        at: [138, 163]
+      cylinder-left:
+        type: text
+        class:
+          - anchor-label
+        text: left
+        at: [32, 91]
 
 connectors:
-  c01:
-    from: rect.top
-    to: rect-0.left
-  c02:
-    from: rect.right
-    to: rect-1.top
-  c03:
-    from: rect.bottom
-    to: rect-2.top
-  c04:
-    from: rect.left
-    to: rect-3.top
-  c05:
-    from: rect.top-left
-    to: rect-4.top
-  c06:
-    from: rect.top-right
-    to: rect-5.left
-  c07:
-    from: rect.bottom-left
-    to: rect-6.top
-  c08:
-    from: rect.bottom-right
-    to: rect-7.top
-  c09:
-    from: rect.center
-    to: rect-8.top
-  c10:
-    from: round.top-left
-    to: round-0.left
-  c11:
-    from: round.top-right
-    to: round-1.top
-  c12:
-    from: oval.n
-    to: oval-0.left
-  c13:
-    from: oval.ne
-    to: oval-1.top
-  c14:
-    from: oval.e
-    to: oval-2.top
-  c15:
-    from: oval.se
-    to: oval-3.top
-  c16:
-    from: oval.s
-    to: oval-4.top
-  c17:
-    from: oval.sw
-    to: oval-5.left
-  c18:
-    from: oval.w
-    to: oval-6.top
-  c19:
-    from: oval.nw
-    to: oval-7.top
-  c20:
-    from: oval.ellipse
-    to: oval-8.top
-  c21:
-    from: oval.center
-    to: oval-9.top
-  c22:
-    from: gem.ne
-    to: gem-0.left
-  c23:
-    from: gem.se
-    to: gem-1.top
-  c24:
-    from: gem.sw
-    to: gem-2.top
-  c25:
-    from: gem.nw
-    to: gem-3.top
-  c26:
-    from: gem.top
-    to: gem-4.top
-  c27:
-    from: gem.bottom
-    to: gem-5.left
-  c28:
-    from: db.top-center
-    to: db-0.left
-  c29:
-    from: db.bottom-center
-    to: db-1.top
-  c30:
-    from: db.top-left
-    to: db-2.top
-  c31:
-    from: db.bottom-right
-    to: db-3.top
-  c32:
-    from: db.left
-    to: db-4.top
-  c33:
-    from: db.right
-    to: db-5.left
+  cylinder-bottom-center-leader:
+    from: cylinder.bottom-center
+    to: cylinder-bottom-center.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  cylinder-bottom-right-leader:
+    from: cylinder.bottom-right
+    to: cylinder-bottom-right.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  cylinder-left-leader:
+    from: cylinder.left
+    to: cylinder-left.right
+    route:
+      style: straight
+    ends:
+      from: dot
+  cylinder-right-leader:
+    from: cylinder.right
+    to: cylinder-right.left
+    route:
+      style: straight
+    ends:
+      from: dot
+  cylinder-top-center-leader:
+    from: cylinder.top-center
+    to: cylinder-top-center.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  cylinder-top-left-leader:
+    from: cylinder.top-left
+    to: cylinder-top-left.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-bottom-leader:
+    from: diamond.bottom
+    to: diamond-bottom.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-ne-leader:
+    from: diamond.ne
+    to: diamond-ne.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-nw-leader:
+    from: diamond.nw
+    to: diamond-nw.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-se-leader:
+    from: diamond.se
+    to: diamond-se.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-sw-leader:
+    from: diamond.sw
+    to: diamond-sw.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  diamond-top-leader:
+    from: diamond.top
+    to: diamond-top.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-center-leader:
+    from: ellipse.center
+    to: ellipse-center.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-ellipse-leader:
+    from: ellipse.ellipse
+    to: ellipse-ellipse.left
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-n-leader:
+    from: ellipse.n
+    to: ellipse-n.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-ne-leader:
+    from: ellipse.ne
+    to: ellipse-ne.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-nw-leader:
+    from: ellipse.nw
+    to: ellipse-nw.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-s-leader:
+    from: ellipse.s
+    to: ellipse-s.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-se-leader:
+    from: ellipse.se
+    to: ellipse-se.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-sw-leader:
+    from: ellipse.sw
+    to: ellipse-sw.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  ellipse-w-leader:
+    from: ellipse.w
+    to: ellipse-w.right
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-bottom-leader:
+    from: rectangle.bottom
+    to: rectangle-bottom.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-bottom-left-leader:
+    from: rectangle.bottom-left
+    to: rectangle-bottom-left.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-bottom-right-leader:
+    from: rectangle.bottom-right
+    to: rectangle-bottom-right.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-center-leader:
+    from: rectangle.center
+    to: rectangle-center.top
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-left-leader:
+    from: rectangle.left
+    to: rectangle-left.right
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-right-leader:
+    from: rectangle.right
+    to: rectangle-right.left
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-top-leader:
+    from: rectangle.top
+    to: rectangle-top.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-top-left-leader:
+    from: rectangle.top-left
+    to: rectangle-top-left.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  rectangle-top-right-leader:
+    from: rectangle.top-right
+    to: rectangle-top-right.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  rounded-top-left-leader:
+    from: rounded.top-left
+    to: rounded-top-left.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
+  rounded-top-right-leader:
+    from: rounded.top-right
+    to: rounded-top-right.bottom
+    route:
+      style: straight
+    ends:
+      from: dot
 ```
 
 ## `examples/shapes/cylinders.boxscape.yaml`
