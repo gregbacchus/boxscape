@@ -644,25 +644,20 @@ impl Engine<'_> {
                 for (k, marker) in [(0_usize, ends.from), (1, ends.to)] {
                     let Some(marker) = marker else { continue };
                     let (end, tip) = if k == 0 { (s, s.point) } else { (e, e.point) };
-                    // Travel direction at the tip (markers.md M5).
-                    let dir = match (&curve, poly.as_slice()) {
-                        (Some(_), _) | (None, []) => opposite(end.side),
-                        (None, pts) => {
-                            let (from, to) = if k == 0 {
-                                (pts.get(1), pts.first())
-                            } else {
-                                (
-                                    pts.len().checked_sub(2).and_then(|i| pts.get(i)),
-                                    pts.last(),
-                                )
-                            };
-                            match from.zip(to) {
-                                Some((f, t)) => spacing::default_side(t[0] - f[0], t[1] - f[1]),
-                                None => opposite(end.side),
-                            }
-                        }
+                    let segment = if k == 0 {
+                        poly.get(..2)
+                    } else {
+                        poly.len().checked_sub(2).and_then(|i| poly.get(i..))
                     };
-                    let Some(o) = markers::outline(marker, tip, dir, size) else {
+                    // Travel direction at the tip (markers.md M5).
+                    let outline = if let Some([a, b]) = segment {
+                        let (from, to) = if k == 0 { (b, a) } else { (a, b) };
+                        let delta = [to[0] - from[0], to[1] - from[1]];
+                        markers::outline_along(marker, tip, delta, size)
+                    } else {
+                        markers::outline(marker, tip, opposite(end.side), size)
+                    };
+                    let Some(o) = outline else {
                         continue;
                     };
                     for part in &o.parts {
@@ -680,26 +675,19 @@ impl Engine<'_> {
                         }
                     }
                     // Short final segment (markers.md M3); curves have no final segment.
-                    if curve.is_none() {
-                        let seg = if k == 0 {
-                            poly.get(..2)
-                        } else {
-                            poly.len().checked_sub(2).and_then(|i| poly.get(i..))
-                        };
-                        if let Some([a, b]) = seg {
-                            if labels::length(*a, *b) < markers::extent(marker, size) {
-                                let d = Diagnostic::warning(
-                                    code::ROUTE_MARKER_CLEARANCE,
-                                    format!(
-                                        "The {} segment of connector '{id}' is shorter than its '{}' marker.",
-                                        if k == 0 { "first" } else { "last" },
-                                        marker.as_str()
-                                    ),
-                                )
-                                .with_hint("Lengthen the segment, move the element, or use a smaller 'marker.size'.")
-                                .at(self.loc(&format!("connectors.{id}"), "ends"));
-                                self.diags.push(d);
-                            }
+                    if let Some([a, b]) = segment {
+                        if labels::length(*a, *b) < markers::extent(marker, size) {
+                            let d = Diagnostic::warning(
+                                code::ROUTE_MARKER_CLEARANCE,
+                                format!(
+                                    "The {} segment of connector '{id}' is shorter than its '{}' marker.",
+                                    if k == 0 { "first" } else { "last" },
+                                    marker.as_str()
+                                ),
+                            )
+                            .with_hint("Lengthen the segment, move the element, or use a smaller 'marker.size'.")
+                            .at(self.loc(&format!("connectors.{id}"), "ends"));
+                            self.diags.push(d);
                         }
                     }
                     bases.push(o.base);

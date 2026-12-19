@@ -1,9 +1,11 @@
 //! End marker outlines (specs/002-geometry-resolution/contracts/markers.md).
 //!
 //! The catalog is data in marker space (tip at the origin, traveling toward +x, thousandths
-//! of the marker size `s`). [`outline`] scales it (P-scale), rotates it exactly into one of the
-//! four axis directions and translates it to the tip.
+//! of the marker size `s`). An outline scales the catalog (P-scale), rotates it along
+//! the connector direction and translates it to the tip.
 
+use super::num::{round_div, round_sqrt};
+use super::spacing::default_side;
 use crate::model::connector::{Marker, Side};
 
 /// Whether a closed primitive is filled with the stroke color.
@@ -143,10 +145,46 @@ const fn rotate(p: [i64; 2], dir: Side) -> [i64; 2] {
 /// for the `none` marker.
 #[must_use]
 pub fn outline(marker: Marker, tip: [i64; 2], dir: Side, s: i64) -> Option<Outline> {
+    transformed_outline(marker, tip, s, |p| rotate(p, dir))
+}
+
+/// Aligns the marker and stroke base to the segment's actual travel direction.
+pub(super) fn outline_along(
+    marker: Marker,
+    tip: [i64; 2],
+    delta: [i64; 2],
+    s: i64,
+) -> Option<Outline> {
+    const PRECISION: i128 = 1_000_000_000;
+    let [dx, dy] = delta.map(i128::from);
+    if dx == 0 || dy == 0 {
+        return outline(marker, tip, default_side(delta[0], delta[1]), s);
+    }
+
+    let squared_length = dx.unsigned_abs().pow(2) + dy.unsigned_abs().pow(2);
+    let scaled_square = squared_length.checked_mul(PRECISION.unsigned_abs().pow(2))?;
+    let length = i128::try_from(round_sqrt(scaled_square, 1)).ok()?;
+    let project = |value: i128| {
+        round_div(value * PRECISION, length)
+            .and_then(|v| i64::try_from(v).ok())
+            .unwrap_or_default()
+    };
+    transformed_outline(marker, tip, s, |p| {
+        let [x, y] = p.map(i128::from);
+        [project(x * dx - y * dy), project(x * dy + y * dx)]
+    })
+}
+
+fn transformed_outline(
+    marker: Marker,
+    tip: [i64; 2],
+    s: i64,
+    rotate_point: impl Fn([i64; 2]) -> [i64; 2],
+) -> Option<Outline> {
     let (parts, base) = spec(marker)?;
     let map = |p: [i64; 2]| {
-        let r = rotate([scale(p[0], s), scale(p[1], s)], dir);
-        [tip[0] + r[0], tip[1] + r[1]]
+        let [x, y] = rotate_point(p.map(|v| scale(v, s)));
+        [tip[0] + x, tip[1] + y]
     };
     let parts = parts
         .into_iter()

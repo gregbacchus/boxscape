@@ -687,7 +687,7 @@ Implements G-060 and G-061 (FR-029a). Cardinality markers (crow's foot, UML mult
 
 Each marker is defined in **marker space**: the tip at the origin `(0, 0)`, the connector arriving from the negative x axis (pointing toward positive x at the tip), y down, coordinates in thousandths of the marker size `s`. `s` is the theme token `marker.size` of the connector (built-in themes: `8`, so `s = 8000`).
 
-Per point, canvas coordinate = rotated and scaled marker coordinate: `round(coordinate × s / 1000)` (P-scale), then rotated by the final segment's direction (right: identity; down: `(x, y) → (−y, x)`; left: `(x, y) → (−x, −y)`; up: `(x, y) → (y, −x)`), then translated to the attachment point. Rotations are exact. For a curve, the final direction is the end's outward direction reversed (the arrival direction).
+Per point, canvas coordinate = rotated and scaled marker coordinate: `round(coordinate × s / 1000)` (P-scale), then rotated by the final segment's direction (right: identity; down: `(x, y) → (−y, x)`; left: `(x, y) → (−x, −y)`; up: `(x, y) → (y, −x)`), then translated to the attachment point. Axis-aligned rotations are exact. For a diagonal segment with tangent `(dx, dy)`, compute `length = round_sqrt((dx² + dy²) × 10¹⁸, 1)`. For a scaled marker coordinate `(x, y)`, rotate to `(round((x × dx − y × dy) × 10⁹ / length), round((x × dy + y × dx) × 10⁹ / length))` using integer arithmetic and halves away from zero. This transformation also rotates the marker base, so the visible line stays on the original segment. For a curve, the final direction is the end's outward direction reversed (the arrival direction).
 
 ### M2. Catalog
 
@@ -721,7 +721,7 @@ The path is never shortened. If the final segment is shorter than the marker's e
 
 ### M5. Arrival direction
 
-The direction in M1 is the direction of travel at the tip: for the end marker, from the previous path point to the end point; for the start marker, from the second path point back to the start point. It is one of right, down, left or up (exact rotations). A diagonal `straight` route uses its dominant axis (ties right, bottom, left, top), because only the four axis rotations are exact; a `curve` uses the reverse of the end's outward direction.
+The direction in M1 is the direction of travel at the tip: for the end marker, from the previous path point to the end point; for the start marker, from the second path point back to the start point. A diagonal `straight` route uses the full direction vector as described in M1. A `curve` uses the reverse of the end's outward direction.
 
 ## Resolved Geometry Result
 

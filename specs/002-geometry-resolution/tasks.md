@@ -223,3 +223,5 @@ description: "Task list for 002-geometry-resolution"
 - [X] T080 (doc_coverage: every_geometry_property_has_an_executed_fixture_and_a_guide_mention) Strengthen `tests/doc_coverage.rs`: every style property, layout property and route property used by resolution must appear in at least one `examples/geometry/*.boxscape.yaml` fixture and in a guide page, not merely somewhere in the docs (partial)
 - [X] T081 (geometry.md: code tables first, then each contract with its fixtures) Rewrite `website/.../reference/geometry.md` generation so each rule has a heading, the defaults and rounding points come first, and every table row links to the fixture that exercises it, instead of concatenating contracts verbatim (partial)
 - [X] T082 (container-slots fixture with slots.theme.yaml; example harnesses now preload example themes) Document container kinds and slots (`group`, `card`, `panel`, `lane`) with a worked, executed example using a theme whose slot sizes are hand-derivable, per G-082 (missing)
+
+- [X] T083 Verify both ends of diagonal straight connectors against their hand-derived marker geometry and re-render the shape anchors example (INV-D1, markers.md M1 and M5).

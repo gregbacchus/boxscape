@@ -39,7 +39,7 @@ Ends on the same side of an element are spaced evenly automatically, in declarat
 
 - Labels: `labels:` is a list of `text` with optional `at` (`start`, `mid`, `end`, or a fraction), `offset` and `align` ([label-positions](examples/label-positions.boxscape.yaml)). A label cuts a gap in its line; `style: {label.padding: n}` sets the clearance.
 - Leave room: in a stack or flow the gap grows to fit the label; with hand-placed boxes leave the label width plus 40 on the path.
-- Markers: `ends: {to: arrow}` and `ends: {from: ..., to: ...}` take one of fourteen markers (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle` and others in the format reference); the default marker size is 8 and `style: {marker.size: n}` changes it ([end-markers](examples/end-markers.boxscape.yaml)).
+- Markers: `ends: {to: arrow}` and `ends: {from: ..., to: ...}` take one of fourteen markers (`arrow`, `arrow-open`, `vee`, `stealth`, `soft`, `chevron`, `double-chevron`, `dot`, `circle` and others in the format reference); the default marker size is 8 and `style: {marker.size: n}` changes it. Markers follow the first or last segment, including diagonal straight segments ([end-markers](examples/end-markers.boxscape.yaml)).
 - Bends: `style: {route.radius: n}` rounds bends; the default theme uses 10 ([rounded-bends](examples/rounded-bends.boxscape.yaml)).
 
 ## Examples

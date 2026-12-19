@@ -9,7 +9,7 @@ import arrowOut from '../../../../../examples/geometry/connector-arrow.geometry.
 `ends.from` and `ends.to` choose one of fourteen markers. Resolution publishes each marker as exact primitives (polygons, polylines and circles) in diagram space, plus the **base point** where a renderer should end the visible line.
 
 - The catalog is stored once, in marker space (tip at the origin, pointing along +x), and scaled by `marker.size` (default 8) with `round(coordinate × s / 1000)`.
-- A marker points along the last segment (the first, reversed, for a start marker). Rotation is exact: only right, down, left and up occur. A curve ends in the direction of its end side.
+- A marker points along the last segment (the first, reversed, for a start marker). A diagonal marker follows the angle of the straight segment. A curve uses its attachment side to orient the marker.
 - If the final segment is shorter than the marker, the marker is still drawn and `route.marker_clearance` warns.
 
 <Example name="geometry/connector-arrow" />
@@ -19,7 +19,7 @@ The arrow's tip is the end point (100, 20), its base is 8 back at (92, 20) and i
 
 <Example name="geometry/edge-short-final-segment" />
 
-The table of every marker's coordinates is in the [geometry reference](../reference/geometry/).
+The table of every marker's coordinates is in the [geometry reference](../reference/geometry/). The [shape anchor example](../connectors-and-anchors/) shows dots aligned along diagonal connectors.
 
 ## Every marker, every direction
 

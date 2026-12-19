@@ -107,7 +107,7 @@ pub fn sub(a: Num, b: Num) -> Result<Num, Overflow> {
 }
 
 /// Integer division rounding half away from zero; `None` when `d` is zero.
-fn round_div(n: i128, d: i128) -> Option<i128> {
+pub(super) fn round_div(n: i128, d: i128) -> Option<i128> {
     if d == 0 {
         return None;
     }

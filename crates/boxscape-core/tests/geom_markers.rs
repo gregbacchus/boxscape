@@ -310,15 +310,55 @@ fn a_curve_arrives_against_the_ends_outward_direction() {
 }
 
 #[test]
-fn a_diagonal_line_uses_its_dominant_axis() {
+fn a_diagonal_arrow_follows_the_line() {
     let g = geo(&format!(
         "{TWO}connectors:\n  c:\n    from: a.bottom\n    to: b.left\n    route:\n      style: straight\n    ends:\n      to: arrow\n"
     ));
     let m = g.connectors.get("c").unwrap().markers.end.clone().unwrap();
-    // (50, 60) -> (200, 30): |dx| > |dy|, so the arrow points right
+    // (50, 60) -> (200, 30) has unit tangent (5, -1) / sqrt(26).
     assert_eq!(
         polygon(&m.parts[0]),
-        vec![[200_000, 30_000], [192_000, 26_000], [192_000, 34_000]]
+        vec![[200_000, 30_000], [191_371, 27_647], [192_940, 35_491]]
+    );
+}
+
+#[test]
+fn a_diagonal_dot_and_arrow_stay_on_the_corner_to_corner_route() {
+    let g = geo("elements:
+  a:
+    type: box
+    at: [0, 0]
+    size: [100, 60]
+  b:
+    type: box
+    at: [160, 140]
+    size: [100, 60]
+connectors:
+  c:
+    from: a.bottom-right
+    to: b.top-left
+    route:
+      style: straight
+    ends:
+      from: dot
+      to: arrow
+");
+    let c = &g.connectors["c"];
+    // (100, 60) -> (160, 140), length 100 and unit tangent (0.6, 0.8).
+    assert_eq!(pt(&c.path[0].from), [100_000, 60_000]);
+    assert_eq!(pt(&c.path[0].to), [160_000, 140_000]);
+    let start = c.markers.start.as_ref().unwrap();
+    let MarkerPart::Circle { center, radius, .. } = &start.parts[0] else {
+        panic!("expected a dot");
+    };
+    assert_eq!(pt(center), [102_400, 63_200]);
+    assert_eq!(radius.thousandths(), 4_000);
+    assert_eq!(pt(&start.base), [104_800, 66_400]);
+    let end = c.markers.end.as_ref().unwrap();
+    assert_eq!(pt(&end.base), [155_200, 133_600]);
+    assert_eq!(
+        polygon(&end.parts[0]),
+        vec![[160_000, 140_000], [158_400, 131_200], [152_000, 136_000]]
     );
 }
 
