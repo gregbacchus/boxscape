@@ -1,0 +1,19 @@
+# title: Compact title and wide caption
+# description: Top and bottom text zones fit closely. A deliberate width gives the longer caption room without fixing the box height.
+# tags: text, zones, title, caption, width
+boxscape: "0.1"
+title: Title and caption
+
+elements:
+  catalog:
+    type: box
+    text:
+      top:
+        text: Embedded catalog
+        style:
+          font.weight: bold
+      bottom:
+        text: Drawing guides and examples for both adapters
+        class:
+          - muted
+    size: [392, fit]

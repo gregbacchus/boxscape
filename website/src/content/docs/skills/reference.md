@@ -9,11 +9,11 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 | Skill | Description | Examples |
 |---|---|---|
 | `draw-diagram` | Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, connector routing and text fitting. | 2 |
-| `draw-architecture-diagram` | Draw system and software architecture diagrams with boxscape - layered tiers, nested groups (regions, networks, services), grids of services, color-coded ownership and connectors across boundaries. Use when asked for an architecture, infrastructure, system context, component or deployment diagram. | 5 |
+| `draw-architecture-diagram` | Draw system and software architecture diagrams with boxscape - layered tiers, nested groups (regions, networks, services), grids of services, color-coded ownership and connectors across boundaries. Use when asked for an architecture, infrastructure, system context, component or deployment diagram. | 6 |
 | `draw-flowchart` | Draw flowcharts with boxscape - processes, decisions with yes/no branches, loops and retries - laid out so labels, arrows and diamonds fit. Use when asked for a flowchart, process diagram, decision tree, algorithm or workflow with branching. | 6 |
 | `draw-swimlane-diagram` | Draw swim lane (swimlane, cross-functional) diagrams with boxscape - lanes per team or system, steps in aligned columns, handoffs between lanes. Use when asked for a swim lane diagram, a cross-team process, a handoff diagram or "who does what when". | 5 |
-| `fit-diagram-text` | Make text fit in boxscape diagrams - size boxes to their text, wrap long labels, share leftover width, place several texts in one box, add badges, and avoid overflow and clipped labels. Use when text is clipped, boxes are the wrong size, labels are too long, or a box needs a caption, version or count. | 7 |
-| `route-diagram-connectors` | Route and label diagram connectors with boxscape - choose sides and anchors, space several ends, steer around boxes with waypoints, place labels, pick markers, handle crossings and rounded bends. Use when connectors cross boxes, overlap, bend badly, or their labels and arrowheads do not fit. | 9 |
+| `fit-diagram-text` | Make text fit in boxscape diagrams - size boxes to their text, wrap long labels, share leftover width, place several texts in one box, add badges, and avoid overflow and clipped labels. Use when text is clipped, boxes are the wrong size, labels are too long, or a box needs a caption, version or count. | 8 |
+| `route-diagram-connectors` | Route and label diagram connectors with boxscape - choose sides and anchors, space several ends, steer around boxes with waypoints, place labels, pick markers, handle crossings and rounded bends. Use when connectors cross boxes, overlap, bend badly, or their labels and arrowheads do not fit. | 10 |
 
 ## Example catalog
 
@@ -22,6 +22,7 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 | `draw-architecture-diagram` | `examples/cross-boundary.boxscape.yaml` | Connectors that cross group boundaries |
 | `draw-architecture-diagram` | `examples/nested-groups.boxscape.yaml` | Nested groups for a cloud network |
 | `draw-architecture-diagram` | `examples/service-grid.boxscape.yaml` | A grid of services in one container |
+| `draw-architecture-diagram` | `examples/shared-core.boxscape.yaml` | Two adapters and a shared core |
 | `draw-architecture-diagram` | `examples/three-tiers.boxscape.yaml` | Three tiers stacked top to bottom |
 | `draw-architecture-diagram` | `examples/tinted-ownership.boxscape.yaml` | Color by owner with a legend |
 | `draw-diagram` | `examples/card-layout.boxscape.yaml` | Card with two aligned boxes |
@@ -43,7 +44,9 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 | `fit-diagram-text` | `examples/lone-corner-gap.boxscape.yaml` | A lone corner text leaves extra room on the opposite sides |
 | `fit-diagram-text` | `examples/status-badges.boxscape.yaml` | Badges for counts and status |
 | `fit-diagram-text` | `examples/text-zones.boxscape.yaml` | Several texts in one box |
+| `fit-diagram-text` | `examples/title-and-caption.boxscape.yaml` | Compact title and wide caption |
 | `fit-diagram-text` | `examples/wrapping.boxscape.yaml` | Wrapping long text at a width |
+| `route-diagram-connectors` | `examples/aligned-card-centers.boxscape.yaml` | Align box centers before routing |
 | `route-diagram-connectors` | `examples/crossing-jumps.boxscape.yaml` | Crossing connectors and hops |
 | `route-diagram-connectors` | `examples/end-markers.boxscape.yaml` | Choosing end markers |
 | `route-diagram-connectors` | `examples/exit-enter-sides.boxscape.yaml` | Choosing the side a route leaves and arrives on |

@@ -50,7 +50,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$color.fill.blue` | Color | `#dbeafe` | Fill of the blue hue; the neutral hue is the default box fill. |
 | `$color.fill.gray` | Color | `#f1f5f9` | Fill of the gray hue; the neutral hue is the default box fill. |
 | `$color.fill.green` | Color | `#d1fae5` | Fill of the green hue; the neutral hue is the default box fill. |
-| `$color.fill.indigo` | Color | `#e0e7ff` | Fill of the indigo hue; the neutral hue is the default box fill. |
+| `$color.fill.indigo` | Color | `#c7b9f1` | Fill of the indigo hue; the neutral hue is the default box fill. |
 | `$color.fill.rose` | Color | `#ffe4e6` | Fill of the rose hue; the neutral hue is the default box fill. |
 | `$color.fill.violet` | Color | `#ede9fe` | Fill of the violet hue; the neutral hue is the default box fill. |
 | `$color.ink.amber` | Color | `#1f2937` | Text color for use on the amber fill. |
@@ -60,7 +60,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$color.ink.indigo` | Color | `#1f2937` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | Color | `#1f2937` | Text color for use on the rose fill. |
 | `$color.ink.violet` | Color | `#1f2937` | Text color for use on the violet fill. |
-| `$color.line` | Color | `#94a3b8` | Connector line color. |
+| `$color.line` | Color | `#566681` | Connector line color. |
 | `$color.text` | Color | `#1f2937` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | Color | `#64748b` | Quiet text such as connector labels and captions. |
 | `$font.base` | Text | `Inter` | Default font family. |

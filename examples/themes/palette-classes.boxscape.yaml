@@ -8,48 +8,55 @@ elements:
     class:
       - indigo
     text: API
-    at: [195, 20]
-    size: [100, 40]
+    at: [190, 20]
+    size: [100, fit]
   auth:
     type: box
     class:
       - violet
     text: Auth
-    at: [50, 110]
-    size: [100, 40]
+    at: [50, 100]
+    size: [100, fit]
   cache:
     type: box
     class:
       - amber
     text: Cache
-    at: [165, 110]
-    size: [100, 40]
+    at: [190, 100]
+    size: [100, fit]
   db:
     type: box
     class:
       - green
     text: Database
-    at: [340, 20]
-    size: [100, 40]
+    at: [330, 20]
+    size: [100, fit]
+  gray:
+    type: box
+    class:
+      - gray
+    text: Gray
+    at: [470, 20]
+    size: [100, fit]
   plain:
     type: box
     text: No class
-    at: [280, 110]
-    size: [100, 40]
+    at: [330, 100]
+    size: [100, fit]
   queue:
     type: box
     class:
       - rose
     text: Queue
-    at: [395, 110]
-    size: [100, 40]
+    at: [470, 100]
+    size: [100, fit]
   web:
     type: box
     class:
       - blue
     text: Web
     at: [50, 20]
-    size: [100, 40]
+    size: [100, fit]
 
 connectors:
   api-db:

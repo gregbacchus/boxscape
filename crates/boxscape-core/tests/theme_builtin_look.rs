@@ -62,10 +62,19 @@ fn container_has_a_subtle_outline_and_is_roomy() {
 }
 
 #[test]
-fn connectors_are_rounded() {
+fn connectors_are_rounded_and_visible_on_tinted_panels() {
     let l = run("");
     assert_eq!(get(&l, "c", "route.radius"), Some(n(10)));
-    assert_eq!(get(&l, "c", "stroke"), Some(t("#94a3b8")));
+    assert_eq!(get(&l, "c", "stroke"), Some(t("#566681")));
+}
+
+#[test]
+fn default_blue_and_indigo_use_distinct_fills() {
+    let diagram = include_bytes!("../../../examples/themes/palette-classes.boxscape.yaml");
+    let loaded = load(diagram, &Limits::default(), &InMemoryResolver::new());
+    assert!(loaded.is_valid(), "{:?}", loaded.diagnostics);
+    assert_eq!(get(&loaded, "web", "fill"), Some(t("#dbeafe")));
+    assert_eq!(get(&loaded, "api", "fill"), Some(t("#c7b9f1")));
 }
 
 #[test]

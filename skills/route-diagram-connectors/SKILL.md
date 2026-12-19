@@ -21,9 +21,11 @@ A connector's shape follows from the two sides it joins (see [route-shapes](exam
 
 Prefer facing sides along the reading direction. Use a same-side U for loops and returns that should travel outside the diagram's main flow. A connector may also leave one side and arrive at another with `route: {exit: side, enter: side}` ([exit-enter-sides](examples/exit-enter-sides.boxscape.yaml)); write the map as a block.
 
+A wrapped caption can make one card taller than its neighbor. In a top-aligned row the two side midpoints sit at different heights, so the connector bends. Use `align: center` for a row that may contain different heights. For level top and bottom edges as well, keep the captions to the same line count or give the cards a common height that fits the longest text. See [aligned-card-centers](examples/aligned-card-centers.boxscape.yaml).
+
 ## Several connectors on one side
 
-Ends on the same side of an element are spaced evenly automatically, in declaration-independent order ([fan-out-spacing](examples/fan-out-spacing.boxscape.yaml)). Write the bare side (`hub.right`). Add `@fraction` (0 to 1, only on top, right, bottom, left) only to put an end at an exact point, and give two ends the same fraction only when they should merge into one line.
+Ends on the same side of an element are spaced evenly automatically, in declaration-independent order ([fan-out-spacing](examples/fan-out-spacing.boxscape.yaml)). Write the bare side (`hub.right`). Add `@fraction` (0 to 1, at most three decimal places, only on top, right, bottom, left) only to put an end at an exact point, and give two ends the same fraction only when they should merge into one line.
 
 ## Steering and crossings
 
@@ -45,6 +47,7 @@ Ends on the same side of an element are spaced evenly automatically, in declarat
 | Need | Example |
 |---|---|
 | Which route shape do I get? | [route-shapes](examples/route-shapes.boxscape.yaml) |
+| Straight arrows between cards of different heights | [aligned-card-centers](examples/aligned-card-centers.boxscape.yaml) |
 | Fan out from one side | [fan-out-spacing](examples/fan-out-spacing.boxscape.yaml) |
 | Go around a box | [waypoint-detour](examples/waypoint-detour.boxscape.yaml) |
 | Force the exit and entry sides | [exit-enter-sides](examples/exit-enter-sides.boxscape.yaml) |

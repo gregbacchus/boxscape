@@ -1,0 +1,124 @@
+# title: Two adapters and a shared core
+# description: Two captioned adapters point to a nested core panel with a straight processing row. A neutral outer panel and one accented inner panel mark the boundary, with project tooling alongside.
+# tags: architecture, nested, panel, adapters, core, tooling, captions, alignment
+boxscape: "0.1"
+title: Diagram engine architecture
+
+elements:
+  runtime:
+    type: container
+    class:
+      - gray
+    kind: panel
+    layout:
+      mode: stack
+      direction: column
+      gap: 40
+      align: stretch
+    styles:
+      - select: .layout-only
+        set:
+          fill: none
+          padding: 0
+          stroke: none
+    slots:
+      title: Runtime
+    children:
+      adapters:
+        type: container
+        class:
+          - layout-only
+        layout:
+          mode: stack
+          direction: row
+          gap: 36
+          justify: center
+        children:
+          cli:
+            type: box
+            text:
+              top:
+                text: CLI
+                style:
+                  font.weight: bold
+              bottom:
+                text: Reads a YAML file
+                class:
+                  - muted
+          mcp:
+            type: box
+            text:
+              top:
+                text: MCP server
+                style:
+                  font.weight: bold
+              bottom:
+                text: Reads inline YAML
+                class:
+                  - muted
+      core:
+        type: container
+        class:
+          - indigo
+        kind: panel
+        layout:
+          mode: stack
+          direction: row
+          gap: 28
+        slots:
+          title: Shared core
+        children:
+          parse:
+            type: box
+            text: Parse and validate
+          layout:
+            type: box
+            text: Resolve layout
+          render:
+            type: box
+            text: Render PNG
+  tooling:
+    type: container
+    class:
+      - gray
+    kind: panel
+    layout:
+      mode: stack
+      direction: column
+      gap: 32
+    slots:
+      title: Project tooling
+    children:
+      generator:
+        type: box
+        text: Build reference
+      docs:
+        type: box
+        text: Docs site
+
+connectors:
+  cli-core:
+    from: cli.bottom
+    to: core.top@0.333
+    ends:
+      to: arrow
+  generator-docs:
+    from: generator.bottom
+    to: docs.top
+    ends:
+      to: arrow
+  layout-render:
+    from: layout.right
+    to: render.left
+    ends:
+      to: arrow
+  mcp-core:
+    from: mcp.bottom
+    to: core.top@0.667
+    ends:
+      to: arrow
+  parse-layout:
+    from: parse.right
+    to: layout.left
+    ends:
+      to: arrow

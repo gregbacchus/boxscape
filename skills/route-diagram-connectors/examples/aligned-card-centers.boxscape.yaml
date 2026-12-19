@@ -1,0 +1,53 @@
+# title: Align box centers before routing
+# description: A wrapped caption makes the first pair different heights. Center alignment gives the second pair a straight connector with the same side anchors.
+# tags: routing, alignment, text, wrap, straight, layout
+boxscape: "0.1"
+title: Align box centers before routing
+
+elements:
+  start-aligned:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      align: start
+    slots:
+      title: Top edges aligned
+    children:
+      reader-a:
+        type: box
+        text: Reader
+      parser-a:
+        type: box
+        text: |
+          Parser
+          Validates incoming documents
+  center-aligned:
+    type: container
+    layout:
+      mode: stack
+      direction: row
+      align: center
+    slots:
+      title: Centers aligned
+    children:
+      reader-b:
+        type: box
+        text: Reader
+      parser-b:
+        type: box
+        text: |
+          Parser
+          Validates incoming documents
+
+connectors:
+  offset:
+    from: reader-a.right
+    to: parser-a.left
+    ends:
+      to: arrow
+  straight:
+    from: reader-b.right
+    to: parser-b.left
+    ends:
+      to: arrow

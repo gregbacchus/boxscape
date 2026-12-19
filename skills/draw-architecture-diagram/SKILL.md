@@ -13,7 +13,7 @@ Read `draw-diagram` first for the workflow and format basics. Architecture diagr
 2. **Choose the container kind**: `panel` for a titled tier or region (`slots: {title: Name}`), `group` for a lightly bordered scope, `card` for a header and footer, `lane` for swim lanes (see `draw-swimlane-diagram`).
 3. **Give each container a `layout`** (stack row or column, or `grid` with `columns`) and leave its size alone. A container with no `size` fits its children, so the outer containers grow around the inner ones and nothing overflows.
 4. **Layers stack in a column** with `align: stretch` so every tier is the same width; set `justify: center` inside a tier to center its boxes.
-5. **Color means something.** Tint a container with one hue class (`class:` list, hues gray, blue, indigo, violet, green, amber, rose). Unclassed boxes inside a tinted container render as white cards, which reads well. Add a legend when more than two colors carry meaning.
+5. **Color means something.** Tint a container with one hue class (`class:` list, hues gray, blue, indigo, violet, green, amber, rose). Unclassed boxes inside a tinted container render as white cards, which reads well. Use a neutral outer panel and one accent for a nested component you want to emphasize. Check neighboring fills at the intended viewing size: blue and indigo can look similar, depending on the theme. Use titled boundaries to make the hierarchy readable in grayscale. Add a legend when more than two colors carry meaning.
 6. **Connect with `from: id.side`.** Connectors may cross container borders freely. Label the protocol or the data on a hop only when it helps; in a stack the gap grows for the label.
 7. **Keep connectors few.** Draw the relationships the reader needs; a diagram where every box connects to every other is a table. Group, then connect groups.
 
@@ -21,11 +21,19 @@ Read `draw-diagram` first for the workflow and format basics. Architecture diagr
 
 | Need | Example |
 |---|---|
+| Two adapters, a nested core and an adjacent tooling panel | [shared-core](examples/shared-core.boxscape.yaml) |
 | Layered tiers, equal widths | [three-tiers](examples/three-tiers.boxscape.yaml) |
 | Region, network, subnets (nesting) | [nested-groups](examples/nested-groups.boxscape.yaml) |
 | Many similar services | [service-grid](examples/service-grid.boxscape.yaml) |
 | Color by owner, with a legend | [tinted-ownership](examples/tinted-ownership.boxscape.yaml) |
 | Connectors across group borders | [cross-boundary](examples/cross-boundary.boxscape.yaml) |
+
+Start from the shared-core example when adapters call one library. Its transparent row groups the adapter cards for alignment, its arrows meet the library boundary, and its internal processing steps read left to right. The tooling panel uses its own column for build-time steps.
+
+```sh
+boxscape skills export ./drawing-skills
+boxscape render ./drawing-skills/draw-architecture-diagram/examples/shared-core.boxscape.yaml -o shared-core.png
+```
 
 Search more with `boxscape skills examples "tiers"`.
 
@@ -38,7 +46,7 @@ Search more with `boxscape skills examples "tiers"`.
 
 ## Check before you finish
 
-Render and look: each tier readable at a glance, tiers equal width, connectors not running through boxes, colors matching the legend. The gotchas name the warnings.
+Inspect the PNG at the size readers will see it. Check that sibling cards align, captions wrap as intended, arrows follow the reading order without crossing boxes, and nested boundaries remain distinct. The gotchas name the warnings.
 
 ## Gotchas
 

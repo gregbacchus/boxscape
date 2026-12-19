@@ -28,6 +28,8 @@ Defaults: a box is 160 wide with a fit height. A single line needs a box about 5
 
 ## Several texts in one box
 
+For a compact title and caption, use the `top` zone for a bold title and the `bottom` zone for a muted caption. With `fit` height, these two zones need only their heights plus a gap. A `center` title with a `bottom` caption reserves matching space above the title to keep it centered, which makes the card taller. For a wide caption, give the box a width with `size: [width, fit]` using a numeric width. This sets the width used for text wrapping before the container lays out the card. See [title-and-caption](examples/title-and-caption.boxscape.yaml).
+
 `text` can be a map from position (`top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`) to a string or `{text, class, style}` ([text-zones](examples/text-zones.boxscape.yaml)). The classes `muted` and `small` give secondary text. Diamonds and ellipses take only `center`. With `size: [fit, fit]` the box holds every zone plus the gap `text.gap`; a lone corner text reserves a gap on the opposite sides, so the box is a little bigger than the text ([lone-corner-gap](examples/lone-corner-gap.boxscape.yaml)).
 
 ## Badges
@@ -41,6 +43,7 @@ Defaults: a box is 160 wide with a fit height. A single line needs a box about 5
 | Size to the text | [fit-to-text](examples/fit-to-text.boxscape.yaml) |
 | Wrap long labels | [wrapping](examples/wrapping.boxscape.yaml) |
 | Share the rest of a row | [fill-remainder](examples/fill-remainder.boxscape.yaml) |
+| Compact title and caption with a deliberate width | [title-and-caption](examples/title-and-caption.boxscape.yaml) |
 | Title, caption and version in one box | [text-zones](examples/text-zones.boxscape.yaml) |
 | Why a corner-only box is roomy | [lone-corner-gap](examples/lone-corner-gap.boxscape.yaml) |
 | Counts and status pills | [status-badges](examples/status-badges.boxscape.yaml) |

@@ -11,12 +11,12 @@ Hues: `gray, blue, indigo, violet, green, amber, rose`. Each hue has `color.fill
 | color.canvas | #ffffff | #ffffff | #0f172a |
 | color.text | #1f2937 | #1f2937 | #e5e7eb |
 | color.text-muted | #64748b | #475569 | #94a3b8 |
-| color.line | #94a3b8 | #475569 | #64748b |
+| color.line | #566681 | #475569 | #64748b |
 | color.container.fill | #f8fafc | #f1f5f9 | #1e293b |
 | color.container.line | #e2e8f0 | #cbd5e1 | #334155 |
 | fill.gray / ink.gray | #f1f5f9 / #1f2937 (13.4) | #64748b / #ffffff (4.8) | #334155 / #f1f5f9 (9.5) |
 | fill.blue / ink.blue | #dbeafe / #1e3a8a (8.5) | #2563eb / #ffffff (5.2) | #1e3a5f / #dbeafe (9.4) |
-| fill.indigo / ink.indigo | #e0e7ff / #312e81 (9.3) | #4f46e5 / #ffffff (6.3) | #2e2f6b / #e0e7ff (9.8) |
+| fill.indigo / ink.indigo | #c7b9f1 / #1f2937 (8.1) | #4f46e5 / #ffffff (6.3) | #2e2f6b / #e0e7ff (9.8) |
 | fill.violet / ink.violet | #ede9fe / #4c1d95 (9.2) | #7c3aed / #ffffff (5.7) | #3f2d6b / #ede9fe (9.8) |
 | fill.green / ink.green | #d1fae5 / #065f46 (6.8) | #047857 / #ffffff (5.5) | #14463a / #d1fae5 (9.4) |
 | fill.amber / ink.amber | #fef3c7 / #78350f (8.1) | #fbbf24 / #1f2937 (8.8) | #5a4410 / #fef3c7 (8.3) |
