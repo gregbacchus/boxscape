@@ -3931,6 +3931,8 @@ elements:
         type: box
         at: [138, 91]
         size: [116, 72]
+        style:
+          radius: 0
       rectangle-top-left:
         type: text
         class:
@@ -3998,6 +4000,8 @@ elements:
         shape: rounded
         at: [138, 91]
         size: [116, 72]
+        style:
+          radius: 22
       rounded-top-left:
         type: text
         class:
