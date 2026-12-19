@@ -26,6 +26,8 @@ A label cuts a gap in its own connector line and paints nothing behind it, so it
 
 `route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an interior segment of an elbow route by index (segment 0 leaves the start and the last segment reaches the end, so those two cannot be pinned). A route may have as many segments as the anchors require; there is no fixed limit. The style property `route.radius` rounds the bends of an elbow route; see [Rounded corners](../rounded-corners/).
 
+In this fan-out, the left outer connector pins its horizontal segment to 60% of the canvas height. The right outer connector uses a waypoint at the same height. The two inner connectors use the default elbow route.
+
 <Example name="connectors/fan-out" />
 
 ## Ends, jumps and labels
