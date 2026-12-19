@@ -61,15 +61,42 @@ pub fn png(
         diagnostics.push(error);
         ValidationReport::new(std::mem::take(&mut diagnostics))
     })?;
-    let bytes = result
-        .encode_png()
-        .map_err(|_| ValidationReport::new(vec![limit()]))?;
+    let (width, height) = (result.width(), result.height());
+    let bytes = encode_png(result).map_err(|error| ValidationReport::new(vec![error]))?;
     Ok(Png {
         bytes,
-        width: result.width(),
-        height: result.height(),
+        width,
+        height,
         diagnostics,
     })
+}
+
+fn encode_png(pixmap: Pixmap) -> Result<Vec<u8>, Diagnostic> {
+    let (width, height) = (pixmap.width(), pixmap.height());
+    // PNG needs straight alpha. Drawing is finished, so convert the owned raster in place.
+    let mut rgba = pixmap.take();
+    for pixel in rgba.chunks_exact_mut(4) {
+        let [red, green, blue, alpha] = pixel else {
+            continue;
+        };
+        // Fully transparent premultiplied pixels are already zero; opaque pixels need no conversion.
+        if matches!(*alpha, 0 | 255) {
+            continue;
+        }
+        let color = tiny_skia::PremultipliedColorU8::from_rgba(*red, *green, *blue, *alpha)
+            .ok_or_else(limit)?
+            .demultiply();
+        (*red, *green, *blue) = (color.red(), color.green(), color.blue());
+    }
+
+    let mut bytes = Vec::new();
+    let mut encoder = png::Encoder::new(&mut bytes, width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().map_err(|_| limit())?;
+    writer.write_image_data(&rgba).map_err(|_| limit())?;
+    writer.finish().map_err(|_| limit())?;
+    Ok(bytes)
 }
 
 fn px(n: Num) -> f32 {
@@ -570,6 +597,18 @@ mod tests {
             w: Num::from_thousandths((w * 1000.) as i64),
             h: Num::from_thousandths((h * 1000.) as i64),
         }
+    }
+
+    #[test]
+    fn owned_png_encoding_preserves_the_bytes_for_all_alpha_values() {
+        let mut pixels = Vec::new();
+        for alpha in 0..=255 {
+            pixels.extend_from_slice(&[alpha / 3, alpha, alpha / 2, alpha]);
+        }
+        let size = tiny_skia::IntSize::from_wh(16, 16).unwrap();
+        let pixmap = Pixmap::from_vec(pixels, size).unwrap();
+        let expected = pixmap.encode_png().unwrap();
+        assert_eq!(encode_png(pixmap).unwrap(), expected);
     }
 
     #[test]

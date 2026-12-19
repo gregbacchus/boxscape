@@ -1,6 +1,6 @@
 # Implementation Plan: PNG rendering and image regression tests
 
-Rust 2024. Add a pure render module in boxscape-core using tiny-skia with PNG support and SIMD disabled, and skrifa for the exact reference glyph outlines (reuse the workspace font reader). Keep fixed-point layout intact, converting to drawing units only at rasterization. Bound raster size and total work. Use clap for the file command and rmcp for the inline tool. Share rendering and diagnostics. Use assert_cmd to exercise real files, Insta for binary snapshot review and dify with PNG-only image support for pixel difference images.
+Rust 2024. Add a pure render module in boxscape-core using tiny-skia with SIMD disabled, the existing `png` crate directly for encoding, and skrifa for the exact reference glyph outlines (reuse the workspace font reader). Keep fixed-point layout intact, converting to drawing units only at rasterization. Bound raster size and total work. Pass the owned raster to the encoder and convert premultiplied alpha in place. Using the same PNG crate and settings as tiny-skia's borrowed encoder preserves bytes and removes its full-raster copy. Use clap for the file command and rmcp for the inline tool. Share rendering and diagnostics. Use assert_cmd to exercise real files, Insta for binary snapshot review and dify with PNG-only image support for pixel difference images.
 
 ## Constitution check
 

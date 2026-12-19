@@ -8,3 +8,4 @@
 - [X] T004 Test then implement new versioned default and compact styling in crates/boxscape-core/src/theme/builtin and examples/themes.
 ## Verification
 - [X] T005 Replace SVG previews, update README.md, examples/README.md and generated website reference and run gates (INV-Q4).
+- [X] T006 Reuse the owned raster during PNG encoding. Check the 4096 × 4096 CLI peak memory and preserve PNG bytes, including transparent pixels (INV-S1, INV-D1, INV-C5).
