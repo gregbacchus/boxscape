@@ -16,7 +16,7 @@ curl -fsSL https://gregbacchus.github.io/boxscape/install.sh | sh
 irm https://gregbacchus.github.io/boxscape/install.ps1 | iex
 ```
 
-Set `BOXSCAPE_VERSION` or `BOXSCAPE_INSTALL_DIR` to pick a release or directory. Binaries come from GitHub Releases, built by `.github/workflows/release.yml` on `v*` tags.
+Set `BOXSCAPE_VERSION` or `BOXSCAPE_INSTALL_DIR` to pick a release or directory. Pushing a version tag such as `v0.3.2` builds the binaries for GitHub Releases and publishes the website from that tag. Branch pushes to `main` run code checks.
 
 ## Render a PNG
 
