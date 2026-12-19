@@ -3,8 +3,7 @@ title: Rounded corners
 description: "route.radius, how bends are trimmed, and the corners the resolver publishes."
 ---
 import Example from '../../../components/Example.astro';
-import { Code } from '@astrojs/starlight/components';
-import elbowOut from '../../../../../examples/geometry/round-elbow.geometry.json?raw';
+import GeometryOutput from '../../../components/GeometryOutput.astro';
 
 `route.radius` makes the bends of an orthogonal connector smooth. It is a length (default 0, which means sharp corners). Write it in a theme rule, a diagram `styles:` rule, a container's styles or a connector's inline `style:`. The default theme sets it to `$radius.connector` (10).
 
@@ -15,7 +14,7 @@ import elbowOut from '../../../../../examples/geometry/round-elbow.geometry.json
 The route does not change: `path` stays the exact polyline. Each rounded bend adds an entry to the connector's `corners`: where the curve starts (`from`, on the incoming segment), where it ends (`to`, on the outgoing segment) and its control point (`control`, the original vertex). A renderer draws the quadratic Bézier from `from` to `to` through `control`. With radius 0 the `corners` key is absent, so the output is the same as before.
 
 <Example name="geometry/round-elbow" />
-<Code code={elbowOut} lang="json" title="examples/geometry/round-elbow.geometry.json" />
+<GeometryOutput name="round-elbow" />
 
 ## How far a corner is trimmed
 

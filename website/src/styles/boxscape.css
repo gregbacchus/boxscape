@@ -21,6 +21,7 @@
 	--boxscape-accent: #b2a9ff;
 	--boxscape-button: #6051dc;
 	--boxscape-button-hover: #5041c6;
+	--boxscape-yaml-max-height: min(24rem, 55svh);
 }
 
 :root[data-theme='light'] {
@@ -82,9 +83,14 @@ site-search button[data-open-modal] {
 	border-radius: 0.35rem;
 }
 
-a:focus-visible, button:focus-visible, select:focus-visible {
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
 	outline: 2px solid var(--boxscape-accent);
 	outline-offset: 3px;
+}
+
+.sl-markdown-content .expressive-code pre:is([data-language='yaml'], [data-language='yml']) {
+	max-block-size: var(--boxscape-yaml-max-height);
+	overflow: auto;
 }
 
 /* Keep the landing page in Starlight's splash layout with the shared navigation and search. */

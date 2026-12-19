@@ -3,9 +3,7 @@ title: Routes, jumps and labels
 description: "Default routes, waypoints, curves, hops and label placement."
 ---
 import Example from '../../../components/Example.astro';
-import { Code } from '@astrojs/starlight/components';
-import elbowOut from '../../../../../examples/geometry/connector-elbow.geometry.json?raw';
-import jumpOut from '../../../../../examples/geometry/jump-crossing.geometry.json?raw';
+import GeometryOutput from '../../../components/GeometryOutput.astro';
 
 Bends can be rounded with `route.radius`; see [Rounded corners](../rounded-corners/).
 
@@ -16,7 +14,7 @@ A connector is resolved in its **owner's** content space: the nearest container 
 `elbow` routes use as many orthogonal segments as the anchors need: straight when aligned, a Z for opposite sides, an L for perpendicular sides, a U for the same side, and a five-segment detour when the end is behind the start. `route.stub` (default 16) is the minimum run outward from an anchor. `straight` draws one segment; `curve` is a cubic Bézier kept as exact control points.
 
 <Example name="geometry/connector-elbow" />
-<Code code={elbowOut} lang="json" title="examples/geometry/connector-elbow.geometry.json" />
+<GeometryOutput name="connector-elbow" />
 
 ## Steering
 
@@ -29,7 +27,7 @@ A connector is resolved in its **owner's** content space: the nearest container 
 Where two orthogonal segments cross strictly inside both, one of them hops. `jumps: none` never hops, `over` and `under` request it, otherwise the horizontal connector hops, and a conflict goes to the smaller connector id. The span is the crossing ± half of `jump.size` (default 6). A hop is dropped when it would sit within `jump.size` of a bend or marker base, or across a label; hops that touch merge.
 
 <Example name="geometry/jump-crossing" />
-<Code code={jumpOut} lang="json" title="examples/geometry/jump-crossing.geometry.json" />
+<GeometryOutput name="jump-crossing" />
 
 ## Labels
 

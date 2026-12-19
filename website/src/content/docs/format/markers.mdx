@@ -3,8 +3,7 @@ title: Markers
 description: "End marker outlines."
 ---
 import Example from '../../../components/Example.astro';
-import { Code } from '@astrojs/starlight/components';
-import arrowOut from '../../../../../examples/geometry/connector-arrow.geometry.json?raw';
+import GeometryOutput from '../../../components/GeometryOutput.astro';
 
 `ends.from` and `ends.to` choose one of fourteen markers. Resolution publishes each marker as exact primitives (polygons, polylines and circles) in diagram space, plus the **base point** where a renderer should end the visible line.
 
@@ -13,7 +12,7 @@ import arrowOut from '../../../../../examples/geometry/connector-arrow.geometry.
 - If the final segment is shorter than the marker, the marker is still drawn and `route.marker_clearance` warns.
 
 <Example name="geometry/connector-arrow" />
-<Code code={arrowOut} lang="json" title="examples/geometry/connector-arrow.geometry.json" />
+<GeometryOutput name="connector-arrow" />
 
 The arrow's tip is the end point (100, 20), its base is 8 back at (92, 20) and its barbs are ±4 across.
 

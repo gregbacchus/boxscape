@@ -3,9 +3,9 @@ title: Layout in depth
 description: "Stack, flow and grid layout, fill sizing, overflow and canvas."
 ---
 import Example from '../../../components/Example.astro';
+import GeometryOutput from '../../../components/GeometryOutput.astro';
 import { Code } from '@astrojs/starlight/components';
 import slotsTheme from '../../../../../examples/geometry/slots.theme.yaml?raw';
-import fillOut from '../../../../../examples/geometry/fill-remainder.geometry.json?raw';
 
 A container places its children inside its **content box**: its own box minus padding and any slot bands (header, footer, title and so on). A child's `box` is relative to that content box.
 
@@ -21,7 +21,7 @@ A container places its children inside its **content box**: its own box minus pa
 A `fill` size takes the space left after fixed siblings and gaps. Fill children split it equally; the remainder after rounding to thousandths goes to the earliest children, so 100 ÷ 3 is 33.334, 33.333, 33.333 and the total is exact.
 
 <Example name="geometry/fill-remainder" />
-<Code code={fillOut} lang="json" title="examples/geometry/fill-remainder.geometry.json" />
+<GeometryOutput name="fill-remainder" />
 
 ## Grid and empty containers
 

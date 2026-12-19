@@ -1,0 +1,31 @@
+---
+import { Code } from '@astrojs/starlight/components';
+
+interface Props {
+	/** Filename without the .geometry.json extension, relative to examples/geometry/. */
+	name: string;
+}
+
+const { name } = Astro.props;
+const path = `examples/geometry/${name}.geometry.json`;
+const sources = import.meta.glob<string>('../../../examples/geometry/*.geometry.json', {
+	query: '?raw',
+	import: 'default',
+	eager: true,
+});
+const source = sources[`../../../${path}`];
+if (source === undefined) throw new Error(`Geometry example not found: ${path}`);
+---
+
+<details>
+	<summary>{path}</summary>
+	<Code code={source} lang="json" />
+</details>
+
+<style>
+	summary {
+		font-family: var(--__sl-font-mono);
+		font-size: var(--sl-text-sm);
+		overflow-wrap: anywhere;
+	}
+</style>

@@ -3,9 +3,7 @@ title: "Placing elements: anchors and panning"
 description: "Where `at` puts an element (the element anchor), default box sizes, and containers that pan to wrap their content."
 ---
 import Example from '../../../components/Example.astro';
-import { Code } from '@astrojs/starlight/components';
-import nineOut from '../../../../../examples/geometry/anchor-all-nine.geometry.json?raw';
-import panOut from '../../../../../examples/geometry/pan-add-left.geometry.json?raw';
+import GeometryOutput from '../../../components/GeometryOutput.astro';
 
 ## The element anchor
 
@@ -21,7 +19,7 @@ The default is `[center, center]`, so `at: [100, 100]` puts the *center* of the 
 With a box of size 40 × 20, `x = at.x − {0, 20, 40}` and `y = at.y − {0, 10, 20}` for `start`, `center` and `end`. A size with an odd thousandth rounds half away from zero. Nine boxes at the same `at`, one per anchor:
 
 <Example name="geometry/anchor-all-nine" />
-<Code code={nineOut} lang="json" title="examples/geometry/anchor-all-nine.geometry.json" />
+<GeometryOutput name="anchor-all-nine" />
 
 A percent `at` is the anchor point's position in the parent's content box. A relative size (`size: [a.right, 10]`) is measured from the `at` coordinate. Children of `stack`, `flow` and `grid` containers are placed by the layout, so their `anchor` has no effect there.
 
@@ -72,7 +70,7 @@ A `diamond` box keeps its text inside the inscribed rectangle: half the width by
 A container whose size on an axis is `fit` (the default for a container) wraps the tight bounds of its content on that axis, **including negative coordinates**. Its local origin (where children's `at` is measured from) moves so everything fits; this is the **pan**. Add a child to the left of the others and the container grows leftward; no other child's `at` changes, and the offsets between the other children do not change. The resolved geometry publishes the container's `origin` in diagram space.
 
 <Example name="geometry/pan-add-left" />
-<Code code={panOut} lang="json" title="examples/geometry/pan-add-left.geometry.json" />
+<GeometryOutput name="pan-add-left" />
 
 Rules:
 
