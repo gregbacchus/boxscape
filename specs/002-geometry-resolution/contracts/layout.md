@@ -64,6 +64,7 @@ Auto-laid-out siblings never overlap (INV-M5); no coordinate overflows (N1). Exp
 - `canvas.size: [w, h]` (fixed): the canvas rectangle is `(0, 0, w, h)` in diagram space; content is not moved.
 - `canvas.size: auto` (default): the smallest rectangle containing every element's absolute box, every connector path point (for a curve, its four control points), every label box, and every marker outline point (a circle contributes its bounding square), grown on all four sides by the token `space.canvas`. If the token is absent the margin is `16000` (constant `CANVAS_MARGIN_DEFAULT`). The rectangle's origin is its minimum corner, so coordinates can be negative.
 - An empty diagram has the canvas `(0, 0, 2 × margin, 2 × margin)` under `auto`.
+- The canvas origin, right and bottom edges, width, and height must satisfy the N1 range. If fixed dimensions or the union of content bounds and margin exceed that range, resolution returns `resolve.overflow` at `canvas`.
 
 ## L10. Defaults and details fixed by implementation
 

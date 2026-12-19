@@ -1,0 +1,20 @@
+boxscape: "0.1"
+title: Automatic canvas overflow
+elements:
+  a:
+    type: box
+    at: [0, 0]
+    anchor: [start, start]
+    size: [20, 20]
+  b:
+    type: box
+    at: [0, 680000]
+    anchor: [start, start]
+    size: [20, 20]
+connectors:
+  curve:
+    from: a.top
+    to: b
+    route:
+      style: curve
+      enter: bottom

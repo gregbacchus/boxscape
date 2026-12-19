@@ -106,6 +106,8 @@ A diagram over a limit fails with the listed diagnostic code.
 
 ## Diagnostic codes
 
+If `resolve.overflow` points at `canvas`, reduce the fixed canvas size or move diagram content closer together and reduce the `space.canvas` margin as needed.
+
 Every diagnostic code, its default severity and what it means.
 
 <!-- boxscape:generated error-codes -->

@@ -7,6 +7,7 @@
 )]
 
 mod geom_common;
+use boxscape_core::{Limits, diag::code, geom::resolve, load, resolver::InMemoryResolver};
 use geom_common::*;
 
 #[test]
@@ -37,6 +38,46 @@ fn a_fixed_canvas_does_not_move_content() {
     );
     assert_eq!(tup(&g.canvas), (0, 0, 300_000, 200_000));
     assert_eq!(abs(&g, "a"), (10_000, 20_000, 100_000, 50_000));
+}
+
+#[test]
+fn a_curve_can_push_the_auto_canvas_outside_the_n1_range() {
+    let doc = include_str!("../../../examples/errors/canvas-overflow.yaml");
+    let limits = Limits::default();
+    let resolver = InMemoryResolver::new();
+    let loaded = load(doc.as_bytes(), &limits, &resolver);
+    assert!(loaded.is_valid(), "{:?}", loaded.diagnostics);
+    let outcome = resolve(&loaded, &limits);
+    assert!(
+        outcome.geometry.is_none(),
+        "an out-of-range canvas resolved"
+    );
+    assert!(
+        outcome
+            .diagnostics
+            .iter()
+            .any(|d| { d.code == code::RESOLVE_OVERFLOW && d.path() == "canvas" })
+    );
+
+    let nearer = doc.replace("680000", "660000");
+    let loaded = load(nearer.as_bytes(), &limits, &resolver);
+    assert!(resolve(&loaded, &limits).is_ok());
+}
+
+#[test]
+fn canvas_range_includes_the_boundary_and_rejects_larger_values() {
+    let largest = geo("tokens:\n  space.canvas: 500000\n");
+    assert_eq!(tup(&largest.canvas), (0, 0, 1_000_000_000, 1_000_000_000));
+
+    for input in [
+        "tokens:\n  space.canvas: 500000.001\n",
+        "canvas:\n  size: [1000000.001, 20]\n",
+        "elements:\n  a:\n    type: box\n    at: [999990, 0]\n    size: [1, 1]\n",
+        "elements:\n  a:\n    type: box\n    at: [-999990, 0]\n    size: [1, 1]\n",
+    ] {
+        let diagnostics = errors(input);
+        assert!(diagnostics.iter().any(|d| d.code == code::RESOLVE_OVERFLOW));
+    }
 }
 
 #[test]

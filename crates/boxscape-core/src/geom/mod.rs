@@ -15,9 +15,8 @@ pub mod route;
 pub mod spacing;
 pub mod text;
 
-use crate::diag::{Diagnostic, Severity};
+use crate::diag::{Diagnostic, Severity, code};
 use crate::limits::{Budget, Limits};
-use crate::value::Num;
 use layout::Engine;
 use result::{Rect, Resolution, ResolvedGeometry};
 
@@ -49,11 +48,21 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
     } else {
         engine.connectors()
     };
-    let diags = std::mem::take(&mut engine.diags);
+    let mut diags = std::mem::take(&mut engine.diags);
     if diags.iter().any(|d| d.severity == Severity::Error) {
         return Resolution::failed(diags);
     }
-    let canvas = canvas(&engine, &elements);
+    let Ok(canvas) = canvas(&engine, &elements) else {
+        diags.push(
+            Diagnostic::error(
+                code::RESOLVE_OVERFLOW,
+                "The canvas bounds or dimensions are outside the range of +/-1000000 diagram units.",
+            )
+            .with_hint("Reduce the canvas size or margin, or move diagram content closer together.")
+            .at(loaded.spans.location("canvas", true)),
+        );
+        return Resolution::failed(diags);
+    };
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;
     geometry.connectors = connectors;
@@ -65,50 +74,46 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
 fn canvas(
     engine: &Engine<'_>,
     elements: &std::collections::BTreeMap<String, result::ElementGeometry>,
-) -> Rect {
-    let n = Num::from_thousandths;
+) -> Result<Rect, num::Overflow> {
     if let Some((w, h)) = engine.canvas_fixed() {
-        return Rect {
-            x: n(0),
-            y: n(0),
-            w: n(w),
-            h: n(h),
-        };
+        return checked_canvas(0, 0, i128::from(w), i128::from(h));
     }
-    let m = engine.canvas_margin();
-    let mut bounds: Option<(i64, i64, i64, i64)> = None;
+    let m = i128::from(engine.canvas_margin());
+    let mut bounds: Option<(i128, i128, i128, i128)> = None;
+    let units = |n: crate::value::Num| i128::from(n.thousandths());
     for e in elements.values() {
-        let (x, y) = (e.abs.x.thousandths(), e.abs.y.thousandths());
-        let (r, b) = (x + e.abs.w.thousandths(), y + e.abs.h.thousandths());
+        let (x, y) = (units(e.abs.x), units(e.abs.y));
+        let (r, b) = (x + units(e.abs.w), y + units(e.abs.h));
         bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
             (l.min(x), t.min(y), rr.max(r), bb.max(b))
         }));
         for badge in e.badges.values() {
-            let (x, y) = (badge.r#box.x.thousandths(), badge.r#box.y.thousandths());
-            let (r, b) = (
-                x + badge.r#box.w.thousandths(),
-                y + badge.r#box.h.thousandths(),
-            );
+            let (x, y) = (units(badge.r#box.x), units(badge.r#box.y));
+            let (r, b) = (x + units(badge.r#box.w), y + units(badge.r#box.h));
             bounds = bounds.map(|(l, t, rr, bb)| (l.min(x), t.min(y), rr.max(r), bb.max(b)));
         }
     }
-    if let Some([l, t, r, b]) = engine.connector_bounds() {
+    if let Some([l, t, r, b]) = engine
+        .connector_bounds()
+        .map(|bounds| bounds.map(i128::from))
+    {
         bounds = Some(bounds.map_or((l, t, r, b), |(bl, bt, br, bb)| {
             (bl.min(l), bt.min(t), br.max(r), bb.max(b))
         }));
     }
     match bounds {
-        Some((l, t, r, b)) => Rect {
-            x: n(l - m),
-            y: n(t - m),
-            w: n(r - l + 2 * m),
-            h: n(b - t + 2 * m),
-        },
-        None => Rect {
-            x: n(0),
-            y: n(0),
-            w: n(2 * m),
-            h: n(2 * m),
-        },
+        Some((l, t, r, b)) => checked_canvas(l - m, t - m, r - l + 2 * m, b - t + 2 * m),
+        None => checked_canvas(0, 0, 2 * m, 2 * m),
     }
+}
+
+fn checked_canvas(x: i128, y: i128, w: i128, h: i128) -> Result<Rect, num::Overflow> {
+    num::check(x + w)?;
+    num::check(y + h)?;
+    Ok(Rect {
+        x: num::check(x)?,
+        y: num::check(y)?,
+        w: num::check(w)?,
+        h: num::check(h)?,
+    })
 }

@@ -28,6 +28,8 @@ Use `--default-theme` to replace the authored theme list while retaining explici
 
 The MCP server exposes the same renderer as `render_png` for inline YAML. See the [snapshot review instructions](examples/README.md#visual-snapshots) and the [default-theme PNGs](crates/boxscape-cli/tests/snapshots/default/).
 
+Geometry resolution reports `resolve.overflow` at `canvas` if a fixed or automatic canvas exceeds the geometry range of ±1,000,000 diagram units. The raster limits above apply when rendering PNGs.
+
 ## The file format
 
 A diagram is a `*.boxscape.yaml` file in a strict YAML subset with one canonical text form. Validation reports every problem at once, each with a stable code, a location and a hint.
