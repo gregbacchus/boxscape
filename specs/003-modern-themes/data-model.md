@@ -53,7 +53,7 @@ Override purity: `compact` may define only `space`, `radius`, `stroke`, `font`, 
 | `connector` | stroke `$color.line`; stroke.width `$stroke.line`; route.radius `$radius.connector`; marker.size `$marker.md`; jump.shape `arc`; jump.size `$jump.md`; text.color `$color.text-muted` |
 | `.gray .blue .indigo .violet .green .amber .rose` | fill `$color.fill.<hue>`; text.color `$color.ink.<hue>` |
 
-`containers:` slot layouts are carried over from the retired light theme with spacing tokens (`group` title top-left; `card` header and footer; `panel` title and subtitle; `lane` header left, size 40). Container-slot padding uses `$space.3`.
+`containers:` slot layouts are carried over from the retired light theme with spacing tokens (`group` title top-left; `card` header and footer; `panel` title and subtitle; `lane` header left, size 40). The panel subtitle uses `[0, $space.1, $space.2, $space.1]` padding so its text sits closer to the title with more room below.
 
 ## New and changed entities
 

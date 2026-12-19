@@ -10,7 +10,7 @@ Read `draw-diagram` first for the workflow and format basics. Architecture diagr
 ## The recipe
 
 1. **List the groups and what is in them** before writing: tiers (presentation, services, data), scopes (region, network, subnet), owners (teams). Draw only the boxes that matter at this zoom level.
-2. **Choose the container kind**: `panel` for a titled tier or region (`slots: {title: Name}`), `group` for a lightly bordered scope, `card` for a header and footer, `lane` for swim lanes (see `draw-swimlane-diagram`).
+2. **Choose the container kind**: `panel` for a titled tier or region (put `title` and an optional `subtitle` under `slots`), `group` for a lightly bordered scope, `card` for a header and footer, `lane` for swim lanes (see `draw-swimlane-diagram`).
 3. **Give each container a `layout`** (stack row or column, or `grid` with `columns`) and leave its size alone. A container with no `size` fits its children, so the outer containers grow around the inner ones and nothing overflows.
 4. **Layers stack in a column** with `align: stretch` so every tier is the same width; set `justify: center` inside a tier to center its boxes.
 5. **Color means something.** Tint a container with one hue class (`class:` list, hues gray, blue, indigo, violet, green, amber, rose). Unclassed boxes inside a tinted container render as white cards, which reads well. Use a neutral outer panel and one accent for a nested component you want to emphasize. Check neighboring fills at the intended viewing size: blue and indigo can look similar, depending on the theme. Use titled boundaries to make the hierarchy readable in grayscale. Add a legend when more than two colors carry meaning.

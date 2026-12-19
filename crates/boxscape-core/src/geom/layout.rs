@@ -2145,19 +2145,22 @@ impl<'a> Engine<'a> {
             });
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
         let vertical_band = !matches!(placement.as_str(), "left" | "right");
-        let (bx, by, bw, bh) = (band[0], band[1], band[2], band[3]);
+        let [bx, by, bw, bh] = band;
+        let [top, right, bottom, left] = spec_pad;
+        let center_x = bx + rdiv(i128::from(bw - w + left - right), 2);
+        let center_y = by + rdiv(i128::from(bh - h + top - bottom), 2);
         match (axis, vertical_band) {
             (Axis::X, true) => match align {
-                Align::Start | Align::Stretch => bx + spec_pad[3],
-                Align::Center => bx + rdiv(i128::from(bw - w), 2),
-                Align::End => bx + bw - w - spec_pad[1],
+                Align::Start | Align::Stretch => bx + left,
+                Align::Center => center_x,
+                Align::End => bx + bw - w - right,
             },
-            (Axis::Y, true) => by + rdiv(i128::from(bh - h), 2),
-            (Axis::X, false) => bx + rdiv(i128::from(bw - w), 2),
+            (Axis::Y, true) => center_y,
+            (Axis::X, false) => center_x,
             (Axis::Y, false) => match align {
-                Align::Start | Align::Stretch => by + spec_pad[0],
-                Align::Center => by + rdiv(i128::from(bh - h), 2),
-                Align::End => by + bh - h - spec_pad[2],
+                Align::Start | Align::Stretch => by + top,
+                Align::Center => center_y,
+                Align::End => by + bh - h - bottom,
             },
         }
     }

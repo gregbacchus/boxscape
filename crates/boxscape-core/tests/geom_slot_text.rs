@@ -23,18 +23,11 @@ containers:
       align: center
 ";
 
-fn lane_geometry(direction_in_theme: bool) -> boxscape_core::geom::result::ResolvedGeometry {
+fn lane_geometry(header_theme: &str) -> boxscape_core::geom::result::ResolvedGeometry {
     let doc = "boxscape: \"0.1\"\ntitle: T\ntheme:\n  - ./t.theme.yaml\n  - ./v.theme.yaml\nelements:\n  c:\n    type: container\n    kind: lane\n    at: [0, 0]\n    anchor: [start, start]\n    size: [100, 200]\n    slots:\n      header: Hi\n";
     let r = InMemoryResolver::new()
         .with_theme("./t.theme.yaml", THEME)
-        .with_theme(
-            "./v.theme.yaml",
-            if direction_in_theme {
-                VERTICAL
-            } else {
-                "theme: v\nversion: 1\ncontainers:\n  lane:\n    header:\n      placement: left\n      size: 40\n      direction: row\n"
-            },
-        );
+        .with_theme("./v.theme.yaml", header_theme);
     let l = load(doc.as_bytes(), &Limits::default(), &r);
     assert!(l.is_valid(), "{:#?}", l.diagnostics);
     resolve(&l, &Limits::default()).geometry.unwrap()
@@ -48,7 +41,7 @@ fn n(v: boxscape_core::value::Num) -> i64 {
 fn a_column_slot_is_turned_and_centered_in_its_band() {
     // "Hi" is 12 wide and 12.5 high unturned, so the turned block covers 12.5 x 12. The band is the
     // 40-wide left edge (0, 0, 40, 200): x = (40 - 12.5) / 2 = 13.75, y = (200 - 12) / 2 = 94.
-    let g = lane_geometry(true);
+    let g = lane_geometry(VERTICAL);
     let slot = &g.elements["c"].slots["header"];
     assert_eq!(
         (
@@ -66,8 +59,18 @@ fn a_column_slot_is_turned_and_centered_in_its_band() {
 }
 
 #[test]
+fn asymmetric_padding_centers_slot_text_in_the_inner_band() {
+    let theme = format!("{VERTICAL}      padding: [2, 6, 10, 2]\n");
+    let geometry = lane_geometry(&theme);
+    let header = &geometry.elements["c"].slots["header"];
+    let text = header.text.as_ref().unwrap();
+    assert_eq!((n(header.r#box.w), n(header.r#box.h)), (40_000, 200_000));
+    assert_eq!((n(text.at.x), n(text.at.y)), (11_750, 90_000));
+}
+
+#[test]
 fn a_row_slot_is_not_turned() {
-    let g = lane_geometry(false);
+    let g = lane_geometry(&VERTICAL.replace("direction: column", "direction: row"));
     let t = g.elements["c"].slots["header"].text.as_ref().unwrap();
     assert_eq!(t.rotate, 0);
     assert_eq!((n(t.width), n(t.height)), (12_000, 12_500));

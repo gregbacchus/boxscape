@@ -202,7 +202,7 @@ Container slot layouts:
 | `card` | `header` | `padding: $space.2`, `placement: top` |
 | `group` | `title` | `padding: $space.2`, `placement: top-left` |
 | `lane` | `header` | `align: center`, `direction: column`, `placement: left`, `size: 40` |
-| `panel` | `subtitle` | `padding: $space.1`, `placement: top` |
+| `panel` | `subtitle` | `padding: [0, $space.1, $space.2, $space.1]`, `placement: top` |
 | `panel` | `title` | `padding: $space.2`, `placement: top` |
 
 ### `boxscape/compact@1`

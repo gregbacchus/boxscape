@@ -38,6 +38,8 @@ Relative values may use tokens: `"web.right + $space.4"`. A reference cycle is `
 
 `layout` is optional: leave it out when the children carry their own `at`. Slot content is text, or an element mapping without an id. `layout.mode` is `none`, `stack`, `flow` or `grid`. `grid` needs `columns`; `direction` applies to `stack` and `flow`; `wrap` applies to `stack`.
 
+Slot text centers within the padded band. In the default theme, a panel subtitle has more padding below its text than above it. This groups it with the title and gives the panel content room below.
+
 <Example name="containers/nested-cards" />
 
 Every layout mode, kind, alignment and sizing property in one file:

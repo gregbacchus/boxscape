@@ -78,6 +78,33 @@ fn default_blue_and_indigo_use_distinct_fills() {
 }
 
 #[test]
+fn panel_subtitle_sits_nearer_the_title() {
+    let diagram = include_str!("../../../examples/containers/nested-cards.boxscape.yaml");
+    for (theme, gap) in [("default", 8_000), ("compact", 4_000)] {
+        let themed = diagram.replace("boxscape/default@1", &format!("boxscape/{theme}@1"));
+        let limits = Limits::default();
+        let loaded = load(themed.as_bytes(), &limits, &InMemoryResolver::new());
+        let result = boxscape_core::geom::resolve(&loaded, &limits);
+        let geometry = result.geometry.expect("nested cards resolve");
+        let panel = &geometry.elements["done"];
+        let title = panel.slots["title"].text.as_ref().unwrap();
+        let subtitle = panel.slots["subtitle"].text.as_ref().unwrap();
+        let child = &geometry.elements["t3"];
+
+        assert_eq!(
+            subtitle.at.y.thousandths() - title.at.y.thousandths() - title.height.thousandths(),
+            gap,
+            "{theme} title-to-subtitle gap"
+        );
+        assert_eq!(
+            child.abs.y.thousandths() - subtitle.at.y.thousandths() - subtitle.height.thousandths(),
+            gap,
+            "{theme} subtitle-to-content gap"
+        );
+    }
+}
+
+#[test]
 fn naming_the_default_changes_nothing() {
     let none = run("");
     let named = run("theme:\n  - boxscape/default@1\n");
