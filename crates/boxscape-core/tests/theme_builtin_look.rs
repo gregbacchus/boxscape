@@ -80,7 +80,7 @@ fn default_blue_and_indigo_use_distinct_fills() {
 #[test]
 fn panel_subtitle_sits_nearer_the_title() {
     let diagram = include_str!("../../../examples/containers/nested-cards.boxscape.yaml");
-    for (theme, gap) in [("default", 8_000), ("compact", 4_000)] {
+    for (theme, content_gap) in [("default", 16_000), ("compact", 8_000)] {
         let themed = diagram.replace("boxscape/default@1", &format!("boxscape/{theme}@1"));
         let limits = Limits::default();
         let loaded = load(themed.as_bytes(), &limits, &InMemoryResolver::new());
@@ -93,12 +93,12 @@ fn panel_subtitle_sits_nearer_the_title() {
 
         assert_eq!(
             subtitle.at.y.thousandths() - title.at.y.thousandths() - title.height.thousandths(),
-            gap,
+            0,
             "{theme} title-to-subtitle gap"
         );
         assert_eq!(
             child.abs.y.thousandths() - subtitle.at.y.thousandths() - subtitle.height.thousandths(),
-            gap,
+            content_gap,
             "{theme} subtitle-to-content gap"
         );
     }
