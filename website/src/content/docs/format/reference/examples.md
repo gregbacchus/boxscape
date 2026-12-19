@@ -576,6 +576,7 @@ styles:
   - select: .accent
     set:
       stroke: $color.ink.blue
+      stroke.width: $stroke.line
 
 elements:
   board:
@@ -587,7 +588,6 @@ elements:
       gap: $space.3
       align: start
     padding: [8, 12, 8, 12]
-    clip: true
     size: [600, 200]
     slots:
       header: Team
@@ -609,6 +609,7 @@ elements:
         kind: card
         layout:
           mode: grid
+          gap: $space.3
           columns: 2
         size: [300, 180]
         slots:
@@ -620,11 +621,11 @@ elements:
           t1:
             type: box
             text: Write spec
-            size: [110, 40]
+            size: [110, fit]
           t2:
             type: box
             text: Review
-            size: [110, 40]
+            size: [110, fit]
 ```
 
 ## `examples/containers/swim-lanes.boxscape.yaml`
