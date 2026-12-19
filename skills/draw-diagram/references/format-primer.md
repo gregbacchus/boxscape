@@ -199,4 +199,5 @@ Every diagnostic code, its default severity and what it means.
 | `limit.svg` | Error | A custom SVG is larger than the limit. Reserved for the SVG feature. |
 | `limit.ref_depth` | Error | A chain of relative references is longer than the limit. |
 | `limit.work` | Error | The deterministic work budget was exhausted before validation finished. |
+| `render.png_encode` | Error | The PNG encoder failed after the diagram was drawn. |
 <!-- /boxscape:generated -->

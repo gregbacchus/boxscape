@@ -43,12 +43,22 @@ fn limit() -> Diagnostic {
 /// Validate and render a complete diagram. `default_theme` replaces the theme list only.
 ///
 /// # Errors
-/// Returns the collected diagnostics if validation, layout or rasterization fails.
+/// Returns the collected diagnostics if validation, layout, rasterization, or encoding fails.
 pub fn png(
     bytes: &[u8],
     limits: &Limits,
     resolver: &dyn Resolver,
     default_theme: bool,
+) -> Result<Png, ValidationReport> {
+    png_with_encoder(bytes, limits, resolver, default_theme, encode_png)
+}
+
+fn png_with_encoder(
+    bytes: &[u8],
+    limits: &Limits,
+    resolver: &dyn Resolver,
+    default_theme: bool,
+    encode: impl FnOnce(Pixmap) -> Result<Vec<u8>, png::EncodingError>,
 ) -> Result<Png, ValidationReport> {
     let loaded = crate::load_with_theme(bytes, limits, resolver, default_theme);
     let layout = geom::resolve(&loaded, limits);
@@ -62,7 +72,16 @@ pub fn png(
         ValidationReport::new(std::mem::take(&mut diagnostics))
     })?;
     let (width, height) = (result.width(), result.height());
-    let bytes = encode_png(result).map_err(|error| ValidationReport::new(vec![error]))?;
+    let bytes = encode(result).map_err(|error| {
+        diagnostics.push(
+            Diagnostic::error(
+                code::RENDER_PNG_ENCODE,
+                format!("PNG encoding failed: {error}"),
+            )
+            .with_hint("Report the failure with the diagram and Boxscape version."),
+        );
+        ValidationReport::new(std::mem::take(&mut diagnostics))
+    })?;
     Ok(Png {
         bytes,
         width,
@@ -71,7 +90,8 @@ pub fn png(
     })
 }
 
-fn encode_png(pixmap: Pixmap) -> Result<Vec<u8>, Diagnostic> {
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn encode_png(pixmap: Pixmap) -> Result<Vec<u8>, png::EncodingError> {
     let (width, height) = (pixmap.width(), pixmap.height());
     // PNG needs straight alpha. Drawing is finished, so convert the owned raster in place.
     let mut rgba = pixmap.take();
@@ -79,23 +99,22 @@ fn encode_png(pixmap: Pixmap) -> Result<Vec<u8>, Diagnostic> {
         let [red, green, blue, alpha] = pixel else {
             continue;
         };
-        // Fully transparent premultiplied pixels are already zero; opaque pixels need no conversion.
-        if matches!(*alpha, 0 | 255) {
+        if *alpha == 255 || (*red, *green, *blue, *alpha) == (0, 0, 0, 0) {
             continue;
         }
-        let color = tiny_skia::PremultipliedColorU8::from_rgba(*red, *green, *blue, *alpha)
-            .ok_or_else(limit)?
-            .demultiply();
-        (*red, *green, *blue) = (color.red(), color.green(), color.blue());
+        // Match tiny-skia's demultiply(), including saturating infinity to 255 and NaN to 0.
+        let normalized_alpha = f64::from(*alpha) / 255.0;
+        let straight = |channel| (f64::from(channel) / normalized_alpha + 0.5) as u8;
+        (*red, *green, *blue) = (straight(*red), straight(*green), straight(*blue));
     }
 
     let mut bytes = Vec::new();
     let mut encoder = png::Encoder::new(&mut bytes, width, height);
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
-    let mut writer = encoder.write_header().map_err(|_| limit())?;
-    writer.write_image_data(&rgba).map_err(|_| limit())?;
-    writer.finish().map_err(|_| limit())?;
+    let mut writer = encoder.write_header()?;
+    writer.write_image_data(&rgba)?;
+    writer.finish()?;
     Ok(bytes)
 }
 
@@ -609,6 +628,59 @@ mod tests {
         let pixmap = Pixmap::from_vec(pixels, size).unwrap();
         let expected = pixmap.encode_png().unwrap();
         assert_eq!(encode_png(pixmap).unwrap(), expected);
+    }
+
+    #[test]
+    fn inv_d1_png_encoding_preserves_out_of_range_channels() {
+        let size = tiny_skia::IntSize::from_wh(2, 2).unwrap();
+        let pixels = [10, 20, 30, 0, 10, 5, 0, 9, 255, 255, 255, 1, 0, 0, 0, 0];
+        let pixmap = Pixmap::from_vec(pixels.to_vec(), size).unwrap();
+        let expected = pixmap.encode_png().unwrap();
+        assert_eq!(encode_png(pixmap).unwrap(), expected);
+    }
+
+    #[test]
+    fn inv_d1_png_encoding_preserves_nonzero_transparent_channels() {
+        let size = tiny_skia::IntSize::from_wh(2, 1).unwrap();
+        let pixmap = Pixmap::from_vec(vec![10, 20, 30, 0, 0, 0, 0, 0], size).unwrap();
+        let expected = pixmap.encode_png().unwrap();
+        assert_eq!(encode_png(pixmap).unwrap(), expected);
+    }
+
+    #[test]
+    fn inv_c5_png_encoding_error_preserves_earlier_diagnostics_in_json() {
+        let doc = b"boxscape: \"0.1\"\nelements:\n  label:\n    type: text\n    text: Hello\n    style:\n      font.family: Comic Sans\n";
+        let limits = Limits::default();
+        let resolver = crate::resolver::InMemoryResolver::new();
+        let success = png(doc, &limits, &resolver, false).unwrap();
+        assert!(
+            success
+                .diagnostics
+                .iter()
+                .any(|d| d.code == code::META_NO_TITLE)
+        );
+        assert!(
+            success
+                .diagnostics
+                .iter()
+                .any(|d| d.code == code::TEXT_FONT_SUBSTITUTED)
+        );
+
+        let report = png_with_encoder(doc, &limits, &resolver, false, |_| {
+            png::Encoder::new(Vec::new(), 1, 0)
+                .write_header()
+                .map(|_| Vec::new())
+        })
+        .unwrap_err();
+        let example = include_str!("../../../examples/errors/render.png_encode.report.json");
+        let mut expected: ValidationReport = serde_json::from_str(example).unwrap();
+        expected.diagnostics.extend(success.diagnostics);
+        crate::diag::sort_diagnostics(&mut expected.diagnostics);
+        assert_eq!(
+            serde_json::to_value(&report).unwrap(),
+            serde_json::to_value(expected).unwrap()
+        );
+        assert_eq!(code::exit_code(&report.diagnostics), 3);
     }
 
     #[test]

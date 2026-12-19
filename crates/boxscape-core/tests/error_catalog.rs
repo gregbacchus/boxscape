@@ -161,10 +161,17 @@ fn every_example_raises_the_code_it_is_named_for() {
 #[test]
 fn every_owned_code_has_an_example() {
     let have: BTreeSet<String> = examples().into_iter().map(|(c, _, _)| c).collect();
+    // The renderer unit test forces an encoder failure and checks the JSON report fixture.
+    let render_report = include_str!("../../../examples/errors/render.png_encode.report.json");
+    let render_report: serde_json::Value = serde_json::from_str(render_report).unwrap();
+    assert_eq!(
+        render_report["diagnostics"][0]["code"],
+        code::RENDER_PNG_ENCODE
+    );
     let missing: Vec<&str> = code::ALL
         .iter()
         .map(|(c, _)| *c)
-        .filter(|c| !NOT_YET.contains(c) && !have.contains(*c))
+        .filter(|c| !NOT_YET.contains(c) && *c != code::RENDER_PNG_ENCODE && !have.contains(*c))
         .collect();
     assert!(
         missing.is_empty(),

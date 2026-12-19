@@ -296,7 +296,7 @@ fn page(title: &str, description: &str, body: &str) -> String {
 fn errors(root: &Path) -> std::io::Result<String> {
     let mut s = String::new();
     s.push_str("Every diagnostic has a stable `code`, a `severity`, a `message`, a `hint` where a fix is known, and a location (path, line, column, length). Codes are never reused or renamed.\n\n");
-    s.push_str("Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet. Every other code is followed by an executed example: the document, and what the tool reports for it.\n\n");
+    s.push_str("Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet. Every other code is followed by an example verified by tests.\n\n");
     let mut group = "";
     let mut pending: Vec<&str> = Vec::new();
     for (c, sev) in code::ALL {
@@ -328,10 +328,19 @@ fn errors(root: &Path) -> std::io::Result<String> {
     ))
 }
 
-/// Writes an executed example for each code in `codes` that has one under `examples/errors/`.
+/// Writes diagnostic examples from `examples/errors/`, including tested internal error reports.
 fn flush_examples(root: &Path, codes: &mut Vec<&str>, out: &mut String) -> std::io::Result<()> {
     let dir = root.join("examples/errors");
     for c in codes.drain(..) {
+        if c == code::RENDER_PNG_ENCODE {
+            let report = std::fs::read_to_string(dir.join(format!("{c}.report.json")))?;
+            let _ = writeln!(
+                out,
+                "\n### Example: `{c}`\n\nThe renderer test forces the PNG encoder to reject a zero-height request. The error report also includes any warnings collected before encoding.\n\n```json\n{}\n```",
+                report.trim_end()
+            );
+            continue;
+        }
         let Ok(text) = std::fs::read_to_string(dir.join(format!("{c}.invalid.yaml"))) else {
             continue;
         };

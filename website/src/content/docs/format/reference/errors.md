@@ -6,7 +6,7 @@ description: "Every diagnostic code with its severity and meaning."
 
 Every diagnostic has a stable `code`, a `severity`, a `message`, a `hint` where a fix is known, and a location (path, line, column, length). Codes are never reused or renamed.
 
-Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet. Every other code is followed by an executed example: the document, and what the tool reports for it.
+Exit codes: any `limit.*` error gives 5; any other error gives 3; warnings never change the exit code. Codes marked *reserved* belong to later features and are not raised yet. Every other code is followed by an example verified by tests.
 
 
 ## `syntax.*`
@@ -1805,5 +1805,29 @@ Reported:
 ```text
 Error limit.work: The work budget for this document was exhausted.
   hint: Simplify the document, or split it into smaller diagrams.
+```
+
+## `render.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `render.png_encode` | error | The PNG encoder failed after the diagram was drawn. |
+
+### Example: `render.png_encode`
+
+The renderer test forces the PNG encoder to reject a zero-height request. The error report also includes any warnings collected before encoding.
+
+```json
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "render.png_encode",
+      "severity": "error",
+      "message": "PNG encoding failed: Zero height not allowed",
+      "hint": "Report the failure with the diagram and Boxscape version."
+    }
+  ]
+}
 ```
 

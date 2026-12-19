@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "diagnostics": [
+    {
+      "code": "render.png_encode",
+      "severity": "error",
+      "message": "PNG encoding failed: Zero height not allowed",
+      "hint": "Report the failure with the diagram and Boxscape version."
+    }
+  ]
+}

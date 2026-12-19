@@ -22,7 +22,7 @@ thiserror.workspace = true
 sha2 = "0.10"
 
 [dev-dependencies]
-tiny-skia = { version = "0.11.4", default-features = false, features = ["png-format"] }
+tiny-skia = { version = "0.11.4", default-features = false, features = ["std", "png-format"] }
 proptest.workspace = true
 saphyr-parser.workspace = true
 diffy.workspace = true

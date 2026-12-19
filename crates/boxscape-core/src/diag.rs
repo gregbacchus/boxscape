@@ -405,6 +405,8 @@ pub mod code {
     pub const LIMIT_REF_DEPTH: &str = "limit.ref_depth";
     /// `limit.work`
     pub const LIMIT_WORK: &str = "limit.work";
+    /// `render.png_encode`
+    pub const RENDER_PNG_ENCODE: &str = "render.png_encode";
 
     /// One-sentence explanations of every code, for reference documentation.
     const DESCRIPTIONS: &[(&str, &str)] = &[
@@ -730,6 +732,10 @@ pub mod code {
             "limit.work",
             "The deterministic work budget was exhausted before validation finished.",
         ),
+        (
+            RENDER_PNG_ENCODE,
+            "The PNG encoder failed after the diagram was drawn.",
+        ),
     ];
 
     /// A one-sentence explanation of what the code means, for reference documentation.
@@ -831,6 +837,7 @@ pub mod code {
         (LIMIT_SVG, Severity::Error),
         (LIMIT_REF_DEPTH, Severity::Error),
         (LIMIT_WORK, Severity::Error),
+        (RENDER_PNG_ENCODE, Severity::Error),
     ];
 
     /// Default severity of `code` (`Error` for unknown codes).

@@ -11,7 +11,7 @@ boxscape turns a YAML description into an exact, deterministic diagram. Containe
 
 1. **Sketch the structure**: what exists, what is grouped, what connects. Prefer a container with `layout` for each row, column or grid.
 2. **Write the diagram** as `<name>.boxscape.yaml`, starting minimal (see the example below) and adding one setting at a time.
-3. **Validate and render**: `boxscape render <name>.boxscape.yaml -o <name>.png`. Problems are listed all at once as JSON on stderr: a `code`, a `location`, a `message` and usually a `hint`. Errors (exit 3) stop the render; warnings (exit 0) still produce the picture but mean something is wrong. Fix everything in one pass.
+3. **Validate and render**: `boxscape render <name>.boxscape.yaml -o <name>.png`. Problems are listed all at once as JSON on stderr: a `code`, a `location`, a `message` and usually a `hint`. Errors (exit 3) stop the render; warnings (exit 0) still produce the picture but mean something is wrong. Fix diagram errors in one pass. If the report includes `render.png_encode`, report the failure with the diagram and Boxscape version. The report still includes earlier warnings.
 4. **Look at the PNG.** Passing validation does not mean it looks right: check that text fits, connectors do not cross boxes, labels are readable and nothing overlaps. Some mistakes give no diagnostic at all.
 5. **Fix and repeat** until there are no errors, no warnings and the picture reads well.
 
