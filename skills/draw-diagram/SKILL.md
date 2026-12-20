@@ -20,6 +20,8 @@ boxscape render web.boxscape.yaml -o web.png
 boxscape skills examples "labeled connectors"
 ```
 
+For large diagrams, add `--format json` alongside `-o` to return dimensions and a path without base64 image data. If `limit.work` occurs on a dense diagram, separate overlapping routes, reduce crossings or split it into smaller views.
+
 Over MCP the same loop is the `render_png` tool (inline YAML in, PNG and diagnostics out). To find a worked example, call `find_example`:
 
 ```json tool=find_example

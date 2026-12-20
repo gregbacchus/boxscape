@@ -15,6 +15,8 @@ To rewrite the valid examples into canonical form: `BOXSCAPE_BLESS=1 cargo test 
 
 ## Visual snapshots
 
+The [label gap example](connectors/label-gaps.boxscape.yaml) exercises successive gaps on a shared background. [Containers and sizing](layout/containers-and-sizing.boxscape.yaml) includes siblings in a clipped grid. The core `render_efficiency` tests extend these cases to large canvases and many siblings.
+
 Each diagram has a PNG under `crates/boxscape-cli/tests/snapshots/default/`, produced by `boxscape render --default-theme`. Diagrams that use overrides also have an authored snapshot. The website shows the authored image where available.
 
 ```sh

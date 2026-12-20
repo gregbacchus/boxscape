@@ -84,6 +84,25 @@ fn read(input: impl Read) -> io::Result<Vec<u8>> {
         .read_to_end(&mut bytes)?;
     Ok(bytes)
 }
+// Preserve the ordered JSON envelope without building a second copy of the
+// entire diagnostics array. Always flush before reporting the exit status.
+fn write_report(out: impl Write, report: &ValidationReport) -> io::Result<()> {
+    let mut out = io::BufWriter::with_capacity(64 * 1024, out);
+    out.write_all(br#"{"diagnostics":["#)?;
+    for (i, d) in report.diagnostics.iter().enumerate() {
+        if i > 0 {
+            out.write_all(b",")?;
+        }
+        serde_json::to_writer(&mut out, &json!(d))?;
+    }
+    writeln!(
+        out,
+        "],\"schema_version\":{}}}",
+        json!(report.schema_version)
+    )?;
+    out.flush()
+}
+
 fn run(cli: Cli) -> io::Result<u8> {
     let (input, output, default_theme, format) = match cli.command {
         Command::Render {
@@ -117,7 +136,7 @@ fn run(cli: Cli) -> io::Result<u8> {
     let image = match result {
         Ok(image) => image,
         Err(report) => {
-            writeln!(io::stderr(), "{}", json!(report))?;
+            write_report(io::stderr().lock(), &report)?;
             return Ok(code::exit_code(&report.diagnostics).max(3));
         }
     };
@@ -125,10 +144,9 @@ fn run(cli: Cli) -> io::Result<u8> {
         fs::write(path, &image.bytes)?;
     }
     if !image.diagnostics.is_empty() {
-        writeln!(
-            io::stderr(),
-            "{}",
-            json!(ValidationReport::new(image.diagnostics))
+        write_report(
+            io::stderr().lock(),
+            &ValidationReport::new(image.diagnostics),
         )?;
     }
     match format {
@@ -153,8 +171,45 @@ fn main() -> ExitCode {
         Err(e) => {
             let d = Diagnostic::error("io.file", e.to_string())
                 .with_hint("Check file paths and permissions.");
-            let _ = writeln!(io::stderr(), "{}", json!(ValidationReport::new(vec![d])));
+            let _ = write_report(io::stderr().lock(), &ValidationReport::new(vec![d]));
             ExitCode::from(4)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Default)]
+    struct Sink {
+        calls: usize,
+        bytes: Vec<u8>,
+    }
+    impl Write for Sink {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.calls += 1;
+            self.bytes.extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn diagnostic_writes_are_buffered_and_byte_compatible() -> io::Result<()> {
+        let report = ValidationReport::new(vec![
+            Diagnostic::error(
+                code::LIMIT_WORK,
+                "a \"quoted\" warning"
+            );
+            1000
+        ]);
+        let mut sink = Sink::default();
+        write_report(&mut sink, &report)?;
+        assert_eq!(sink.bytes, format!("{}\n", json!(report)).as_bytes());
+        assert!(sink.calls < 32, "{} writes", sink.calls);
+        Ok(())
     }
 }

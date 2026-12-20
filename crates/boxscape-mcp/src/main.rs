@@ -20,6 +20,7 @@ use rmcp::{
     tool, tool_handler, tool_router,
 };
 use serde_json::{Value, json};
+use tokio::sync::{mpsc, oneshot};
 
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -34,6 +35,80 @@ struct RenderInput {
 #[derive(Clone)]
 struct Server {
     tool_router: ToolRouter<Self>,
+    worker: RenderWorker,
+}
+
+type Job = Box<dyn FnOnce() + Send>;
+
+/// Keep large allocations on one worker, independent of stdio's blocking pool.
+#[derive(Clone)]
+struct RenderWorker(mpsc::Sender<Job>);
+
+impl RenderWorker {
+    fn start() -> std::io::Result<Self> {
+        let (sender, mut jobs) = mpsc::channel::<Job>(1);
+        std::thread::Builder::new()
+            .name("boxscape-render".into())
+            .spawn(move || {
+                while let Some(job) = jobs.blocking_recv() {
+                    job();
+                }
+            })?;
+        Ok(Self(sender))
+    }
+
+    async fn run<T: Send + 'static>(
+        &self,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, ErrorData> {
+        let (reply, result) = oneshot::channel();
+        self.0
+            .send(Box::new(move || {
+                // Cancellation drops the receiver, including while this job waits.
+                if !reply.is_closed() {
+                    let _ = reply.send(work());
+                }
+            }))
+            .await
+            .map_err(|_| ErrorData::internal_error("Render worker unavailable", None))?;
+        result
+            .await
+            .map_err(|_| ErrorData::internal_error("Render worker failed", None))
+    }
+}
+
+fn render_response(arguments: JsonObject) -> CallToolResult {
+    // Decode here to keep argument errors in the same structured envelope as diagram errors.
+    let input: RenderInput = match serde_json::from_value(Value::Object(arguments)) {
+        Ok(input) => input,
+        Err(err) => {
+            let diagnostic = Diagnostic::error(code::SCHEMA_WRONG_TYPE, err.to_string()).with_hint(
+                "Provide diagram as a YAML string and optional default_theme as a boolean.",
+            );
+            return CallToolResult::structured_error(json!(ValidationReport::new(vec![
+                diagnostic
+            ])));
+        }
+    };
+    match render::png(
+        input.diagram.as_bytes(),
+        &Limits::default(),
+        &InMemoryResolver::new(),
+        input.default_theme,
+    ) {
+        Ok(image) => {
+            let mut result = CallToolResult::structured(json!({
+                "schema_version":"1", "width":image.width, "height":image.height,
+                "diagnostics":image.diagnostics,
+            }));
+            result.content.push(ContentBlock::image(
+                BASE64_STANDARD.encode(image.bytes),
+                "image/png",
+            ));
+            result
+        }
+        Err(report) => CallToolResult::structured_error(json!(report)),
+    }
 }
 
 #[tool_router]
@@ -43,38 +118,15 @@ impl Server {
         input_schema = rmcp::model::object(json!(schemars::schema_for!(RenderInput))),
         annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
     )]
-    fn render_png(arguments: JsonObject) -> CallToolResult {
-        // Decode here to keep argument errors in the same structured envelope as diagram errors.
-        let input: RenderInput = match serde_json::from_value(Value::Object(arguments)) {
-            Ok(input) => input,
-            Err(err) => {
-                let diagnostic = Diagnostic::error(code::SCHEMA_WRONG_TYPE, err.to_string())
-                    .with_hint(
-                        "Provide diagram as a YAML string and optional default_theme as a boolean.",
-                    );
-                return CallToolResult::structured_error(json!(ValidationReport::new(vec![
-                    diagnostic
-                ])));
-            }
-        };
-        match render::png(
-            input.diagram.as_bytes(),
-            &Limits::default(),
-            &InMemoryResolver::new(),
-            input.default_theme,
-        ) {
-            Ok(image) => {
-                let mut result = CallToolResult::structured(json!({
-                    "schema_version":"1", "width":image.width, "height":image.height,
-                    "diagnostics":image.diagnostics,
-                }));
-                result.content.push(ContentBlock::image(
-                    BASE64_STANDARD.encode(image.bytes),
-                    "image/png",
-                ));
-                result
-            }
-            Err(report) => CallToolResult::structured_error(json!(report)),
+    async fn render_png(
+        &self,
+        arguments: JsonObject,
+        context: RequestContext<RoleServer>,
+    ) -> Result<CallToolResult, ErrorData> {
+        tokio::select! {
+            biased;
+            ()=context.ct.cancelled()=>Err(ErrorData::invalid_request("Render canceled",None)),
+            result=self.worker.run(move || render_response(arguments))=>result,
         }
     }
 
@@ -196,11 +248,57 @@ impl ServerHandler for Server {
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let server = Server {
         tool_router: Server::tool_router(),
+        worker: RenderWorker::start()?,
     };
     server
         .serve(rmcp::transport::stdio())
         .await?
         .waiting()
         .await?;
+    Ok(())
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn render_work_leaves_the_protocol_thread() -> Result<(), Box<dyn std::error::Error>> {
+    let worker = RenderWorker::start()?;
+    let protocol = std::thread::current().id();
+    let render = || std::thread::current().id();
+    let id = worker.run(render).await?;
+    assert_ne!(id, protocol);
+    assert_eq!(id, worker.run(render).await?);
+    Ok(())
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn canceled_queued_job_is_skipped() -> Result<(), Box<dyn std::error::Error>> {
+    let worker = RenderWorker::start()?;
+    let (release, hold) = oneshot::channel();
+    let (ready, started) = oneshot::channel();
+    let first = worker.clone();
+    let running = tokio::spawn(async move {
+        first
+            .run(move || {
+                let _ = ready.send(());
+                let _ = hold.blocking_recv();
+            })
+            .await
+    });
+    started.await?;
+    let (notify, received) = oneshot::channel();
+    {
+        let queued = worker.run(move || notify.send(()));
+        tokio::pin!(queued);
+        tokio::select! {
+            biased;
+            _=&mut queued=>return Err("queued work ran concurrently".into()),
+            ()=tokio::task::yield_now()=>{}
+        }
+    }
+    let _ = release.send(());
+    running.await??;
+    worker.run(|| ()).await?;
+    assert!(received.await.is_err());
     Ok(())
 }

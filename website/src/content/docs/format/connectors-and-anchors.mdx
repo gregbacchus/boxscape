@@ -24,6 +24,8 @@ A label cuts a gap in its own connector line and paints nothing behind it, so it
 
 <Example name="connectors/label-gaps" />
 
+When drawing multiple labeled connections, Boxscape reuses a mask and updates the area around the labels on each route. Consecutive children with the same clipping bounds also share a mask. The work budget counts candidate intersections, stored jumps and warnings from overlapping routes. If a dense diagram reaches `limit.work`, space the routes apart or split the diagram into smaller views.
+
 ## Routes
 
 `route.style` is `elbow` (default), `straight` or `curve`. `via` lists waypoints as `[x, y]` pairs (plain numbers such as `[200, 50]` or any other value form), `exit` and `enter` pick the side a connector leaves and arrives on, and `segments` pins an interior segment of an elbow route by index (segment 0 leaves the start and the last segment reaches the end, so those two cannot be pinned). A route may have as many segments as the anchors require; there is no fixed limit. The style property `route.radius` rounds the bends of an elbow route; see [Rounded corners](../rounded-corners/).

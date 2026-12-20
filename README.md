@@ -26,6 +26,8 @@ cargo run -p boxscape-cli -- render examples/themes/services.boxscape.yaml -o se
 
 Use `--default-theme` to replace the authored theme list while retaining explicit styles and document tokens. Input can be a path or `-` for stdin. Relative theme paths resolve inside the input file’s directory. Omit `-o` to stream PNG bytes, or use `--format json` for versioned dimensions and either the output path or base64 PNG. Warnings and diagnostics go to stderr. Exit codes are 0 for success, 2 for usage, 3 for diagram or PNG encoder errors, 4 for I/O (`io.file`) and 5 for limits (`limit.work` or the relevant input limit). PNGs are limited to 16,384 pixels per axis and 16,777,216 pixels overall. A PNG encoder failure returns `render.png_encode` with any earlier warnings. End markers follow the angle of diagonal straight connectors.
 
+For large diagrams, use `boxscape render FILE -o diagram.png --format json` to get dimensions without sending the PNG as base64. Rendering reuses the clip for consecutive children with the same visible region and updates label gaps locally. Dense crossings and overlapping routes can still exhaust `limit.work`. Separate crowded routes or split the diagram. The MCP server renders one image at a time on a dedicated worker so it can handle other requests during a render.
+
 The MCP server exposes the same renderer as `render_png` for inline YAML. See the [snapshot review instructions](examples/README.md#visual-snapshots) and the [default-theme PNGs](crates/boxscape-cli/tests/snapshots/default/).
 
 Geometry resolution reports `resolve.overflow` at `canvas` if a fixed or automatic canvas exceeds the geometry range of ±1,000,000 diagram units. The raster limits above apply when rendering PNGs.
@@ -76,6 +78,16 @@ The MCP server serves the same skills through the `io.modelcontextprotocol/skill
 ### Resolving geometry
 
 `resolve(&loaded, &Limits::default())` returns `{ schema_version, geometry?, diagnostics }`. Resolution is all or nothing: on any error there is no geometry and every problem is listed. The guides under `format/` (resolving geometry, text, layout, anchors and spacing, routes and jumps, markers) and the generated `format/reference/geometry/` page document the rules; hand-derived fixtures are in `examples/geometry/`. The schema is `schemas/geometry.schema.json`. Library only for now; no command or tool exposes it yet.
+
+### Building and testing on a desktop
+
+Run Cargo from this checkout so it reads `.cargo/config.toml`. The workspace defaults to two parallel build jobs and two test threads. The test profile keeps line numbers for backtraces and omits full debug symbols to reduce linker memory and disk use. Explicit Cargo job settings and `RUST_TEST_THREADS` can override these defaults.
+
+For a hard memory ceiling on Linux with a systemd user session and cgroup v2, run the build or test in a separate scope. If it reaches the ceiling, the build can fail inside the scope.
+
+```sh
+systemd-run --user --scope -p MemoryHigh=2G -p MemoryMax=3G -p MemorySwapMax=0 -p CPUQuota=200% cargo test --workspace --all-features
+```
 
 ### Regenerating generated files
 

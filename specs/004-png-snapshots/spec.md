@@ -27,3 +27,7 @@ All example commands produce a PNG. Changing a fill fails the relevant snapshot 
 Default snapshots replace the theme list, keeping inline styles and tokens. Authored variants also get coverage to preserve theme-specific documentation and geometry examples. The gradient illustration is a separate future override. The screenshot uses a scaled presentation of the diagram.
 
 > **Amended by [005-element-anchors](../005-element-anchors/spec.md).** The `@2` built-in theme versions introduced here were collapsed back to `@1` while the format is in development.
+
+## US1 refinement • render efficiency
+
+FR-005 Preserve successful PNG bytes, structured diagnostics and geometry while reducing repeated work and temporary storage (INV-D1, INV-C5). A 4096-square canvas with three short labeled connections and a 1000-square canvas with 50 clipped children or 50 labeled connections must render within the existing work limit (INV-S1). Repeated requests must keep the server responsive with bounded active renders. Compare release CPU, peak and retained memory, and output calls against 0.3.3.
