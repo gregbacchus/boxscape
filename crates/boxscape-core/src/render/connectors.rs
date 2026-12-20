@@ -1,6 +1,6 @@
 //! Routes are owner-local, while markers and labels are already in diagram space.
 use super::{
-    Canvas, Diagnostic, Num, PathBuilder, ResolvedGeometry, Scalar, Style, color, gap_mask, geom,
+    Canvas, Diagnostic, GapMask, Num, PathBuilder, ResolvedGeometry, Scalar, Style, color, geom,
     number, padded, point, px, word,
 };
 use geom::{
@@ -108,26 +108,28 @@ impl Canvas {
             .iter()
             .filter_map(|l| padded(l.r#box, pad))
             .collect();
-        let clip = self.clip.take();
-        if !gaps.is_empty() {
-            self.spend(u64::from(self.image.width()) * u64::from(self.image.height()))?;
-        }
-        self.clip = if gaps.is_empty() {
-            clip.clone()
-        } else {
-            gap_mask(
-                self.image.width(),
-                self.image.height(),
-                clip.as_ref(),
-                &gaps,
-                original,
-            )
-            .or_else(|| clip.clone())
-        };
+        let prepared = GapMask::prepare(
+            &mut self.gaps,
+            self.image.width(),
+            self.image.height(),
+            self.clip.as_ref(),
+            &gaps,
+            original,
+            &mut self.budget,
+        )?;
+        let saved = prepared.map(|gap| {
+            let clip = self.clip.replace(gap.mask);
+            (gap.dirty, clip)
+        });
         self.transform = original.post_translate(x, y);
         let stroked = self.stroke(path, s, false);
         self.transform = original;
-        self.clip = clip;
+        if let Some((dirty, clip)) = saved {
+            let mask = std::mem::replace(&mut self.clip, clip);
+            if self.clip.is_none() {
+                self.gaps = mask.map(|mask| GapMask { mask, dirty });
+            }
+        }
         stroked
     }
     pub(super) fn connector(

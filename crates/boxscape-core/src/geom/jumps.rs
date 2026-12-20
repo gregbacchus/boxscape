@@ -90,12 +90,20 @@ fn segments(inputs: &[Input<'_>]) -> (Vec<Seg>, Vec<Seg>) {
     (hs, vs)
 }
 
-/// The number of horizontal-by-vertical segment pairs the stage will examine (for the work
-/// budget).
+/// Vertical segments whose x is strictly inside this horizontal run.
+fn candidates<'a>(h: &Seg, verticals: &'a [Seg]) -> &'a [Seg] {
+    let start = verticals.partition_point(|v| v.at <= h.lo);
+    let end = verticals.partition_point(|v| v.at < h.hi);
+    // INVARIANT: segments() stores only runs with lo < hi, and the slice is sorted by x.
+    &verticals[start..end]
+}
+
+/// The number of horizontal-by-vertical candidate pairs.
 #[must_use]
 pub fn work(inputs: &[Input<'_>]) -> u64 {
-    let (hs, vs) = segments(inputs);
-    (hs.len() as u64).saturating_mul(vs.len() as u64)
+    let (hs, mut vs) = segments(inputs);
+    vs.sort_unstable_by_key(|v| v.at);
+    hs.iter().map(|h| candidates(h, &vs).len() as u64).sum()
 }
 
 /// Which connector hops at a crossing: `Some(true)` the one with the horizontal segment.
@@ -148,17 +156,30 @@ fn hits_box(horizontal: bool, at: i64, lo: i64, hi: i64, r: [i64; 4]) -> bool {
 /// Resolves every hop.
 #[must_use]
 pub fn resolve(inputs: &[Input<'_>], labels: &[[i64; 4]]) -> Vec<HopOut> {
-    let (hs, vs) = segments(inputs);
+    resolve_bounded(inputs, labels, |_| false)
+}
+
+pub(super) fn resolve_bounded(
+    inputs: &[Input<'_>],
+    labels: &[[i64; 4]],
+    mut exhausted: impl FnMut(u64) -> bool,
+) -> Vec<HopOut> {
+    let (hs, mut vs) = segments(inputs);
+    vs.sort_unstable_by_key(|v| v.at);
     // (connector, segment, horizontal) -> spans
     let mut found: std::collections::BTreeMap<(usize, usize, bool), Vec<(i64, i64)>> =
         std::collections::BTreeMap::new();
     for h in &hs {
-        for v in &vs {
+        let verticals = candidates(h, &vs);
+        if exhausted(verticals.len() as u64) {
+            return Vec::new();
+        }
+        for v in verticals {
             if h.conn == v.conn {
                 continue;
             }
             // strictly inside both segments
-            if !(h.lo < v.at && v.at < h.hi && v.lo < h.at && h.at < v.hi) {
+            if !(v.lo < h.at && h.at < v.hi) {
                 continue;
             }
             let (Some(a), Some(b)) = (inputs.get(h.conn), inputs.get(v.conn)) else {
@@ -182,13 +203,24 @@ pub fn resolve(inputs: &[Input<'_>], labels: &[[i64; 4]]) -> Vec<HopOut> {
                 .poly
                 .get(1..hopper.poly.len().saturating_sub(1))
                 .unwrap_or_default();
-            if bends.iter().any(|p| near(*p))
-                || hopper.bases.iter().any(|p| near(*p))
-                || labels
-                    .iter()
-                    .any(|r| hits_box(along_horizontal, seg.at, lo, hi, *r))
+            if exhausted((bends.len() + hopper.bases.len()) as u64) {
+                return Vec::new();
+            }
+            if bends.iter().any(|p| near(*p)) || hopper.bases.iter().any(|p| near(*p)) {
+                continue;
+            }
+            if exhausted(labels.len() as u64) {
+                return Vec::new();
+            }
+            if labels
+                .iter()
+                .any(|r| hits_box(along_horizontal, seg.at, lo, hi, *r))
             {
                 continue;
+            }
+            // Bound storage for pending spans and the resulting hop objects.
+            if exhausted(64) {
+                return Vec::new();
             }
             found
                 .entry((seg.conn, seg.idx, along_horizontal))
@@ -226,4 +258,21 @@ pub fn resolve(inputs: &[Input<'_>], labels: &[[i64; 4]]) -> Vec<HopOut> {
         }
     }
     out
+}
+
+#[cfg(test)]
+#[test]
+fn disjoint_segment_ranges_cost_no_pair_checks() {
+    let make = |poly| Input {
+        id: "x",
+        poly,
+        setting: None,
+        size: 1,
+        shape: String::new(),
+        bases: Vec::new(),
+    };
+    assert_eq!(
+        work(&[make(vec![[0, 0], [5, 0]]), make(vec![[9, -5], [9, 5]])]),
+        0
+    );
 }

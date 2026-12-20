@@ -21,13 +21,17 @@ use std::rc::Rc;
 use crate::Loaded;
 use crate::diag::{Diagnostic, Location, code};
 use crate::limits::Budget;
+use crate::model::Style;
 use crate::model::connector::Side;
 use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMode, Slot};
 use crate::model::diagram::CanvasSize;
 use crate::model::element::{Body, Edges, Element, Place, Position, Shape};
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
-use crate::theme::{effective_part_style_of_chain, effective_style_of_chain, tokens};
+use crate::theme::{
+    cascade::{Cascade, subject_of},
+    tokens,
+};
 use crate::value::{Keyword, Length, Num, Value};
 
 mod badge;
@@ -128,7 +132,8 @@ struct Node<'a> {
     el: Cow<'a, Element>,
     path: String,
     parent: Option<usize>,
-    style: crate::model::theme::Style,
+    style: Rc<Style>,
+    zone_styles: Vec<(Position, Style)>,
     slot: Option<String>,
     flow: Vec<usize>,
     explicit: Vec<usize>,
@@ -154,6 +159,13 @@ struct Plan {
     extent: [i64; 2],
 }
 
+impl Plan {
+    fn child(&self, n: usize) -> Option<&[i64; 4]> {
+        let i = self.rects.binary_search_by_key(&n, |(c, _)| *c).ok()?;
+        Some(&self.rects[i].1)
+    }
+}
+
 /// A child in a stack or flow line.
 struct Item {
     c: usize,
@@ -164,10 +176,24 @@ struct Item {
     cross_unset: bool,
 }
 
+/// Private paint data retained only until rasterization.
+#[derive(Default)]
+pub(crate) struct PaintStyles {
+    pub elements: BTreeMap<Id, Rc<Style>>,
+    pub connectors: BTreeMap<Id, Rc<Style>>,
+    pub slots: BTreeMap<Id, BTreeMap<String, Rc<Style>>>,
+    pub badges: BTreeMap<Id, Vec<(Position, Style)>>,
+    pub zones: BTreeMap<Id, Vec<(Position, Style)>>,
+}
+
 /// The layout engine.
 pub struct Engine<'a> {
     loaded: &'a Loaded,
     nodes: Vec<Node<'a>>,
+    node_ids: BTreeMap<&'a Id, usize>,
+    labeled_pairs: BTreeMap<(usize, usize), Vec<&'a Id>>,
+    cascade: Cascade,
+    connector_styles: BTreeMap<Id, Rc<Style>>,
     canvas: Option<(i64, i64)>,
     vals: HashMap<(usize, Q), i64>,
     plans: HashMap<usize, Rc<Plan>>,
@@ -218,6 +244,13 @@ impl<'a> Engine<'a> {
     /// Builds the layout tree for the loaded diagram. `None` when there is no diagram.
     #[must_use]
     pub fn new(loaded: &'a Loaded, budget: Budget) -> Option<Self> {
+        Self::with_cascade(loaded, budget, Cascade::default())
+    }
+    pub(super) fn with_cascade(
+        loaded: &'a Loaded,
+        budget: Budget,
+        cascade: Cascade,
+    ) -> Option<Self> {
         let diagram = loaded.diagram.as_ref()?;
         let canvas = match diagram.canvas.as_ref().map(|c| c.size) {
             Some(CanvasSize::Fixed(w, h)) => Some((w.thousandths(), h.thousandths())),
@@ -226,6 +259,10 @@ impl<'a> Engine<'a> {
         let mut e = Self {
             loaded,
             nodes: Vec::new(),
+            node_ids: BTreeMap::new(),
+            labeled_pairs: BTreeMap::new(),
+            cascade,
+            connector_styles: BTreeMap::new(),
             canvas,
             vals: HashMap::new(),
             plans: HashMap::new(),
@@ -245,15 +282,21 @@ impl<'a> Engine<'a> {
         let root = Element::new(Body::Container(
             crate::model::container::Container::default(),
         ));
+        for id in diagram.connectors.keys() {
+            if let Some(style) = e.cascade.connector(loaded, id) {
+                e.connector_styles.insert(id.clone(), Rc::new(style));
+            }
+        }
         // The root lays out like an unstyled container: it takes the theme's container `gap` (never its
         // padding, fill or stroke) so unplaced elements are spaced like a container's children.
-        let root_style = effective_style_of_chain(loaded, &[&root]);
+        let root_style = e.cascade.element(loaded, &[&root]);
         e.nodes.push(Node {
             id: None,
             el: Cow::Owned(root),
             path: String::new(),
             parent: None,
-            style: root_style,
+            style: Rc::new(root_style),
+            zone_styles: Vec::new(),
             slot: None,
             flow: Vec::new(),
             explicit: Vec::new(),
@@ -282,7 +325,54 @@ impl<'a> Engine<'a> {
             root.flow = flow;
             root.explicit = explicit;
         }
+        for (i, node) in e.nodes.iter().enumerate() {
+            if let Some(id) = node.id {
+                e.node_ids.entry(id).or_insert(i);
+            }
+        }
+        for (id, c) in &diagram.connectors {
+            if !c.labels.is_empty() {
+                if let (Some(&a), Some(&b)) = (e.node_ids.get(&c.from.id), e.node_ids.get(&c.to.id))
+                {
+                    e.labeled_pairs
+                        .entry((a.min(b), a.max(b)))
+                        .or_default()
+                        .push(id);
+                }
+            }
+        }
         Some(e)
+    }
+
+    pub(super) fn into_styles(self) -> PaintStyles {
+        let mut out = PaintStyles {
+            connectors: self.connector_styles,
+            ..Default::default()
+        };
+        for node in &self.nodes {
+            if let Some(id) = node.id {
+                for slot in &node.slots {
+                    if let Some(n) = slot.node {
+                        out.slots
+                            .entry(id.clone())
+                            .or_default()
+                            .insert(slot.name.clone(), Rc::clone(&self.nodes[n].style));
+                    }
+                }
+            }
+        }
+        for node in self.nodes {
+            if let Some(id) = node.id {
+                out.elements.insert(id.clone(), node.style);
+                if !node.badge_styles.is_empty() {
+                    out.badges.insert(id.clone(), node.badge_styles);
+                }
+                if !node.zone_styles.is_empty() {
+                    out.zones.insert(id.clone(), node.zone_styles);
+                }
+            }
+        }
+        out
     }
 
     /// True when the work budget ran out (a `limit.work` diagnostic was recorded).
@@ -426,11 +516,23 @@ impl<'a> Engine<'a> {
         'a: 'c,
     {
         let _ = self.spend(1);
-        let style = {
-            let mut c: Vec<&Element> = chain.clone();
-            c.push(el.as_ref());
-            effective_style_of_chain(self.loaded, &c)
-        };
+        // Adjacent siblings with equal selector inputs share inherited and inline values.
+        let style = self
+            .nodes
+            .last()
+            .filter(|prev| {
+                prev.parent == Some(parent)
+                    && prev.el.style == el.style
+                    && subject_of(&prev.el, chain.len()) == subject_of(&el, chain.len())
+            })
+            .map_or_else(
+                || {
+                    let mut c: Vec<&Element> = chain.clone();
+                    c.push(el.as_ref());
+                    Rc::new(self.cascade.element(self.loaded, &c))
+                },
+                |prev| Rc::clone(&prev.style),
+            );
         let idx = self.nodes.len();
         let margin = el.margin.as_ref().map_or([0; 4], |m| self.edges(m));
         let mut node = Node {
@@ -439,6 +541,7 @@ impl<'a> Engine<'a> {
             path: path.clone(),
             parent: Some(parent),
             style,
+            zone_styles: Vec::new(),
             slot: None,
             flow: Vec::new(),
             explicit: Vec::new(),
@@ -468,7 +571,7 @@ impl<'a> Engine<'a> {
                         .0
                         .iter()
                         .map(|(pos, part)| {
-                            let style = effective_part_style_of_chain(
+                            let style = self.cascade.part(
                                 self.loaded,
                                 &c,
                                 "badge",
@@ -485,19 +588,21 @@ impl<'a> Engine<'a> {
                         // A plain center keeps the box's own text style, so a string `text` resolves
                         // as before; every other part is styled as a zone (feature 006).
                         let style = if part.is_plain() && *pos == Position::Center {
-                            node.style.clone()
+                            node.style.as_ref()
                         } else {
                             let mut c: Vec<&Element> = chain.clone();
                             c.push(el.as_ref());
-                            effective_part_style_of_chain(
+                            let zone = self.cascade.part(
                                 self.loaded,
                                 &c,
                                 "zone",
                                 &part.class,
                                 part.style.as_ref(),
-                            )
+                            );
+                            node.zone_styles.push((*pos, zone));
+                            &node.zone_styles[node.zone_styles.len() - 1].1
                         };
-                        let spec = self.text_spec(&style, &part.text, true, &path);
+                        let spec = self.text_spec(style, &part.text, true, &path);
                         if *pos == Position::Center {
                             node.text = Some(spec);
                         } else {
@@ -1039,7 +1144,7 @@ impl<'a> Engine<'a> {
         if !self.is_explicit(n) {
             // In-flow children take their size from the parent's arrangement.
             let plan = self.plan_of(parent);
-            if let Some((_, r)) = plan.rects.iter().find(|(c, _)| *c == n) {
+            if let Some(r) = plan.child(n) {
                 return r[axis.i() + 2];
             }
         }
@@ -1406,7 +1511,10 @@ impl<'a> Engine<'a> {
         let pl = self.guard((p, Q::Plan), Rc::new(Plan::default()), |s| {
             let cx = s.content_size_or_none(p, Axis::X);
             let cy = s.content_size_or_none(p, Axis::Y);
-            Rc::new(s.plan(p, [cx, cy]))
+            let mut plan = s.plan(p, [cx, cy]);
+            // Only the final, cached plan is queried by node. Keep flow order during planning.
+            plan.rects.sort_unstable_by_key(|(node, _)| *node);
+            Rc::new(plan)
         });
         self.plans.insert(p, Rc::clone(&pl));
         pl
@@ -1900,10 +2008,7 @@ impl<'a> Engine<'a> {
             return at - self.anchor_offset(n, axis, size);
         }
         let plan = self.plan_of(parent);
-        plan.rects
-            .iter()
-            .find(|(c, _)| *c == n)
-            .map_or(0, |(_, r)| r[axis.i()])
+        plan.child(n).map_or(0, |r| r[axis.i()])
     }
 
     /// The distance from the start of `n`'s box to its anchor point on `axis`, for a box of `size`
@@ -1981,7 +2086,7 @@ impl<'a> Engine<'a> {
         let Value::Relative { target, offset } = v else {
             return 0;
         };
-        let Some(t) = self.nodes.iter().position(|nd| nd.id == Some(&target.id)) else {
+        let Some(t) = self.node_ids.get(&target.id).copied() else {
             return 0;
         };
         let local = self.local_origin(t, parent);
@@ -2224,6 +2329,12 @@ impl<'a> Engine<'a> {
 
     /// Resolves every node, reports warnings, and returns the geometry of every element.
     pub fn finish(&mut self) -> BTreeMap<String, ElementGeometry> {
+        self.finish_with_anchors(true)
+    }
+    pub(super) fn finish_with_anchors(
+        &mut self,
+        publish: bool,
+    ) -> BTreeMap<String, ElementGeometry> {
         let mut out = BTreeMap::new();
         let total = self.nodes.len();
         // Evaluate everything first so all cycles and overflows are found.
@@ -2347,7 +2458,11 @@ impl<'a> Engine<'a> {
                     text,
                     texts,
                     clipped: self.nodes[n].kind.is_some() && clipped,
-                    anchors: self.published_anchors(n, [ax, ay, w, h]),
+                    anchors: if publish {
+                        self.published_anchors(n, [ax, ay, w, h])
+                    } else {
+                        BTreeMap::new()
+                    },
                     origin,
                     badges: geometry_badges,
                 },

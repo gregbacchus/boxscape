@@ -191,6 +191,8 @@ impl Selector {
     /// # Errors
     /// Returns the diagnostic describing the first problem.
     pub fn parse(text: &str) -> Result<Self, Diagnostic> {
+        #[cfg(test)]
+        PARSES.with(|n| n.set(n.get() + 1));
         let tokens: Vec<&str> = text.split_whitespace().collect();
         if tokens.is_empty() {
             return Err(bad(text, "it is empty", GRAMMAR_HINT));
@@ -292,4 +294,39 @@ impl Selector {
 
 fn last_comb(parts: &[(Combinator, Compound)]) -> Combinator {
     parts.last().map_or(Combinator::Descendant, |(c, _)| *c)
+}
+
+#[cfg(test)]
+thread_local! {static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };}
+
+#[cfg(test)]
+#[test]
+fn selector_compilation_is_independent_of_box_count() {
+    let count = |n| {
+        let mut doc = String::from("boxscape: \"0.1\"\nelements:\n");
+        for i in 0..n {
+            use std::fmt::Write;
+            let _ = writeln!(
+                doc,
+                "  e{i}:\n    type: box\n    shape: {}",
+                if i % 2 == 0 { "ellipse" } else { "diamond" }
+            );
+        }
+        PARSES.set(0);
+        assert!(
+            crate::render::png(
+                doc.as_bytes(),
+                &crate::Limits::default(),
+                &crate::resolver::InMemoryResolver::new(),
+                false
+            )
+            .is_ok()
+        );
+        PARSES.get()
+    };
+    assert_eq!(count(2), count(20));
+    let rules = include_str!("builtin/default.theme.yaml")
+        .matches("- select:")
+        .count();
+    assert!(count(2) <= rules, "each selector should compile once");
 }

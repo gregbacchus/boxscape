@@ -26,6 +26,20 @@ use result::{Rect, Resolution, ResolvedGeometry};
 /// any resolution error yields every error found and no geometry (all or nothing).
 #[must_use]
 pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
+    resolve_with_styles(
+        loaded,
+        limits,
+        None,
+        crate::theme::cascade::Cascade::default(),
+    )
+}
+
+pub(crate) fn resolve_with_styles(
+    loaded: &crate::Loaded,
+    limits: &Limits,
+    styles: Option<&mut layout::PaintStyles>,
+    cascade: crate::theme::cascade::Cascade,
+) -> Resolution {
     let errors: Vec<Diagnostic> = loaded
         .diagnostics
         .iter()
@@ -35,13 +49,13 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
     if loaded.diagram.is_none() || !errors.is_empty() {
         return Resolution::failed(errors);
     }
-    let Some(mut engine) = Engine::new(loaded, Budget::new(limits.work)) else {
+    let Some(mut engine) = Engine::with_cascade(loaded, Budget::new(limits.work), cascade) else {
         return Resolution::failed(errors);
     };
     let elements = if engine.aborted() {
         std::collections::BTreeMap::new()
     } else {
-        engine.finish()
+        engine.finish_with_anchors(styles.is_none())
     };
     let connectors = if engine.aborted() {
         std::collections::BTreeMap::new()
@@ -66,6 +80,9 @@ pub fn resolve(loaded: &crate::Loaded, limits: &Limits) -> Resolution {
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;
     geometry.connectors = connectors;
+    if let Some(out) = styles {
+        *out = engine.into_styles();
+    }
     Resolution::succeeded(geometry, diags)
 }
 

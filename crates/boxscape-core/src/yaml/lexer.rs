@@ -72,30 +72,35 @@ pub enum Tok {
 }
 
 /// Splits `src` into lines, reporting CRLF (tabs are reported by the parser, since block scalars may contain them).
-pub fn split_lines<'a>(src: &'a str, diags: &mut Vec<Diagnostic>) -> Vec<Line<'a>> {
-    let mut out = Vec::new();
-    let mut crlf_reported = false;
-    for (i, raw) in src.split('\n').enumerate() {
+pub fn split_lines<'a>(
+    src: &'a str,
+    diags: &mut Vec<Diagnostic>,
+) -> impl Iterator<Item = Line<'a>> + use<'a> {
+    // Report the first CRLF even when parsing stops before reaching it.
+    if src.contains('\r') {
+        if let Some(i) = src.split('\n').position(|line| line.ends_with('\r')) {
+            let no = u32::try_from(i + 1).unwrap_or(u32::MAX);
+            diags.push(
+                Diagnostic::coded(code::SYNTAX_CRLF, "Windows line endings (CRLF) found.")
+                    .with_hint("Use LF line endings; the canonical form is LF.")
+                    .at(Location::new("").with_pos(Some(no), Some(1))),
+            );
+        }
+    }
+    // As with a final LF, omit the empty line after a terminal bare CR.
+    let src = if src == "\r" || src.ends_with("\n\r") {
+        src.strip_suffix('\r').unwrap_or(src)
+    } else {
+        src
+    };
+    src.split_terminator('\n').enumerate().map(|(i, raw)| {
         let no = u32::try_from(i + 1).unwrap_or(u32::MAX);
-        let raw = match raw.strip_suffix('\r') {
-            Some(r) => {
-                if !crlf_reported {
-                    crlf_reported = true;
-                    diags.push(
-                        Diagnostic::coded(code::SYNTAX_CRLF, "Windows line endings (CRLF) found.")
-                            .with_hint("Use LF line endings; the canonical form is LF.")
-                            .at(Location::new("").with_pos(Some(no), Some(1))),
-                    );
-                }
-                r
-            }
-            None => raw,
-        };
+        let raw = raw.strip_suffix('\r').unwrap_or(raw);
         let ws = raw.chars().take_while(|c| *c == ' ').count();
         let text = raw.get(ws..).unwrap_or("");
         let blank = text.trim().is_empty();
         let tab = !blank && text.starts_with('\t');
-        out.push(Line {
+        Line {
             no,
             indent: ws,
             col: ws,
@@ -103,12 +108,8 @@ pub fn split_lines<'a>(src: &'a str, diags: &mut Vec<Diagnostic>) -> Vec<Line<'a
             text,
             blank,
             tab,
-        });
-    }
-    if out.last().is_some_and(|l| l.raw.is_empty()) {
-        out.pop();
-    }
-    out
+        }
+    })
 }
 
 fn chars_len(s: &str) -> usize {
@@ -535,4 +536,16 @@ pub fn split_key(text: &str) -> Result<Option<KeySplit>, LexError> {
         key,
         rest_offset: i + 1,
     }))
+}
+
+#[cfg(test)]
+mod line_tests {
+    use super::*;
+    #[test]
+    fn physical_lines_are_lazy() {
+        let text = "\n".repeat(100_000);
+        let lines = split_lines(&text, &mut Vec::new());
+        assert!(std::mem::size_of_val(&lines) < 512);
+        assert_eq!(lines.size_hint().0, 0, "eager line collection");
+    }
 }

@@ -7,4 +7,5 @@ mod parser;
 
 pub use emitter::emit;
 pub use node::{Entry, Kind, Node, Span, Style};
+pub(crate) use parser::parse_document;
 pub use parser::{Parsed, parse, parse_with};

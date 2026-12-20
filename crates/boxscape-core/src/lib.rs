@@ -59,7 +59,7 @@ impl Loaded {
 /// Parses, reads, and validates a document, reporting every problem found in one pass.
 #[must_use]
 pub fn load(bytes: &[u8], limits: &Limits, resolver: &dyn Resolver) -> Loaded {
-    load_with_theme(bytes, limits, resolver, false)
+    load_with_theme(bytes, limits, resolver, false, None)
 }
 
 fn load_with_theme(
@@ -67,11 +67,18 @@ fn load_with_theme(
     limits: &Limits,
     resolver: &dyn Resolver,
     default_theme: bool,
+    render_selectors: Option<&mut theme::cascade::Selectors>,
 ) -> Loaded {
     let mut budget = Budget::new(limits.work);
-    let parsed = yaml::parse_with(bytes, limits, &mut budget);
+    let parsed = yaml::parse_document(bytes, limits, &mut budget, render_selectors.is_none());
     let mut diagnostics = parsed.diagnostics;
     let mut read = model::from_node::read(&parsed.node, limits);
+    let root = if render_selectors.is_none() {
+        parsed.node
+    } else {
+        drop(parsed.node);
+        Node::null()
+    };
     if default_theme {
         if let Some(doc) = &mut read.diagram {
             doc.theme.clear();
@@ -93,7 +100,10 @@ fn load_with_theme(
             limits,
             &merged.tokens,
         ));
-        diagnostics.extend(validate::theme::check(d, &merged, &spans));
+        diagnostics.extend(match render_selectors {
+            Some(cache) => validate::theme::check_with(d, &merged, &spans, cache),
+            None => validate::theme::check(d, &merged, &spans),
+        });
         themes = merged;
     }
     spelling::annotate(&mut diagnostics);
@@ -102,7 +112,7 @@ fn load_with_theme(
         diagram: read.diagram,
         diagnostics,
         spans,
-        root: parsed.node,
+        root,
         themes,
     }
 }

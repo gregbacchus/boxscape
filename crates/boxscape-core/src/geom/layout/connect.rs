@@ -21,7 +21,7 @@ use crate::model::connector::{Connector, Marker, RouteStyle, Side};
 use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
-use crate::theme::effective_connector_style;
+
 use crate::value::{Amount, End as End_, Num, Value};
 
 use super::{Axis, Engine, pct, rdiv};
@@ -105,7 +105,7 @@ impl Engine<'_> {
     }
 
     fn build_end(&mut self, att: &Attachment) -> Option<End> {
-        let node = self.nodes.iter().position(|n| n.id == Some(&att.id))?;
+        let node = *self.node_ids.get(&att.id)?;
         let slot = match &att.target {
             Target::Element => None,
             Target::Slot(s) => Some(s.clone()),
@@ -174,13 +174,18 @@ impl Engine<'_> {
                 && att.anchor.is_none_or(|x| x == side || x == Anchor::Center)
         };
         let mut need = 0;
-        for (id, c) in &diagram.connectors {
+        let key = (a.min(b), a.max(b));
+        let Some(links) = self.labeled_pairs.get(&key).cloned() else {
+            return 0;
+        };
+        for id in links {
+            let Some(c) = diagram.connectors.get(id) else {
+                continue;
+            };
             if self.spend(1) {
                 break;
             }
-            if c.labels.is_empty() {
-                continue;
-            }
+
             let (Ok(f), Ok(t)) = (Attachment::from_ref(&c.from), Attachment::from_ref(&c.to))
             else {
                 continue;
@@ -190,7 +195,7 @@ impl Engine<'_> {
             if !forward && !backward {
                 continue;
             }
-            let style = effective_connector_style(loaded, id).unwrap_or_default();
+            let style = self.connector_styles.get(id).cloned().unwrap_or_default();
             let marker_size = match style.0.get("marker.size") {
                 Some(Scalar::Number(n)) => n.thousandths(),
                 _ => 8000,
@@ -228,10 +233,10 @@ impl Engine<'_> {
     }
 
     fn stub_of(&self, id: &Id) -> i64 {
-        match effective_connector_style(self.loaded, id)
-            .unwrap_or_default()
-            .0
-            .get("route.stub")
+        match self
+            .connector_styles
+            .get(id)
+            .and_then(|style| style.0.get("route.stub"))
         {
             Some(Scalar::Number(n)) => n.thousandths(),
             _ => ROUTE_STUB_DEFAULT,
@@ -245,7 +250,9 @@ impl Engine<'_> {
             return BTreeMap::new();
         };
         let list: Vec<(&Id, &Connector)> = diagram.connectors.iter().collect();
-        let ids: Vec<String> = list.iter().map(|(id, _)| id.to_string()).collect();
+        if list.is_empty() {
+            return BTreeMap::new();
+        }
 
         // 1. Build both ends of every connector.
         let mut ends: Vec<Option<[End; 2]>> = Vec::with_capacity(list.len());
@@ -346,7 +353,7 @@ impl Engine<'_> {
                     };
                     Some(SpacedEnd {
                         along,
-                        connector: ids.get(i)?.as_str(),
+                        connector: list.get(i)?.0.as_str(),
                         role: if k == 0 { EndRole::Start } else { EndRole::End },
                     })
                 })
@@ -385,6 +392,9 @@ impl Engine<'_> {
         }
 
         self.coincident_ends(&list, &ends);
+        if self.aborted() {
+            return BTreeMap::new();
+        }
 
         // 4b. An end that lands under a badge stops at the badge's outline (feature 006, FR-015).
         for pair in ends.iter_mut().flatten() {
@@ -414,7 +424,7 @@ impl Engine<'_> {
                     .is_some_and(|nd| nd.id.is_some() && nd.kind.is_none())
             })
             .collect();
-        let mut obstacles: Vec<(usize, [i64; 4], Option<&'static str>)> = named
+        let mut obstacles: Vec<Obstacle> = named
             .into_iter()
             .map(|n| (n, self.target_rect(n, None), None))
             .collect();
@@ -424,6 +434,8 @@ impl Engine<'_> {
                 obstacles.push((*n, b.rect, Some(b.pos.as_str())));
             }
         }
+        let index = ObstacleIndex::new(&obstacles);
+        let mut candidates = Vec::new();
         for (i, (id, c)) in list.iter().enumerate() {
             if self.spend(1) {
                 break;
@@ -503,14 +515,28 @@ impl Engine<'_> {
             };
             if !poly.is_empty() {
                 let skip = self.ancestors_and_self(&[s.node, e.node]);
-                for (n, r, badge) in &obstacles {
+                let hits = index.candidates(&poly);
+                if self.spend(hits.len() as u64) {
+                    return out;
+                }
+                candidates.clear();
+                candidates.extend_from_slice(hits);
+                candidates.sort_unstable(); // Restore document order for diagnostics.
+                for &idx in &candidates {
+                    let (n, r, badge) = &obstacles[idx];
                     if skip.contains(n) {
                         continue;
+                    }
+                    if self.spend(poly.len().saturating_sub(1) as u64) {
+                        return out;
                     }
                     if poly.windows(2).any(|w| match w {
                         [a, b] => crosses(*a, *b, *r),
                         _ => false,
                     }) {
+                        if self.spend(WARNING_WORK) {
+                            return out;
+                        }
                         let name = self.name(*n);
                         let what = badge.map_or_else(
                             || format!("element '{name}'"),
@@ -572,8 +598,7 @@ impl Engine<'_> {
             });
             let mut label_boxes = Vec::new();
             if !c.labels.is_empty() {
-                let style = effective_connector_style(loaded, id).unwrap_or_default();
-                let chain: Vec<[i64; 2]> = poly.clone();
+                let style = self.connector_styles.get(id).cloned().unwrap_or_default();
                 for (k, label) in c.labels.iter().enumerate() {
                     let f = label.at.thousandths();
                     let at = match &curve {
@@ -592,7 +617,7 @@ impl Engine<'_> {
                             });
                             route::curve_point(&pts, f)
                         }
-                        None => labels::point_along(&chain, f),
+                        None => labels::point_along(&poly, f),
                     };
                     let spec = self.text_spec(
                         &style,
@@ -636,7 +661,7 @@ impl Engine<'_> {
             let mut marker_outlines = Markers::default();
             let mut bases: Vec<[i64; 2]> = Vec::new();
             if let Some(ends) = &c.ends {
-                let style = effective_connector_style(loaded, id).unwrap_or_default();
+                let style = self.connector_styles.get(id).cloned().unwrap_or_default();
                 let size = match style.0.get("marker.size") {
                     Some(Scalar::Number(n)) => n.thousandths(),
                     _ => 8000,
@@ -705,7 +730,7 @@ impl Engine<'_> {
                 fraction: Num::from_thousandths(e.fraction),
                 spaced: e.place == Placement::Side(None),
             };
-            let cstyle = effective_connector_style(loaded, id).unwrap_or_default();
+            let cstyle = self.connector_styles.get(id).cloned().unwrap_or_default();
             let jsize = match cstyle.0.get("jump.size") {
                 Some(Scalar::Number(n)) => n.thousandths(),
                 _ => 6000,
@@ -715,12 +740,8 @@ impl Engine<'_> {
                 _ => "arc".to_string(),
             };
             jump_inputs.push(jumps::Input {
-                id: ids.get(i).map_or("", String::as_str),
-                poly: if curve.is_some() {
-                    Vec::new()
-                } else {
-                    poly.clone()
-                },
+                id: id.as_str(),
+                poly: if curve.is_some() { Vec::new() } else { poly },
                 setting: c.jumps,
                 size: jsize,
                 shape: jshape,
@@ -764,23 +785,27 @@ impl Engine<'_> {
                 },
             );
         }
-        if !self.spend(jumps::work(&jump_inputs)) {
-            for h in jumps::resolve(&jump_inputs, &all_labels) {
-                let Some((id, origin)) = jump_owner.get(h.connector) else {
-                    continue;
-                };
-                let shift = origin[usize::from(!h.horizontal)];
-                if let Some(g) = out.get_mut(id) {
-                    g.hops.push(Hop::new(
-                        h.segment,
-                        Num::from_thousandths(h.from - shift),
-                        Num::from_thousandths(h.to - shift),
-                        Num::from_thousandths(h.size),
-                        &h.shape,
-                        h.merged,
-                    ));
-                }
+        if self.aborted() {
+            return out;
+        }
+        for h in jumps::resolve_bounded(&jump_inputs, &all_labels, |n| self.spend(n)) {
+            let Some((id, origin)) = jump_owner.get(h.connector) else {
+                continue;
+            };
+            let shift = origin[usize::from(!h.horizontal)];
+            if let Some(g) = out.get_mut(id) {
+                g.hops.push(Hop::new(
+                    h.segment,
+                    Num::from_thousandths(h.from - shift),
+                    Num::from_thousandths(h.to - shift),
+                    Num::from_thousandths(h.size),
+                    &h.shape,
+                    h.merged,
+                ));
             }
+        }
+        if self.aborted() {
+            return out;
         }
         for ((id, _), (radius, start_clear, end_clear)) in jump_owner.iter().zip(&round_inputs) {
             let Some(g) = out.get_mut(id) else { continue };
@@ -903,10 +928,24 @@ impl Engine<'_> {
                 }
             }
         }
+        let mut targets = BTreeMap::<_, Vec<usize>>::new();
+        for (i, (_, end)) in all.iter().enumerate() {
+            targets
+                .entry((end.node, end.slot.as_deref()))
+                .or_default()
+                .push(i);
+        }
         let mut seen: BTreeSet<(usize, usize)> = BTreeSet::new();
         for (x, (i, a)) in all.iter().enumerate() {
-            for (j, b) in all.iter().skip(x + 1) {
-                if i == j || a.node != b.node || a.slot != b.slot {
+            let Some(group) = targets.get(&(a.node, a.slot.as_deref())) else {
+                continue;
+            };
+            for &index in group.iter().skip(group.partition_point(|&k| k <= x)) {
+                if self.spend(1) {
+                    return;
+                }
+                let (j, b) = &all[index];
+                if i == j {
                     continue;
                 }
                 if !spacing::coincident(a.point, b.point) {
@@ -926,6 +965,9 @@ impl Engine<'_> {
                 let (Some((c1, _)), Some((c2, _))) = (list.get(key.0), list.get(key.1)) else {
                     continue;
                 };
+                if self.spend(WARNING_WORK) {
+                    return;
+                }
                 let d = Diagnostic::warning(
                     code::ANCHOR_COINCIDENT,
                     format!("Connectors '{c1}' and '{c2}' attach to the same point."),
@@ -961,11 +1003,22 @@ impl Engine<'_> {
             }
         }
         let mut pairs: BTreeSet<(usize, usize)> = BTreeSet::new();
-        for group in runs.values() {
+        for group in runs.values_mut() {
+            group.sort_unstable_by_key(|(_, lo, _)| *lo);
             for (k, (i, lo, hi)) in group.iter().enumerate() {
                 for (j, lo2, hi2) in group.iter().skip(k + 1) {
-                    if i != j && (*hi).min(*hi2) > (*lo).max(*lo2) {
-                        pairs.insert(((*i).min(*j), (*i).max(*j)));
+                    if lo2 >= hi {
+                        break;
+                    }
+                    if self.spend(1) {
+                        return;
+                    }
+                    if i != j
+                        && (*hi).min(*hi2) > (*lo).max(*lo2)
+                        && pairs.insert(((*i).min(*j), (*i).max(*j)))
+                        && self.spend(WARNING_WORK)
+                    {
+                        return;
                     }
                 }
             }
@@ -983,6 +1036,61 @@ impl Engine<'_> {
             .related(self.loc(&format!("connectors.{b}"), "route"));
             self.diags.push(d);
         }
+    }
+}
+
+// Pairwise diagnostics allocate messages, locations and related paths. Charge
+// their storage too so a dense drawing cannot accumulate millions of warnings.
+const WARNING_WORK: u64 = 1024;
+
+// INVARIANT: each projection is a permutation of indices into the immutable
+// obstacle slice. Axes 0 and 1 address [x, y, width, height].
+type Obstacle = (usize, [i64; 4], Option<&'static str>);
+
+/// Two sorted projections. The widest obstacle bounds how far before the
+/// start of the route an intersecting obstacle can begin on either axis.
+struct ObstacleIndex<'a> {
+    items: &'a [Obstacle],
+    axes: [Vec<usize>; 2],
+    largest: [i64; 2],
+}
+
+impl<'a> ObstacleIndex<'a> {
+    fn new(items: &'a [Obstacle]) -> Self {
+        let axes = [0, 1].map(|axis| {
+            let mut indices: Vec<_> = (0..items.len()).collect();
+            indices.sort_unstable_by_key(|&i| items[i].1[axis]);
+            indices
+        });
+        let largest = [0, 1].map(|axis| {
+            items
+                .iter()
+                .map(|(_, r, _)| r[axis + 2])
+                .max()
+                .unwrap_or_default()
+        });
+        Self {
+            items,
+            axes,
+            largest,
+        }
+    }
+
+    fn candidates(&self, poly: &[[i64; 2]]) -> &[usize] {
+        let mut best = self.axes[0].as_slice();
+        for axis in 0..2 {
+            let lo = poly.iter().map(|p| p[axis]).min().unwrap_or_default() - self.largest[axis];
+            let hi = poly.iter().map(|p| p[axis]).max().unwrap_or_default();
+            let sorted = &self.axes[axis];
+            let start = sorted.partition_point(|&i| self.items[i].1[axis] < lo);
+            let end = sorted.partition_point(|&i| self.items[i].1[axis] <= hi);
+            if let Some(range) = sorted.get(start..end) {
+                if range.len() < best.len() {
+                    best = range;
+                }
+            }
+        }
+        best
     }
 }
 

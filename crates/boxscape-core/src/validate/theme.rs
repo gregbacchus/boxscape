@@ -9,13 +9,14 @@ use crate::model::element::Found;
 use crate::model::from_node::SpanTable;
 use crate::model::theme::{Rule, Scalar, Style};
 use crate::theme::Resolved;
+use crate::theme::cascade::Selectors;
 use crate::theme::cascade::subject_of;
-use crate::theme::selector::Selector;
 use crate::theme::style::{check_property, check_slot_property, check_unsafe};
 use crate::theme::tokens;
 
 struct Check<'a> {
     spans: &'a SpanTable,
+    selectors: &'a mut Selectors,
     resolved: &'a Resolved,
     diags: Vec<Diagnostic>,
 }
@@ -61,7 +62,7 @@ impl Check<'_> {
     fn rules(&mut self, base: &str, rules: &[Rule]) {
         for (i, r) in rules.iter().enumerate() {
             let path = format!("{base}.{i}");
-            if let Err(d) = Selector::parse(&r.select) {
+            if let Err(d) = self.selectors.compile(&r.select) {
                 self.push(d, &format!("{path}.select"), false);
             }
             self.style(&format!("{path}.set"), &r.set);
@@ -129,7 +130,7 @@ impl Check<'_> {
     /// Warns about scoped rules that cannot match anything inside their container.
     fn scope(&mut self, container: &Found<'_>, rules: &[Rule], all: &[Found<'_>]) {
         for (i, r) in rules.iter().enumerate() {
-            let Ok(sel) = Selector::parse(&r.select) else {
+            let Ok(sel) = self.selectors.compile(&r.select) else {
                 continue;
             };
             let reachable = all.iter().any(|d| {
@@ -171,7 +172,7 @@ impl Check<'_> {
         let mut names: BTreeSet<String> = BTreeSet::new();
         let mut collect = |rules: &[Rule]| {
             for r in rules {
-                if let Ok(sel) = Selector::parse(&r.select) {
+                if let Ok(sel) = self.selectors.compile(&r.select) {
                     names.extend(sel.classes().map(str::to_string));
                 }
             }
@@ -235,8 +236,18 @@ impl Check<'_> {
 /// Validates every style-bearing part of the diagram and of the resolved themes.
 #[must_use]
 pub fn check(diagram: &Diagram, resolved: &Resolved, spans: &SpanTable) -> Vec<Diagnostic> {
+    check_with(diagram, resolved, spans, &mut Selectors::default())
+}
+
+pub(crate) fn check_with(
+    diagram: &Diagram,
+    resolved: &Resolved,
+    spans: &SpanTable,
+    selectors: &mut Selectors,
+) -> Vec<Diagnostic> {
     let mut c = Check {
         spans,
+        selectors,
         resolved,
         diags: Vec::new(),
     };

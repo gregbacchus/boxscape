@@ -27,6 +27,15 @@ pub fn parse(bytes: &[u8], limits: &Limits) -> Parsed {
 /// Parses `bytes`, spending from a caller-provided budget (so later passes share it).
 #[must_use]
 pub fn parse_with(bytes: &[u8], limits: &Limits, budget: &mut Budget) -> Parsed {
+    parse_document(bytes, limits, budget, true)
+}
+
+pub(crate) fn parse_document(
+    bytes: &[u8],
+    limits: &Limits,
+    budget: &mut Budget,
+    keep_comments: bool,
+) -> Parsed {
     let mut diags = Vec::new();
     if let Some(d) = limits.check_size(bytes.len()) {
         return Parsed {
@@ -67,8 +76,7 @@ pub fn parse_with(bytes: &[u8], limits: &Limits, budget: &mut Budget) -> Parsed 
     };
     let lines = split_lines(text, &mut diags);
     let mut p = Parser {
-        lines,
-        idx: 0,
+        lines: lines.peekable(),
         diags,
         limits,
         budget,
@@ -76,6 +84,7 @@ pub fn parse_with(bytes: &[u8], limits: &Limits, budget: &mut Budget) -> Parsed 
         depth: 0,
         stop: false,
         pending: Vec::new(),
+        keep_comments,
     };
     let node = p.document();
     let mut diagnostics = p.diags;
@@ -83,9 +92,8 @@ pub fn parse_with(bytes: &[u8], limits: &Limits, budget: &mut Budget) -> Parsed 
     Parsed { node, diagnostics }
 }
 
-struct Parser<'a, 'b> {
-    lines: Vec<Line<'a>>,
-    idx: usize,
+struct Parser<'b, I: Iterator> {
+    lines: std::iter::Peekable<I>,
     diags: Vec<Diagnostic>,
     limits: &'b Limits,
     budget: &'b mut Budget,
@@ -93,6 +101,7 @@ struct Parser<'a, 'b> {
     depth: usize,
     stop: bool,
     pending: Vec<String>,
+    keep_comments: bool,
 }
 
 fn col_u32(n: usize) -> u32 {
@@ -103,7 +112,7 @@ fn len_u32(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
-impl<'a> Parser<'a, '_> {
+impl<'a, I: Iterator<Item = Line<'a>>> Parser<'_, I> {
     fn here(&self, no: u32, col: usize, len: usize) -> Location {
         Location {
             path: self.path.join("."),
@@ -135,13 +144,14 @@ impl<'a> Parser<'a, '_> {
 
     /// Skips blank lines, collecting full-line comments into `pending`.
     fn skip_trivia(&mut self) {
-        while let Some(l) = self.lines.get(self.idx) {
+        while let Some(l) = self.lines.peek() {
             if l.blank {
-                self.idx += 1;
+                self.lines.next();
             } else if let Some(c) = l.text.strip_prefix('#') {
-                let c = c.trim_end().to_string();
-                self.pending.push(c);
-                self.idx += 1;
+                if self.keep_comments {
+                    self.pending.push(c.trim_end().to_string());
+                }
+                self.lines.next();
             } else {
                 break;
             }
@@ -157,7 +167,7 @@ impl<'a> Parser<'a, '_> {
         if self.stop {
             return None;
         }
-        let line = self.lines.get(self.idx).cloned()?;
+        let line = self.lines.peek().cloned()?;
         if line.tab {
             let loc = self.here(line.no, line.col, 1);
             self.report(
@@ -165,7 +175,7 @@ impl<'a> Parser<'a, '_> {
                     .with_hint("Indent with 2 spaces.")
                     .at(loc),
             );
-            if let Some(slot) = self.lines.get_mut(self.idx) {
+            if let Some(slot) = self.lines.peek_mut() {
                 slot.tab = false;
             }
         }
@@ -174,7 +184,7 @@ impl<'a> Parser<'a, '_> {
 
     fn document(&mut self) -> Node {
         self.skip_trivia();
-        while let Some(l) = self.lines.get(self.idx).cloned() {
+        while let Some(l) = self.lines.peek().cloned() {
             if l.indent == 0 && l.text.starts_with('%') {
                 let loc = self.here(l.no, 0, l.text.chars().count());
                 self.report(
@@ -182,15 +192,15 @@ impl<'a> Parser<'a, '_> {
                         .with_hint("Remove the directive line.")
                         .at(loc),
                 );
-                self.idx += 1;
+                self.lines.next();
                 self.skip_trivia();
             } else {
                 break;
             }
         }
-        if let Some(l) = self.lines.get(self.idx) {
+        if let Some(l) = self.lines.peek() {
             if l.indent == 0 && (l.text == "---" || l.text.starts_with("--- ")) {
-                self.idx += 1;
+                self.lines.next();
             }
         }
         let mut root = match self.peek() {
@@ -217,7 +227,7 @@ impl<'a> Parser<'a, '_> {
                 .with_hint("Align this line with its siblings (2 spaces per level).")
                 .at(loc),
             );
-            self.idx += 1;
+            self.lines.next();
         }
         self.skip_trivia();
         root.footer = std::mem::take(&mut self.pending);
@@ -261,10 +271,10 @@ impl<'a> Parser<'a, '_> {
     }
 
     fn skip_line_and_children(&mut self, indent: usize) {
-        self.idx += 1;
-        while let Some(l) = self.lines.get(self.idx) {
+        self.lines.next();
+        while let Some(l) = self.lines.peek() {
             if l.blank || l.indent > indent {
-                self.idx += 1;
+                self.lines.next();
             } else {
                 break;
             }
@@ -272,7 +282,7 @@ impl<'a> Parser<'a, '_> {
     }
 
     fn scalar_line(&mut self, line: &Line<'a>) -> Node {
-        self.idx += 1;
+        self.lines.next();
         self.value_node(
             line,
             line.text,
@@ -294,7 +304,7 @@ impl<'a> Parser<'a, '_> {
 
     fn seq(&mut self, indent: usize) -> Node {
         let mut items = Vec::new();
-        let start = self.lines.get(self.idx).map_or(0, |l| l.no);
+        let start = self.lines.peek().map_or(0, |l| l.no);
         while let Some(line) = self.peek() {
             if line.indent < indent {
                 break;
@@ -331,7 +341,7 @@ impl<'a> Parser<'a, '_> {
         let trimmed = rest.trim();
         if trimmed.is_empty() || trimmed.starts_with('#') {
             let trailing = trimmed.strip_prefix('#').map(|c| c.trim_end().to_string());
-            self.idx += 1;
+            self.lines.next();
             let mut node = match self.peek() {
                 Some(next) if next.indent > indent => self.block(next.indent),
                 _ => Node::null(),
@@ -346,7 +356,7 @@ impl<'a> Parser<'a, '_> {
             .char_indices()
             .nth(off)
             .map_or("", |(i, _)| line.text.get(i..).unwrap_or(""));
-        if let Some(slot) = self.lines.get_mut(self.idx) {
+        if let Some(slot) = self.lines.peek_mut() {
             *slot = Line {
                 no: line.no,
                 indent: line.indent + off,
@@ -364,7 +374,7 @@ impl<'a> Parser<'a, '_> {
 
     fn map(&mut self, indent: usize) -> Node {
         let mut entries: Vec<Entry> = Vec::new();
-        let start = self.lines.get(self.idx).map_or(0, |l| l.no);
+        let start = self.lines.peek().map_or(0, |l| l.no);
         while let Some(line) = self.peek() {
             if line.indent < indent {
                 break;
@@ -458,7 +468,7 @@ impl<'a> Parser<'a, '_> {
     }
 
     fn entry_value(&mut self, line: &Line<'a>, indent: usize, rest: &str, rest_col: usize) -> Node {
-        self.idx += 1;
+        self.lines.next();
         let trimmed = rest.trim();
         if trimmed.is_empty() || trimmed.starts_with('#') {
             let trailing = trimmed.strip_prefix('#').map(|c| c.trim_end().to_string());
@@ -561,38 +571,36 @@ impl<'a> Parser<'a, '_> {
     }
 
     fn block_scalar(&mut self, line: &Line<'a>, chomp: char, parent_indent: usize) -> Node {
-        let mut content: Vec<String> = Vec::new();
-        let mut block_indent: Option<usize> = None;
-        while let Some(l) = self.lines.get(self.idx) {
-            if l.blank {
-                let strip = block_indent.unwrap_or(usize::MAX);
-                content.push(l.raw.chars().skip(strip).collect());
-                self.idx += 1;
-                continue;
-            }
-            let bi = block_indent.unwrap_or(l.indent);
-            if l.indent <= parent_indent || l.indent < bi {
-                break;
-            }
-            block_indent = Some(bi);
-            content.push(l.raw.chars().skip(bi).collect());
-            self.idx += 1;
-        }
-        let mut trailing_blanks = 0;
-        while content.last().is_some_and(String::is_empty) {
-            content.pop();
-            trailing_blanks += 1;
-        }
-        let mut value = content.join("\n");
-        if !content.is_empty() {
-            match chomp {
-                '-' => {}
-                '+' => {
-                    value.push('\n');
-                    value.push_str(&"\n".repeat(trailing_blanks));
+        let mut value = String::new();
+        let mut block_indent = None;
+        let mut end = 0;
+        while let Some(l) = self.lines.peek() {
+            if !l.blank {
+                let bi = block_indent.unwrap_or(l.indent);
+                if l.indent <= parent_indent || l.indent < bi {
+                    break;
                 }
-                _ => value.push('\n'),
+                block_indent = Some(bi);
             }
+            let start = value.len();
+            if let Some(indent) = block_indent {
+                if l.blank {
+                    value.extend(l.raw.chars().skip(indent));
+                } else {
+                    value.push_str(l.raw.get(indent..).unwrap_or_default());
+                }
+            }
+            if value.len() > start {
+                end = value.len();
+            }
+            value.push('\n');
+            self.lines.next();
+        }
+        // Keep internal newlines. Empty blocks have no final newline in any mode.
+        if end == 0 || chomp == '-' {
+            value.truncate(end);
+        } else if chomp != '+' {
+            value.truncate(end + 1);
         }
         self.spend(1 + (value.len() / 64) as u64);
         if let Some(d) = self.limits.check_string(value.len()) {

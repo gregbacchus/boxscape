@@ -7,12 +7,12 @@ mod fonts;
 use crate::{
     Budget, Limits, Loaded, Resolver,
     diag::{Diagnostic, ValidationReport, code},
+    geom::layout::PaintStyles,
     geom::{
         self,
         result::{Point, Rect, ResolvedGeometry},
     },
-    model::{Body, Element, Scalar, Shape, Slot, Style},
-    theme::{effective_connector_style, effective_part_style_of_chain, effective_style_of_chain},
+    model::{Body, Scalar, Shape, Style},
     value::Num,
 };
 use tiny_skia::{
@@ -60,17 +60,29 @@ fn png_with_encoder(
     default_theme: bool,
     encode: impl FnOnce(Pixmap) -> Result<Vec<u8>, png::EncodingError>,
 ) -> Result<Png, ValidationReport> {
-    let loaded = crate::load_with_theme(bytes, limits, resolver, default_theme);
-    let layout = geom::resolve(&loaded, limits);
+    let mut cascade = crate::theme::cascade::Cascade::default();
+    let mut loaded = crate::load_with_theme(
+        bytes,
+        limits,
+        resolver,
+        default_theme,
+        Some(&mut cascade.selectors),
+    );
+    let mut styles = PaintStyles::default();
+    let layout = geom::resolve_with_styles(&loaded, limits, Some(&mut styles), cascade);
     let mut diagnostics = layout.diagnostics;
     let Some(g) = layout.geometry else {
         return Err(ValidationReport::new(diagnostics));
     };
-    diagnostics.extend(loaded.diagnostics.iter().cloned());
-    let result = draw(&loaded, &g, limits).map_err(|error| {
+    loaded.spans = crate::SpanTable::default();
+    diagnostics.append(&mut loaded.diagnostics);
+    let result = draw(&loaded, &g, &styles, limits).map_err(|error| {
         diagnostics.push(error);
         ValidationReport::new(std::mem::take(&mut diagnostics))
     })?;
+    drop(styles);
+    drop(g);
+    drop(loaded);
     let (width, height) = (result.width(), result.height());
     let bytes = encode(result).map_err(|error| {
         diagnostics.push(
@@ -242,33 +254,98 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
     path.finish()
 }
 
-/// The clip that cuts `gaps` out of `existing` (or out of the whole canvas), for the line of a
-/// connector whose labels sit on it. `transform` maps the gaps to pixels.
-fn gap_mask(
-    width: u32,
-    height: u32,
-    existing: Option<&Mask>,
-    gaps: &[tiny_skia::Rect],
-    transform: Transform,
-) -> Option<Mask> {
-    let mut cut = Mask::new(width, height)?;
-    let mut holes = PathBuilder::new();
-    for gap in gaps {
-        holes.push_rect(*gap);
+/// A white mask shared by successive routes. Only the antialiased bounds of
+/// the previous and current gaps need to be touched after initialization.
+struct GapMask {
+    mask: Mask,
+    dirty: tiny_skia::IntRect,
+}
+
+impl GapMask {
+    fn rows(mask: &mut Mask, bounds: tiny_skia::IntRect) -> impl Iterator<Item = &mut [u8]> {
+        let width = mask.width() as usize;
+        mask.data_mut()
+            .chunks_exact_mut(width)
+            .skip(bounds.top().unsigned_abs() as usize)
+            .take(bounds.height() as usize)
+            .filter_map(move |row| {
+                row.get_mut(
+                    bounds.left().unsigned_abs() as usize..bounds.right().unsigned_abs() as usize,
+                )
+            })
     }
-    cut.fill_path(&holes.finish()?, FillRule::Winding, true, transform);
-    let mut mask = if let Some(clip) = existing {
-        clip.clone()
-    } else {
-        let mut all = Mask::new(width, height)?;
-        all.data_mut().fill(255);
-        all
-    };
-    for (kept, hole) in mask.data_mut().iter_mut().zip(cut.data()) {
-        let keep = (u16::from(*kept) * (255 - u16::from(*hole)) + 127) / 255;
-        *kept = u8::try_from(keep).unwrap_or(0);
+
+    fn prepare(
+        scratch: &mut Option<Self>,
+        width: u32,
+        height: u32,
+        existing: Option<&Mask>,
+        gaps: &[tiny_skia::Rect],
+        transform: Transform,
+        budget: &mut Budget,
+    ) -> Result<Option<Self>, Diagnostic> {
+        let mut holes = PathBuilder::new();
+        for gap in gaps {
+            holes.push_rect(*gap);
+        }
+        let Some(path) = holes.finish().and_then(|p| p.transform(transform)) else {
+            return Ok(None);
+        };
+        let Some(bounds) = path
+            .bounds()
+            .outset(1., 1.)
+            .and_then(|r| r.round_out())
+            .and_then(|r| r.intersect(&tiny_skia::IntRect::from_xywh(0, 0, width, height)?))
+        else {
+            return Ok(None);
+        };
+        let pixels = u64::from(width) * u64::from(height);
+        let work = u64::from(bounds.width()) * u64::from(bounds.height());
+        if let Some(d) = budget.spend(
+            work + if scratch.is_none() || existing.is_some() {
+                pixels
+            } else {
+                0
+            },
+        ) {
+            return Err(d);
+        }
+        let mut mask = if let Some(clip) = existing {
+            clip.clone()
+        } else if let Some(mut previous) = scratch.take() {
+            for row in Self::rows(&mut previous.mask, previous.dirty) {
+                row.fill(255);
+            }
+            previous.mask
+        } else {
+            let mut m = Mask::new(width, height).ok_or_else(limit)?;
+            m.data_mut().fill(255);
+            m
+        };
+        for row in Self::rows(&mut mask, bounds) {
+            row.fill(0);
+        }
+        mask.fill_path(&path, FillRule::Winding, true, Transform::identity());
+        let stride = width as usize;
+        for (i, row) in Self::rows(&mut mask, bounds).enumerate() {
+            let start = (i + bounds.top().unsigned_abs() as usize) * stride
+                + bounds.left().unsigned_abs() as usize;
+            if let Some(clip) = existing.and_then(|m| m.data().get(start..start + row.len())) {
+                for (hole, kept) in row.iter_mut().zip(clip) {
+                    *hole = u8::try_from((u16::from(*kept) * u16::from(!*hole) + 127) / 255)
+                        .unwrap_or(0);
+                }
+            } else {
+                for hole in row {
+                    *hole = !*hole;
+                }
+            }
+        }
+        Ok(Some(Self {
+            mask,
+            dirty: bounds,
+        }))
     }
-    Some(mask)
 }
 
 /// `r` grown by `pad` on every side.
@@ -285,6 +362,8 @@ struct Canvas {
     image: Pixmap,
     transform: Transform,
     clip: Option<Mask>,
+    clip_bounds: Option<Rect>,
+    gaps: Option<GapMask>,
     budget: Budget,
 }
 impl Canvas {
@@ -364,9 +443,22 @@ impl Canvas {
         );
         Ok(())
     }
-    fn clip_to(&mut self, r: Rect) -> Result<(), Diagnostic> {
+    fn clip_to(&mut self, bounds: Option<Rect>) -> Result<(), Diagnostic> {
+        if self.clip_bounds == bounds {
+            return Ok(());
+        }
+        self.clip_bounds = bounds;
+        let Some(r) = bounds else {
+            self.clip = None;
+            return Ok(());
+        };
         self.spend(u64::from(self.image.width()) * u64::from(self.image.height()))?;
-        let mut mask = Mask::new(self.image.width(), self.image.height()).ok_or_else(limit)?;
+        let mut mask = if let Some(mut previous) = self.clip.take() {
+            previous.clear();
+            previous
+        } else {
+            Mask::new(self.image.width(), self.image.height()).ok_or_else(limit)?
+        };
         if let Some(bounds) = rect(r) {
             mask.fill_path(
                 &PathBuilder::from_rect(bounds),
@@ -387,7 +479,12 @@ fn dimension(n: Num) -> Result<u32, Diagnostic> {
         .ok_or_else(limit)
 }
 
-fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Diagnostic> {
+fn draw(
+    l: &Loaded,
+    g: &ResolvedGeometry,
+    styles: &PaintStyles,
+    limits: &Limits,
+) -> Result<Pixmap, Diagnostic> {
     let doc = l.diagram.as_ref().ok_or_else(limit)?;
     let r = g.canvas;
     let (width, height) = (dimension(r.w)?, dimension(r.h)?);
@@ -412,19 +509,20 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
         image: Pixmap::new(width, height).ok_or_else(limit)?,
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,
+        clip_bounds: None,
+        gaps: None,
         budget: Budget::new(limits.work),
     };
     canvas.image.fill(background);
     let mut elements = doc.walk_elements();
     elements.sort_by_key(|e| (e.ancestors.len(), e.element.z));
     let mut clips = std::collections::BTreeMap::new();
-    let mut badged: Vec<(&crate::model::Id, Vec<&Element>, Option<Rect>)> = Vec::new();
+    let mut badged = Vec::new();
     for e in elements {
         let Some(id) = e.id else { continue };
         let Some(geo) = g.elements.get(id.as_str()) else {
             continue;
         };
-        canvas.clip = None;
         let mut clip = None;
         for ancestor in &e.ancestors {
             if let Some(bounds) = clips.get(&std::ptr::from_ref(*ancestor)) {
@@ -434,22 +532,14 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
                 });
             }
         }
-        if let Some(bounds) = clip {
-            canvas.clip_to(bounds)?;
-        }
+        canvas.clip_to(clip)?;
         if !geo.badges.is_empty() {
-            {
-                let mut chain = e.ancestors.clone();
-                chain.push(e.element);
-                badged.push((id, chain, clip));
-            }
+            badged.push((id, geo, clip));
         }
         if geo.clipped {
             clips.insert(std::ptr::from_ref(e.element), geo.content);
         }
-        let mut chain = e.ancestors;
-        chain.push(e.element);
-        let style = effective_style_of_chain(l, &chain);
+        let style = styles.elements.get(id).ok_or_else(limit)?;
         canvas.spend(area(geo.abs))?;
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
@@ -457,122 +547,66 @@ fn draw(l: &Loaded, g: &ResolvedGeometry, limits: &Limits) -> Result<Pixmap, Dia
             Body::Text { .. } => None,
         };
         if let Some(shape) = shape {
-            canvas.shape(geo.abs, shape, &style)?;
+            canvas.shape(geo.abs, shape, style)?;
         }
-        canvas.box_text(l, &chain, geo, &style)?;
-        if let Body::Container(c) = &e.element.body {
-            for (name, slot) in &geo.slots {
-                let Some(t) = &slot.text else { continue };
-                let synthetic = Element::new(Body::Text {
-                    text: String::new(),
-                });
-                let mut slot_chain = chain.clone();
-                slot_chain.push(match c.slots.get(name) {
-                    Some(Slot::Element(el)) => el,
-                    _ => &synthetic,
-                });
-                canvas.text(t, &effective_style_of_chain(l, &slot_chain))?;
+        canvas.element_text(&e.element.body, id, geo, styles, style)?;
+    }
+    canvas.clip_to(None)?;
+    for id in doc.connectors.keys() {
+        if let (Some(c), Some(s)) = (g.connectors.get(id.as_str()), styles.connectors.get(id)) {
+            canvas.connector(c, g, s)?;
+        }
+    }
+    canvas.gaps = None;
+    // Paint badges above all routes in the same reading order used in layout.
+    for (id, geo, clip) in badged {
+        canvas.clip_to(clip)?;
+        for (position, style) in styles.badges.get(id).into_iter().flatten() {
+            if let Some(b) = geo.badges.get(position.as_str()) {
+                canvas.spend(area(b.r#box))?;
+                canvas.shape(b.r#box, Shape::Rounded, style)?;
+                canvas.text(&b.text, style)?;
             }
         }
     }
-    canvas.clip = None;
-    for id in doc.connectors.keys() {
-        if let (Some(c), Some(s)) = (
-            g.connectors.get(id.as_str()),
-            effective_connector_style(l, id),
-        ) {
-            canvas.connector(c, g, &s)?;
-        }
-    }
-    canvas.badges(l, g, &badged)?;
     Ok(canvas.image)
 }
 
 impl Canvas {
-    /// Draws the text of a box or text element: one text, or the zones of a `text` map in reading
-    /// order, each in its own style (feature 006).
-    fn box_text(
+    fn element_text(
         &mut self,
-        l: &Loaded,
-        chain: &[&Element],
+        body: &Body,
+        id: &crate::model::Id,
         geo: &geom::result::ElementGeometry,
+        styles: &PaintStyles,
         style: &Style,
     ) -> Result<(), Diagnostic> {
-        let Some(element) = chain.last() else {
-            return Ok(());
-        };
-        if let (
-            false,
-            Body::Box {
-                text: Some(parts), ..
-            },
-        ) = (geo.texts.is_empty(), &element.body)
+        if let Some(t) = geo.text.as_ref().filter(|_| geo.texts.is_empty()) {
+            self.text(t, style)?;
+        }
+        if let Body::Box {
+            text: Some(parts), ..
+        } = body
         {
-            for (position, part) in &parts.0 {
-                let Some(t) = geo.texts.get(position.as_str()) else {
-                    continue;
-                };
-                if part.is_plain() && *position == crate::model::Position::Center {
-                    self.text(t, style)?;
-                } else {
-                    let zone = effective_part_style_of_chain(
-                        l,
-                        chain,
-                        "zone",
-                        &part.class,
-                        part.style.as_ref(),
-                    );
-                    self.text(t, &zone)?;
+            for position in parts.0.keys() {
+                if let Some(t) = geo.texts.get(position.as_str()) {
+                    let zone = styles
+                        .zones
+                        .get(id)
+                        .and_then(|zs| zs.iter().find(|(p, _)| p == position))
+                        .map_or(style, |(_, s)| s);
+                    self.text(t, zone)?;
                 }
             }
-        } else if let Some(text) = &geo.text {
-            self.text(text, style)?;
         }
-        Ok(())
-    }
-}
-
-impl Canvas {
-    /// Paints the badges last, above every element and connector (FR-014a), in reading order.
-    fn badges(
-        &mut self,
-        l: &Loaded,
-        g: &ResolvedGeometry,
-        badged: &[(&crate::model::Id, Vec<&Element>, Option<Rect>)],
-    ) -> Result<(), Diagnostic> {
-        for (id, chain, clip) in badged {
-            let Some(element) = chain.last() else {
-                continue;
-            };
-            let clip = *clip;
-            let id = *id;
-            let Some(geo) = g.elements.get(id.as_str()) else {
-                continue;
-            };
-            let Body::Box {
-                badge: Some(parts), ..
-            } = &element.body
-            else {
-                continue;
-            };
-            self.clip = None;
-            if let Some(bounds) = clip {
-                self.clip_to(bounds)?;
-            }
-            for (position, part) in &parts.0 {
-                let Some(b) = geo.badges.get(position.as_str()) else {
-                    continue;
-                };
-                let style = effective_part_style_of_chain(
-                    l,
-                    chain,
-                    "badge",
-                    &part.class,
-                    part.style.as_ref(),
-                );
-                self.spend(area(b.r#box))?;
-                self.shape(b.r#box, Shape::Rounded, &style)?;
-                self.text(&b.text, &style)?;
+        for (name, slot) in &geo.slots {
+            if let Some(t) = &slot.text {
+                let slot_style = styles
+                    .slots
+                    .get(id)
+                    .and_then(|slots| slots.get(name))
+                    .ok_or_else(limit)?;
+                self.text(t, slot_style)?;
             }
         }
         Ok(())
@@ -713,7 +747,18 @@ mod tests {
     #[test]
     fn a_gap_clears_the_label_rects_and_keeps_the_rest() {
         let gaps = [padded(rect_at(20, 20, 20, 10), 4.).unwrap()];
-        let mask = gap_mask(100, 60, None, &gaps, Transform::identity()).unwrap();
+        let mask = GapMask::prepare(
+            &mut None,
+            100,
+            60,
+            None,
+            &gaps,
+            Transform::identity(),
+            &mut Budget::new(50000),
+        )
+        .unwrap()
+        .unwrap()
+        .mask;
         // inside the padded rect (16..44, 16..34): cut
         assert_eq!(alpha_at(&mask, 30, 25), 0);
         assert_eq!(alpha_at(&mask, 17, 17), 0);
@@ -729,7 +774,18 @@ mod tests {
             padded(rect_at(10, 10, 20, 10), 0.).unwrap(),
             padded(rect_at(20, 10, 20, 10), 0.).unwrap(),
         ];
-        let mask = gap_mask(60, 40, None, &gaps, Transform::identity()).unwrap();
+        let mask = GapMask::prepare(
+            &mut None,
+            60,
+            40,
+            None,
+            &gaps,
+            Transform::identity(),
+            &mut Budget::new(50000),
+        )
+        .unwrap()
+        .unwrap()
+        .mask;
         for x in [12, 25, 38] {
             assert_eq!(alpha_at(&mask, x, 15), 0, "x={x}");
         }
@@ -745,7 +801,18 @@ mod tests {
             Transform::identity(),
         );
         let gaps = [padded(rect_at(5, 5, 4, 4), 0.).unwrap()];
-        let mask = gap_mask(60, 40, Some(&clip), &gaps, Transform::identity()).unwrap();
+        let mask = GapMask::prepare(
+            &mut None,
+            60,
+            40,
+            Some(&clip),
+            &gaps,
+            Transform::identity(),
+            &mut Budget::new(50000),
+        )
+        .unwrap()
+        .unwrap()
+        .mask;
         assert_eq!(alpha_at(&mask, 20, 30), 255);
         assert_eq!(alpha_at(&mask, 45, 30), 0, "outside the clip stays clipped");
         assert_eq!(alpha_at(&mask, 6, 6), 0);
