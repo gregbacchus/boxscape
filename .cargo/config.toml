@@ -1,2 +1,10 @@
 [alias]
 xtask = "run -p xtask --"
+
+# The workspace links many integration binaries. CPU-count parallelism can
+# exhaust desktop memory during a full rebuild, before tests even start.
+[build]
+jobs = 2
+
+[env]
+RUST_TEST_THREADS = "2"
