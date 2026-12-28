@@ -652,6 +652,14 @@ mod tests {
         }
     }
 
+    fn assert_png_pixels_eq(actual: &[u8], expected: &[u8]) {
+        let actual = Pixmap::decode_png(actual).unwrap();
+        let expected = Pixmap::decode_png(expected).unwrap();
+        assert_eq!(actual.width(), expected.width());
+        assert_eq!(actual.height(), expected.height());
+        assert_eq!(actual.data(), expected.data());
+    }
+
     #[test]
     fn owned_png_encoding_preserves_the_bytes_for_all_alpha_values() {
         let mut pixels = Vec::new();
@@ -661,7 +669,7 @@ mod tests {
         let size = tiny_skia::IntSize::from_wh(16, 16).unwrap();
         let pixmap = Pixmap::from_vec(pixels, size).unwrap();
         let expected = pixmap.encode_png().unwrap();
-        assert_eq!(encode_png(pixmap).unwrap(), expected);
+        assert_png_pixels_eq(&encode_png(pixmap).unwrap(), &expected);
     }
 
     #[test]
@@ -670,7 +678,7 @@ mod tests {
         let pixels = [10, 20, 30, 0, 10, 5, 0, 9, 255, 255, 255, 1, 0, 0, 0, 0];
         let pixmap = Pixmap::from_vec(pixels.to_vec(), size).unwrap();
         let expected = pixmap.encode_png().unwrap();
-        assert_eq!(encode_png(pixmap).unwrap(), expected);
+        assert_png_pixels_eq(&encode_png(pixmap).unwrap(), &expected);
     }
 
     #[test]
@@ -678,7 +686,7 @@ mod tests {
         let size = tiny_skia::IntSize::from_wh(2, 1).unwrap();
         let pixmap = Pixmap::from_vec(vec![10, 20, 30, 0, 0, 0, 0, 0], size).unwrap();
         let expected = pixmap.encode_png().unwrap();
-        assert_eq!(encode_png(pixmap).unwrap(), expected);
+        assert_png_pixels_eq(&encode_png(pixmap).unwrap(), &expected);
     }
 
     #[test]

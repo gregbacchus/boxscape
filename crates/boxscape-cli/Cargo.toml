@@ -12,7 +12,7 @@ name = "boxscape"
 path = "src/main.rs"
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 boxscape-core.workspace = true
 
 [lints]

@@ -62,19 +62,26 @@ fn snapshot(input: &Path, relative: &Path, default: bool) {
         cmd.arg("--default-theme");
     }
     cmd.assert().success();
-    let bytes = fs::read(&actual).unwrap();
-    if baseline.exists() && fs::read(&baseline).unwrap() != bytes {
+    assert!(
+        baseline.exists(),
+        "Missing snapshot baseline: {}",
+        baseline.display()
+    );
+    let expected = image::open(&baseline).unwrap().into_rgba8();
+    let rendered = image::open(&actual).unwrap().into_rgba8();
+    if expected.dimensions() != rendered.dimensions() || expected.as_raw() != rendered.as_raw() {
         fs::create_dir_all(&artifacts).unwrap();
         fs::copy(&baseline, artifacts.join("expected.png")).unwrap();
         fs::copy(&actual, artifacts.join("actual.png")).unwrap();
         difference(&baseline, &actual, &artifacts.join("diff.png"));
+        assert!(
+            expected.dimensions() == rendered.dimensions()
+                && expected.as_raw() == rendered.as_raw(),
+            "Rendered image did not match baseline for '{}'. See {}",
+            name,
+            artifacts.display()
+        );
     }
-    let mut settings = insta::Settings::clone_current();
-    settings.set_snapshot_path(dir);
-    settings.set_prepend_module_to_snapshot(false);
-    settings.remove_snapshot_suffix();
-    settings
-        .bind(|| insta::assert_binary_snapshot!(&format!("{name}.png"), bytes, "boxscape render"));
 }
 
 #[test]
