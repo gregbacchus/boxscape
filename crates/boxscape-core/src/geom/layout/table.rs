@@ -104,6 +104,13 @@ impl Grid {
     }
 }
 
+/// What a column gives the text of its cells.
+#[derive(Clone, Default)]
+struct Look {
+    align: Option<ColumnAlign>,
+    breaks: String,
+}
+
 /// One cell before styling: column index, text, badge, classes, inline style.
 struct Source<'a> {
     text: String,
@@ -115,6 +122,7 @@ struct Source<'a> {
     /// The part name the cell's style is selected by.
     part: &'static str,
     align: Option<ColumnAlign>,
+    breaks: String,
 }
 
 impl Engine<'_> {
@@ -163,13 +171,17 @@ impl Engine<'_> {
                 for (cid, c) in &t.columns {
                     let (col, align) = self.column(&chain, cid.as_str(), c.width.as_ref(), false);
                     spec.cols.push(col);
-                    aligns.push(c.align.or(align));
+                    aligns.push(Look {
+                        align: c.align.or(align.align),
+                        ..align
+                    });
                 }
                 if t.columns.values().any(|c| !c.header.is_empty()) {
                     let mut cells = Vec::new();
                     for ((cid, c), align) in t.columns.iter().zip(&aligns) {
                         let mut src = heading(&c.header, &classes);
-                        src.align = *align;
+                        src.align = align.align;
+                        src.breaks.clone_from(&align.breaks);
                         let (cell, style) = self.cell(&chain, &src, path);
                         spec.paint.header_cells.insert(cid.to_string(), style);
                         cells.push(cell);
@@ -213,7 +225,8 @@ impl Engine<'_> {
                             badge_class: value.map(|v| v.part.class.clone()).unwrap_or_default(),
                             style,
                             part: "cell",
-                            align: *align,
+                            align: align.align,
+                            breaks: align.breaks.clone(),
                         };
                         let (cell, style) = self.cell(&chain, &src, path);
                         let key = (rid.to_string(), cid.to_string());
@@ -291,7 +304,8 @@ impl Engine<'_> {
                             class,
                             style: a.style.as_ref().map(text_props),
                             part,
-                            align: *align,
+                            align: align.align,
+                            breaks: align.breaks.clone(),
                         };
                         let (cell, style) = self.cell(&chain, &src, path);
                         spec.paint
@@ -318,7 +332,7 @@ impl Engine<'_> {
         id: &str,
         width: Option<&ColumnWidth>,
         entity: bool,
-    ) -> (Col, Option<ColumnAlign>) {
+    ) -> (Col, Look) {
         let classes = [id.to_string()];
         let style = self
             .cascade
@@ -350,7 +364,17 @@ impl Engine<'_> {
             max: number("max-width"),
             wrap,
         };
-        (col, align_of(&style))
+        let breaks = match style.0.get("wrap.chars") {
+            Some(Scalar::Text(t)) => t.clone(),
+            _ => String::new(),
+        };
+        (
+            col,
+            Look {
+                align: align_of(&style),
+                breaks,
+            },
+        )
     }
 
     /// Styles one cell and prepares its text for measurement.
@@ -366,6 +390,7 @@ impl Engine<'_> {
         let text = (!src.text.is_empty()).then(|| {
             let mut spec = self.text_spec(&style, &src.text, false, path);
             spec.align = align;
+            spec.breaks.clone_from(&src.breaks);
             spec
         });
         let (badge, badge_pad) = match src.badge {
@@ -389,13 +414,14 @@ impl Engine<'_> {
 
     fn measure(&mut self, t: &TextSpec, avail: Option<i64>) -> text::TextLayout {
         let _ = self.spend(t.text.chars().count() as u64);
-        text::layout(
+        text::layout_breaking(
             &t.text,
             t.font,
             Num::from_thousandths(t.size),
             Num::from_thousandths(t.line_height),
             avail.map(|a| Num::from_thousandths(a.max(0))),
             t.align,
+            &t.breaks,
         )
     }
 
@@ -741,6 +767,7 @@ fn heading<'a>(text: &str, class: &[String]) -> Source<'a> {
         style: None,
         part: "header",
         align: None,
+        breaks: String::new(),
     }
 }
 

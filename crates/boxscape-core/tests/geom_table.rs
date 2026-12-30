@@ -322,11 +322,35 @@ fn entities_and_tables_match_widths_only_among_their_own_kind() {
 }
 
 #[test]
-fn entity_types_are_set_apart_by_default() {
-    let g = solve(
-        "elements:\n  e:\n    type: entity\n    columns:\n      id:\n        type: uuid\n        key: pk\n",
-    );
+fn entity_types_are_smaller_than_names_but_in_the_same_font() {
+    let g = solve("elements:\n  e:\n    type: entity\n    columns:\n      id: uuid\n");
     let cells = &g.elements["e"].table.as_ref().unwrap().rows["id"].cells;
-    let font = |c: &str| serde_json::to_value(&cells[c].text.as_ref().unwrap().font).unwrap();
-    assert_ne!(font("type"), font("name"));
+    let text = |c: &str| cells[c].text.as_ref().unwrap();
+    let font = |c: &str| serde_json::to_value(&text(c).font).unwrap();
+    assert_eq!(font("type"), font("name"));
+    assert!(n(text("type").height) > n(text("name").height));
+}
+
+#[test]
+fn wrap_chars_add_break_points_to_a_column() {
+    let body = "elements:
+  t:
+    type: table
+    max-width: 80
+    columns:
+      a: h
+    rows:
+      r:
+        a: customer_shipping_address
+";
+    let lines = |styles: &str| {
+        let g = solve(&format!("{styles}{body}"));
+        let cell = &g.elements["t"].table.as_ref().unwrap().rows["r"].cells["a"];
+        cell.text.as_ref().unwrap().lines.len()
+    };
+    assert_eq!(lines(""), 1);
+    assert_eq!(
+        lines("  - select: table.a::column\n    set:\n      wrap.chars: _\n"),
+        3
+    );
 }

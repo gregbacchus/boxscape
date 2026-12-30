@@ -22,7 +22,7 @@ The title is the element id unless you set `title`. Column ids are unique within
 
 <Example name="erd/shop" />
 
-Entities look different from tables by default: types are small muted monospace, primary key names are bold and nullable names are muted. Each cell is classed `key`, `name` or `type`, plus `pk`, `fk`, `unique` and `nullable`, so `entity.fk.name::cell` styles foreign key names.
+Entities look different from tables by default: types are small and muted, primary key names are bold and nullable names are muted. Each cell is classed `key`, `name` or `type`, plus `pk`, `fk`, `unique` and `nullable`, so `entity.fk.name::cell` styles foreign key names.
 
 ## Cardinality
 
@@ -44,7 +44,7 @@ A `table` has declared `columns` and `rows`. A column is its header text, or a m
 
 Entities with no `size` take the width of the widest entity and line up their `key`, `name` and `type` columns; tables do the same among tables. The style `width.share` changes who matches whom: the default is `entities` or `tables`, `none` opts out, and any other name makes its own group.
 
-A table or entity wraps above its `max-width`, which defaults to the `$size.table.max-width` token (360). Set it as a property on one element, or as a style for many. Columns give way in ascending `wrap.priority`: by default an entity's `type` (1) before its `name` (2), never its `key`; a table's `fill` columns before its `fit` ones. A column never gets narrower than its longest unbreakable word (lines break at spaces and hyphens), so long identifiers can push a table past the maximum.
+A table or entity wraps above its `max-width`, which defaults to the `$size.table.max-width` token (360). Set it as a property on one element, or as a style for many. Columns give way in ascending `wrap.priority`: by default an entity's `type` (1) before its `name` (2), never its `key`; a table's `fill` columns before its `fit` ones. A column never gets narrower than its longest unbreakable word (lines break at spaces and hyphens), so long identifiers can push a table past the maximum. To let them wrap, list more break characters in the column style `wrap.chars`, for example `"_."`.
 
 ## Column styles
 
@@ -55,6 +55,7 @@ A table or entity wraps above its `max-width`, which defaults to the `$size.tabl
 | `column.width` | `fit`, `fill` or a length |
 | `text.align` | `start`, `center`, `end` |
 | `wrap.priority` | whole number, lower gives way first; `none` never wraps |
+| `wrap.chars` | characters a line may also break after, for example `"_."` |
 | `min-width`, `max-width` | a length |
 
 A column's own `width` and `align` win over styles.

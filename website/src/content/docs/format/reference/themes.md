@@ -61,6 +61,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `width.share` | `all`, `none` or a group name | table, entity (feature 008) |
 | `column.width` | `fit` / `fill` / length > 0 | `::column` (feature 008) |
 | `min-width` | length > 0 | `::column` (feature 008) |
+| `wrap.chars` | text: extra characters to break after | `::column` (feature 008) |
 | `wrap.priority` | whole number >= 0 or `none` | `::column` (feature 008) |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
@@ -207,7 +208,7 @@ Rules, in order:
 | `table::row` | `stroke: $color.container.line`, `stroke.width: $stroke.hairline` |
 | `table::cell` | `padding: [$space.1, $space.2, $space.1, $space.2]` |
 | `table::badge` | `fill: $color.text`, `font.size: $font.sm`, `font.weight: bold`, `padding: [0, $space.2, 0, $space.2]`, `stroke: none`, `text.color: $color.canvas` |
-| `entity.type::cell` | `font.family: mono`, `font.size: $font.sm`, `text.color: $color.text-muted` |
+| `entity.type::cell` | `font.size: $font.sm`, `text.color: $color.text-muted` |
 | `entity.pk.name::cell` | `font.weight: 600` |
 | `entity.nullable.name::cell` | `text.color: $color.text-muted` |
 | `entity.key::column` | `wrap.priority: none` |

@@ -21,13 +21,14 @@ A table or entity is laid out as one grid; it is a leaf element.
   (a `key` column appears in all when any has a key).
 - **T9 Maximum width.** `max-width` (element property, else the style, default `$size.table.max-width` = 360)
   narrows columns tier by tier in ascending `wrap.priority`, widest first; `none` and fixed columns never
-  wrap, and no column goes below its longest unbreakable word (the table may then exceed the maximum).
+  wrap, and lines break at spaces, hyphens
+  and the column's `wrap.chars`, and no column goes below its longest unbreakable word (the table may then exceed the maximum).
   Defaults: entity `type` 1, `name` 2, `key` none; table `fill` 1, `fit` 2.
 - **T10 Column styles.** `::column` selects a column by its id or entity role (`table.price::column`,
-  `entity.type::column`): `column.width`, `text.align`, `wrap.priority`, `min-width`, `max-width`. A
+  `entity.type::column`): `column.width`, `text.align`, `wrap.priority`, `wrap.chars`, `min-width`, `max-width`. A
   column's own `width` and `align` win.
 - **T12 Entity defaults.** Entity cells are classed `key`, `name` or `type`, plus `pk`, `fk`, `unique` and
-  `nullable`. The default theme sets types in small muted monospace, primary key names bold and nullable
+  `nullable`. The default theme sets types small and muted, primary key names bold and nullable
   names muted. Tables have none of this.
 - **T11 Cardinality.** Crow's-foot draws the marker of the same name. UML draws the multiplicity beside the
   end, 3 units out from the element and above the line (below it on a bottom side), and no marker.

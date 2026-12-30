@@ -108,6 +108,8 @@ struct TextSpec {
     line_height: i64,
     align: text::Align,
     valign: VAlign,
+    /// Characters a line may also break after (a table column's `wrap.chars`).
+    breaks: String,
 }
 
 #[derive(Clone, Copy)]
@@ -773,6 +775,7 @@ impl<'a> Engine<'a> {
             line_height: num_of(style, "line.height").unwrap_or(LINE_HEIGHT_DEFAULT),
             align,
             valign,
+            breaks: String::new(),
         }
     }
 

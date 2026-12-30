@@ -56,6 +56,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `width.share` | `all`, `none` or a group name | table, entity (feature 008) |
 | `column.width` | `fit` / `fill` / length > 0 | `::column` (feature 008) |
 | `min-width` | length > 0 | `::column` (feature 008) |
+| `wrap.chars` | text: extra characters to break after | `::column` (feature 008) |
 | `wrap.priority` | whole number >= 0 or `none` | `::column` (feature 008) |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |

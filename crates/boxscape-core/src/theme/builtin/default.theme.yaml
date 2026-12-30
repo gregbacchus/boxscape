@@ -257,7 +257,6 @@ rules:
       text.color: $color.canvas
   - select: entity.type::cell
     set:
-      font.family: mono
       font.size: $font.sm
       text.color: $color.text-muted
   - select: entity.pk.name::cell

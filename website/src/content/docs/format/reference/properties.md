@@ -38,6 +38,7 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `text.gap` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `text.valign` | one of top, middle, bottom | no |
 | `width.share` | a name: all, none, or any group name | no |
+| `wrap.chars` | the characters a line may break after, for example _. | no |
 | `wrap.priority` | a whole number of at least 0, or none | no |
 
 ## Slot placements

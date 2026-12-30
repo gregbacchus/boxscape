@@ -18,6 +18,8 @@ enum Kind {
     Family,
     /// A name: any non-empty text.
     Name,
+    /// The characters a line may break after.
+    Chars,
     /// A width limit: a positive length or a `$size.*` token.
     Limit,
     /// `fit`, `fill` or a positive length.
@@ -62,6 +64,7 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("text.gap", Kind::Length),
     ("text.valign", Kind::Enum(&["top", "middle", "bottom"])),
     ("width.share", Kind::Name),
+    ("wrap.chars", Kind::Chars),
     ("wrap.priority", Kind::Priority),
 ];
 
@@ -168,7 +171,9 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             Scalar::Text(t) => t == "normal" || t == "bold" || token_in(t, &["font"]),
             _ => false,
         },
-        Kind::Family | Kind::Name => matches!(value, Scalar::Text(t) if !t.is_empty()),
+        Kind::Family | Kind::Name | Kind::Chars => {
+            matches!(value, Scalar::Text(t) if !t.is_empty())
+        }
         Kind::Limit => {
             length(value, true) || matches!(value, Scalar::Text(t) if token_in(t, &["size"]))
         }
@@ -208,6 +213,7 @@ fn expected_form(kind: Kind) -> String {
         Kind::Weight => "a whole number from 100 to 900, normal, or bold".to_string(),
         Kind::Family => "a font family name".to_string(),
         Kind::Name => "a name: all, none, or any group name".to_string(),
+        Kind::Chars => "the characters a line may break after, for example _.".to_string(),
         Kind::Limit => "a length greater than 0, or a $size.* token".to_string(),
         Kind::ColumnWidth => "fit, fill, or a length greater than 0".to_string(),
         Kind::Priority => "a whole number of at least 0, or none".to_string(),
