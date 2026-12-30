@@ -1,0 +1,38 @@
+---
+title: Icons
+description: "Cloud and UI icons by name."
+---
+import Example from '../../../components/Example.astro';
+
+An `icon` element draws a named icon, with an optional caption below it.
+
+<Example name="icons" />
+
+## Properties
+
+| Property | Required | Meaning |
+|---|---|---|
+| `icon` | yes | `library:name` |
+| `text` | no | Caption below the icon |
+
+## Libraries
+
+| Library | Contents |
+|---|---|
+| `aws` | AWS Architecture Icons |
+| `azure` | Azure and Entra icons |
+| `gcp` | Google Cloud icons |
+| `k8s` | Kubernetes icons |
+| `lucide` | [Lucide](https://lucide.dev), general user-interface icons |
+
+A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. Searching by keyword is planned.
+
+## Size and color
+
+An icon is 48 by 48 unless `size` says otherwise, and keeps its proportions. `lucide` icons take `text.color`. All others are drawn exactly as their owner publishes them.
+
+Connectors meet the icon itself, not the box that holds its caption. A connector leaving from the bottom starts below the caption.
+
+## Licenses
+
+The icons belong to their owners and are not covered by boxscape's own license. Read [`icons/NOTICE.md`](https://github.com/gregbacchus/boxscape/blob/main/crates/boxscape-core/icons/NOTICE.md) before redistributing them.

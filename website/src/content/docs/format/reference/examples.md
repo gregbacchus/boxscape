@@ -3975,6 +3975,50 @@ elements:
       font.size: 10
 ```
 
+## `examples/icons.boxscape.yaml`
+
+![Preview of icons](../../../../../../crates/boxscape-cli/tests/snapshots/default/icons.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Image pipeline
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.5
+    children:
+      user:
+        type: icon
+        icon: lucide:user
+        text: User
+      upload:
+        type: icon
+        icon: aws:aws-lambda
+        text: Resize
+      store:
+        type: icon
+        icon: azure:entra-managed-identities
+        text: Identity
+      run:
+        type: icon
+        icon: gcp:cloud-run
+        text: Publish
+
+connectors:
+  a:
+    from: user
+    to: upload
+  b:
+    from: upload
+    to: store
+  c:
+    from: store
+    to: run
+```
+
 ## `examples/layout/connector-room.boxscape.yaml`
 
 ![Preview of layout/connector-room](../../../../../../crates/boxscape-cli/tests/snapshots/default/layout/connector-room.snap.png)

@@ -146,9 +146,21 @@ pub struct ElementGeometry {
     /// Rows and cells of a table or entity (feature 008).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub table: Option<TableGeometry>,
+    /// Where the icon of an `icon` element is drawn (feature 010).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconGeometry>,
     /// Badges by position, only when the box has any (feature 006).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub badges: BTreeMap<String, BadgeGeometry>,
+}
+
+/// A placed icon.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct IconGeometry {
+    /// `library:name`.
+    pub name: String,
+    /// The square it is drawn in, in diagram space.
+    pub r#box: Rect,
 }
 
 /// A badge: the pill rectangle (diagram space) and its text block.

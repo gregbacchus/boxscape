@@ -217,6 +217,16 @@ Free text with no outline.
 | `text` | string | yes | Text content. |
 | `type` | string | yes |  |
 
+#### `type: icon`
+
+A named icon from a library, with an optional caption below it.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `icon` | string | yes | `library:name`. |
+| `text` | string | no | The caption. |
+| `type` | string | yes |  |
+
 #### `type: container`
 
 A container with slots and children.

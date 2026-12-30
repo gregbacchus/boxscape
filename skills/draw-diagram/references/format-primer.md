@@ -156,7 +156,7 @@ Every diagnostic code, its default severity and what it means.
 | `ref.unknown_token` | Error | A `$token` reference names a token that no theme or diagram defines. |
 | `ref.retired_theme` | Error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | Error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
-| `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. Icons arrive in a later feature. |
+| `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. |
 | `ref.unresolved_external` | Error | A `./` theme path could not be loaded by the resolver. |
 | `value.bad_form` | Error | A value does not match any value form for this property. |
 | `value.cycle` | Error | Relative values form a cycle, such as `a.right` depending on `b.left` depending on `a.right`. |

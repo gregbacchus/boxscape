@@ -916,6 +916,31 @@
           ]
         },
         {
+          "description": "A named icon from a library, with an optional caption below it.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "`library:name`.",
+              "type": "string"
+            },
+            "text": {
+              "description": "The caption.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "icon"
+            }
+          },
+          "required": [
+            "type",
+            "icon"
+          ]
+        },
+        {
           "description": "A container with slots and children.",
           "type": "object",
           "properties": {

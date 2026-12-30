@@ -45,7 +45,7 @@ mod zones;
 
 use super::anchors;
 use super::num::{CANVAS_MARGIN_DEFAULT, LINE_HEIGHT_DEFAULT, RANGE_LIMIT};
-use super::result::{ElementGeometry, Point, Rect, SlotGeometry, TextBox};
+use super::result::{ElementGeometry, IconGeometry, Point, Rect, SlotGeometry, TextBox};
 use super::text::{self, Family, Font, TextLayout};
 
 /// A coordinate axis.
@@ -56,6 +56,9 @@ pub enum Axis {
     /// Vertical.
     Y,
 }
+
+/// The default side of an icon.
+const ICON_SIDE: i64 = 48_000;
 
 impl Axis {
     const fn i(self) -> usize {
@@ -644,6 +647,12 @@ impl<'a> Engine<'a> {
             Body::Text { text } => {
                 node.pad = Self::style_edges(&node.style, "padding");
                 node.text = Some(self.text_spec(&node.style, text, false, &path));
+            }
+            Body::Icon { text, .. } => {
+                node.pad = Self::style_edges(&node.style, "padding");
+                node.text = text
+                    .as_ref()
+                    .map(|t| self.text_spec(&node.style, t, false, &path));
             }
         }
         self.nodes.push(node);
@@ -1268,6 +1277,9 @@ impl<'a> Engine<'a> {
         }
         if self.nodes[n].table.is_some() {
             return self.table_natural(n, axis);
+        }
+        if matches!(self.nodes[n].el.body, Body::Icon { .. }) {
+            return self.icon_natural(n, axis);
         }
         // Boxes and text.
         let pad = self.nodes[n].pad;
@@ -2317,6 +2329,62 @@ impl<'a> Engine<'a> {
             .is_some_and(|node| node.slots.iter().any(|s| s.node == Some(n) && s.turned))
     }
 
+    /// The icon square, then the caption below it, inside the padding.
+    fn icon_natural(&mut self, n: usize, axis: Axis) -> i64 {
+        let pad = self.nodes[n].pad;
+        let gap = self.icon_gap(n);
+        let caption = self
+            .text_layout(n)
+            .map(|t| [t.width.thousandths(), t.height.thousandths()]);
+        match (axis, caption) {
+            (Axis::X, c) => c.map_or(ICON_SIDE, |c| c[0].max(ICON_SIDE)) + pad[1] + pad[3],
+            (Axis::Y, c) => ICON_SIDE + c.map_or(0, |c| c[1] + gap) + pad[0] + pad[2],
+        }
+    }
+
+    fn icon_gap(&self, n: usize) -> i64 {
+        self.nodes
+            .get(n)
+            .and_then(|node| num_of(&node.style, "text.gap"))
+            .unwrap_or(4_000)
+    }
+
+    /// The square an icon is drawn in, and the rectangle left below it for the caption.
+    fn icon_box(&mut self, n: usize, content: [i64; 4]) -> Option<(IconGeometry, [i64; 4])> {
+        let Body::Icon { icon, .. } = &self.nodes.get(n)?.el.body else {
+            return None;
+        };
+        let name = icon.clone();
+        let [x, y, w, h] = content;
+        let below = self
+            .text_layout(n)
+            .map_or(0, |t| t.height.thousandths() + self.icon_gap(n));
+        let side = w.min(h - below).max(0);
+        let top = y + (h - below - side) / 2;
+        let geometry = IconGeometry {
+            name,
+            r#box: Self::rect(x + (w - side) / 2, top, side, side),
+        };
+        let caption = [x, top + side + self.icon_gap(n), w, below];
+        Some((geometry, caption))
+    }
+
+    /// The icon square of node `n` in diagram space, for an `icon` element.
+    fn icon_square(&mut self, n: usize) -> Option<[i64; 4]> {
+        let pad = self.nodes.get(n)?.pad;
+        let (x, y) = (self.abs(n, Axis::X), self.abs(n, Axis::Y));
+        let (w, h) = (self.size(n, Axis::X), self.size(n, Axis::Y));
+        let content = [
+            x + pad[3],
+            y + pad[0],
+            (w - pad[1] - pad[3]).max(0),
+            (h - pad[0] - pad[2]).max(0),
+        ];
+        let (icon, _) = self.icon_box(n, content)?;
+        let r = icon.r#box;
+        Some([r.x, r.y, r.w, r.h].map(Num::thousandths))
+    }
+
     fn text_box(&mut self, n: usize, content: [i64; 4]) -> Option<TextBox> {
         let l = self.text_layout(n)?;
         if self.turned(n) {
@@ -2440,8 +2508,13 @@ impl<'a> Engine<'a> {
                 }
                 None => {}
             }
+            let mut caption_content = text_content;
+            let icon = self.icon_box(n, text_content).map(|(icon, below)| {
+                caption_content = below;
+                icon
+            });
             let (text, texts) = if self.nodes[n].zones.is_empty() {
-                let t = self.text_box(n, text_content);
+                let t = self.text_box(n, caption_content);
                 let published = self.nodes[n].texts_published;
                 let texts = match (&t, published) {
                     (Some(t), true) => {
@@ -2498,6 +2571,7 @@ impl<'a> Engine<'a> {
                         BTreeMap::new()
                     },
                     origin,
+                    icon,
                     badges: geometry_badges,
                     table: self.table_geometry(n).map(|t| (*t).clone()),
                 },

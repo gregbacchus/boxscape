@@ -158,6 +158,12 @@ fn element_node(e: &Element) -> Node {
             }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Icon { icon, text } => {
+            m.push(entry("icon", Node::string(icon.clone())));
+            if let Some(t) = text {
+                m.push(entry("text", Node::string(t.clone())));
+            }
+        }
         Body::Container(c) => container_head(&mut m, c),
         Body::Table(t) => table_entries(&mut m, t),
         Body::Entity(t) => entity_entries(&mut m, t),

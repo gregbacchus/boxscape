@@ -176,7 +176,13 @@ impl Engine<'_> {
             Target::Row(r) => Some(format!("rows.{r}")),
             Target::Cell(r, c) => Some(format!("cells.{r}.{c}")),
         };
-        let rect = self.target_rect(node, slot.as_deref());
+        let mut rect = self.target_rect(node, slot.as_deref());
+        // Connectors meet the icon itself, not the box it shares with its caption (feature 010).
+        if slot.is_none() {
+            if let Some(square) = self.icon_square(node) {
+                rect = square;
+            }
+        }
         let (shape, radius) = if slot.is_some() {
             (Shape::Rectangle, 0)
         } else {
@@ -185,7 +191,7 @@ impl Engine<'_> {
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
         let part = matches!(att.target, Target::Row(_) | Target::Cell(..));
-        let center = if part {
+        let center = if part || rect != self.target_rect(node, slot.as_deref()) {
             [
                 rect[0] + rdiv(i128::from(rect[2]), 2),
                 rect[1] + rdiv(i128::from(rect[3]), 2),
@@ -506,6 +512,14 @@ impl Engine<'_> {
                     e.side = spacing::default_side(other[0] - this[0], other[1] - this[1]);
                     e.fraction = along_fraction(e.rect, e.side, this);
                 }
+            }
+        }
+
+        // An end below a captioned icon leaves from under the caption, not through it.
+        for e in ends.iter_mut().flatten().flatten() {
+            if e.slot.is_none() && e.side == Side::Bottom && self.icon_square(e.node).is_some() {
+                let outer = self.target_rect(e.node, None);
+                e.point[1] += outer[1] + outer[3] - (e.rect[1] + e.rect[3]);
             }
         }
 

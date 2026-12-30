@@ -4,6 +4,7 @@
 mod callouts;
 mod connectors;
 mod fonts;
+mod icons;
 mod tables;
 
 use crate::{
@@ -562,10 +563,13 @@ fn draw(
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
             Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
-            Body::Text { .. } => None,
+            Body::Text { .. } | Body::Icon { .. } => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
+        }
+        if let Some(icon) = &geo.icon {
+            canvas.icon(icon, style)?;
         }
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {

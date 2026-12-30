@@ -1,11 +1,11 @@
 # Tasks: Icons and SVG (010)
 
 ## Phase 1: bundled icons as elements (stories 1 to 3)
-- [ ] T001 `cargo xtask icons`: deterministic packs and notices
-- [ ] T002 Failing tests, then pack reading and name lookup with suggestions
-- [ ] T003 `type: icon` element: reader, canonical form, layout, geometry
-- [ ] T004 Rendering with resvg
-- [ ] T005 Examples, snapshots, docs, skill
+- [x] T001 `cargo xtask icons`: deterministic packs and notices
+- [x] T002 Failing tests, then pack reading and name lookup with suggestions
+- [x] T003 `type: icon` element: reader, canonical form, layout, geometry
+- [x] T004 Rendering with resvg
+- [x] T005 Examples, snapshots, docs, skill
 
 ## Phase 2: icons on other elements and search
 - [ ] T006 `icon:` on boxes, container titles and table headers

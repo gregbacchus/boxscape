@@ -111,6 +111,13 @@ rules:
     set:
       fill: "#e11d48"
       text.color: "#ffffff"
+  - select: icon
+    set:
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      text.align: center
+      text.gap: $space.1
   - select: box
     set:
       fill: $color.fill.blue

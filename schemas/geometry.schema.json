@@ -363,6 +363,17 @@
           "description": "Content box (inside padding and reserved slots).",
           "$ref": "#/$defs/Rect"
         },
+        "icon": {
+          "description": "Where the icon of an `icon` element is drawn (feature 010).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "origin": {
           "description": "For containers: the local origin, in diagram space. Children's `at` coordinates are measured from\nit; it differs from the content box's corner when the container pans (a `fit` axis).",
           "anyOf": [
@@ -460,6 +471,24 @@
         "size",
         "shape",
         "merged"
+      ]
+    },
+    "IconGeometry": {
+      "description": "A placed icon.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The square it is drawn in, in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "name": {
+          "description": "`library:name`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "box"
       ]
     },
     "LabelBox": {

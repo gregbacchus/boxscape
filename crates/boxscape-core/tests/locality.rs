@@ -52,6 +52,11 @@ fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) -> usize {
                 ));
                 old
             }
+            Body::Icon { text, .. } => text.as_mut().map_or(0, |text| {
+                let old = lines(text);
+                *text = format!("edited {tag}");
+                old
+            }),
             Body::Text { text } => {
                 let old = lines(text);
                 *text = format!("edited {tag}");

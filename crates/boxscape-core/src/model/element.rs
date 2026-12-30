@@ -289,6 +289,14 @@ pub enum Body {
         /// Text content.
         text: String,
     },
+    /// A named icon from a library, with an optional caption below it.
+    Icon {
+        /// `library:name`.
+        icon: String,
+        /// The caption.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
+    },
     /// A container with slots and children.
     Container(Container),
     /// A table of columns and rows.
@@ -386,6 +394,7 @@ impl Element {
         match self.body {
             Body::Box { .. } => "box",
             Body::Text { .. } => "text",
+            Body::Icon { .. } => "icon",
             Body::Container(_) => "container",
             Body::Table(_) => "table",
             Body::Entity(_) => "entity",

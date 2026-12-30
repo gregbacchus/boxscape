@@ -565,7 +565,7 @@ pub mod code {
         ),
         (
             "ref.unknown_icon",
-            "An icon reference names an icon that does not exist. Icons arrive in a later feature.",
+            "An icon reference names an icon that does not exist.",
         ),
         (
             "ref.unresolved_external",

@@ -195,6 +195,7 @@ fn describe(f: &Found<'_>) -> String {
     match &f.element.body {
         Body::Box { shape, .. } => shape.as_str().to_string(),
         Body::Text { .. } => "text".to_string(),
+        Body::Icon { .. } => "icon".to_string(),
         Body::Container(_) => "container".to_string(),
         Body::Table(_) => "table".to_string(),
         Body::Entity(_) => "entity".to_string(),

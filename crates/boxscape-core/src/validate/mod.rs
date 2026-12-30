@@ -12,6 +12,7 @@ use crate::model::theme::Scalar;
 mod callouts;
 mod connectors;
 mod containers;
+mod icons;
 mod meta;
 mod references;
 mod structure;
@@ -74,6 +75,7 @@ pub fn validate(
     containers::check(&mut cx);
     tables::check(&mut cx);
     connectors::check(&mut cx);
+    icons::check(&mut cx);
     callouts::check(&mut cx);
     values::check(&mut cx);
     let mut diags = cx.diags;

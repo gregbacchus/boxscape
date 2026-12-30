@@ -9,6 +9,7 @@ pub mod canon;
 pub mod diag;
 pub mod error_example;
 pub mod geom;
+pub mod icons;
 pub mod limits;
 pub mod model;
 pub mod render;

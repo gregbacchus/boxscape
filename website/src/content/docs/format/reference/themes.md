@@ -175,6 +175,7 @@ Rules, in order:
 | `marker.green` | `fill: #059669`, `text.color: #ffffff` |
 | `marker.amber` | `fill: #b45309`, `text.color: #ffffff` |
 | `marker.rose` | `fill: #e11d48`, `text.color: #ffffff` |
+| `icon` | `font.family: $font.base`, `font.size: $font.sm`, `text.align: center`, `text.color: $color.text`, `text.gap: $space.1` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |

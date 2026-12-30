@@ -203,6 +203,7 @@ const BADGE_STYLE: &[&str] = &[
     "text.color",
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
+const ICON_FIELDS: &[&str] = &["icon", "text"];
 const TABLE_FIELDS: &[&str] = &["title", "columns", "rows", "row-styles", "max-width"];
 const ENTITY_FIELDS: &[&str] = &["title", "columns", "max-width"];
 const COLUMN_FIELDS: &[&str] = &["header", "width", "align"];
@@ -273,6 +274,7 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("diagram", DIAGRAM_FIELDS.to_vec()),
         ("element:box", element(BOX_FIELDS)),
         ("element:text", element(TEXT_FIELDS)),
+        ("element:icon", element(ICON_FIELDS)),
         ("element:container", element(CONTAINER_FIELDS)),
         ("element:table", element(TABLE_FIELDS)),
         ("element:entity", element(ENTITY_FIELDS)),
@@ -307,6 +309,7 @@ fn later_feature(ty: &str) -> Option<&'static str> {
 enum ElKind {
     Box,
     Text,
+    Icon,
     Container,
     Table,
     Entity,
@@ -1076,16 +1079,17 @@ impl Rd<'_> {
         let (extra, kind): (&[&str], ElKind) = match ty.as_str() {
             "box" => (BOX_FIELDS, ElKind::Box),
             "text" => (TEXT_FIELDS, ElKind::Text),
+            "icon" => (ICON_FIELDS, ElKind::Icon),
             "container" => (CONTAINER_FIELDS, ElKind::Container),
             "table" => (TABLE_FIELDS, ElKind::Table),
             "entity" => (ENTITY_FIELDS, ElKind::Entity),
             other => {
                 let (msg, hint) = later_feature(other).map_or_else(
                     || {
-                        let known = ["box", "container", "text", "table", "entity"];
+                        let known = ["box", "container", "text", "icon", "table", "entity"];
                         let h = nearest(known, other).map_or_else(
                             || {
-                                "Valid types in this version: box, container, text, table, entity."
+                                "Valid types in this version: box, container, text, icon, table, entity."
                                     .to_string()
                             },
                             |n| format!("Did you mean '{n}'?"),
@@ -1138,6 +1142,7 @@ impl Rd<'_> {
         let mut text_node: Option<&Node> = None;
         let mut badge_node: Option<&Node> = None;
         let mut title: Option<String> = None;
+        let mut icon: Option<String> = None;
         let mut columns: Option<&Node> = None;
         let mut rows: Option<&Node> = None;
         let mut row_styles: Option<&Node> = None;
@@ -1162,6 +1167,7 @@ impl Rd<'_> {
                     }
                     "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
+                    "icon" if kind == ElKind::Icon => icon = rd.string(v),
                     "title" if is_tabular => title = rd.string(v),
                     "columns" if is_tabular => columns = Some(v),
                     "rows" if kind == ElKind::Table => rows = Some(v),
@@ -1231,6 +1237,17 @@ impl Rd<'_> {
                 text: text_parts,
                 badge,
             }
+        } else if kind == ElKind::Icon {
+            let Some(icon) = icon else {
+                self.err(
+                    code::SCHEMA_MISSING_PROPERTY,
+                    span,
+                    "An icon element needs 'icon'.",
+                    "Add icon: library:name, such as lucide:globe.",
+                );
+                return None;
+            };
+            Body::Icon { icon, text }
         } else {
             let Some(t) = text else {
                 self.err(
