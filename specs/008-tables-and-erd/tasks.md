@@ -25,3 +25,4 @@ Each task is test-first.
 - [x] T010 Shared widths and aligned entity columns (FR-010)
 - [x] T011 Default maximum width and wrap order (FR-011)
 - [x] T012 Cascading `max-width`, `width.share` and `::column` styles; docs, example, skill (FR-012, FR-007)
+- [x] T013 `wrap.chars` column style; no monospace types by default (FR-012, FR-013)
