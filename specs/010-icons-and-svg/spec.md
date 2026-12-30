@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft (one open decision: FR-006)
+**Status**: Draft
 
 **Input**: "Add support for sequence diagrams, icons and SVGs - mindmaps can wait." Icon sets: "Lucide, brand logos, and most importantly cloud infra, e.g. AWS, Google Cloud, Azure, Entra, and others; include new things to do with AI and agentic flows, e.g. all the components related to them. There should be libraries for much of this." SVG means SVG objects placed in a diagram; SVG output is out of scope.
 
@@ -29,7 +29,7 @@ An agent draws AWS, Azure, Entra or Google Cloud architecture with each vendor's
 **Acceptance Scenarios**:
 
 1. **Given** the vendor's set is available, **When** a diagram names a service, **Then** the official icon is drawn unmodified.
-2. **Given** the set is not available, **When** validated, **Then** the error says exactly how to add it.
+2. **Given** a brand logo and no brand set installed, **When** validated or rendered, **Then** the error says exactly how to install it.
 
 ### User Story 3 - AI and agentic components (Priority: P1)
 
@@ -53,10 +53,10 @@ An agent supplies its own SVG as an object or an icon, with named anchors for co
 
 - **FR-001**: Icons MUST be referenced by namespaced, versioned name (001 FR-035).
 - **FR-002**: An icon MUST be usable alone and on a box, a container's `icon` slot and a table or entity header.
-- **FR-003**: General (Lucide), brand, AI-provider and AI/agentic concept libraries MUST work with no setup.
+- **FR-003**: These MUST work with no setup: AWS, Azure (which carries the Entra icons), Google Cloud, Kubernetes, Lucide for general UI icons, and an original set of AI/agentic components.
 - **FR-004**: Single-color icons MUST take their color from the theme; full-color vendor icons MUST keep their colors and shape.
 - **FR-005**: Agents MUST be able to search icons by name and keyword, from the CLI and MCP.
-- **FR-006**: AWS, Azure, Entra and Google Cloud sets MUST be available. **[NEEDS CLARIFICATION: how they are obtained.]** Their pages permit use in diagrams; none states a right to redistribute, and Microsoft restricts copying and distribution to the permitted use (see research.md).
+- **FR-006**: Brand logos (including AI provider logos) MUST be installed explicitly. Using one that is not installed MUST fail with an error that says how to install it. The general-purpose UI icons of the upstream brand source are not used.
 - **FR-007**: Other sets MUST be addable the same way, without a new boxscape release.
 - **FR-008**: Rendering MUST stay deterministic: a diagram records which version of each added set it needs, and a mismatch is reported.
 - **FR-009**: The core library MUST NOT access the network (constitution).
@@ -73,4 +73,5 @@ An agent supplies its own SVG as an object or an icon, with named anchors for co
 ## Assumptions
 
 - SVG output is a separate, later feature.
+- Bundling the Azure and Entra icons is the maintainer's decision, made knowing Microsoft's terms limit copying and distribution (research.md).
 - Trademarks remain their owners'; bundling a logo grants no right to it.
