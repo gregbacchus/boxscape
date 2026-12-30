@@ -16,6 +16,14 @@ enum Kind {
     Positive,
     Weight,
     Family,
+    /// A name: any non-empty text.
+    Name,
+    /// A width limit: a positive length or a `$size.*` token.
+    Limit,
+    /// `fit`, `fill` or a positive length.
+    ColumnWidth,
+    /// A whole number from 0, or `none`.
+    Priority,
     Edges,
     Enum(&'static [&'static str]),
 }
@@ -23,6 +31,7 @@ enum Kind {
 const PROPERTIES: &[(&str, Kind)] = &[
     ("align", Kind::Enum(&["start", "center", "end", "stretch"])),
     ("cardinality.notation", Kind::Enum(&["crowfoot", "uml"])),
+    ("column.width", Kind::ColumnWidth),
     ("fill", Kind::Color),
     ("font.family", Kind::Family),
     ("font.size", Kind::PositiveLength),
@@ -38,6 +47,8 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("line.height", Kind::Positive),
     ("margin", Kind::Edges),
     ("marker.size", Kind::PositiveLength),
+    ("max-width", Kind::Limit),
+    ("min-width", Kind::PositiveLength),
     ("opacity", Kind::Unit),
     ("padding", Kind::Edges),
     ("radius", Kind::Length),
@@ -50,6 +61,8 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("text.color", Kind::Color),
     ("text.gap", Kind::Length),
     ("text.valign", Kind::Enum(&["top", "middle", "bottom"])),
+    ("width.share", Kind::Name),
+    ("wrap.priority", Kind::Priority),
 ];
 
 /// Properties that inherit from the nearest ancestor (contracts/theme-rules.md).
@@ -155,7 +168,18 @@ pub fn check_property(name: &str, value: &Scalar) -> Result<(), Diagnostic> {
             Scalar::Text(t) => t == "normal" || t == "bold" || token_in(t, &["font"]),
             _ => false,
         },
-        Kind::Family => matches!(value, Scalar::Text(t) if !t.is_empty()),
+        Kind::Family | Kind::Name => matches!(value, Scalar::Text(t) if !t.is_empty()),
+        Kind::Limit => {
+            length(value, true) || matches!(value, Scalar::Text(t) if token_in(t, &["size"]))
+        }
+        Kind::ColumnWidth => {
+            matches!(value, Scalar::Text(t) if t == "fit" || t == "fill") || length(value, true)
+        }
+        Kind::Priority => match value {
+            Scalar::Number(n) => n.thousandths() >= 0 && n.thousandths() % 1000 == 0,
+            Scalar::Text(t) => t == "none",
+            _ => false,
+        },
         Kind::Edges => match value {
             Scalar::List(items) => items.len() == 4 && items.iter().all(|i| length(i, false)),
             other => length(other, false),
@@ -183,6 +207,10 @@ fn expected_form(kind: Kind) -> String {
         Kind::Positive => "a number greater than 0".to_string(),
         Kind::Weight => "a whole number from 100 to 900, normal, or bold".to_string(),
         Kind::Family => "a font family name".to_string(),
+        Kind::Name => "a name: all, none, or any group name".to_string(),
+        Kind::Limit => "a length greater than 0, or a $size.* token".to_string(),
+        Kind::ColumnWidth => "fit, fill, or a length greater than 0".to_string(),
+        Kind::Priority => "a whole number of at least 0, or none".to_string(),
         Kind::Edges => "a length, or a list of four lengths [top, right, bottom, left]".to_string(),
         Kind::Enum(options) => format!("one of {}", options.join(", ")),
     }

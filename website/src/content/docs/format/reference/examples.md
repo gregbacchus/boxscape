@@ -909,6 +909,56 @@ connectors:
       to: zero-or-many
 ```
 
+## `examples/erd/widths.boxscape.yaml`
+
+![Preview of erd/widths](../../../../../../crates/boxscape-cli/tests/snapshots/default/erd/widths.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Consistent widths and wrapping
+
+styles:
+  - select: entity
+    set:
+      max-width: 260
+  - select: .lookup
+    set:
+      max-width: $size.table.max-width
+      width.share: lookup
+  - select: entity.name::column
+    set:
+      max-width: 120
+      min-width: 90
+      text.align: end
+  - select: entity.type::column
+    set:
+      column.width: fill
+      wrap.priority: 1
+
+elements:
+  events:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      occurred_at: timestamp with time zone not null
+      payload: jsonb
+  accounts:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      name: text
+  currencies:
+    type: entity
+    class:
+      - lookup
+    columns:
+      code: char(3)
+```
+
 ## `examples/geometry/anchor-all-nine.boxscape.yaml`
 
 ![Preview of geometry/anchor-all-nine](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-all-nine.snap.png)

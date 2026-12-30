@@ -199,8 +199,8 @@ const BADGE_STYLE: &[&str] = &[
     "text.color",
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
-const TABLE_FIELDS: &[&str] = &["title", "columns", "rows", "row-styles"];
-const ENTITY_FIELDS: &[&str] = &["title", "columns"];
+const TABLE_FIELDS: &[&str] = &["title", "columns", "rows", "row-styles", "max-width"];
+const ENTITY_FIELDS: &[&str] = &["title", "columns", "max-width"];
 const COLUMN_FIELDS: &[&str] = &["header", "width", "align"];
 const ATTRIBUTE_FIELDS: &[&str] = &["type", "key", "nullable", "references", "class", "style"];
 const CELL_FIELDS: &[&str] = &["text", "badge", "class", "style"];
@@ -1152,7 +1152,12 @@ impl Rd<'_> {
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
                     "min-size" => el.min_size = rd.value_pair(v, ValueCtx::element_position()),
                     "max-size" => el.max_size = rd.value_pair(v, ValueCtx::element_position()),
-                    "max-width" if matches!(kind, ElKind::Box | ElKind::Text) => {
+                    "max-width"
+                        if matches!(
+                            kind,
+                            ElKind::Box | ElKind::Text | ElKind::Table | ElKind::Entity
+                        ) =>
+                    {
                         el.max_width = rd.length(v);
                     }
                     "margin" => el.margin = rd.margin(v),
@@ -1314,11 +1319,11 @@ impl Rd<'_> {
                 rd.record(e.key_span, e.value.span);
                 match e.key.as_str() {
                     "header" => c.header = rd.string(&e.value).unwrap_or_default(),
-                    "width" => c.width = rd.column_width(&e.value).unwrap_or_default(),
+                    "width" => c.width = rd.column_width(&e.value),
                     "align" => {
                         let table: Vec<(&str, ColumnAlign)> =
                             ColumnAlign::ALL.iter().map(|a| (a.as_str(), *a)).collect();
-                        c.align = rd.enumeration(&e.value, &table).unwrap_or_default();
+                        c.align = rd.enumeration(&e.value, &table);
                     }
                     _ => {}
                 }

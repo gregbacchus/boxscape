@@ -75,6 +75,10 @@ The same document renders as crow's-foot or as UML multiplicity labels, chosen p
 - **FR-007**: Documentation, examples and shipped skills (including a new `draw-erd` skill) MUST be updated in the same change.
 - **FR-008**: CLI and MCP MUST render tables and entities identically.
 - **FR-009**: Resource limits MUST cover columns, rows and cells.
+- **FR-010**: Tables and entities without a size MUST share a width by default, and entities their column positions; styles MUST be able to opt out or form groups.
+- **FR-011**: Tables and entities MUST have a default maximum width, from a theme token, above which text wraps, taking space from the least important columns first.
+- **FR-013**: Entities MUST have their own default look and behavior, distinct from plain tables and overridable by styles.
+- **FR-012**: Width limits and column behavior (width rule, alignment, wrap order, minimum and maximum) MUST be settable through cascading styles.
 
 ### Key Entities
 

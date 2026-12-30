@@ -64,6 +64,10 @@ const FIXED: &[(&str, &str)] = &[
         "size.box.height",
         "Height of a box that has no `size`: a length, or `fit` for the text height.",
     ),
+    (
+        "size.table.max-width",
+        "Width above which the columns of a table or entity wrap: the default `max-width` style.",
+    ),
 ];
 
 /// Every built-in token with its purpose, sorted by name.

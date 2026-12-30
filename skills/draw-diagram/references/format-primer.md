@@ -77,6 +77,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$radius.pill` | Length | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | Size | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | Size | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.table.max-width` | Size | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | Length | `4` | Smallest spacing step. |
 | `$space.2` | Length | `8` | Small spacing step. |
 | `$space.3` | Length | `16` | Medium spacing step: padding inside boxes and slot bands. |

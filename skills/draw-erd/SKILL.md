@@ -16,6 +16,8 @@ Read `draw-diagram` first for the workflow and format basics.
 5. **`references` is data only.** It is checked but draws nothing; add a connector to show the relationship.
 6. **`table`** is for anything that is not a database: `columns` (header text, or `header`, `width`, `align`), `rows` keyed by id, `row-styles` to highlight a row, `badge` in a cell.
 
+7. **Leave widths alone.** Entities and tables already share one width, line up their columns and wrap above 360. To tune, use styles: `max-width` on `entity`, `width.share: <group>` to size a set together, `wrap.priority` or `column.width` on `entity.type::column` or `table.price::column`. Do not set `size` just to match widths.
+
 A long schema does not read well as one row of boxes: group related entities in containers with `layout: {mode: grid}`, or draw several diagrams.
 
 ## Examples

@@ -56,10 +56,12 @@ impl ColumnAlign {
 pub struct Column {
     /// Header text; empty for none.
     pub header: String,
-    /// Width rule.
-    pub width: ColumnWidth,
-    /// Text alignment.
-    pub align: ColumnAlign,
+    /// Width rule; absent leaves it to the `column.width` style, else `fit`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<ColumnWidth>,
+    /// Text alignment; absent leaves it to the column's `text.align` style, else `start`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub align: Option<ColumnAlign>,
 }
 
 /// A cell: text, with an optional badge, classes and style.

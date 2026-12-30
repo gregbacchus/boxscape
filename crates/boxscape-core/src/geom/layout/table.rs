@@ -1,9 +1,10 @@
 //! Table and entity layout (feature 008): one grid for both.
 //!
 //! A column is fixed, fit (widest cell) or fill (an equal share of the rest); a row is as tall as its
-//! tallest cell; the title and header rows stack above the body rows.
+//! tallest cell; the title and header rows stack above the body rows. Elements with no `size` share one
+//! width per `width.share` group, and the entities of a group share their columns.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use crate::geom::result::{
@@ -12,7 +13,7 @@ use crate::geom::result::{
 use crate::geom::text;
 use crate::model::element::{Body, Element};
 use crate::model::table::{ColumnAlign, ColumnWidth, ENTITY_CELLS};
-use crate::model::theme::Style;
+use crate::model::theme::{Scalar, Style};
 use crate::value::Num;
 
 use super::{Axis, Engine, Rule, TextSpec, rdiv};
@@ -28,6 +29,7 @@ pub(crate) struct TablePaint {
     pub badges: BTreeMap<(String, String), Style>,
 }
 
+#[derive(Clone)]
 struct Cell {
     text: Option<TextSpec>,
     badge: Option<TextSpec>,
@@ -36,23 +38,52 @@ struct Cell {
     badge_pad: [i64; 4],
 }
 
+#[derive(Clone)]
 struct Row {
     id: String,
     cells: Vec<Cell>,
 }
 
+#[derive(Clone)]
 struct Col {
     id: String,
-    width: ColumnWidth,
+    width: Width,
+    min: Option<i64>,
+    max: Option<i64>,
+    /// When the column gives way to wrapping, lower first; `None` never.
+    wrap: Option<i64>,
+}
+
+/// A column's width rule with its length resolved.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Width {
+    Fit,
+    Fill,
+    Fixed(i64),
+}
+
+/// The column widths shared by the tables and entities of one `width.share` group.
+#[derive(Clone, Default)]
+pub(super) struct Shared {
+    /// Natural and minimum width of the `key`, `name` and `type` columns of entities.
+    entity: [[i64; 2]; 3],
+    /// The widest natural width of any of them.
+    total: i64,
 }
 
 /// The measured parts of one table node.
+#[derive(Clone)]
 pub(super) struct TableSpec {
     title: Option<Cell>,
     header: Option<Row>,
     cols: Vec<Col>,
     rows: Vec<Row>,
     pub(super) paint: TablePaint,
+    entity: bool,
+    /// The `width.share` group whose widths it takes; `None` with a `size` or `width.share: none`.
+    group: Option<String>,
+    /// The width above which columns wrap: `max-width`, else the style's.
+    max: Option<i64>,
 }
 
 /// A laid-out table: column widths and row heights.
@@ -83,7 +114,7 @@ struct Source<'a> {
     style: Option<Style>,
     /// The part name the cell's style is selected by.
     part: &'static str,
-    align: ColumnAlign,
+    align: Option<ColumnAlign>,
 }
 
 impl Engine<'_> {
@@ -99,12 +130,27 @@ impl Engine<'_> {
         let classes = el.class.clone();
         let mut chain: Vec<&Element> = chain.to_vec();
         chain.push(el);
+        let style = self.cascade.element(self.loaded, &chain);
+        // Entities and tables each match their own kind unless `width.share` says otherwise.
+        let group = match style.0.get("width.share") {
+            Some(Scalar::Text(t)) => t.clone(),
+            _ if matches!(el.body, Body::Entity(_)) => "entities".to_string(),
+            _ => "tables".to_string(),
+        };
+        let max = match (&el.max_width, style.0.get("max-width")) {
+            (Some(m), _) => Some(self.length(m).max(0)),
+            (None, Some(Scalar::Number(v))) => Some(v.thousandths()),
+            _ => None,
+        };
         let mut spec = TableSpec {
             title: None,
             header: None,
             cols: Vec::new(),
             rows: Vec::new(),
             paint: TablePaint::default(),
+            entity: matches!(el.body, Body::Entity(_)),
+            group: (el.size.is_none() && group != "none").then_some(group),
+            max,
         };
         match &el.body {
             Body::Table(t) => {
@@ -113,17 +159,17 @@ impl Engine<'_> {
                     spec.title = Some(cell);
                     spec.paint.title = Some(style);
                 }
+                let mut aligns = Vec::new();
                 for (cid, c) in &t.columns {
-                    spec.cols.push(Col {
-                        id: cid.to_string(),
-                        width: c.width.clone(),
-                    });
+                    let (col, align) = self.column(&chain, cid.as_str(), c.width.as_ref(), false);
+                    spec.cols.push(col);
+                    aligns.push(c.align.or(align));
                 }
                 if t.columns.values().any(|c| !c.header.is_empty()) {
                     let mut cells = Vec::new();
-                    for (cid, c) in &t.columns {
+                    for ((cid, c), align) in t.columns.iter().zip(&aligns) {
                         let mut src = heading(&c.header, &classes);
-                        src.align = c.align;
+                        src.align = *align;
                         let (cell, style) = self.cell(&chain, &src, path);
                         spec.paint.header_cells.insert(cid.to_string(), style);
                         cells.push(cell);
@@ -147,7 +193,7 @@ impl Engine<'_> {
                         .part(self.loaded, &chain, "row", &class, inline);
                     spec.paint.rows.insert(rid.to_string(), row_style);
                     let mut out = Vec::new();
-                    for (cid, c) in &t.columns {
+                    for (cid, align) in t.columns.keys().zip(&aligns) {
                         let value = cells.get(cid);
                         let mut classes = class.clone();
                         let mut style = inline.map(text_props);
@@ -167,7 +213,7 @@ impl Engine<'_> {
                             badge_class: value.map(|v| v.part.class.clone()).unwrap_or_default(),
                             style,
                             part: "cell",
-                            align: c.align,
+                            align: *align,
                         };
                         let (cell, style) = self.cell(&chain, &src, path);
                         let key = (rid.to_string(), cid.to_string());
@@ -197,11 +243,11 @@ impl Engine<'_> {
                 spec.paint.title = Some(style);
                 let keyed = e.columns.values().any(|a| !a.key.is_empty());
                 let shown = ENTITY_CELLS.iter().skip(usize::from(!keyed));
+                let mut aligns = Vec::new();
                 for name in shown.clone() {
-                    spec.cols.push(Col {
-                        id: (*name).to_string(),
-                        width: ColumnWidth::Fit,
-                    });
+                    let (col, align) = self.column(&chain, name, None, true);
+                    spec.cols.push(col);
+                    aligns.push(align);
                 }
                 for (rid, a) in &e.columns {
                     let row_style =
@@ -209,7 +255,7 @@ impl Engine<'_> {
                             .part(self.loaded, &chain, "row", &a.class, a.style.as_ref());
                     spec.paint.rows.insert(rid.to_string(), row_style);
                     let mut out = Vec::new();
-                    for name in shown.clone() {
+                    for (name, align) in shown.clone().zip(&aligns) {
                         let (text, part) = match *name {
                             "key" => (
                                 a.key
@@ -225,14 +271,27 @@ impl Engine<'_> {
                                 (format!("{}{mark}", a.data_type), "cell")
                             }
                         };
+                        // Cells are classed by role and by what the column is, so themes can tell
+                        // an entity's types and keys apart.
+                        let mut class = a.class.clone();
+                        class.push((*name).to_string());
+                        class.extend(
+                            a.key
+                                .iter()
+                                .map(|k| k.label().to_ascii_lowercase())
+                                .map(|k| if k == "uk" { "unique".to_string() } else { k }),
+                        );
+                        if a.nullable {
+                            class.push("nullable".to_string());
+                        }
                         let src = Source {
                             text,
                             badge: None,
                             badge_class: Vec::new(),
-                            class: a.class.clone(),
+                            class,
                             style: a.style.as_ref().map(text_props),
                             part,
-                            align: ColumnAlign::Start,
+                            align: *align,
                         };
                         let (cell, style) = self.cell(&chain, &src, path);
                         spec.paint
@@ -251,12 +310,55 @@ impl Engine<'_> {
         Some(spec)
     }
 
+    /// The column `id` with its `::column` style applied, and the alignment that style gives.
+    /// `width` is the column's own, which wins over `column.width`.
+    fn column(
+        &mut self,
+        chain: &[&Element],
+        id: &str,
+        width: Option<&ColumnWidth>,
+        entity: bool,
+    ) -> (Col, Option<ColumnAlign>) {
+        let classes = [id.to_string()];
+        let style = self
+            .cascade
+            .part(self.loaded, chain, "column", &classes, None);
+        let number = |key: &str| match style.0.get(key) {
+            Some(Scalar::Number(v)) => Some(v.thousandths()),
+            _ => None,
+        };
+        let width = match width {
+            Some(ColumnWidth::Fit) => Width::Fit,
+            Some(ColumnWidth::Fill) => Width::Fill,
+            Some(ColumnWidth::Fixed(l)) => Width::Fixed(self.length(l)),
+            None => match style.0.get("column.width") {
+                Some(Scalar::Text(t)) if t == "fill" => Width::Fill,
+                Some(Scalar::Number(v)) => Width::Fixed(v.thousandths()),
+                _ => Width::Fit,
+            },
+        };
+        let wrap = match style.0.get("wrap.priority") {
+            Some(Scalar::Number(v)) => Some(v.thousandths()),
+            Some(Scalar::Text(t)) if t == "none" => None,
+            _ if entity || width == Width::Fill => Some(1000),
+            _ => Some(2000),
+        };
+        let col = Col {
+            id: id.to_string(),
+            width,
+            min: number("min-width"),
+            max: number("max-width"),
+            wrap,
+        };
+        (col, align_of(&style))
+    }
+
     /// Styles one cell and prepares its text for measurement.
     fn cell(&mut self, chain: &[&Element], src: &Source<'_>, path: &str) -> (Cell, Style) {
         let style = self
             .cascade
             .part(self.loaded, chain, src.part, &src.class, src.style.as_ref());
-        let align = match src.align {
+        let align = match src.align.or_else(|| align_of(&style)).unwrap_or_default() {
             ColumnAlign::Start => text::Align::Start,
             ColumnAlign::Center => text::Align::Center,
             ColumnAlign::End => text::Align::End,
@@ -326,37 +428,152 @@ impl Engine<'_> {
         ]
     }
 
+    /// Gives the entities of a group the same columns: a `key` column when any of them has one.
+    pub(super) fn share_columns(&mut self) {
+        let keyed: BTreeSet<String> = self
+            .nodes
+            .iter()
+            .filter_map(|n| n.table.as_ref())
+            .filter(|t| t.entity && t.cols.iter().any(|c| c.id == ENTITY_CELLS[0]))
+            .filter_map(|t| t.group.clone())
+            .collect();
+        for node in &mut self.nodes {
+            let Some(table) = &mut node.table else {
+                continue;
+            };
+            let wanted = table.group.as_ref().is_some_and(|g| keyed.contains(g));
+            if !(table.entity && wanted) || table.cols.iter().any(|c| c.id == ENTITY_CELLS[0]) {
+                continue;
+            }
+            let t = Rc::make_mut(table);
+            t.cols.insert(
+                0,
+                Col {
+                    id: ENTITY_CELLS[0].to_string(),
+                    width: Width::Fit,
+                    min: None,
+                    max: None,
+                    wrap: None,
+                },
+            );
+            for row in &mut t.rows {
+                let Some(first) = row.cells.first() else {
+                    continue;
+                };
+                let empty = Cell {
+                    text: None,
+                    badge: None,
+                    pad: first.pad,
+                    badge_pad: [0; 4],
+                };
+                row.cells.insert(0, empty);
+                if let Some(style) = t
+                    .paint
+                    .cells
+                    .get(&(row.id.clone(), ENTITY_CELLS[1].to_string()))
+                    .cloned()
+                {
+                    t.paint
+                        .cells
+                        .insert((row.id.clone(), ENTITY_CELLS[0].to_string()), style);
+                }
+            }
+        }
+    }
+
+    /// `[natural, minimum]` width of each column: the widest cell, unwrapped and fully wrapped.
+    fn column_widths(&mut self, spec: &TableSpec) -> Vec<[i64; 2]> {
+        let mut out = Vec::with_capacity(spec.cols.len());
+        for (i, col) in spec.cols.iter().enumerate() {
+            if let Width::Fixed(w) = col.width {
+                out.push([w, w]);
+                continue;
+            }
+            let mut w = [0, 0];
+            for row in spec.header.iter().chain(&spec.rows) {
+                if let Some(c) = row.cells.get(i) {
+                    w[0] = w[0].max(self.cell_size(c, None)[0]);
+                    w[1] = w[1].max(self.cell_size(c, Some(0))[0]);
+                }
+            }
+            if let Some(min) = col.min {
+                w[1] = w[1].max(min);
+            }
+            if let Some(max) = col.max {
+                w[0] = w[0].min(max);
+            }
+            w[0] = w[0].max(w[1]);
+            out.push(w);
+        }
+        out
+    }
+
+    fn title_width(&mut self, spec: &TableSpec) -> i64 {
+        spec.title
+            .as_ref()
+            .map_or(0, |c| self.cell_size(c, None)[0])
+    }
+
+    /// The widths shared by `group`, computed once from its tables and entities.
+    fn shared_widths(&mut self, group: &str) -> Rc<Shared> {
+        if let Some(s) = self.shared_tables.get(group) {
+            return Rc::clone(s);
+        }
+        let specs: Vec<Rc<TableSpec>> = self
+            .nodes
+            .iter()
+            .filter_map(|n| n.table.clone())
+            .filter(|t| t.group.as_deref() == Some(group))
+            .collect();
+        let mut shared = Shared::default();
+        let measured: Vec<_> = specs
+            .iter()
+            .map(|spec| (spec, self.column_widths(spec)))
+            .collect();
+        for (spec, widths) in &measured {
+            for (col, w) in spec.cols.iter().zip(widths) {
+                if let Some(k) = ENTITY_CELLS
+                    .iter()
+                    .position(|c| spec.entity && *c == col.id)
+                {
+                    shared.entity[k][0] = shared.entity[k][0].max(w[0]);
+                    shared.entity[k][1] = shared.entity[k][1].max(w[1]);
+                }
+            }
+        }
+        for (spec, mut widths) in measured {
+            share(spec, &mut widths, &shared);
+            let sum: i64 = widths.iter().map(|w| w[0]).sum();
+            shared.total = shared.total.max(sum).max(self.title_width(spec));
+        }
+        let shared = Rc::new(shared);
+        self.shared_tables
+            .insert(group.to_string(), Rc::clone(&shared));
+        shared
+    }
+
     /// Column widths and row heights of `spec` in a table `total` wide, or at its natural width.
     fn grid(&mut self, spec: &TableSpec, total: Option<i64>) -> Grid {
-        let mut widths = Vec::with_capacity(spec.cols.len());
-        for (i, col) in spec.cols.iter().enumerate() {
-            let w = if let ColumnWidth::Fixed(l) = &col.width {
-                self.length(l)
-            } else {
-                let mut w = 0;
-                for row in spec.header.iter().chain(&spec.rows) {
-                    if let Some(c) = row.cells.get(i) {
-                        w = w.max(self.cell_size(c, None)[0]);
-                    }
-                }
-                w
-            };
-            widths.push(w);
+        let mut both = self.column_widths(spec);
+        let mut natural = self.title_width(spec);
+        if let Some(group) = &spec.group {
+            let shared = self.shared_widths(group);
+            share(spec, &mut both, &shared);
+            natural = natural.max(shared.total);
         }
-        let title_w = spec
-            .title
-            .as_ref()
-            .map_or(0, |c| self.cell_size(c, None)[0]);
-        let target = total.unwrap_or(title_w);
-        let fills: Vec<usize> = spec
-            .cols
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| c.width == ColumnWidth::Fill)
-            .map(|(i, _)| i)
-            .collect();
+        let mins: Vec<i64> = both.iter().map(|w| w[1]).collect();
+        let mut widths: Vec<i64> = both.iter().map(|w| w[0]).collect();
         let sum: i64 = widths.iter().sum();
-        if total.is_some() && !fills.is_empty() {
+        let target = total.unwrap_or_else(|| {
+            let wide = natural.max(sum);
+            spec.max.map_or(wide, |m| wide.min(m))
+        });
+        let fills: Vec<usize> = (0..spec.cols.len())
+            .filter(|&i| spec.cols[i].width == Width::Fill)
+            .collect();
+        if sum > target {
+            squeeze(&mut widths, &mins, &pressure(spec), sum - target);
+        } else if total.is_some() && !fills.is_empty() {
             let fixed: i64 = sum - fills.iter().map(|&i| widths[i]).sum::<i64>();
             let count = i64::try_from(fills.len()).unwrap_or(1);
             let left = (target - fixed).max(0);
@@ -364,22 +581,14 @@ impl Engine<'_> {
                 let k = i64::try_from(k).unwrap_or(0);
                 widths[i] = left / count + i64::from(k < left % count);
             }
-        } else if target > sum {
-            if let Some(last) = widths.last_mut() {
-                *last += target - sum;
-            }
+        } else if let Some(last) = widths.last_mut() {
+            *last += target - sum;
         }
         let width: i64 = widths.iter().sum();
-        let wrap = |col: &Col, w: i64| {
-            matches!(col.width, ColumnWidth::Fixed(_))
-                || (total.is_some() && col.width == ColumnWidth::Fill && w > 0)
-        };
         let heights = |e: &mut Self, row: &Row| {
             let mut h = 0;
             for (i, c) in row.cells.iter().enumerate() {
-                let w = widths[i];
-                let avail = wrap(&spec.cols[i], w).then_some(w);
-                h = h.max(e.cell_size(c, avail)[1]);
+                h = h.max(e.cell_size(c, Some(widths[i]))[1]);
             }
             h
         };
@@ -531,7 +740,7 @@ fn heading<'a>(text: &str, class: &[String]) -> Source<'a> {
         class: class.to_vec(),
         style: None,
         part: "header",
-        align: ColumnAlign::Start,
+        align: None,
     }
 }
 
@@ -543,4 +752,70 @@ fn text_props(s: &Style) -> Style {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect(),
     )
+}
+
+/// Widens the columns of an entity to the shared ones.
+fn share(spec: &TableSpec, widths: &mut [[i64; 2]], shared: &Shared) {
+    if !spec.entity {
+        return;
+    }
+    for (col, w) in spec.cols.iter().zip(widths) {
+        if let Some(k) = ENTITY_CELLS.iter().position(|c| *c == col.id) {
+            *w = shared.entity[k];
+        }
+    }
+}
+
+/// The columns that wrap, in tiers that give way in turn: ascending `wrap.priority`. Fixed columns and
+/// those with priority `none` never do.
+fn pressure(spec: &TableSpec) -> Vec<Vec<usize>> {
+    let mut tiers: BTreeMap<i64, Vec<usize>> = BTreeMap::new();
+    for (i, col) in spec.cols.iter().enumerate() {
+        if let (Some(p), false) = (col.wrap, matches!(col.width, Width::Fixed(_))) {
+            tiers.entry(p).or_default().push(i);
+        }
+    }
+    tiers.into_values().collect()
+}
+
+/// The `text.align` of a style.
+fn align_of(style: &Style) -> Option<ColumnAlign> {
+    match style.0.get("text.align") {
+        Some(Scalar::Text(t)) => ColumnAlign::ALL.into_iter().find(|a| a.as_str() == t),
+        _ => None,
+    }
+}
+
+/// Takes `excess` out of the columns of each tier in turn, the widest first, none below its minimum.
+fn squeeze(widths: &mut [i64], mins: &[i64], tiers: &[Vec<usize>], mut excess: i64) {
+    for tier in tiers {
+        if excess <= 0 {
+            return;
+        }
+        let at = |widths: &[i64], i: usize, level: i64| widths[i].min(level).max(mins[i]);
+        let saved = |widths: &[i64], level: i64| -> i64 {
+            tier.iter()
+                .map(|&i| (widths[i] - at(widths, i, level)).max(0))
+                .sum()
+        };
+        // The highest level that still saves enough.
+        let (mut lo, mut hi) = (0, tier.iter().map(|&i| widths[i]).max().unwrap_or(0));
+        while lo < hi {
+            let mid = lo + (hi - lo + 1) / 2;
+            if saved(widths, mid) >= excess {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        let got = saved(widths, lo);
+        let mut spare = (got - excess).max(0);
+        for &i in tier {
+            let cut = at(widths, i, lo).min(widths[i]);
+            let back = i64::from(spare > 0 && cut == lo && widths[i] > lo);
+            spare -= back;
+            widths[i] = cut + back;
+        }
+        excess -= got.min(excess);
+    }
 }

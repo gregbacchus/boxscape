@@ -20,3 +20,8 @@ Each task is test-first.
 - [x] T007 Examples, generated reference, website guide, README, contract amendments (FR-007)
 - [x] T008 New `draw-erd` skill; update `draw-diagram` and other affected skills (FR-007)
 - [x] T009 Quality gates and website build
+
+## Phase 6: Feedback (widths and column behavior)
+- [x] T010 Shared widths and aligned entity columns (FR-010)
+- [x] T011 Default maximum width and wrap order (FR-011)
+- [x] T012 Cascading `max-width`, `width.share` and `::column` styles; docs, example, skill (FR-012, FR-007)

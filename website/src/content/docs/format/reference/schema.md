@@ -91,9 +91,9 @@ A table column.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `align` | `ColumnAlign` | yes | Text alignment. |
+| `align` | `ColumnAlign` | no | Text alignment; absent leaves it to the column's `text.align` style, else `start`. |
 | `header` | string | yes | Header text; empty for none. |
-| `width` | `ColumnWidth` | yes | Width rule. |
+| `width` | `ColumnWidth` | no | Width rule; absent leaves it to the `column.width` style, else `fit`. |
 
 ### `ColumnAlign` values
 

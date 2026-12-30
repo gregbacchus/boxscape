@@ -57,6 +57,11 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `justify` | `start` / `center` / `end` / `space-between` / `space-around` | container defaults |
 | `marker.size` | length > 0 | connector |
 | `cardinality.notation` | `crowfoot` / `uml` | connector (feature 008) |
+| `max-width` | length > 0 or `$size.*` | table, entity, `::column` (feature 008) |
+| `width.share` | `all`, `none` or a group name | table, entity (feature 008) |
+| `column.width` | `fit` / `fill` / length > 0 | `::column` (feature 008) |
+| `min-width` | length > 0 | `::column` (feature 008) |
+| `wrap.priority` | whole number >= 0 or `none` | `::column` (feature 008) |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
 | `route.radius` | length >= 0 | connector (feature 003: rounds orthogonal bends; accepts `$radius.*`; default 0; derived `corners` geometry) |
@@ -64,7 +69,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 **Color syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$color.*` token. No named CSS colors, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
 
-Selector parts `::header`, `::row`, `::cell` and `::key` style the parts of a `table` or `entity` (feature 008), and `::badge` their cell badges.
+Selector parts `::column`, `::header`, `::row`, `::cell` and `::key` style the parts of a `table` or `entity` (feature 008), and `::badge` their cell badges.
 
 Later features add properties (for example callout properties) as minor versions.
 
@@ -143,6 +148,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$radius.pill` | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.table.max-width` | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | `4` | Smallest spacing step. |
 | `$space.2` | `8` | Small spacing step. |
 | `$space.3` | `16` | Medium spacing step: padding inside boxes and slot bands. |
@@ -196,12 +202,18 @@ Rules, in order:
 | `container box.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `container box.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `container box.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
-| `table` | `fill: $color.canvas`, `font.family: $font.base`, `font.size: $font.md`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.line`, `text.color: $color.text` |
+| `table` | `fill: $color.canvas`, `font.family: $font.base`, `font.size: $font.md`, `max-width: $size.table.max-width`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.line`, `text.color: $color.text` |
 | `table::header` | `fill: $color.fill.indigo`, `font.weight: bold`, `padding: [$space.2, $space.2, $space.2, $space.2]`, `text.color: $color.ink.indigo` |
 | `table::row` | `stroke: $color.container.line`, `stroke.width: $stroke.hairline` |
 | `table::cell` | `padding: [$space.1, $space.2, $space.1, $space.2]` |
 | `table::badge` | `fill: $color.text`, `font.size: $font.sm`, `font.weight: bold`, `padding: [0, $space.2, 0, $space.2]`, `stroke: none`, `text.color: $color.canvas` |
-| `entity` | `fill: $color.canvas`, `font.family: $font.base`, `font.size: $font.md`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.line`, `text.color: $color.text` |
+| `entity.type::cell` | `font.family: mono`, `font.size: $font.sm`, `text.color: $color.text-muted` |
+| `entity.pk.name::cell` | `font.weight: 600` |
+| `entity.nullable.name::cell` | `text.color: $color.text-muted` |
+| `entity.key::column` | `wrap.priority: none` |
+| `entity.type::column` | `wrap.priority: 1` |
+| `entity.name::column` | `wrap.priority: 2` |
+| `entity` | `fill: $color.canvas`, `font.family: $font.base`, `font.size: $font.md`, `max-width: $size.table.max-width`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.line`, `text.color: $color.text` |
 | `entity::header` | `fill: $color.fill.indigo`, `font.weight: bold`, `padding: [$space.2, $space.2, $space.2, $space.2]`, `text.color: $color.ink.indigo` |
 | `entity::row` | `stroke: $color.container.line`, `stroke.width: $stroke.hairline` |
 | `entity::cell` | `padding: [$space.1, $space.2, $space.1, $space.2]` |

@@ -13,7 +13,7 @@ use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
 use crate::model::element::{Body, Edges, Element, PartMap, Position, Shape};
 use crate::model::id::Id;
-use crate::model::table::{Attribute, Cell, Column, ColumnAlign, ColumnWidth, Entity, Table};
+use crate::model::table::{Attribute, Cell, Column, ColumnWidth, Entity, Table};
 use crate::model::theme::{Rule, Scalar, Style};
 use crate::value::{Length, Value};
 use crate::yaml::{Entry, Kind, Node, emit};
@@ -217,7 +217,7 @@ fn class_style(m: &mut Vec<Entry>, class: &[String], style: Option<&Style>) {
 }
 
 fn column_node(c: &Column) -> Node {
-    if c.width == ColumnWidth::Fit && c.align == ColumnAlign::Start {
+    if c.width.is_none() && c.align.is_none() {
         return Node::string(c.header.clone());
     }
     let mut m = Vec::new();
@@ -225,12 +225,13 @@ fn column_node(c: &Column) -> Node {
         m.push(entry("header", Node::string(c.header.clone())));
     }
     match &c.width {
-        ColumnWidth::Fit => {}
-        ColumnWidth::Fill => m.push(entry("width", Node::string("fill"))),
-        ColumnWidth::Fixed(l) => m.push(entry("width", length_node(l))),
+        None => {}
+        Some(ColumnWidth::Fit) => m.push(entry("width", Node::string("fit"))),
+        Some(ColumnWidth::Fill) => m.push(entry("width", Node::string("fill"))),
+        Some(ColumnWidth::Fixed(l)) => m.push(entry("width", length_node(l))),
     }
-    if c.align != ColumnAlign::Start {
-        m.push(entry("align", Node::string(c.align.as_str())));
+    if let Some(a) = c.align {
+        m.push(entry("align", Node::string(a.as_str())));
     }
     Node::map(m)
 }

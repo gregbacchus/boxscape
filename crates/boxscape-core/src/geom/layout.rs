@@ -99,6 +99,7 @@ enum Base {
     Fill { min: i64, max: Option<i64> },
 }
 
+#[derive(Clone)]
 struct TextSpec {
     text: String,
     font: Font,
@@ -195,6 +196,7 @@ pub struct Engine<'a> {
     loaded: &'a Loaded,
     nodes: Vec<Node<'a>>,
     tables: HashMap<usize, Rc<crate::geom::result::TableGeometry>>,
+    shared_tables: BTreeMap<String, Rc<table::Shared>>,
     node_ids: BTreeMap<&'a Id, usize>,
     labeled_pairs: BTreeMap<(usize, usize), Vec<&'a Id>>,
     cascade: Cascade,
@@ -265,6 +267,7 @@ impl<'a> Engine<'a> {
             loaded,
             nodes: Vec::new(),
             tables: HashMap::new(),
+            shared_tables: BTreeMap::new(),
             node_ids: BTreeMap::new(),
             labeled_pairs: BTreeMap::new(),
             cascade,
@@ -337,6 +340,7 @@ impl<'a> Engine<'a> {
                 e.node_ids.entry(id).or_insert(i);
             }
         }
+        e.share_columns();
         for (id, c) in &diagram.connectors {
             if !c.labels.is_empty() || c.cardinality.is_some() {
                 if let (Some(&a), Some(&b)) = (e.node_ids.get(&c.from.id), e.node_ids.get(&c.to.id))
@@ -1295,8 +1299,8 @@ impl<'a> Engine<'a> {
                 raw + rdiv(i128::from(cross), 3)
             };
         }
-        // `max-width` caps the width.
-        if axis == Axis::X {
+        // `max-width` caps the width. A table wraps its columns to it instead.
+        if axis == Axis::X && self.nodes[n].table.is_none() {
             if let Some(m) = self.nodes[n].el.max_width.clone() {
                 return raw.min(self.length(&m).max(0));
             }

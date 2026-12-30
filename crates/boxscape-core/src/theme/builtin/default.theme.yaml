@@ -40,6 +40,7 @@ tokens:
   jump.md: 8
   size.box.width: 160
   size.box.height: fit
+  size.table.max-width: 360
 rules:
   - select: box
     set:
@@ -225,6 +226,7 @@ rules:
       text.color: $color.ink.rose
   - select: table
     set:
+      max-width: $size.table.max-width
       fill: $color.canvas
       stroke: $color.container.line
       stroke.width: $stroke.line
@@ -253,8 +255,29 @@ rules:
       font.size: $font.sm
       font.weight: bold
       text.color: $color.canvas
+  - select: entity.type::cell
+    set:
+      font.family: mono
+      font.size: $font.sm
+      text.color: $color.text-muted
+  - select: entity.pk.name::cell
+    set:
+      font.weight: 600
+  - select: entity.nullable.name::cell
+    set:
+      text.color: $color.text-muted
+  - select: entity.key::column
+    set:
+      wrap.priority: none
+  - select: entity.type::column
+    set:
+      wrap.priority: 1
+  - select: entity.name::column
+    set:
+      wrap.priority: 2
   - select: entity
     set:
+      max-width: $size.table.max-width
       fill: $color.canvas
       stroke: $color.container.line
       stroke.width: $stroke.line

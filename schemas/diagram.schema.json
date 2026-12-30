@@ -309,22 +309,34 @@
       "type": "object",
       "properties": {
         "align": {
-          "description": "Text alignment.",
-          "$ref": "#/$defs/ColumnAlign"
+          "description": "Text alignment; absent leaves it to the column's `text.align` style, else `start`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColumnAlign"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "header": {
           "description": "Header text; empty for none.",
           "type": "string"
         },
         "width": {
-          "description": "Width rule.",
-          "$ref": "#/$defs/ColumnWidth"
+          "description": "Width rule; absent leaves it to the `column.width` style, else `fit`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColumnWidth"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
-        "header",
-        "width",
-        "align"
+        "header"
       ]
     },
     "ColumnAlign": {
