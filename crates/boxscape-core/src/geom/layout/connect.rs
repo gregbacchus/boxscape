@@ -17,10 +17,11 @@ use crate::geom::route;
 use crate::geom::spacing::{self, EndRole, SpacedEnd};
 use crate::geom::{corners, jumps, labels, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
-use crate::model::connector::{Connector, Marker, RouteStyle, Side};
+use crate::model::connector::{Cardinality, Connector, Ends, Marker, Notation, RouteStyle, Side};
 use crate::model::element::Shape;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
+use crate::model::theme::Style;
 
 use crate::value::{Amount, End as End_, Num, Value};
 
@@ -48,6 +49,52 @@ struct End {
     side: Side,
     fraction: i64,
     point: [i64; 2],
+}
+
+/// The notation that draws `c`'s cardinality: its own, else the `cardinality.notation` style.
+fn notation(c: &Connector, style: &Style) -> Notation {
+    c.cardinality
+        .as_ref()
+        .and_then(|k| k.notation)
+        .unwrap_or_else(|| match style.0.get("cardinality.notation") {
+            Some(Scalar::Text(t)) if t == "uml" => Notation::Uml,
+            _ => Notation::Crowfoot,
+        })
+}
+
+/// The end markers to draw: the authored ones plus crow's-foot cardinality.
+fn effective_ends(c: &Connector, style: &Style) -> Option<Ends> {
+    let mut ends = c.ends.clone().unwrap_or_default();
+    if let Some(k) = &c.cardinality {
+        if notation(c, style) == Notation::Crowfoot {
+            ends.from = k.from.map(Cardinality::marker).or(ends.from);
+            ends.to = k.to.map(Cardinality::marker).or(ends.to);
+        }
+    }
+    (ends != Ends::default()).then_some(ends)
+}
+
+/// The UML multiplicity text at each end.
+fn multiplicity(c: &Connector, style: &Style) -> [Option<&'static str>; 2] {
+    match &c.cardinality {
+        Some(k) if notation(c, style) == Notation::Uml => {
+            [k.from.map(Cardinality::uml), k.to.map(Cardinality::uml)]
+        }
+        _ => [None, None],
+    }
+}
+
+/// A box of `size` just outside the element side an end sits on, clear of the line.
+fn beside(point: [i64; 2], side: Side, extent: [i64; 2]) -> [i64; 4] {
+    const GAP: i64 = 3_000;
+    let [x, y] = point;
+    let [w, h] = extent;
+    let (left, top) = match side {
+        Side::Right | Side::Top => (x + GAP, y - h - GAP),
+        Side::Left => (x - w - GAP, y - h - GAP),
+        Side::Bottom => (x + GAP, y + GAP),
+    };
+    [left, top, w, h]
 }
 
 /// Ends grouped by target node, slot and side: `(connector index, end index)` members.
@@ -89,6 +136,9 @@ impl Engine<'_> {
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
         if let Some(name) = slot {
+            if let Some(r) = self.part_rect(node, name) {
+                return r;
+            }
             for (i, band) in self.bands(node) {
                 if self
                     .nodes
@@ -104,12 +154,27 @@ impl Engine<'_> {
         [ax, ay, w, h]
     }
 
+    /// The rectangle of a table part addressed as `rows.<row>` or `cells.<row>.<column>`.
+    fn part_rect(&mut self, node: usize, name: &str) -> Option<[i64; 4]> {
+        let mut parts = name.split('.');
+        let kind = parts.next()?;
+        let table = self.table_geometry(node)?;
+        let row = table.rows.get(parts.next()?)?;
+        let r = match kind {
+            "rows" => row.r#box,
+            "cells" => row.cells.get(parts.next()?)?.r#box,
+            _ => return None,
+        };
+        Some([r.x, r.y, r.w, r.h].map(Num::thousandths))
+    }
+
     fn build_end(&mut self, att: &Attachment) -> Option<End> {
         let node = *self.node_ids.get(&att.id)?;
         let slot = match &att.target {
             Target::Element => None,
             Target::Slot(s) => Some(s.clone()),
-            Target::Row(_) | Target::Cell(..) => return None,
+            Target::Row(r) => Some(format!("rows.{r}")),
+            Target::Cell(r, c) => Some(format!("cells.{r}.{c}")),
         };
         let rect = self.target_rect(node, slot.as_deref());
         let (shape, radius) = if slot.is_some() {
@@ -119,7 +184,15 @@ impl Engine<'_> {
         };
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
-        let center = [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)];
+        let part = matches!(att.target, Target::Row(_) | Target::Cell(..));
+        let center = if part {
+            [
+                rect[0] + rdiv(i128::from(rect[2]), 2),
+                rect[1] + rdiv(i128::from(rect[3]), 2),
+            ]
+        } else {
+            [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)]
+        };
         let (place, side) = match att.anchor {
             None => (Placement::Side(None), Side::Right),
             Some(a) if a.is_side() => {
@@ -148,6 +221,19 @@ impl Engine<'_> {
         })
     }
 
+    /// One unwrapped line of connector text in the connector's style.
+    fn label_layout(&mut self, style: &Style, text_s: &str, what: &str) -> text::TextLayout {
+        let spec = self.text_spec(style, text_s, false, what);
+        text::layout(
+            &spec.text,
+            spec.font,
+            Num::from_thousandths(spec.size),
+            Num::from_thousandths(spec.line_height),
+            None,
+            spec.align,
+        )
+    }
+
     /// The room two consecutive in-flow siblings `a` then `b` need between them on `main` for the
     /// labels of the connectors that join their facing sides (contracts/connector-gap.md): the largest
     /// label extent along the flow, plus both end markers, plus the marker size as clearance on each
@@ -170,7 +256,7 @@ impl Engine<'_> {
         };
         let faces = |att: &Attachment, id: &Id, side: Anchor| {
             att.id == *id
-                && att.target == Target::Element
+                && matches!(att.target, Target::Element | Target::Row(_))
                 && att.anchor.is_none_or(|x| x == side || x == Anchor::Center)
         };
         let mut need = 0;
@@ -201,6 +287,13 @@ impl Engine<'_> {
                 _ => 8000,
             };
             let mut extent = 0;
+            let mut widest = 0;
+            for text_s in multiplicity(c, &style).into_iter().flatten() {
+                let l = self.label_layout(&style, text_s, "cardinality");
+                let e = if main == Axis::X { l.width } else { l.height };
+                extent += e.thousandths() + marker_size;
+                widest = widest.max(e.thousandths());
+            }
             for (k, label) in c.labels.iter().enumerate() {
                 let spec = self.text_spec(
                     &style,
@@ -219,7 +312,8 @@ impl Engine<'_> {
                 let e = if main == Axis::X { l.width } else { l.height };
                 extent = extent.max(e.thousandths());
             }
-            let ends = c.ends.as_ref();
+            let effective = effective_ends(c, &style);
+            let ends = effective.as_ref();
             let markers_len: i64 = ends.map_or(0, |e| {
                 [e.from, e.to]
                     .into_iter()
@@ -227,7 +321,21 @@ impl Engine<'_> {
                     .map(|m| markers::extent(m, marker_size))
                     .sum()
             });
-            need = need.max(extent + markers_len + 2 * marker_size);
+            // A bent route splits the gap in two, so each half must hold the longer marker.
+            let longest: i64 = ends.map_or(0, |e| {
+                [e.from, e.to]
+                    .into_iter()
+                    .flatten()
+                    .map(|m| markers::extent(m, marker_size))
+                    .max()
+                    .unwrap_or(0)
+            });
+            let halves = if c.cardinality.is_some() {
+                2 * longest.max(widest) + 2 * marker_size
+            } else {
+                0
+            };
+            need = need.max(extent + markers_len + 2 * marker_size).max(halves);
         }
         need
     }
@@ -281,8 +389,18 @@ impl Engine<'_> {
                 let (this, other) = (centers[k], centers[1 - k]);
                 if let Some(e) = pair.get_mut(k) {
                     if e.place == Placement::Side(None) && e.anchor.is_none() {
+                        let row = e.slot.as_deref().is_some_and(|s| s.starts_with("rows."));
                         e.side = forced.unwrap_or_else(|| {
-                            spacing::default_side(other[0] - this[0], other[1] - this[1])
+                            if row {
+                                // A row is met from its left or right, whichever faces the other end.
+                                if other[0] < this[0] {
+                                    Side::Left
+                                } else {
+                                    Side::Right
+                                }
+                            } else {
+                                spacing::default_side(other[0] - this[0], other[1] - this[1])
+                            }
                         });
                     }
                 }
@@ -597,6 +715,27 @@ impl Engine<'_> {
                 }
             });
             let mut label_boxes = Vec::new();
+            let cstyle = self.connector_styles.get(id).cloned().unwrap_or_default();
+            for (k, text_s) in multiplicity(c, &cstyle).into_iter().enumerate() {
+                let Some(text_s) = text_s else { continue };
+                let end = if k == 0 { s } else { e };
+                let l = self.label_layout(&cstyle, text_s, "cardinality");
+                let size = [l.width.thousandths(), l.height.thousandths()];
+                let b = beside(end.point, end.side, size);
+                grow([b[0], b[1]]);
+                grow([b[0] + b[2], b[1] + b[3]]);
+                all_labels.push(b);
+                label_boxes.push(LabelBox {
+                    text: text_s.to_string(),
+                    r#box: Rect {
+                        x: Num::from_thousandths(b[0]),
+                        y: Num::from_thousandths(b[1]),
+                        w: Num::from_thousandths(b[2]),
+                        h: Num::from_thousandths(b[3]),
+                    },
+                    position: if k == 0 { "start" } else { "end" }.to_string(),
+                });
+            }
             if !c.labels.is_empty() {
                 let style = self.connector_styles.get(id).cloned().unwrap_or_default();
                 for (k, label) in c.labels.iter().enumerate() {
@@ -660,7 +799,11 @@ impl Engine<'_> {
             }
             let mut marker_outlines = Markers::default();
             let mut bases: Vec<[i64; 2]> = Vec::new();
-            if let Some(ends) = &c.ends {
+            let drawn = effective_ends(
+                c,
+                &self.connector_styles.get(id).cloned().unwrap_or_default(),
+            );
+            if let Some(ends) = &drawn {
                 let style = self.connector_styles.get(id).cloned().unwrap_or_default();
                 let size = match style.0.get("marker.size") {
                     Some(Scalar::Number(n)) => n.thousandths(),
@@ -761,8 +904,7 @@ impl Engine<'_> {
                     markers::extent(m, size)
                 })
             };
-            let (start_clear, end_clear) = c
-                .ends
+            let (start_clear, end_clear) = drawn
                 .as_ref()
                 .map_or((0, 0), |e| (clear(e.from), clear(e.to)));
             round_inputs.push((radius, start_clear, end_clear));

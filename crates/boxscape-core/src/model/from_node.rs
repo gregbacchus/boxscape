@@ -9,7 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::diag::{Diagnostic, Location, code, nearest};
 use crate::limits::Limits;
 use crate::model::connector::{
-    Connector, Ends, Jumps, Label, LabelAlign, LabelPos, Marker, Route, RouteStyle, Side,
+    Cardinalities, Cardinality, Connector, Ends, Jumps, Label, LabelAlign, LabelPos, Marker,
+    Notation, Route, RouteStyle, Side,
 };
 use crate::model::container::{
     Align, Container, ContainerKind, Direction, Justify, Layout, LayoutMode, Slot,
@@ -17,6 +18,9 @@ use crate::model::container::{
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
 use crate::model::element::{Body, Edges, Element, Part, PartMap, Place, Position, Shape};
 use crate::model::id::Id;
+use crate::model::table::{
+    Attribute, Cell, Column, ColumnAlign, ColumnWidth, Entity, Key, RowStyle, Table,
+};
 use crate::model::theme::{Rule, Scalar, SlotLayout, Style, ThemeDoc};
 use crate::value::{Length, Num, Ref, Value, ValueCtx};
 use crate::yaml::{Entry, Kind, Node, Span, Style as ScalarStyle};
@@ -195,6 +199,12 @@ const BADGE_STYLE: &[&str] = &[
     "text.color",
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
+const TABLE_FIELDS: &[&str] = &["title", "columns", "rows", "row-styles", "max-width"];
+const ENTITY_FIELDS: &[&str] = &["title", "columns", "max-width"];
+const COLUMN_FIELDS: &[&str] = &["header", "width", "align"];
+const ATTRIBUTE_FIELDS: &[&str] = &["type", "key", "nullable", "references", "class", "style"];
+const CELL_FIELDS: &[&str] = &["text", "badge", "class", "style"];
+const ROW_STYLE_FIELDS: &[&str] = &["class", "style"];
 const CONTAINER_FIELDS: &[&str] = &[
     "kind", "layout", "padding", "clip", "styles", "slots", "children",
 ];
@@ -212,6 +222,7 @@ const CONNECTOR_FIELDS: &[&str] = &[
     "to",
     "route",
     "ends",
+    "cardinality",
     "jumps",
     "class",
     "name",
@@ -222,6 +233,7 @@ const CONNECTOR_FIELDS: &[&str] = &[
 ];
 const ROUTE_FIELDS: &[&str] = &["style", "via", "exit", "enter", "segments"];
 const ENDS_FIELDS: &[&str] = &["from", "to"];
+const CARDINALITY_FIELDS: &[&str] = &["from", "to", "notation"];
 const LABEL_FIELDS: &[&str] = &["text", "at", "offset", "align"];
 const CANVAS_FIELDS: &[&str] = &["size", "background"];
 const RULE_FIELDS: &[&str] = &["select", "set"];
@@ -247,11 +259,18 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("element:box", element(BOX_FIELDS)),
         ("element:text", element(TEXT_FIELDS)),
         ("element:container", element(CONTAINER_FIELDS)),
+        ("element:table", element(TABLE_FIELDS)),
+        ("element:entity", element(ENTITY_FIELDS)),
+        ("column", COLUMN_FIELDS.to_vec()),
+        ("attribute", ATTRIBUTE_FIELDS.to_vec()),
+        ("cell", CELL_FIELDS.to_vec()),
+        ("row-style", ROW_STYLE_FIELDS.to_vec()),
         ("layout", LAYOUT_FIELDS.to_vec()),
         ("connector", CONNECTOR_FIELDS.to_vec()),
         ("label", LABEL_FIELDS.to_vec()),
         ("route", ROUTE_FIELDS.to_vec()),
         ("ends", ENDS_FIELDS.to_vec()),
+        ("cardinality", CARDINALITY_FIELDS.to_vec()),
         ("canvas", CANVAS_FIELDS.to_vec()),
         ("rule", RULE_FIELDS.to_vec()),
         ("theme", THEME_FIELDS.to_vec()),
@@ -262,7 +281,6 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
 fn later_feature(ty: &str) -> Option<&'static str> {
     match ty {
         "icon" | "svg" | "mindmap" | "topic" => Some("005 (mind maps, icons, SVG)"),
-        "table" | "entity" => Some("003 (tables and ERDs)"),
         "callout" | "note" | "marker" | "legend" => Some("004 (callouts and annotations)"),
         _ => None,
     }
@@ -273,6 +291,8 @@ enum ElKind {
     Box,
     Text,
     Container,
+    Table,
+    Entity,
 }
 
 struct Rd<'a> {
@@ -1024,7 +1044,7 @@ impl Rd<'_> {
                 code::SCHEMA_MISSING_PROPERTY,
                 node.span,
                 "Element has no 'type'.",
-                "Add type: box, type: container, or type: text.",
+                "Add type: box, container, text, table, or entity.",
             );
             self.unknown_fields(entries, COMMON_FIELDS);
             return None;
@@ -1037,12 +1057,17 @@ impl Rd<'_> {
             "box" => (BOX_FIELDS, ElKind::Box),
             "text" => (TEXT_FIELDS, ElKind::Text),
             "container" => (CONTAINER_FIELDS, ElKind::Container),
+            "table" => (TABLE_FIELDS, ElKind::Table),
+            "entity" => (ENTITY_FIELDS, ElKind::Entity),
             other => {
                 let (msg, hint) = later_feature(other).map_or_else(
                     || {
-                        let known = ["box", "container", "text"];
+                        let known = ["box", "container", "text", "table", "entity"];
                         let h = nearest(known, other).map_or_else(
-                            || "Valid types in this version: box, container, text.".to_string(),
+                            || {
+                                "Valid types in this version: box, container, text, table, entity."
+                                    .to_string()
+                            },
                             |n| format!("Did you mean '{n}'?"),
                         );
                         (format!("'{other}' is not a valid element type."), h)
@@ -1084,6 +1109,7 @@ impl Rd<'_> {
         self.element_fields(entries, node.span, kind)
     }
 
+    #[allow(clippy::too_many_lines)]
     fn element_fields(&mut self, entries: &[Entry], span: Span, kind: ElKind) -> Option<Element> {
         let is_box = kind == ElKind::Box;
         let mut cont = Container::default();
@@ -1091,6 +1117,11 @@ impl Rd<'_> {
         let mut text: Option<String> = None;
         let mut text_node: Option<&Node> = None;
         let mut badge_node: Option<&Node> = None;
+        let mut title: Option<String> = None;
+        let mut columns: Option<&Node> = None;
+        let mut rows: Option<&Node> = None;
+        let mut row_styles: Option<&Node> = None;
+        let is_tabular = matches!(kind, ElKind::Table | ElKind::Entity);
         let mut el = Element::new(Body::Text {
             text: String::new(),
         });
@@ -1111,13 +1142,24 @@ impl Rd<'_> {
                     }
                     "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
+                    "title" if is_tabular => title = rd.string(v),
+                    "columns" if is_tabular => columns = Some(v),
+                    "rows" if kind == ElKind::Table => rows = Some(v),
+                    "row-styles" if kind == ElKind::Table => row_styles = Some(v),
                     "badge" if is_box => badge_node = Some(v),
                     "at" => el.at = rd.value_pair(v, ValueCtx::element_position()),
                     "anchor" => el.anchor = rd.anchor(v),
                     "size" => el.size = rd.value_pair(v, ValueCtx::size()),
                     "min-size" => el.min_size = rd.value_pair(v, ValueCtx::element_position()),
                     "max-size" => el.max_size = rd.value_pair(v, ValueCtx::element_position()),
-                    "max-width" if kind != ElKind::Container => el.max_width = rd.length(v),
+                    "max-width"
+                        if matches!(
+                            kind,
+                            ElKind::Box | ElKind::Text | ElKind::Table | ElKind::Entity
+                        ) =>
+                    {
+                        el.max_width = rd.length(v);
+                    }
                     "margin" => el.margin = rd.margin(v),
                     "order" => el.order = rd.integer(v).unwrap_or(0),
                     "z" => el.z = rd.integer(v).unwrap_or(0),
@@ -1148,6 +1190,21 @@ impl Rd<'_> {
             badge_node.and_then(|n| self.at("badge", |rd| rd.parts(n, shape, PartKind::Badge)));
         el.body = if kind == ElKind::Container {
             Body::Container(cont)
+        } else if is_tabular {
+            let Some(columns) = columns else {
+                self.no_columns(span);
+                return None;
+            };
+            if kind == ElKind::Table {
+                Body::Table(self.table(title, columns, rows, row_styles)?)
+            } else {
+                let columns = self.at("columns", |rd| rd.id_map(columns, Rd::attribute));
+                if columns.is_empty() {
+                    self.no_columns(span);
+                    return None;
+                }
+                Body::Entity(Entity { title, columns })
+            }
         } else if is_box {
             Body::Box {
                 shape,
@@ -1167,6 +1224,234 @@ impl Rd<'_> {
             Body::Text { text: t }
         };
         Some(el)
+    }
+
+    fn no_columns(&mut self, span: Span) {
+        self.err(
+            code::SCHEMA_MISSING_PROPERTY,
+            span,
+            "A table or entity needs at least one column.",
+            "Add columns: with one entry per column, for example name: Name.",
+        );
+    }
+
+    /// A mapping from id to `T`, in authored order.
+    fn id_map<T>(
+        &mut self,
+        node: &Node,
+        mut item: impl FnMut(&mut Self, &Node) -> Option<T>,
+    ) -> IndexMap<Id, T> {
+        let mut out = IndexMap::new();
+        let Some(entries) = self.entries(node, "a mapping of id to value") else {
+            return out;
+        };
+        for e in entries {
+            let v = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match Id::parse(&e.key) {
+                    Ok(id) => item(rd, &e.value).map(|v| (id, v)),
+                    Err(d) => {
+                        rd.push(d, e.key_span);
+                        None
+                    }
+                }
+            });
+            out.extend(v);
+        }
+        out
+    }
+
+    /// Counts `n` rows or cells against the element limit; false when over it.
+    fn count_parts(&mut self, n: usize, span: Span) -> bool {
+        self.element_total += n;
+        if let Some(d) = self.limits.check_elements(self.element_total) {
+            let loc = self.loc(span);
+            self.diags.push(d.at(loc));
+            return false;
+        }
+        true
+    }
+
+    fn table(
+        &mut self,
+        title: Option<String>,
+        columns: &Node,
+        rows: Option<&Node>,
+        row_styles: Option<&Node>,
+    ) -> Option<Table> {
+        let span = columns.span;
+        let columns = self.at("columns", |rd| rd.id_map(columns, Rd::column));
+        if columns.is_empty() {
+            self.no_columns(span);
+            return None;
+        }
+        let rows = rows.map_or_else(IndexMap::new, |n| {
+            self.at("rows", |rd| {
+                rd.id_map(n, |rd, row| {
+                    let cells = rd.id_map(row, Rd::cell);
+                    rd.count_parts(cells.len() + 1, row.span).then_some(cells)
+                })
+            })
+        });
+        let row_styles = row_styles.map_or_else(IndexMap::new, |n| {
+            self.at("row-styles", |rd| rd.id_map(n, Rd::row_style))
+        });
+        Some(Table {
+            title,
+            columns,
+            rows,
+            row_styles,
+        })
+    }
+
+    fn column(&mut self, node: &Node) -> Option<Column> {
+        if let Kind::Scalar { value, .. } = &node.kind {
+            return Some(Column {
+                header: value.clone(),
+                ..Column::default()
+            });
+        }
+        let entries = self.entries(node, "header text or a {header, width, align} mapping")?;
+        self.unknown_fields(entries, COLUMN_FIELDS);
+        let mut c = Column::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "header" => c.header = rd.string(&e.value).unwrap_or_default(),
+                    "width" => c.width = rd.column_width(&e.value),
+                    "align" => {
+                        let table: Vec<(&str, ColumnAlign)> =
+                            ColumnAlign::ALL.iter().map(|a| (a.as_str(), *a)).collect();
+                        c.align = rd.enumeration(&e.value, &table);
+                    }
+                    _ => {}
+                }
+            });
+        }
+        Some(c)
+    }
+
+    fn column_width(&mut self, node: &Node) -> Option<ColumnWidth> {
+        match self.text(node)? {
+            "fit" => Some(ColumnWidth::Fit),
+            "fill" => Some(ColumnWidth::Fill),
+            _ => {
+                let length = self.length(node)?;
+                if matches!(&length, Length::Fixed(n) if n.thousandths() <= 0) {
+                    self.err(
+                        code::SCHEMA_BAD_VALUE,
+                        node.span,
+                        "A column width must be greater than 0.",
+                        "Use a positive length, fit, or fill.",
+                    );
+                    return None;
+                }
+                Some(ColumnWidth::Fixed(length))
+            }
+        }
+    }
+
+    fn cell(&mut self, node: &Node) -> Option<Cell> {
+        if let Kind::Scalar { value, .. } = &node.kind {
+            return Some(Cell {
+                part: Part::plain(value.clone()),
+                badge: None,
+            });
+        }
+        let entries = self.entries(node, "cell text or a {text, badge, class, style} mapping")?;
+        self.unknown_fields(entries, CELL_FIELDS);
+        let mut cell = Cell {
+            part: Part::plain(""),
+            badge: None,
+        };
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "text" => cell.part.text = rd.string(&e.value).unwrap_or_default(),
+                    "badge" => {
+                        cell.badge = rd.string(&e.value).filter(|s| !s.is_empty());
+                    }
+                    "class" => cell.part.class = rd.classes(&e.value),
+                    "style" => cell.part.style = Some(rd.style(&e.value)),
+                    _ => {}
+                }
+            });
+        }
+        Some(cell)
+    }
+
+    fn row_style(&mut self, node: &Node) -> Option<RowStyle> {
+        let entries = self.entries(node, "a {class, style} mapping")?;
+        self.unknown_fields(entries, ROW_STYLE_FIELDS);
+        let mut out = RowStyle::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "class" => out.class = rd.classes(&e.value),
+                    "style" => out.style = Some(rd.style(&e.value)),
+                    _ => {}
+                }
+            });
+        }
+        Some(out)
+    }
+
+    fn attribute(&mut self, node: &Node) -> Option<Attribute> {
+        if !self.count_parts(1, node.span) {
+            return None;
+        }
+        if let Kind::Scalar { value, .. } = &node.kind {
+            return Some(Attribute {
+                data_type: value.clone(),
+                ..Attribute::default()
+            });
+        }
+        let entries = self.entries(node, "a type or a {type, key, ...} mapping")?;
+        self.unknown_fields(entries, ATTRIBUTE_FIELDS);
+        let mut a = Attribute::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "type" => a.data_type = rd.string(&e.value).unwrap_or_default(),
+                    "key" => a.key = rd.keys(&e.value),
+                    "nullable" => a.nullable = rd.boolean(&e.value).unwrap_or(false),
+                    "references" => a.references = rd.string(&e.value),
+                    "class" => a.class = rd.classes(&e.value),
+                    "style" => a.style = Some(rd.style(&e.value)),
+                    _ => {}
+                }
+            });
+        }
+        if !entries.iter().any(|e| e.key == "type") {
+            self.err(
+                code::SCHEMA_MISSING_PROPERTY,
+                node.span,
+                "An entity column needs 'type'.",
+                "Add type: with the data type, for example uuid.",
+            );
+        }
+        Some(a)
+    }
+
+    fn keys(&mut self, node: &Node) -> Vec<Key> {
+        let table: Vec<(&str, Key)> = Key::ALL.iter().map(|k| (k.as_str(), *k)).collect();
+        let mut out = match &node.kind {
+            Kind::Seq { items, .. } => items
+                .iter()
+                .filter_map(|n| self.enumeration(n, &table))
+                .collect(),
+            _ => self
+                .enumeration(node, &table)
+                .into_iter()
+                .collect::<Vec<_>>(),
+        };
+        out.sort_unstable();
+        out.dedup();
+        out
     }
 
     /// Reads a `badge` (or, later, `text`) value: a string, or a map from position to a string or a
@@ -1514,6 +1799,7 @@ impl Rd<'_> {
                     "labels" => c.labels = rd.labels(v),
                     "route" => c.route = rd.route(v),
                     "ends" => c.ends = rd.ends(v),
+                    "cardinality" => c.cardinality = rd.cardinality(v),
                     "jumps" => {
                         let t: Vec<(&str, Jumps)> =
                             Jumps::ALL.iter().map(|j| (j.as_str(), *j)).collect();
@@ -1603,6 +1889,47 @@ impl Rd<'_> {
         out
     }
 
+    fn cardinality(&mut self, node: &Node) -> Option<Cardinalities> {
+        let entries = self.entries(node, "a cardinality mapping with 'from' and/or 'to'")?;
+        self.unknown_fields(entries, CARDINALITY_FIELDS);
+        let mut out = Cardinalities::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "from" => out.from = rd.cardinality_value(&e.value),
+                    "to" => out.to = rd.cardinality_value(&e.value),
+                    "notation" => {
+                        let table: Vec<(&str, Notation)> =
+                            Notation::ALL.iter().map(|n| (n.as_str(), *n)).collect();
+                        out.notation = rd.enumeration(&e.value, &table);
+                    }
+                    _ => {}
+                }
+            });
+        }
+        Some(out)
+    }
+
+    fn cardinality_value(&mut self, node: &Node) -> Option<Cardinality> {
+        let text = self.text(node)?;
+        let found = Cardinality::ALL.into_iter().find(|c| c.as_str() == text);
+        if found.is_none() {
+            let names: Vec<&str> = Cardinality::ALL.iter().map(|c| c.as_str()).collect();
+            let hint = nearest(names.iter().copied(), text).map_or_else(
+                || format!("Valid values: {}.", names.join(", ")),
+                |n| format!("Did you mean '{n}'?"),
+            );
+            self.err(
+                code::ERD_BAD_CARDINALITY,
+                node.span,
+                format!("'{text}' is not a cardinality."),
+                hint,
+            );
+        }
+        found
+    }
+
     fn ends(&mut self, node: &Node) -> Option<Ends> {
         let entries = self.entries(node, "an ends mapping with 'from' and/or 'to'")?;
         self.unknown_fields(entries, ENDS_FIELDS);
@@ -1629,7 +1956,8 @@ impl Rd<'_> {
         let hint = if text.starts_with("crowfoot")
             || matches!(text, "one" | "many" | "zero-one" | "zero-many")
         {
-            "Cardinality markers are planned for feature 003 (tables and ERDs).".to_string()
+            "Use cardinality: with from/to of zero-or-one, exactly-one, zero-or-many or one-or-many."
+                .to_string()
         } else {
             nearest(Marker::ALL.iter().map(|m| m.as_str()), text).map_or_else(
                 || {

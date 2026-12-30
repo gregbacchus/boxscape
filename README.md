@@ -61,9 +61,23 @@ A `box` can carry a `badge` (`badge: "3"`): a small pill centered on its top-rig
 
 Documentation lives in `website/` (`format/` guides and a generated `format/reference/`); runnable examples are in `examples/` and are executed by the test suite. JSON Schemas are in `schemas/`.
 
+### Tables and entity diagrams
+
+`table` and `entity` elements size themselves from their text. Connectors attach to rows (`orders.rows.customer_id`) and state cardinality, drawn as crow's foot or, with `notation: uml`, as multiplicities. See the [example](examples/erd/shop.boxscape.yaml).
+
+```yaml
+connectors:
+  places:
+    from: customers.rows.id
+    to: orders.rows.customer_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many
+```
+
 ### Agent skills
 
-boxscape ships skills that teach an agent to draw diagrams, embedded in the binary: `draw-diagram` (start here), `draw-flowchart`, `draw-swimlane-diagram`, `draw-architecture-diagram`, `route-diagram-connectors` and `fit-diagram-text`.
+boxscape ships skills that teach an agent to draw diagrams, embedded in the binary: `draw-diagram` (start here), `draw-flowchart`, `draw-swimlane-diagram`, `draw-architecture-diagram`, `draw-erd`, `route-diagram-connectors` and `fit-diagram-text`.
 
 ```sh
 boxscape skills list                         # names and descriptions

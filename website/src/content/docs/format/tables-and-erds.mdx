@@ -1,0 +1,73 @@
+---
+title: Tables and entity diagrams
+description: "The table and entity element types: columns, rows, keys, row and cell attachment, and cardinality."
+---
+import Example from '../../../components/Example.astro';
+
+Two element types draw grids. Both are single elements: boxscape sizes columns and rows from their text, so you give no positions or sizes.
+
+## Entity
+
+An `entity` is a database table. `columns` maps a column id to its type, or to a mapping:
+
+| Property | Value |
+|---|---|
+| `type` | free text such as `uuid` or `varchar(80)` |
+| `key` | `pk`, `fk`, `unique`, or a list such as `[pk, fk]` |
+| `nullable` | `true` shows the type with a `?` |
+| `references` | `element.column`; checked, but draws nothing |
+| `class`, `style` | styling of that row |
+
+The title is the element id unless you set `title`. Column ids are unique within their entity, ignoring case.
+
+<Example name="erd/shop" />
+
+Entities look different from tables by default: types are small and muted, primary key names are bold and nullable names are muted. Each cell is classed `key`, `name` or `type`, plus `pk`, `fk`, `unique` and `nullable`, so `entity.fk.name::cell` styles foreign key names.
+
+## Cardinality
+
+A connector may state how many rows each end has. `from` and `to` take `zero-or-one`, `exactly-one`, `zero-or-many` or `one-or-many`, and either may be omitted. `notation` is `crowfoot` (the default, drawn as end markers) or `uml` (the multiplicities `0..1`, `1`, `0..*`, `1..*` written beside the ends). The style property `cardinality.notation` sets it for many connectors at once. An end with a cardinality cannot also have a marker in `ends`.
+
+<Example name="erd/uml" />
+
+## Attaching to rows and cells
+
+`orders.rows.customer_id` is the row of a column; with no anchor it is met on its left or right side, whichever faces the other end, and `.left`, `.right` and `.center` choose one. `orders.cells.customer_id.type` is one cell (`key`, `name` or `type` in an entity; a column id in a table).
+
+## Table
+
+A `table` has declared `columns` and `rows`. A column is its header text, or a mapping with `header`, `width` (`fit`, `fill` or a length) and `align` (`start`, `center`, `end`). A row maps column ids to cell text, or to a mapping with `text`, `badge`, `class` and `style`. `row-styles` styles whole rows.
+
+<Example name="tables/price-list" />
+
+## Widths and wrapping
+
+Entities with no `size` take the width of the widest entity and line up their `key`, `name` and `type` columns; tables do the same among tables. The style `width.share` changes who matches whom: the default is `entities` or `tables`, `none` opts out, and any other name makes its own group.
+
+A table or entity wraps above its `max-width`, which defaults to the `$size.table.max-width` token (360). Set it as a property on one element, or as a style for many. Columns give way in ascending `wrap.priority`: by default an entity's `type` (1) before its `name` (2), never its `key`; a table's `fill` columns before its `fit` ones. A column never gets narrower than its longest unbreakable word (lines break at spaces and hyphens), so long identifiers can push a table past the maximum. To let them wrap, list more break characters in the column style `wrap.chars`, for example `"_."`.
+
+## Column styles
+
+`::column` selects a column by its id, or by `key`, `name` or `type` in an entity, for example `table.price::column` or `entity.type::column`.
+
+| Property | Value |
+|---|---|
+| `column.width` | `fit`, `fill` or a length |
+| `text.align` | `start`, `center`, `end` |
+| `wrap.priority` | whole number, lower gives way first; `none` never wraps |
+| `wrap.chars` | characters a line may also break after, for example `"_."` |
+| `min-width`, `max-width` | a length |
+
+A column's own `width` and `align` win over styles.
+
+<Example name="erd/widths" />
+
+## Styling
+
+Hue classes work on both types (`class: [green]`). Theme and `styles` selectors reach the parts: `table::header`, `entity::row`, `entity::key`, `table::cell`, `table::badge`.
+
+## Errors
+
+`erd.duplicate_column`, `erd.unknown_column`, `erd.bad_cardinality` and `ref.unknown_row`; see the [error reference](../reference/errors/).
+
+The exact sizing rules are in the [geometry reference](../reference/geometry/).

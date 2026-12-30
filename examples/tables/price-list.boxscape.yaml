@@ -1,0 +1,29 @@
+boxscape: "0.1"
+title: Price list
+
+elements:
+  prices:
+    type: table
+    title: Drinks
+    columns:
+      item: Item
+      note:
+        header: Note
+        width: 180
+      price:
+        header: Price
+        align: end
+    rows:
+      tea:
+        item: Tea
+        note: Loose leaf, served in a pot for one or two people.
+        price: "4.00"
+      coffee:
+        item:
+          text: Coffee
+          badge: new
+        price: "4.50"
+    row-styles:
+      coffee:
+        class:
+          - amber

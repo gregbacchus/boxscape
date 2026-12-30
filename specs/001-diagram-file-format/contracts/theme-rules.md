@@ -51,6 +51,13 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 | `align` | `start` / `center` / `end` / `stretch` | container defaults |
 | `justify` | `start` / `center` / `end` / `space-between` / `space-around` | container defaults |
 | `marker.size` | length > 0 | connector |
+| `cardinality.notation` | `crowfoot` / `uml` | connector (feature 008) |
+| `max-width` | length > 0 or `$size.*` | table, entity, `::column` (feature 008) |
+| `width.share` | `all`, `none` or a group name | table, entity (feature 008) |
+| `column.width` | `fit` / `fill` / length > 0 | `::column` (feature 008) |
+| `min-width` | length > 0 | `::column` (feature 008) |
+| `wrap.chars` | text: extra characters to break after | `::column` (feature 008) |
+| `wrap.priority` | whole number >= 0 or `none` | `::column` (feature 008) |
 | `jump.shape` | `arc` / `gap` / `square` | connector |
 | `jump.size` | length > 0 | connector |
 | `route.radius` | length >= 0 | connector (feature 003: rounds orthogonal bends; accepts `$radius.*`; default 0; derived `corners` geometry) |
@@ -58,7 +65,9 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 **Color syntax**: `#rgb`, `#rrggbb`, `#rrggbbaa` (lower- or upper-case, canonical lower-case), the keywords `none` and `transparent`, or a `$color.*` token. No named CSS colors, no functions (`rgb()`, `hsl()`), so two tools agree on every value. **Length** is a number in diagram units, or a `$space.*`/`$stroke.*`/`$radius.*` token.
 
-Later features add properties (for example table and callout properties in 003/004) as minor versions.
+Selector parts `::column`, `::header`, `::row`, `::cell` and `::key` style the parts of a `table` or `entity` (feature 008), and `::badge` their cell badges.
+
+Later features add properties (for example callout properties) as minor versions.
 
 ## Specificity
 

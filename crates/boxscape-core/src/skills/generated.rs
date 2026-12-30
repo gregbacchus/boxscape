@@ -59,6 +59,8 @@ fn element_types() -> String {
         );
     }
     s.push_str("| `text` | | free text |\n");
+    s.push_str("| `table` | | grid with declared columns and rows |\n");
+    s.push_str("| `entity` | | database table with typed columns and keys |\n");
     s
 }
 

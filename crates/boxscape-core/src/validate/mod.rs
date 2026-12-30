@@ -14,6 +14,7 @@ mod containers;
 mod meta;
 mod references;
 mod structure;
+mod tables;
 pub mod theme;
 mod values;
 
@@ -70,6 +71,7 @@ pub fn validate(
     structure::check(&mut cx);
     meta::check(&mut cx);
     containers::check(&mut cx);
+    tables::check(&mut cx);
     connectors::check(&mut cx);
     values::check(&mut cx);
     let mut diags = cx.diags;

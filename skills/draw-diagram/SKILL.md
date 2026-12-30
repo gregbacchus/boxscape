@@ -1,6 +1,6 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, connector routing and text fitting.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape
@@ -37,6 +37,7 @@ More detail: [references/workflow.md](references/workflow.md).
 | Process, decisions, loops | `draw-flowchart` |
 | Who does what, handoffs between teams or systems | `draw-swimlane-diagram` |
 | Tiers, regions, networks, services, ownership | `draw-architecture-diagram` |
+| Tables, database schemas, entity relationships (ERD) | `draw-erd` |
 | Connectors that cross boxes, overlap or look wrong; labels and markers | `route-diagram-connectors` |
 | Clipped text, wrong box sizes, captions, badges | `fit-diagram-text` |
 
@@ -50,7 +51,7 @@ The full tables (element types, hue classes, theme tokens, limits, every diagnos
 - Block-style YAML with 2-space indentation only. No anchors, aliases, tags, merge keys or folded scalars. Flow style only for 2 to 4 short scalars (`at: [40, 40]`, `class: [muted, small]`); a single class or a list of maps is written in block style (`class:` then `- blue`).
 - Quote strings YAML might retype: `"yes"`, `"50%"`. Scalars are never implicitly typed.
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
-- Element types: `box` (shapes `rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`, `cylinder-horizontal`), `text`, and `container` (kinds `group`, `card`, `panel`, `lane`).
+- Element types: `box` (shapes `rectangle`, `rounded`, `ellipse`, `diamond`, `cylinder`, `cylinder-horizontal`), `text`, `table`, `entity` (see `draw-erd`), and `container` (kinds `group`, `card`, `panel`, `lane`).
 - Start with no position and no size: containers (and the root) lay children out, and boxes size to their text. Add `size: [w, h]` or `at: [x, y]` (diagram units, Y points down) only when the diagram needs them. `at` names the element's center unless `anchor` says otherwise; add `anchor` only when you want a corner or edge at that point.
 - Values can be numbers, percentages (`"50%"`), `fit`, `fill`, or a reference with one offset (`"web.right + 16"`).
 - Connect with `from: id.side` and `to: id.side` (`top`, `right`, `bottom`, `left`; the id is the global id even when the element is nested). Add `labels` (a list of `text`) to name a connector and `ends: {to: arrow}` as a block to show direction; connectors have no arrowheads unless you ask.

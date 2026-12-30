@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::model::container::Container;
 use crate::model::id::Id;
+use crate::model::table::{Entity, Table};
 use crate::model::theme::{Scalar, Style};
 use crate::value::{Length, Value};
 
@@ -290,6 +291,10 @@ pub enum Body {
     },
     /// A container with slots and children.
     Container(Container),
+    /// A table of columns and rows.
+    Table(Table),
+    /// An entity of an entity-relationship diagram.
+    Entity(Entity),
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -382,6 +387,8 @@ impl Element {
             Body::Box { .. } => "box",
             Body::Text { .. } => "text",
             Body::Container(_) => "container",
+            Body::Table(_) => "table",
+            Body::Entity(_) => "entity",
         }
     }
 }

@@ -1,0 +1,28 @@
+# title: A plain table with a badge
+# description: A table has declared columns and rows. A column can be end-aligned, a cell can carry a badge and a row can be highlighted.
+# tags: table, badge, pricing, columns
+boxscape: "0.1"
+title: Price list
+
+elements:
+  prices:
+    type: table
+    title: Drinks
+    columns:
+      item: Item
+      price:
+        header: Price
+        align: end
+    rows:
+      tea:
+        item: Tea
+        price: "4.00"
+      coffee:
+        item:
+          text: Coffee
+          badge: new
+        price: "4.50"
+    row-styles:
+      coffee:
+        class:
+          - amber

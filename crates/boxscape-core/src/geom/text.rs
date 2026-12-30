@@ -185,11 +185,11 @@ impl TextLayout {
 }
 
 /// A run of text up to and including one break opportunity.
-fn segments(line: &str) -> Vec<&str> {
+fn segments<'a>(line: &'a str, extra: &str) -> Vec<&'a str> {
     let mut out = Vec::new();
     let mut start = 0;
     for (i, ch) in line.char_indices() {
-        if ch == ' ' || ch == '-' {
+        if ch == ' ' || ch == '-' || extra.contains(ch) {
             let end = i + ch.len_utf8();
             if let Some(s) = line.get(start..end) {
                 out.push(s);
@@ -215,11 +215,11 @@ fn trimmed(s: &str) -> &str {
 }
 
 /// Wraps one explicit line into visual lines at `avail`, returning them and the overflow flag.
-fn wrap(line: &str, font: Font, size: Num, avail: Num) -> (Vec<String>, bool) {
+fn wrap(line: &str, font: Font, size: Num, avail: Num, extra: &str) -> (Vec<String>, bool) {
     let mut out = Vec::new();
     let mut overflow = false;
     let mut cur = String::new();
-    for seg in segments(line) {
+    for seg in segments(line, extra) {
         let candidate = format!("{cur}{seg}");
         let fits = scaled(sum_of(font, trimmed(&candidate)), size) <= avail;
         if fits || cur.is_empty() {
@@ -250,12 +250,26 @@ pub fn layout(
     avail: Option<Num>,
     align: Align,
 ) -> TextLayout {
+    layout_breaking(text, font, size, line_height, avail, align, "")
+}
+
+/// [`layout`], also allowing a line to break after any character of `extra`.
+#[must_use]
+pub fn layout_breaking(
+    text: &str,
+    font: Font,
+    size: Num,
+    line_height: Num,
+    avail: Option<Num>,
+    align: Align,
+    extra: &str,
+) -> TextLayout {
     let mut visual: Vec<String> = Vec::new();
     let mut overflow = false;
     for line in text.split('\n') {
         match avail {
             Some(a) => {
-                let (ls, o) = wrap(line, font, size, a);
+                let (ls, o) = wrap(line, font, size, a, extra);
                 overflow |= o;
                 visual.extend(ls);
             }

@@ -9,6 +9,8 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | Property | Accepts | Inherited |
 |---|---|---|
 | `align` | one of start, center, end, stretch | no |
+| `cardinality.notation` | one of crowfoot, uml | no |
+| `column.width` | fit, fill, or a length greater than 0 | no |
 | `fill` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
 | `font.family` | a font family name | yes |
 | `font.size` | a length greater than 0 (a number or a token) | yes |
@@ -21,6 +23,8 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `line.height` | a number greater than 0 | yes |
 | `margin` | a length, or a list of four lengths [top, right, bottom, left] | no |
 | `marker.size` | a length greater than 0 (a number or a token) | no |
+| `max-width` | a length greater than 0, or a $size.* token | no |
+| `min-width` | a length greater than 0 (a number or a token) | no |
 | `opacity` | a number from 0 to 1 | no |
 | `padding` | a length, or a list of four lengths [top, right, bottom, left] | no |
 | `radius` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
@@ -33,6 +37,9 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `text.color` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | yes |
 | `text.gap` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
 | `text.valign` | one of top, middle, bottom | no |
+| `width.share` | a name: all, none, or any group name | no |
+| `wrap.chars` | the characters a line may break after, for example _. | no |
+| `wrap.priority` | a whole number of at least 0, or none | no |
 
 ## Slot placements
 

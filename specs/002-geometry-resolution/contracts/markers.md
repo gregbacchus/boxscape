@@ -1,6 +1,6 @@
 # Contract: End Markers
 
-Implements G-060 and G-061 (FR-029a). Cardinality markers (crow's foot, UML multiplicity) arrive with feature 003.
+Implements G-060 and G-061 (FR-029a). The crow's-foot cardinality markers come from feature 008.
 
 ## M1. Marker space
 
@@ -27,6 +27,10 @@ Primitives: `polygon` (closed), `polyline` (open), `circle` (center, radius). `f
 | `bar` | polyline `(−250,−500) (−250,500)` | none | `(−250, 0)` |
 | `diamond` | polygon `(0,0) (−500,−500) (−1000,0) (−500,500)` | line | `(−1000, 0)` |
 | `diamond-open` | polygon as `diamond` | none | `(−1000, 0)` |
+| `exactly-one` | polylines `(−600,−600) (−600,600)` and `(−1100,−600) (−1100,600)` | none | `(0, 0)` |
+| `zero-or-one` | polyline `(−600,−600) (−600,600)`, polyline `(−1000,0) (0,0)`, circle center `(−1350, 0)` radius `350` | none | `(−1700, 0)` |
+| `zero-or-many` | polyline `(0,−600) (−900,0) (0,600)`, polyline `(−900,0) (0,0)`, circle center `(−1250, 0)` radius `350` | none | `(−1600, 0)` |
+| `one-or-many` | polyline `(0,−600) (−900,0) (0,600)`, polyline `(−1300,−600) (−1300,600)` | none | `(0, 0)` |
 
 Stroke weight is the connector's `stroke.width`; markers scale only with `s`, which themes derive from the line weight through tokens (001 `theme-rules.md`).
 

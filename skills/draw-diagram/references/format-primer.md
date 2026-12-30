@@ -18,6 +18,8 @@ The shapes of a diagram, the colors you can ask for, and the limits you must sta
 | `container` | `kind: panel` | container kind |
 | `container` | `kind: lane` | container kind |
 | `text` | | free text |
+| `table` | | grid with declared columns and rows |
+| `entity` | | database table with typed columns and keys |
 <!-- /boxscape:generated -->
 
 ## Hue classes
@@ -75,6 +77,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$radius.pill` | Length | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | Size | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | Size | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.table.max-width` | Size | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | Length | `4` | Smallest spacing step. |
 | `$space.2` | Length | `8` | Small spacing step. |
 | `$space.3` | Length | `16` | Medium spacing step: padding inside boxes and slot bands. |
@@ -144,7 +147,7 @@ Every diagnostic code, its default severity and what it means.
 | `id.duplicate` | Error | An id is used twice. Ids are unique across the whole diagram, including nested elements. |
 | `ref.unknown_element` | Error | A reference names an element that does not exist. The hint offers the nearest id. |
 | `ref.unknown_slot` | Error | A reference names a slot the target container does not have. |
-| `ref.unknown_row` | Error | A reference names a table row or cell. Tables arrive in a later feature. |
+| `ref.unknown_row` | Error | A reference names a row or cell that does not exist, or its element is not a table or entity. |
 | `ref.unknown_anchor` | Error | A reference names an anchor the target shape does not have. The hint lists the valid anchors. |
 | `ref.unknown_class` | Warning | A class is applied to an element or connector but no rule in any layer selects it. |
 | `ref.unknown_token` | Error | A `$token` reference names a token that no theme or diagram defines. |
@@ -180,9 +183,9 @@ Every diagnostic code, its default severity and what it means.
 | `theme.unknown_slot` | Error | A theme or selector names a slot the container kind does not define. |
 | `theme.no_effect` | Warning | A container-scoped rule selects nothing inside that container. |
 | `theme.unsafe_value` | Error | A style value could break out of its context (for example a URL or markup). |
-| `erd.duplicate_column` | Error | A table has two columns with the same name. Reserved for the ERD feature. |
-| `erd.unknown_column` | Error | A relationship names a column that does not exist. Reserved for the ERD feature. |
-| `erd.bad_cardinality` | Error | A cardinality marker is not valid. Reserved for the ERD feature. |
+| `erd.duplicate_column` | Error | Two column ids of a table or entity differ only by case. |
+| `erd.unknown_column` | Error | A row or a references declaration names a column that does not exist. |
+| `erd.bad_cardinality` | Error | A cardinality value is unknown, or an end has both a marker and a cardinality. |
 | `marker.duplicate` | Warning | A marker is attached twice. Reserved for the callout feature. |
 | `marker.unmatched` | Warning | A marker has no partner. Reserved for the callout feature. |
 | `svg.unsafe` | Error | A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature. |

@@ -69,8 +69,8 @@
     {
       "code": "ref.unknown_row",
       "severity": "error",
-      "message": "'box1' has no rows or cells to attach to.",
-      "hint": "Row and cell addressing arrives with feature 003 (tables and ERDs).",
+      "message": "'box1' has no row 'r1'.",
+      "hint": "Only table and entity elements have rows and cells.",
       "location": {
         "path": "connectors.c3.to",
         "id": "c3",
@@ -96,7 +96,7 @@
       "code": "schema.bad_enum",
       "severity": "error",
       "message": "'crowfoot-one' is not a valid end marker.",
-      "hint": "Cardinality markers are planned for feature 003 (tables and ERDs).",
+      "hint": "Use cardinality: with from/to of zero-or-one, exactly-one, zero-or-many or one-or-many.",
       "location": {
         "path": "connectors.c3.ends.to",
         "id": "c3",

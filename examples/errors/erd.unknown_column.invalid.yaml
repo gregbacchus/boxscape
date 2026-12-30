@@ -1,0 +1,9 @@
+boxscape: "0.1"
+title: A reference to a missing column
+elements:
+  orders:
+    type: entity
+    columns:
+      customer_id:
+        type: uuid
+        references: customers.id

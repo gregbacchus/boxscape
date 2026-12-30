@@ -34,6 +34,19 @@ Cross-axis alignment.
 | `end` | At the end. |
 | `stretch` | Stretched to fill. |
 
+### `Attribute`
+
+An entity column; drawn as one row.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Classes selecting theme rules for the row. |
+| `key` | list of `Key` | yes | Key markers, sorted. |
+| `nullable` | boolean | yes | Whether the value may be null; shown as `type?`. |
+| `references` | string | no | `entity.column` this column refers to; checked, never drawn. |
+| `style` | `Style` | no | Inline style for the row. |
+| `type` | string | yes | The data type, free text. |
+
 ### `Canvas`
 
 Canvas settings.
@@ -51,12 +64,54 @@ auto, or [width, height] with lengths of at least 0.
 |---|---|
 | `auto` |  |
 
+### `Cardinalities`
+
+The cardinality at each end of a connector.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `from` | `Cardinality` | no | At the start. |
+| `notation` | `Notation` | no | Notation; the style property `cardinality.notation` decides when absent. |
+| `to` | `Cardinality` | no | At the end. |
+
+### `Cardinality` values
+
+How many rows of one end relate to one row of the other.
+
+| Value | Meaning |
+|---|---|
+| `zero-or-one` | None or one. |
+| `exactly-one` | Exactly one. |
+| `zero-or-many` | Any number. |
+| `one-or-many` | At least one. |
+
+### `Column`
+
+A table column.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `align` | `ColumnAlign` | no | Text alignment; absent leaves it to the column's `text.align` style, else `start`. |
+| `header` | string | yes | Header text; empty for none. |
+| `width` | `ColumnWidth` | no | Width rule; absent leaves it to the `column.width` style, else `fit`. |
+
+### `ColumnAlign` values
+
+Horizontal alignment of a column's text.
+
+| Value | Meaning |
+|---|---|
+| `start` | Left (default). |
+| `center` | Centered. |
+| `end` | Right. |
+
 ### `Connector`
 
 A connector between two attachments.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
+| `cardinality` | `Cardinalities` | no | Relationship cardinality at each end (feature 008). |
 | `class` | list of string | no | Style classes, sorted and de-duplicated in canonical form. |
 | `description` | string | no | Accessible description. |
 | `ends` | `Ends` | no | End markers. |
@@ -152,6 +207,22 @@ A container with slots and children.
 |---|---|---|---|
 | `type` | string | yes |  |
 
+#### `type: table`
+
+A table of columns and rows.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+
+#### `type: entity`
+
+An entity of an entity-relationship diagram.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+
 ### `Ends`
 
 The markers at each end of a connector.
@@ -160,6 +231,15 @@ The markers at each end of a connector.
 |---|---|---|---|
 | `from` | `Marker` | no | Marker at the start. |
 | `to` | `Marker` | no | Marker at the end. |
+
+### `Entity`
+
+An entity of an entity-relationship diagram.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `columns` | object | yes | Columns by name, in authored order. |
+| `title` | string | no | Heading; the element id when absent. |
 
 ### `Jumps` values
 
@@ -181,6 +261,16 @@ Main-axis distribution.
 | `center` | Centered. |
 | `end` | At the end. |
 | `space-between` | Spread with equal space between. |
+
+### `Key` values
+
+A key marker on an entity column.
+
+| Value | Meaning |
+|---|---|
+| `pk` | Primary key. |
+| `fk` | Foreign key. |
+| `unique` | Unique. |
 
 ### `Label`
 
@@ -248,6 +338,19 @@ The end-marker catalog (FR-029a).
 | `bar` | Bar. |
 | `diamond` | Filled diamond. |
 | `diamond-open` | Open diamond. |
+| `zero-or-one` | Crow's-foot: none or one (circle and bar). |
+| `exactly-one` | Crow's-foot: exactly one (two bars). |
+| `zero-or-many` | Crow's-foot: any number (circle and foot). |
+| `one-or-many` | Crow's-foot: at least one (bar and foot). |
+
+### `Notation` values
+
+How cardinality is drawn.
+
+| Value | Meaning |
+|---|---|
+| `crowfoot` | Crow's-foot end markers (default). |
+| `uml` | UML multiplicity labels. |
 
 ### `PartFullSchema`
 
@@ -291,6 +394,15 @@ How a connector is drawn between its ends.
 | `straight` | A straight line. |
 | `curve` | A smooth curve. |
 
+### `RowStyle`
+
+Classes and style for one row.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Classes selecting theme rules for the row. |
+| `style` | `Style` | no | Inline style. |
+
 ### `Rule`
 
 One stylesheet rule: a selector and the properties it sets.
@@ -323,6 +435,17 @@ The side of an element a route leaves from or enters at.
 | `right` | Right. |
 | `bottom` | Bottom. |
 | `left` | Left. |
+
+### `Table`
+
+A table: columns and rows of cells.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `columns` | object | yes | Columns by id, in authored order. |
+| `row-styles` | object | yes | Classes and style by row id. |
+| `rows` | object | yes | Rows by id, in authored order; each maps column id to cell. |
+| `title` | string | no | Caption row above the header. |
 
 ## Theme document
 

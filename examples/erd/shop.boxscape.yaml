@@ -1,0 +1,56 @@
+boxscape: "0.1"
+title: Web shop data model
+
+elements:
+  customers:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      email:
+        type: text
+        key: unique
+      name: text
+  orders:
+    type: entity
+    class:
+      - green
+    columns:
+      id:
+        type: uuid
+        key: pk
+      customer_id:
+        type: uuid
+        key: fk
+        references: customers.id
+      placed_at: timestamp
+      note:
+        type: text
+        nullable: true
+  items:
+    type: entity
+    title: order_items
+    columns:
+      order_id:
+        type: uuid
+        key: [pk, fk]
+        references: orders.id
+      line:
+        type: int
+        key: pk
+      quantity: int
+
+connectors:
+  customer_orders:
+    from: customers.rows.id
+    to: orders.rows.customer_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many
+  order_items:
+    from: orders.rows.id
+    to: items.rows.order_id
+    cardinality:
+      from: exactly-one
+      to: one-or-many

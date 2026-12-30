@@ -7,7 +7,7 @@ Phase 1 output. Describes entities, concrete property names, validation rules, a
 ## Conventions
 
 - File extension: `.boxscape.yaml`. Media type / syntax: restricted YAML subset (contracts/yaml-subset.md).
-- **IDs**: `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique **diagram-wide** across all elements, connectors, slots' content elements, table rows and columns. The characters `.`, `@`, `+`, and `%` are reserved as separators in reference strings and are never valid in ids. Ids are author-assigned and stable (FR-004).
+- **IDs**: `^[A-Za-z][A-Za-z0-9_-]{0,63}$`, unique **diagram-wide** across all elements, connectors and slots' content elements; table and entity row and column ids are unique within their element (feature 008). The characters `.`, `@`, `+`, and `%` are reserved as separators in reference strings and are never valid in ids. Ids are author-assigned and stable (FR-004).
 - **Lengths**: decimal numbers, ≤ 3 decimal places; internal type `Len` (thousandths).
 - **Property names**: lowercase; compound element properties use a hyphen (`min-size`, `max-size`); style and token names use dots (`font.size`, `space.2`) as in contracts/theme-rules.md.
 - **Collections in canonical form**: maps keyed by id (ascending); `class` sorted; order-significant lists (`theme`, `rules`, `styles`, `via`) keep authored order (contracts/yaml-subset.md).

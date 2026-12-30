@@ -8,8 +8,9 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 
 | Skill | Description | Examples |
 |---|---|---|
-| `draw-diagram` | Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, connector routing and text fitting. | 2 |
+| `draw-diagram` | Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting. | 2 |
 | `draw-architecture-diagram` | Draw system and software architecture diagrams with boxscape - layered tiers, nested groups (regions, networks, services), grids of services, color-coded ownership and connectors across boundaries. Use when asked for an architecture, infrastructure, system context, component or deployment diagram. | 6 |
+| `draw-erd` | Draw entity relationship diagrams (ERD, database schema, data model) and plain tables with boxscape - entities with typed columns and keys, relationships attached to rows, crow's-foot or UML cardinality. Use when asked for an ERD, schema diagram, data model or a table in a diagram. | 3 |
 | `draw-flowchart` | Draw flowcharts with boxscape - processes, decisions with yes/no branches, loops and retries - laid out so labels, arrows and diamonds fit. Use when asked for a flowchart, process diagram, decision tree, algorithm or workflow with branching. | 6 |
 | `draw-swimlane-diagram` | Draw swim lane (swimlane, cross-functional) diagrams with boxscape - lanes per team or system, steps in aligned columns, handoffs between lanes. Use when asked for a swim lane diagram, a cross-team process, a handoff diagram or "who does what when". | 5 |
 | `fit-diagram-text` | Make text fit in boxscape diagrams - size boxes to their text, wrap long labels, share leftover width, place several texts in one box, add badges, and avoid overflow and clipped labels. Use when text is clipped, boxes are the wrong size, labels are too long, or a box needs a caption, version or count. | 8 |
@@ -27,6 +28,9 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 | `draw-architecture-diagram` | `examples/tinted-ownership.boxscape.yaml` | Color by owner with a legend |
 | `draw-diagram` | `examples/card-layout.boxscape.yaml` | Card with two aligned boxes |
 | `draw-diagram` | `examples/hello.boxscape.yaml` | Three boxes with labeled connectors |
+| `draw-erd` | `examples/join-table.boxscape.yaml` | Many to many through a join table |
+| `draw-erd` | `examples/plain-table.boxscape.yaml` | A plain table with a badge |
+| `draw-erd` | `examples/two-entities.boxscape.yaml` | Two related entities |
 | `draw-flowchart` | `examples/decision-row.boxscape.yaml` | Decision in a row with the exception routed underneath |
 | `draw-flowchart` | `examples/decision-side-branch.boxscape.yaml` | Decision with the main path down and the exception to the side |
 | `draw-flowchart` | `examples/linear-process.boxscape.yaml` | Linear process in one row |

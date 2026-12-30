@@ -171,7 +171,7 @@ fn fractions_need_a_side_or_ellipse_anchor() {
 }
 
 #[test]
-fn row_and_cell_paths_wait_for_feature_003() {
+fn row_and_cell_paths_need_a_table_or_entity() {
     let l = run(
         "",
         &conns(&[("rect.rows.r1.right", "rect"), ("rect.cells.r1.c1", "rect")]),
@@ -182,7 +182,7 @@ fn row_and_cell_paths_wait_for_feature_003() {
         .filter(|d| d.code == "ref.unknown_row")
         .collect();
     assert_eq!(rows.len(), 2, "{:#?}", l.diagnostics);
-    assert!(rows[0].hint.as_ref().unwrap().contains("003"));
+    assert!(rows[0].hint.as_ref().unwrap().contains("table and entity"));
 }
 
 #[test]

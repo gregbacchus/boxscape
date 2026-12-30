@@ -794,6 +794,171 @@ elements:
         size: [120, 60]
 ```
 
+## `examples/erd/shop.boxscape.yaml`
+
+![Preview of erd/shop](../../../../../../crates/boxscape-cli/tests/snapshots/default/erd/shop.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Web shop data model
+
+elements:
+  customers:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      email:
+        type: text
+        key: unique
+      name: text
+  orders:
+    type: entity
+    class:
+      - green
+    columns:
+      id:
+        type: uuid
+        key: pk
+      customer_id:
+        type: uuid
+        key: fk
+        references: customers.id
+      placed_at: timestamp
+      note:
+        type: text
+        nullable: true
+  items:
+    type: entity
+    title: order_items
+    columns:
+      order_id:
+        type: uuid
+        key: [pk, fk]
+        references: orders.id
+      line:
+        type: int
+        key: pk
+      quantity: int
+
+connectors:
+  customer_orders:
+    from: customers.rows.id
+    to: orders.rows.customer_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many
+  order_items:
+    from: orders.rows.id
+    to: items.rows.order_id
+    cardinality:
+      from: exactly-one
+      to: one-or-many
+```
+
+## `examples/erd/uml.boxscape.yaml`
+
+![Preview of erd/uml](../../../../../../crates/boxscape-cli/tests/snapshots/default/erd/uml.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Cardinality in UML notation
+
+styles:
+  - select: connector
+    set:
+      cardinality.notation: uml
+
+elements:
+  authors:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+  books:
+    type: entity
+    columns:
+      author_id:
+        type: uuid
+        key: fk
+        references: authors.id
+      title: text
+  covers:
+    type: entity
+    columns:
+      author_id:
+        type: uuid
+        key: fk
+        nullable: true
+
+connectors:
+  signed:
+    from: books.rows.title
+    to: covers.rows.author_id
+    cardinality:
+      from: zero-or-one
+      to: one-or-many
+      notation: crowfoot
+  wrote:
+    from: authors.rows.id
+    to: books.rows.author_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many
+```
+
+## `examples/erd/widths.boxscape.yaml`
+
+![Preview of erd/widths](../../../../../../crates/boxscape-cli/tests/snapshots/default/erd/widths.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Consistent widths and wrapping
+
+styles:
+  - select: entity
+    set:
+      max-width: 260
+  - select: .lookup
+    set:
+      max-width: $size.table.max-width
+      width.share: lookup
+  - select: entity.name::column
+    set:
+      max-width: 120
+      min-width: 90
+      wrap.chars: _
+  - select: entity.type::column
+    set:
+      column.width: fill
+      wrap.priority: 1
+
+elements:
+  events:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      occurred_at: timestamp with time zone not null
+      payload: jsonb
+  accounts:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      name: text
+  currencies:
+    type: entity
+    class:
+      - lookup
+    columns:
+      code: char(3)
+```
+
 ## `examples/geometry/anchor-all-nine.boxscape.yaml`
 
 ![Preview of geometry/anchor-all-nine](../../../../../../crates/boxscape-cli/tests/snapshots/authored/geometry/anchor-all-nine.snap.png)
@@ -4664,6 +4829,42 @@ connectors:
     to: group.bottom
     class:
       - gapped
+```
+
+## `examples/tables/price-list.boxscape.yaml`
+
+![Preview of tables/price-list](../../../../../../crates/boxscape-cli/tests/snapshots/default/tables/price-list.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Price list
+
+elements:
+  prices:
+    type: table
+    title: Drinks
+    columns:
+      item: Item
+      note:
+        header: Note
+        width: 180
+      price:
+        header: Price
+        align: end
+    rows:
+      tea:
+        item: Tea
+        note: Loose leaf, served in a pot for one or two people.
+        price: "4.00"
+      coffee:
+        item:
+          text: Coffee
+          badge: new
+        price: "4.50"
+    row-styles:
+      coffee:
+        class:
+          - amber
 ```
 
 ## `examples/text/badge-connector.boxscape.yaml`

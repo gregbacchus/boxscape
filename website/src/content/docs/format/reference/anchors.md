@@ -50,7 +50,7 @@ A container exposes the rectangle family on its box. Each **non-empty** slot (or
 
 ## Tables and entities (FR-031a)
 
-`table.rows.<id>` addresses the row's box; default anchor is the row's `left` or `right` side midpoint (whichever faces the other end). `@f` along the side moves vertically within the row. `table.cells.<row>.<col>` addresses a cell box. Entities address rows by column id.
+`table.rows.<id>` addresses the row's box; default anchor is the row's `left` or `right` side midpoint (whichever faces the other end). `@f` along the side moves vertically within the row. `table.cells.<row>.<col>` addresses a cell box. Entities address rows by column id; their cells are `key`, `name` and `type`. A row takes the anchors `left`, `right` and `center`.
 
 ## Custom anchors (FR-025)
 
@@ -139,4 +139,8 @@ Side anchors (`top`, `right`, `bottom`, `left`) accept a `@fraction` from 0 to 1
 - `bar`
 - `diamond`
 - `diamond-open`
+- `zero-or-one`
+- `exactly-one`
+- `zero-or-many`
+- `one-or-many`
 

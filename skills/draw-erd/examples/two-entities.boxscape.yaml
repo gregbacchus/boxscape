@@ -1,0 +1,32 @@
+# title: Two related entities
+# description: The smallest ERD. Each entity lists its columns; a connector joins the two key rows and states the cardinality at each end.
+# tags: erd, entity, database, starter, cardinality
+boxscape: "0.1"
+title: Customers and orders
+
+elements:
+  customers:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      name: text
+  orders:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      customer_id:
+        type: uuid
+        key: fk
+        references: customers.id
+
+connectors:
+  places:
+    from: customers.rows.id
+    to: orders.rows.customer_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many

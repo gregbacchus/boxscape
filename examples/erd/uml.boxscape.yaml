@@ -1,0 +1,45 @@
+boxscape: "0.1"
+title: Cardinality in UML notation
+
+styles:
+  - select: connector
+    set:
+      cardinality.notation: uml
+
+elements:
+  authors:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+  books:
+    type: entity
+    columns:
+      author_id:
+        type: uuid
+        key: fk
+        references: authors.id
+      title: text
+  covers:
+    type: entity
+    columns:
+      author_id:
+        type: uuid
+        key: fk
+        nullable: true
+
+connectors:
+  signed:
+    from: books.rows.title
+    to: covers.rows.author_id
+    cardinality:
+      from: zero-or-one
+      to: one-or-many
+      notation: crowfoot
+  wrote:
+    from: authors.rows.id
+    to: books.rows.author_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many

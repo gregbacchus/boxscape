@@ -112,8 +112,11 @@ fn geometry(root: &Path) -> std::io::Result<String> {
         "markers.md",
         "resolved-geometry.md",
         "diagnostics.md",
+        "table-layout.md",
     ] {
-        let from = if name == "connector-rounding.md" {
+        let from = if name == "table-layout.md" {
+            root.join("specs/008-tables-and-erd/contracts")
+        } else if name == "connector-rounding.md" {
             root.join("specs/003-modern-themes/contracts")
         } else if matches!(
             name,

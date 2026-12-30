@@ -71,6 +71,25 @@ fn polyline(points: &[[i64; 2]]) -> Part {
 const ARROW: [[i64; 2]; 3] = [[0, 0], [-1000, -500], [-1000, 500]];
 const DIAMOND: [[i64; 2]; 4] = [[0, 0], [-500, -500], [-1000, 0], [-500, 500]];
 
+/// A crow's-foot bar across the line at `x`.
+fn bar(x: i64) -> Part {
+    polyline(&[[x, -600], [x, 600]])
+}
+
+/// The three toes of a crow's foot, meeting at the line 900 back from the tip.
+fn foot() -> Part {
+    polyline(&[[0, -600], [-900, 0], [0, 600]])
+}
+
+/// The open circle meaning "zero".
+fn ring(x: i64) -> Part {
+    Part::Circle {
+        center: [x, 0],
+        radius: 350,
+        fill: Fill::None,
+    }
+}
+
 /// The catalog entry in marker space: parts and base. `None` for `none`.
 fn spec(marker: Marker) -> Option<(Vec<Part>, [i64; 2])> {
     let circle = |fill| Part::Circle {
@@ -121,6 +140,16 @@ fn spec(marker: Marker) -> Option<(Vec<Part>, [i64; 2])> {
         Marker::Bar => (vec![polyline(&[[-250, -500], [-250, 500]])], [-250, 0]),
         Marker::Diamond => (vec![polygon(&DIAMOND, Fill::Line)], [-1000, 0]),
         Marker::DiamondOpen => (vec![polygon(&DIAMOND, Fill::None)], [-1000, 0]),
+        Marker::ExactlyOne => (vec![bar(-600), bar(-1100)], [0, 0]),
+        Marker::ZeroOrOne => (
+            vec![bar(-600), polyline(&[[-1000, 0], [0, 0]]), ring(-1350)],
+            [-1700, 0],
+        ),
+        Marker::ZeroOrMany => (
+            vec![foot(), polyline(&[[-900, 0], [0, 0]]), ring(-1250)],
+            [-1600, 0],
+        ),
+        Marker::OneOrMany => (vec![foot(), bar(-1300)], [0, 0]),
     })
 }
 

@@ -1,0 +1,13 @@
+boxscape: "0.1"
+title: Unknown cardinality
+elements:
+  a:
+    type: box
+  b:
+    type: box
+connectors:
+  c:
+    from: a
+    to: b
+    cardinality:
+      to: many

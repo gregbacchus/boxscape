@@ -40,6 +40,7 @@ tokens:
   jump.md: 8
   size.box.width: 160
   size.box.height: fit
+  size.table.max-width: 360
 rules:
   - select: box
     set:
@@ -222,6 +223,219 @@ rules:
   - select: container box.rose
     set:
       fill: $color.fill.rose
+      text.color: $color.ink.rose
+  - select: table
+    set:
+      max-width: $size.table.max-width
+      fill: $color.canvas
+      stroke: $color.container.line
+      stroke.width: $stroke.line
+      radius: $space.2
+      font.family: $font.base
+      font.size: $font.md
+      text.color: $color.text
+  - select: table::header
+    set:
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
+      font.weight: bold
+      padding: [$space.2, $space.2, $space.2, $space.2]
+  - select: table::row
+    set:
+      stroke: $color.container.line
+      stroke.width: $stroke.hairline
+  - select: table::cell
+    set:
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: table::badge
+    set:
+      fill: $color.text
+      stroke: none
+      padding: [0, $space.2, 0, $space.2]
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.canvas
+  - select: entity.type::cell
+    set:
+      font.size: $font.sm
+      text.color: $color.text-muted
+  - select: entity.pk.name::cell
+    set:
+      font.weight: 600
+  - select: entity.nullable.name::cell
+    set:
+      text.color: $color.text-muted
+  - select: entity.key::column
+    set:
+      wrap.priority: none
+  - select: entity.type::column
+    set:
+      wrap.priority: 1
+  - select: entity.name::column
+    set:
+      wrap.priority: 2
+  - select: entity
+    set:
+      max-width: $size.table.max-width
+      fill: $color.canvas
+      stroke: $color.container.line
+      stroke.width: $stroke.line
+      radius: $space.2
+      font.family: $font.base
+      font.size: $font.md
+      text.color: $color.text
+  - select: entity::header
+    set:
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
+      font.weight: bold
+      padding: [$space.2, $space.2, $space.2, $space.2]
+  - select: entity::row
+    set:
+      stroke: $color.container.line
+      stroke.width: $stroke.hairline
+  - select: entity::cell
+    set:
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: entity::badge
+    set:
+      fill: $color.text
+      stroke: none
+      padding: [0, $space.2, 0, $space.2]
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.canvas
+  - select: entity::key
+    set:
+      padding: [$space.1, $space.1, $space.1, $space.2]
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.text-muted
+  - select: table.gray
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.gray
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .gray::header
+    set:
+      fill: $color.fill.gray
+      text.color: $color.ink.gray
+  - select: .gray::row
+    set:
+      fill: $color.fill.gray
+  - select: .gray::cell
+    set:
+      text.color: $color.ink.gray
+  - select: table.blue
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.blue
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .blue::header
+    set:
+      fill: $color.fill.blue
+      text.color: $color.ink.blue
+  - select: .blue::row
+    set:
+      fill: $color.fill.blue
+  - select: .blue::cell
+    set:
+      text.color: $color.ink.blue
+  - select: table.indigo
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.indigo
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .indigo::header
+    set:
+      fill: $color.fill.indigo
+      text.color: $color.ink.indigo
+  - select: .indigo::row
+    set:
+      fill: $color.fill.indigo
+  - select: .indigo::cell
+    set:
+      text.color: $color.ink.indigo
+  - select: table.violet
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.violet
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .violet::header
+    set:
+      fill: $color.fill.violet
+      text.color: $color.ink.violet
+  - select: .violet::row
+    set:
+      fill: $color.fill.violet
+  - select: .violet::cell
+    set:
+      text.color: $color.ink.violet
+  - select: table.green
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.green
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .green::header
+    set:
+      fill: $color.fill.green
+      text.color: $color.ink.green
+  - select: .green::row
+    set:
+      fill: $color.fill.green
+  - select: .green::cell
+    set:
+      text.color: $color.ink.green
+  - select: table.amber
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.amber
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .amber::header
+    set:
+      fill: $color.fill.amber
+      text.color: $color.ink.amber
+  - select: .amber::row
+    set:
+      fill: $color.fill.amber
+  - select: .amber::cell
+    set:
+      text.color: $color.ink.amber
+  - select: table.rose
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: entity.rose
+    set:
+      fill: $color.canvas
+      text.color: $color.text
+  - select: .rose::header
+    set:
+      fill: $color.fill.rose
+      text.color: $color.ink.rose
+  - select: .rose::row
+    set:
+      fill: $color.fill.rose
+  - select: .rose::cell
+    set:
       text.color: $color.ink.rose
 containers:
   group:

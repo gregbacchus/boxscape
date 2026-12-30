@@ -189,6 +189,22 @@ fn normalize_element(el: &mut Element) {
         lower_hex_style(st);
     }
     drop_empty_style(&mut el.style);
+    match &mut el.body {
+        Body::Table(t) => {
+            for cell in t.rows.values_mut().flat_map(|r| r.values_mut()) {
+                normalize_part(&mut cell.part.class, &mut cell.part.style);
+            }
+            for r in t.row_styles.values_mut() {
+                normalize_part(&mut r.class, &mut r.style);
+            }
+        }
+        Body::Entity(e) => {
+            for a in e.columns.values_mut() {
+                normalize_part(&mut a.class, &mut a.style);
+            }
+        }
+        _ => {}
+    }
     if let Body::Container(c) = &mut el.body {
         for r in &mut c.styles {
             lower_hex_style(&mut r.set);
@@ -200,6 +216,14 @@ fn normalize_element(el: &mut Element) {
         }
         c.children.values_mut().for_each(normalize_element);
     }
+}
+
+fn normalize_part(class: &mut Vec<String>, style: &mut Option<crate::model::theme::Style>) {
+    normalize_classes(class);
+    if let Some(st) = style {
+        lower_hex_style(st);
+    }
+    drop_empty_style(style);
 }
 
 fn normalize_classes(v: &mut Vec<String>) {
