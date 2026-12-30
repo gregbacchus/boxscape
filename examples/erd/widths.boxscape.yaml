@@ -13,7 +13,6 @@ styles:
     set:
       max-width: 120
       min-width: 90
-      text.align: end
       wrap.chars: _
   - select: entity.type::column
     set:

@@ -930,7 +930,6 @@ styles:
       max-width: 120
       min-width: 90
       wrap.chars: _
-      text.align: end
   - select: entity.type::column
     set:
       column.width: fill
