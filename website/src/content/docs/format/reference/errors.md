@@ -351,7 +351,7 @@ Reported:
 
 ```text
 Error schema.missing_property at line 5, column 1: Element has no 'type'.
-  hint: Add type: box, type: container, or type: text.
+  hint: Add type: box, container, text, table, or entity.
 ```
 
 ### Example: `schema.wrong_type`
@@ -555,7 +555,7 @@ Error id.duplicate at line 9, column 3: The id 'a' is defined more than once.
 |---|---|---|
 | `ref.unknown_element` | error | A reference names an element that does not exist. The hint offers the nearest id. |
 | `ref.unknown_slot` | error | A reference names a slot the target container does not have. |
-| `ref.unknown_row` | error | A reference names a table row or cell. Tables arrive in a later feature. *(reserved)* |
+| `ref.unknown_row` | error | A reference names a row or cell that does not exist, or its element is not a table or entity. |
 | `ref.unknown_anchor` | error | A reference names an anchor the target shape does not have. The hint lists the valid anchors. |
 | `ref.unknown_class` | warning | A class is applied to an element or connector but no rule in any layer selects it. |
 | `ref.unknown_token` | error | A `$token` reference names a token that no theme or diagram defines. |
@@ -632,8 +632,8 @@ connectors:
 Reported:
 
 ```text
-Error ref.unknown_row at line 11, column 9: 'b' has no rows or cells to attach to.
-  hint: Row and cell addressing arrives with feature 003 (tables and ERDs).
+Error ref.unknown_row at line 11, column 9: 'b' has no row 'r1'.
+  hint: Only table and entity elements have rows and cells.
 ```
 
 ### Example: `ref.unknown_anchor`
@@ -1387,9 +1387,75 @@ Error theme.unsafe_value at line 6, column 13: Value 'url(http://example.com/x)'
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `erd.duplicate_column` | error | A table has two columns with the same name. Reserved for the ERD feature. *(reserved)* |
-| `erd.unknown_column` | error | A relationship names a column that does not exist. Reserved for the ERD feature. *(reserved)* |
-| `erd.bad_cardinality` | error | A cardinality marker is not valid. Reserved for the ERD feature. *(reserved)* |
+| `erd.duplicate_column` | error | Two column ids of a table or entity differ only by case. |
+| `erd.unknown_column` | error | A row or a references declaration names a column that does not exist. |
+| `erd.bad_cardinality` | error | A cardinality value is unknown, or an end has both a marker and a cardinality. |
+
+### Example: `erd.duplicate_column`
+
+```yaml
+boxscape: "0.1"
+title: Columns that differ only by case
+elements:
+  users:
+    type: entity
+    columns:
+      id: uuid
+      ID: int
+```
+
+Reported:
+
+```text
+Error erd.duplicate_column at line 8, column 7: Columns 'id' and 'ID' differ only by case.
+  hint: Rename one of the columns.
+```
+
+### Example: `erd.unknown_column`
+
+```yaml
+boxscape: "0.1"
+title: A reference to a missing column
+elements:
+  orders:
+    type: entity
+    columns:
+      customer_id:
+        type: uuid
+        references: customers.id
+```
+
+Reported:
+
+```text
+Error erd.unknown_column at line 9, column 9: 'customer_id' references 'customers.id', which does not exist.
+  hint: Known columns: orders.customer_id.
+```
+
+### Example: `erd.bad_cardinality`
+
+```yaml
+boxscape: "0.1"
+title: Unknown cardinality
+elements:
+  a:
+    type: box
+  b:
+    type: box
+connectors:
+  c:
+    from: a
+    to: b
+    cardinality:
+      to: many
+```
+
+Reported:
+
+```text
+Error erd.bad_cardinality at line 13, column 11: 'many' is not a cardinality.
+  hint: Valid values: zero-or-one, exactly-one, zero-or-many, one-or-many.
+```
 
 ## `marker.*`
 
@@ -1646,6 +1712,48 @@ Error limit.string at line 220, column 13: string length (bytes) 17 exceeds the 
   hint: Reduce the size of the input, or split the diagram.
 Error limit.string at line 222, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 229, column 15: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 237, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 238, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 243, column 15: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 259, column 15: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 267, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 268, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 273, column 15: string length (bytes) 21 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 291, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 338, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 339, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 342, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 345, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 356, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 357, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 360, column 13: string length (bytes) 18 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 363, column 19: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 374, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 378, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 392, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 396, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
 ```
 
 ### Example: `limit.waypoints`
@@ -1702,7 +1810,7 @@ Reported:
 ```text
 Error limit.rules at line 4, column 1: rule count 3 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.rules at line 44, column 1: rule count 41 exceeds the limit of 2.
+Error limit.rules at line 44, column 1: rule count 87 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
 ```
 

@@ -78,6 +78,41 @@
         "text"
       ]
     },
+    "CellGeometry": {
+      "description": "One table cell.",
+      "type": "object",
+      "properties": {
+        "badge": {
+          "description": "The cell badge.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BadgeGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "box": {
+          "description": "The cell rectangle.",
+          "$ref": "#/$defs/Rect"
+        },
+        "text": {
+          "description": "The cell text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "box"
+      ]
+    },
     "ConnectorGeometry": {
       "description": "One connector's resolved geometry.",
       "type": "object",
@@ -305,6 +340,17 @@
           "additionalProperties": {
             "$ref": "#/$defs/SlotGeometry"
           }
+        },
+        "table": {
+          "description": "Rows and cells of a table or entity (feature 008).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "text": {
           "description": "Label or text content.",
@@ -683,6 +729,27 @@
         "connectors"
       ]
     },
+    "RowGeometry": {
+      "description": "One table row.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The row rectangle.",
+          "$ref": "#/$defs/Rect"
+        },
+        "cells": {
+          "description": "Cells by column id (entity: `key`, `name`, `type`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/CellGeometry"
+          }
+        }
+      },
+      "required": [
+        "box",
+        "cells"
+      ]
+    },
     "Segment": {
       "description": "An axis-aligned or straight segment.",
       "type": "object",
@@ -768,6 +835,44 @@
       },
       "required": [
         "box"
+      ]
+    },
+    "TableGeometry": {
+      "description": "The rows of a table or entity, in diagram space.",
+      "type": "object",
+      "properties": {
+        "header": {
+          "description": "The column header row.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "description": "Body rows by row id (entity: column name).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RowGeometry"
+          }
+        },
+        "title": {
+          "description": "The title row, spanning the table.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CellGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "rows"
       ]
     },
     "TextBox": {

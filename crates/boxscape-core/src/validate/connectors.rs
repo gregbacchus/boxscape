@@ -43,6 +43,30 @@ pub fn check(cx: &mut Cx<'_>) {
             note_point(cx, &mut points, cid, end, &att, r);
         }
         route(cx, cid, conn);
+        cardinality(cx, cid, conn);
+    }
+}
+
+fn cardinality(cx: &mut Cx<'_>, cid: &Id, conn: &Connector) {
+    let (Some(card), Some(ends)) = (&conn.cardinality, &conn.ends) else {
+        return;
+    };
+    for (end, both) in [
+        ("from", card.from.is_some() && ends.from.is_some()),
+        ("to", card.to.is_some() && ends.to.is_some()),
+    ] {
+        if both {
+            cx.diags.push(
+                Diagnostic::coded(
+                    code::ERD_BAD_CARDINALITY,
+                    format!("Connector '{cid}' has both ends.{end} and cardinality.{end}."),
+                )
+                .with_hint("Cardinality sets the end marker; remove one of the two.")
+                .at(cx
+                    .spans
+                    .location(&format!("connectors.{cid}.ends.{end}"), false)),
+            );
+        }
     }
 }
 
@@ -73,16 +97,17 @@ fn check_attachment(cx: &mut Cx<'_>, f: &Found<'_>, att: &Attachment, path: &str
             }
             Anchor::rectangle()
         }
-        Target::Row(_) | Target::Cell(..) => {
-            cx.diags.push(
-                Diagnostic::coded(
-                    code::REF_UNKNOWN_ROW,
-                    format!("'{}' has no rows or cells to attach to.", att.id),
-                )
-                .with_hint("Row and cell addressing arrives with feature 003 (tables and ERDs).")
-                .at(cx.spans.location(path, false)),
-            );
-            return false;
+        Target::Row(row) => {
+            if !check_row(cx, f, att, row, None, path) {
+                return false;
+            }
+            vec![Anchor::Left, Anchor::Right, Anchor::Center]
+        }
+        Target::Cell(row, column) => {
+            if !check_row(cx, f, att, row, Some(column), path) {
+                return false;
+            }
+            Anchor::rectangle()
         }
     };
     let mut ok = true;
@@ -108,12 +133,66 @@ fn check_attachment(cx: &mut Cx<'_>, f: &Found<'_>, att: &Attachment, path: &str
     ok && check_fraction(cx, att, path)
 }
 
+/// True when `row` (and `column`, for a cell) exists on the table or entity.
+fn check_row(
+    cx: &mut Cx<'_>,
+    f: &Found<'_>,
+    att: &Attachment,
+    row: &str,
+    column: Option<&str>,
+    path: &str,
+) -> bool {
+    use crate::model::element::Body;
+    let (rows, columns): (Vec<&str>, Vec<&str>) = match &f.element.body {
+        Body::Table(t) => (
+            t.rows.keys().map(Id::as_str).collect(),
+            t.columns.keys().map(Id::as_str).collect(),
+        ),
+        Body::Entity(e) => (
+            e.columns.keys().map(Id::as_str).collect(),
+            crate::model::table::ENTITY_CELLS.to_vec(),
+        ),
+        _ => (Vec::new(), Vec::new()),
+    };
+    let problem = if rows.contains(&row) {
+        column
+            .filter(|c| !columns.contains(c))
+            .map(|c| ("column", c, &columns))
+    } else {
+        Some(("row", row, &rows))
+    };
+    let Some((what, name, known)) = problem else {
+        return true;
+    };
+    let hint = nearest(known.iter().copied(), name).map_or_else(
+        || {
+            if known.is_empty() {
+                "Only table and entity elements have rows and cells.".to_string()
+            } else {
+                format!("Known {what}s: {}.", known.join(", "))
+            }
+        },
+        |n| format!("Did you mean '{n}'?"),
+    );
+    cx.diags.push(
+        Diagnostic::coded(
+            code::REF_UNKNOWN_ROW,
+            format!("'{}' has no {what} '{name}'.", att.id),
+        )
+        .with_hint(hint)
+        .at(cx.spans.location(path, false)),
+    );
+    false
+}
+
 fn describe(f: &Found<'_>) -> String {
     use crate::model::element::Body;
     match &f.element.body {
         Body::Box { shape, .. } => shape.as_str().to_string(),
         Body::Text { .. } => "text".to_string(),
         Body::Container(_) => "container".to_string(),
+        Body::Table(_) => "table".to_string(),
+        Body::Entity(_) => "entity".to_string(),
     }
 }
 

@@ -111,6 +111,58 @@
         }
       ]
     },
+    "Attribute": {
+      "description": "An entity column; drawn as one row.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Classes selecting theme rules for the row.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "key": {
+          "description": "Key markers, sorted.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          }
+        },
+        "nullable": {
+          "description": "Whether the value may be null; shown as `type?`.",
+          "type": "boolean"
+        },
+        "references": {
+          "description": "`entity.column` this column refers to; checked, never drawn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "style": {
+          "description": "Inline style for the row.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "description": "The data type, free text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "key",
+        "nullable",
+        "class"
+      ]
+    },
     "Canvas": {
       "description": "Canvas settings.",
       "type": "object",
@@ -144,10 +196,191 @@
         }
       ]
     },
+    "Cardinalities": {
+      "description": "The cardinality at each end of a connector.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "At the start.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cardinality"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notation": {
+          "description": "Notation; the style property `cardinality.notation` decides when absent.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Notation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "description": "At the end.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cardinality"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Cardinality": {
+      "description": "How many rows of one end relate to one row of the other.",
+      "oneOf": [
+        {
+          "description": "None or one.",
+          "type": "string",
+          "const": "zero-or-one"
+        },
+        {
+          "description": "Exactly one.",
+          "type": "string",
+          "const": "exactly-one"
+        },
+        {
+          "description": "Any number.",
+          "type": "string",
+          "const": "zero-or-many"
+        },
+        {
+          "description": "At least one.",
+          "type": "string",
+          "const": "one-or-many"
+        }
+      ]
+    },
+    "CellSchema": {
+      "description": "The schema of a cell: a string or a mapping.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "badge": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "class": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Style"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      ]
+    },
+    "Column": {
+      "description": "A table column.",
+      "type": "object",
+      "properties": {
+        "align": {
+          "description": "Text alignment.",
+          "$ref": "#/$defs/ColumnAlign"
+        },
+        "header": {
+          "description": "Header text; empty for none.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width rule.",
+          "$ref": "#/$defs/ColumnWidth"
+        }
+      },
+      "required": [
+        "header",
+        "width",
+        "align"
+      ]
+    },
+    "ColumnAlign": {
+      "description": "Horizontal alignment of a column's text.",
+      "oneOf": [
+        {
+          "description": "Left (default).",
+          "type": "string",
+          "const": "start"
+        },
+        {
+          "description": "Centered.",
+          "type": "string",
+          "const": "center"
+        },
+        {
+          "description": "Right.",
+          "type": "string",
+          "const": "end"
+        }
+      ]
+    },
+    "ColumnWidth": {
+      "description": "How wide a table column is.",
+      "anyOf": [
+        {
+          "description": "As wide as its widest cell (default).",
+          "type": "string",
+          "const": "fit"
+        },
+        {
+          "description": "An equal share of what the other columns leave.",
+          "type": "string",
+          "const": "fill"
+        },
+        {
+          "description": "A length in diagram units; longer text wraps.",
+          "$ref": "#/$defs/Length"
+        }
+      ]
+    },
     "Connector": {
       "description": "A connector between two attachments.",
       "type": "object",
       "properties": {
+        "cardinality": {
+          "description": "Relationship cardinality at each end (feature 008).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cardinalities"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "class": {
           "description": "Style classes, sorted and de-duplicated in canonical form.",
           "type": "array",
@@ -566,6 +799,34 @@
           "required": [
             "type"
           ]
+        },
+        {
+          "description": "A table of columns and rows.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "table"
+            }
+          },
+          "$ref": "#/$defs/Table",
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An entity of an entity-relationship diagram.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "entity"
+            }
+          },
+          "$ref": "#/$defs/Entity",
+          "required": [
+            "type"
+          ]
         }
       ]
     },
@@ -596,6 +857,32 @@
           ]
         }
       }
+    },
+    "Entity": {
+      "description": "An entity of an entity-relationship diagram.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "Columns by name, in authored order.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+              "$ref": "#/$defs/Attribute"
+            }
+          }
+        },
+        "title": {
+          "description": "Heading; the element id when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "columns"
+      ]
     },
     "Jumps": {
       "description": "Line-jump behavior at crossings (FR-028).",
@@ -639,6 +926,26 @@
           "description": "Spread with equal space between.",
           "type": "string",
           "const": "space-between"
+        }
+      ]
+    },
+    "Key": {
+      "description": "A key marker on an entity column.",
+      "oneOf": [
+        {
+          "description": "Primary key.",
+          "type": "string",
+          "const": "pk"
+        },
+        {
+          "description": "Foreign key.",
+          "type": "string",
+          "const": "fk"
+        },
+        {
+          "description": "Unique.",
+          "type": "string",
+          "const": "unique"
         }
       ]
     },
@@ -884,6 +1191,41 @@
           "description": "Open diamond.",
           "type": "string",
           "const": "diamond-open"
+        },
+        {
+          "description": "Crow's-foot: none or one (circle and bar).",
+          "type": "string",
+          "const": "zero-or-one"
+        },
+        {
+          "description": "Crow's-foot: exactly one (two bars).",
+          "type": "string",
+          "const": "exactly-one"
+        },
+        {
+          "description": "Crow's-foot: any number (circle and foot).",
+          "type": "string",
+          "const": "zero-or-many"
+        },
+        {
+          "description": "Crow's-foot: at least one (bar and foot).",
+          "type": "string",
+          "const": "one-or-many"
+        }
+      ]
+    },
+    "Notation": {
+      "description": "How cardinality is drawn.",
+      "oneOf": [
+        {
+          "description": "Crow's-foot end markers (default).",
+          "type": "string",
+          "const": "crowfoot"
+        },
+        {
+          "description": "UML multiplicity labels.",
+          "type": "string",
+          "const": "uml"
         }
       ]
     },
@@ -1041,6 +1383,33 @@
         }
       ]
     },
+    "RowStyle": {
+      "description": "Classes and style for one row.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Classes selecting theme rules for the row.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "class"
+      ]
+    },
     "Rule": {
       "description": "One stylesheet rule: a selector and the properties it sets.",
       "type": "object",
@@ -1162,6 +1531,54 @@
       "additionalProperties": {
         "$ref": "#/$defs/Scalar"
       }
+    },
+    "Table": {
+      "description": "A table: columns and rows of cells.",
+      "type": "object",
+      "properties": {
+        "columns": {
+          "description": "Columns by id, in authored order.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+              "$ref": "#/$defs/Column"
+            }
+          }
+        },
+        "row-styles": {
+          "description": "Classes and style by row id.",
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+              "$ref": "#/$defs/RowStyle"
+            }
+          }
+        },
+        "rows": {
+          "description": "Rows by id, in authored order; each maps column id to cell.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/CellSchema"
+            }
+          }
+        },
+        "title": {
+          "description": "Caption row above the header.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "columns",
+        "rows",
+        "row-styles"
+      ]
     },
     "Value": {
       "description": "A fixed number, or a string: \"N%\", \"ref.anchor + 16\", \"start + 20\", fit, fill, auto, or $token.",

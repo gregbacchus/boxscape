@@ -131,6 +131,9 @@ pub struct ElementGeometry {
     /// it; it differs from the content box's corner when the container pans (a `fit` axis).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub origin: Option<Point>,
+    /// Rows and cells of a table or entity (feature 008).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub table: Option<TableGeometry>,
     /// Badges by position, only when the box has any (feature 006).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub badges: BTreeMap<String, BadgeGeometry>,
@@ -143,6 +146,41 @@ pub struct BadgeGeometry {
     pub r#box: Rect,
     /// The badge text block.
     pub text: TextBox,
+}
+
+/// The rows of a table or entity, in diagram space.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct TableGeometry {
+    /// The title row, spanning the table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<CellGeometry>,
+    /// The column header row.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub header: Option<RowGeometry>,
+    /// Body rows by row id (entity: column name).
+    pub rows: BTreeMap<String, RowGeometry>,
+}
+
+/// One table row.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct RowGeometry {
+    /// The row rectangle.
+    pub r#box: Rect,
+    /// Cells by column id (entity: `key`, `name`, `type`).
+    pub cells: BTreeMap<String, CellGeometry>,
+}
+
+/// One table cell.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct CellGeometry {
+    /// The cell rectangle.
+    pub r#box: Rect,
+    /// The cell text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextBox>,
+    /// The cell badge.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub badge: Option<BadgeGeometry>,
 }
 
 /// A reserved or filled container slot.

@@ -539,7 +539,7 @@ pub mod code {
         ),
         (
             "ref.unknown_row",
-            "A reference names a table row or cell. Tables arrive in a later feature.",
+            "A reference names a row or cell that does not exist, or its element is not a table or entity.",
         ),
         (
             "ref.unknown_anchor",
@@ -662,15 +662,15 @@ pub mod code {
         ),
         (
             "erd.duplicate_column",
-            "A table has two columns with the same name. Reserved for the ERD feature.",
+            "Two column ids of a table or entity differ only by case.",
         ),
         (
             "erd.unknown_column",
-            "A relationship names a column that does not exist. Reserved for the ERD feature.",
+            "A row or a references declaration names a column that does not exist.",
         ),
         (
             "erd.bad_cardinality",
-            "A cardinality marker is not valid. Reserved for the ERD feature.",
+            "A cardinality value is unknown, or an end has both a marker and a cardinality.",
         ),
         (
             "marker.duplicate",

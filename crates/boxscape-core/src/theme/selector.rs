@@ -24,7 +24,7 @@ pub const TYPES: &[&str] = &[
 
 /// Slot names a selector may target with `::slot`.
 pub const SLOTS: &[&str] = &[
-    "title", "header", "footer", "subtitle", "icon", "badge", "zone",
+    "title", "header", "footer", "subtitle", "icon", "badge", "zone", "row", "cell", "key",
 ];
 
 /// How a compound relates to the one on its left.

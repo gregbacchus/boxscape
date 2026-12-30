@@ -1,0 +1,51 @@
+# title: Many to many through a join table
+# description: A join entity with a composite key sits between the two entities it connects, so each connector stays short and straight.
+# tags: erd, entity, join-table, many-to-many, composite-key
+boxscape: "0.1"
+title: Students and courses
+
+elements:
+  students:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      name: text
+  enrollments:
+    type: entity
+    class:
+      - blue
+    columns:
+      student_id:
+        type: uuid
+        key: [pk, fk]
+        references: students.id
+      course_id:
+        type: uuid
+        key: [pk, fk]
+        references: courses.id
+      grade:
+        type: text
+        nullable: true
+  courses:
+    type: entity
+    columns:
+      id:
+        type: uuid
+        key: pk
+      title: text
+
+connectors:
+  lists:
+    from: courses.rows.id
+    to: enrollments.rows.course_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many
+  takes:
+    from: students.rows.id
+    to: enrollments.rows.student_id
+    cardinality:
+      from: exactly-one
+      to: zero-or-many

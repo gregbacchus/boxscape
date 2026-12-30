@@ -9,6 +9,7 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | Property | Accepts | Inherited |
 |---|---|---|
 | `align` | one of start, center, end, stretch | no |
+| `cardinality.notation` | one of crowfoot, uml | no |
 | `fill` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
 | `font.family` | a font family name | yes |
 | `font.size` | a length greater than 0 (a number or a token) | yes |

@@ -22,6 +22,7 @@ enum Kind {
 
 const PROPERTIES: &[(&str, Kind)] = &[
     ("align", Kind::Enum(&["start", "center", "end", "stretch"])),
+    ("cardinality.notation", Kind::Enum(&["crowfoot", "uml"])),
     ("fill", Kind::Color),
     ("font.family", Kind::Family),
     ("font.size", Kind::PositiveLength),

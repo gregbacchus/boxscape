@@ -123,7 +123,10 @@ fn enums_are_checked_with_hints() {
         .iter()
         .find(|d| d.message.contains("crowfoot-one"))
         .unwrap();
-    assert!(card.hint.as_ref().unwrap().contains("003"), "{card:?}");
+    assert!(
+        card.hint.as_ref().unwrap().contains("cardinality"),
+        "{card:?}"
+    );
 }
 
 #[test]

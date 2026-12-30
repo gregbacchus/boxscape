@@ -65,6 +65,10 @@ Each marker traveling right with its tip at the origin and size 1000 (one diagra
 | `bar` | 250 | Polyline { points: [[-250, -500], [-250, 500]] } |
 | `diamond` | 1000 | Polygon { points: [[0, 0], [-500, -500], [-1000, 0], [-500, 500]], fill: Line, join: false } |
 | `diamond-open` | 1000 | Polygon { points: [[0, 0], [-500, -500], [-1000, 0], [-500, 500]], fill: None, join: false } |
+| `zero-or-one` | 1700 | Polyline { points: [[-600, -600], [-600, 600]] }<br>Polyline { points: [[-1000, 0], [0, 0]] }<br>Circle { center: [-1350, 0], radius: 350, fill: None } |
+| `exactly-one` | 1100 | Polyline { points: [[-600, -600], [-600, 600]] }<br>Polyline { points: [[-1100, -600], [-1100, 600]] } |
+| `zero-or-many` | 1600 | Polyline { points: [[0, -600], [-900, 0], [0, 600]] }<br>Polyline { points: [[-900, 0], [0, 0]] }<br>Circle { center: [-1250, 0], radius: 350, fill: None } |
+| `one-or-many` | 1300 | Polyline { points: [[0, -600], [-900, 0], [0, 600]] }<br>Polyline { points: [[-1300, -600], [-1300, 600]] } |
 
 ## Reference metrics tables (from the code)
 
@@ -682,7 +686,7 @@ For vertex `i` with incoming segment length `Lin`, outgoing `Lout`, `r = route.r
 **Worked, executed examples:** `examples/geometry/marker-size.boxscape.yaml`, `examples/geometry/markers-all.boxscape.yaml`. Each opens with its hand derivation and has an expected `.geometry.json` beside it.
 
 
-Implements G-060 and G-061 (FR-029a). Cardinality markers (crow's foot, UML multiplicity) arrive with feature 003.
+Implements G-060 and G-061 (FR-029a). The crow's-foot cardinality markers come from feature 008.
 
 ### M1. Marker space
 
@@ -709,6 +713,10 @@ Primitives: `polygon` (closed), `polyline` (open), `circle` (center, radius). `f
 | `bar` | polyline `(−250,−500) (−250,500)` | none | `(−250, 0)` |
 | `diamond` | polygon `(0,0) (−500,−500) (−1000,0) (−500,500)` | line | `(−1000, 0)` |
 | `diamond-open` | polygon as `diamond` | none | `(−1000, 0)` |
+| `exactly-one` | polylines `(−600,−600) (−600,600)` and `(−1100,−600) (−1100,600)` | none | `(0, 0)` |
+| `zero-or-one` | polyline `(−600,−600) (−600,600)`, polyline `(−1000,0) (0,0)`, circle center `(−1350, 0)` radius `350` | none | `(−1700, 0)` |
+| `zero-or-many` | polyline `(0,−600) (−900,0) (0,600)`, polyline `(−900,0) (0,0)`, circle center `(−1250, 0)` radius `350` | none | `(−1600, 0)` |
+| `one-or-many` | polyline `(0,−600) (−900,0) (0,600)`, polyline `(−1300,−600) (−1300,600)` | none | `(0, 0)` |
 
 Stroke weight is the connector's `stroke.width`; markers scale only with `s`, which themes derive from the line weight through tokens (001 `theme-rules.md`).
 
@@ -756,4 +764,26 @@ Changed:
 - `layout.cycle`: now also raised by percent-of-fit and relative-reference cycles found during resolution (not only the static checks of 001).
 
 Every code gets a reference entry and an executed example under `examples/errors/` (INV-Q4, INV-Q5).
+
+## table and entity layout
+
+
+A table or entity is laid out as one grid; it is a leaf element.
+
+- **T1 Columns.** A fixed column has its width. A fit column is as wide as its widest header or body cell,
+  text unwrapped. A fill column behaves as fit unless the table has a fixed width; then the fill columns
+  share what the other columns leave equally (odd thousandths go to the earlier ones).
+- **T2 Width.** The natural width is the sum of the columns, or the title's width when that is larger; the
+  difference goes to the last column. A table made wider than its content gives the extra to the last column.
+- **T3 Wrapping.** Text wraps in fixed columns, and in fill columns of a fixed-width table.
+- **T4 Rows.** A row is as tall as its tallest cell. A cell is its text plus padding; a badge is a pill
+  after the text, separated by the cell's left padding.
+- **T5 Stacking.** Title, header (only when some column has header text), then rows, top to bottom. A table
+  made taller than its content gives the extra to the last row.
+- **T6 Entities.** Columns are `key`, `name`, `type`; `key` is omitted when no column has a key. A
+  nullable type is shown with `?`. The title is `title`, else the id.
+- **T7 Attachment.** `rows.<row>` is the row rectangle; with no anchor it is met on its left or right,
+  whichever faces the other end. `cells.<row>.<column>` is the cell rectangle.
+- **T8 Cardinality.** Crow's-foot draws the marker of the same name. UML draws the multiplicity beside the
+  end, 3 units out from the element and above the line (below it on a bottom side), and no marker.
 

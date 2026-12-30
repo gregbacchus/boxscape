@@ -245,11 +245,23 @@ pub enum Marker {
     /// Open diamond.
     #[serde(rename = "diamond-open")]
     DiamondOpen,
+    /// Crow's-foot: none or one (circle and bar).
+    #[serde(rename = "zero-or-one")]
+    ZeroOrOne,
+    /// Crow's-foot: exactly one (two bars).
+    #[serde(rename = "exactly-one")]
+    ExactlyOne,
+    /// Crow's-foot: any number (circle and foot).
+    #[serde(rename = "zero-or-many")]
+    ZeroOrMany,
+    /// Crow's-foot: at least one (bar and foot).
+    #[serde(rename = "one-or-many")]
+    OneOrMany,
 }
 
 impl Marker {
     /// Every marker, in documentation order.
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 18] = [
         Self::None,
         Self::Arrow,
         Self::ArrowOpen,
@@ -264,6 +276,10 @@ impl Marker {
         Self::Bar,
         Self::Diamond,
         Self::DiamondOpen,
+        Self::ZeroOrOne,
+        Self::ExactlyOne,
+        Self::ZeroOrMany,
+        Self::OneOrMany,
     ];
 
     /// The file-format name.
@@ -284,6 +300,10 @@ impl Marker {
             Self::Bar => "bar",
             Self::Diamond => "diamond",
             Self::DiamondOpen => "diamond-open",
+            Self::ZeroOrOne => "zero-or-one",
+            Self::ExactlyOne => "exactly-one",
+            Self::ZeroOrMany => "zero-or-many",
+            Self::OneOrMany => "one-or-many",
         }
     }
 }
@@ -297,6 +317,97 @@ pub struct Ends {
     /// Marker at the end.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub to: Option<Marker>,
+}
+
+/// How many rows of one end relate to one row of the other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum Cardinality {
+    /// None or one.
+    ZeroOrOne,
+    /// Exactly one.
+    ExactlyOne,
+    /// Any number.
+    ZeroOrMany,
+    /// At least one.
+    OneOrMany,
+}
+
+impl Cardinality {
+    /// Every value.
+    pub const ALL: [Self; 4] = [
+        Self::ZeroOrOne,
+        Self::ExactlyOne,
+        Self::ZeroOrMany,
+        Self::OneOrMany,
+    ];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        self.marker().as_str()
+    }
+
+    /// The crow's-foot end marker.
+    #[must_use]
+    pub const fn marker(self) -> Marker {
+        match self {
+            Self::ZeroOrOne => Marker::ZeroOrOne,
+            Self::ExactlyOne => Marker::ExactlyOne,
+            Self::ZeroOrMany => Marker::ZeroOrMany,
+            Self::OneOrMany => Marker::OneOrMany,
+        }
+    }
+
+    /// The UML multiplicity text.
+    #[must_use]
+    pub const fn uml(self) -> &'static str {
+        match self {
+            Self::ZeroOrOne => "0..1",
+            Self::ExactlyOne => "1",
+            Self::ZeroOrMany => "0..*",
+            Self::OneOrMany => "1..*",
+        }
+    }
+}
+
+/// How cardinality is drawn.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Notation {
+    /// Crow's-foot end markers (default).
+    #[default]
+    Crowfoot,
+    /// UML multiplicity labels.
+    Uml,
+}
+
+impl Notation {
+    /// Every value.
+    pub const ALL: [Self; 2] = [Self::Crowfoot, Self::Uml];
+
+    /// The file-format name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Crowfoot => "crowfoot",
+            Self::Uml => "uml",
+        }
+    }
+}
+
+/// The cardinality at each end of a connector.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Cardinalities {
+    /// At the start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<Cardinality>,
+    /// At the end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<Cardinality>,
+    /// Notation; the style property `cardinality.notation` decides when absent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notation: Option<Notation>,
 }
 
 /// Line-jump behavior at crossings (FR-028).
@@ -343,6 +454,9 @@ pub struct Connector {
     /// End markers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ends: Option<Ends>,
+    /// Relationship cardinality at each end (feature 008).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cardinality: Option<Cardinalities>,
     /// Line-jump behavior; the theme decides when absent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jumps: Option<Jumps>,
@@ -379,6 +493,7 @@ impl Connector {
             to,
             route: None,
             ends: None,
+            cardinality: None,
             jumps: None,
             class: Vec::new(),
             name: None,

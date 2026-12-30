@@ -36,6 +36,8 @@ use crate::value::{Keyword, Length, Num, Value};
 
 mod badge;
 mod connect;
+mod table;
+pub(crate) use table::TablePaint;
 mod zones;
 
 use super::anchors;
@@ -148,6 +150,7 @@ struct Node<'a> {
     pad: [i64; 4],
     margin: [i64; 4],
     kind: Option<ContainerKind>,
+    table: Option<Rc<table::TableSpec>>,
 }
 
 /// The arrangement of a container's in-flow children, relative to its content box.
@@ -184,12 +187,14 @@ pub(crate) struct PaintStyles {
     pub slots: BTreeMap<Id, BTreeMap<String, Rc<Style>>>,
     pub badges: BTreeMap<Id, Vec<(Position, Style)>>,
     pub zones: BTreeMap<Id, Vec<(Position, Style)>>,
+    pub tables: BTreeMap<Id, TablePaint>,
 }
 
 /// The layout engine.
 pub struct Engine<'a> {
     loaded: &'a Loaded,
     nodes: Vec<Node<'a>>,
+    tables: HashMap<usize, Rc<crate::geom::result::TableGeometry>>,
     node_ids: BTreeMap<&'a Id, usize>,
     labeled_pairs: BTreeMap<(usize, usize), Vec<&'a Id>>,
     cascade: Cascade,
@@ -259,6 +264,7 @@ impl<'a> Engine<'a> {
         let mut e = Self {
             loaded,
             nodes: Vec::new(),
+            tables: HashMap::new(),
             node_ids: BTreeMap::new(),
             labeled_pairs: BTreeMap::new(),
             cascade,
@@ -308,6 +314,7 @@ impl<'a> Engine<'a> {
             pad: [0; 4],
             margin: [0; 4],
             kind: None,
+            table: None,
         });
         let mut flow = Vec::new();
         let mut explicit = Vec::new();
@@ -331,7 +338,7 @@ impl<'a> Engine<'a> {
             }
         }
         for (id, c) in &diagram.connectors {
-            if !c.labels.is_empty() {
+            if !c.labels.is_empty() || c.cardinality.is_some() {
                 if let (Some(&a), Some(&b)) = (e.node_ids.get(&c.from.id), e.node_ids.get(&c.to.id))
                 {
                     e.labeled_pairs
@@ -363,6 +370,9 @@ impl<'a> Engine<'a> {
         }
         for node in self.nodes {
             if let Some(id) = node.id {
+                if let Some(t) = &node.table {
+                    out.tables.insert(id.clone(), t.paint.clone());
+                }
                 out.elements.insert(id.clone(), node.style);
                 if !node.badge_styles.is_empty() {
                     out.badges.insert(id.clone(), node.badge_styles);
@@ -553,6 +563,7 @@ impl<'a> Engine<'a> {
             pad: [0; 4],
             margin,
             kind: None,
+            table: None,
         };
         match &el.body {
             Body::Container(c) => {
@@ -610,6 +621,12 @@ impl<'a> Engine<'a> {
                         }
                     }
                 }
+            }
+            Body::Table(_) | Body::Entity(_) => {
+                let name = id.map_or("", Id::as_str);
+                node.table = self
+                    .table_spec(el.as_ref(), name, chain, &path)
+                    .map(Rc::new);
             }
             Body::Text { text } => {
                 node.pad = Self::style_edges(&node.style, "padding");
@@ -1234,6 +1251,9 @@ impl<'a> Engine<'a> {
             return children
                 .saturating_add(self.content_inset(n, axis))
                 .max(bands);
+        }
+        if self.nodes[n].table.is_some() {
+            return self.table_natural(n, axis);
         }
         // Boxes and text.
         let pad = self.nodes[n].pad;
@@ -2465,6 +2485,7 @@ impl<'a> Engine<'a> {
                     },
                     origin,
                     badges: geometry_badges,
+                    table: self.table_geometry(n).map(|t| (*t).clone()),
                 },
             );
         }

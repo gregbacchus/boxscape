@@ -6,10 +6,14 @@
 use std::collections::BTreeMap;
 
 use crate::Loaded;
+use indexmap::IndexMap;
+
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
 use crate::model::element::{Body, Edges, Element, PartMap, Position, Shape};
+use crate::model::id::Id;
+use crate::model::table::{Attribute, Cell, Column, ColumnAlign, ColumnWidth, Entity, Table};
 use crate::model::theme::{Rule, Scalar, Style};
 use crate::value::{Length, Value};
 use crate::yaml::{Entry, Kind, Node, emit};
@@ -154,6 +158,8 @@ fn element_node(e: &Element) -> Node {
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
         Body::Container(c) => container_head(&mut m, c),
+        Body::Table(t) => table_entries(&mut m, t),
+        Body::Entity(t) => entity_entries(&mut m, t),
     }
     if let Some(p) = &e.at {
         m.push(entry("at", value_pair(p)));
@@ -195,6 +201,100 @@ fn element_node(e: &Element) -> Node {
         container_tail(&mut m, c);
     }
     Node::map(m)
+}
+
+fn map_node<T>(m: &IndexMap<Id, T>, f: impl Fn(&T) -> Node) -> Node {
+    Node::map(m.iter().map(|(k, v)| entry(k.as_str(), f(v))).collect())
+}
+
+fn class_style(m: &mut Vec<Entry>, class: &[String], style: Option<&Style>) {
+    if !class.is_empty() {
+        m.push(entry("class", string_list(class)));
+    }
+    if let Some(s) = style {
+        m.push(entry("style", style_node(s)));
+    }
+}
+
+fn column_node(c: &Column) -> Node {
+    if c.width == ColumnWidth::Fit && c.align == ColumnAlign::Start {
+        return Node::string(c.header.clone());
+    }
+    let mut m = Vec::new();
+    if !c.header.is_empty() {
+        m.push(entry("header", Node::string(c.header.clone())));
+    }
+    match &c.width {
+        ColumnWidth::Fit => {}
+        ColumnWidth::Fill => m.push(entry("width", Node::string("fill"))),
+        ColumnWidth::Fixed(l) => m.push(entry("width", length_node(l))),
+    }
+    if c.align != ColumnAlign::Start {
+        m.push(entry("align", Node::string(c.align.as_str())));
+    }
+    Node::map(m)
+}
+
+fn cell_node(c: &Cell) -> Node {
+    if c.badge.is_none() && c.part.is_plain() {
+        return Node::string(c.part.text.clone());
+    }
+    let mut m = vec![entry("text", Node::string(c.part.text.clone()))];
+    opt_string(&mut m, "badge", c.badge.as_ref());
+    class_style(&mut m, &c.part.class, c.part.style.as_ref());
+    Node::map(m)
+}
+
+fn table_entries(m: &mut Vec<Entry>, t: &Table) {
+    opt_string(m, "title", t.title.as_ref());
+    m.push(entry("columns", map_node(&t.columns, column_node)));
+    if !t.rows.is_empty() {
+        m.push(entry(
+            "rows",
+            map_node(&t.rows, |cells| map_node(cells, cell_node)),
+        ));
+    }
+    if !t.row_styles.is_empty() {
+        m.push(entry(
+            "row-styles",
+            map_node(&t.row_styles, |r| {
+                let mut m = Vec::new();
+                class_style(&mut m, &r.class, r.style.as_ref());
+                Node::map(m)
+            }),
+        ));
+    }
+}
+
+fn attribute_node(a: &Attribute) -> Node {
+    let plain = a.key.is_empty()
+        && !a.nullable
+        && a.references.is_none()
+        && a.class.is_empty()
+        && a.style.is_none();
+    if plain {
+        return Node::string(a.data_type.clone());
+    }
+    let mut m = vec![entry("type", Node::string(a.data_type.clone()))];
+    match a.key.as_slice() {
+        [] => {}
+        [one] => m.push(entry("key", Node::string(one.as_str()))),
+        many => m.push(entry(
+            "key",
+            Node::flow(many.iter().map(|k| Node::string(k.as_str())).collect()),
+        )),
+    }
+    if a.nullable {
+        m.push(entry("nullable", Node::raw("true")));
+    }
+    opt_string(&mut m, "references", a.references.as_ref());
+    class_style(&mut m, &a.class, a.style.as_ref());
+    Node::map(m)
+}
+
+fn entity_entries(m: &mut Vec<Entry>, e: &Entity) {
+    opt_string(m, "title", e.title.as_ref());
+    m.push(entry("columns", map_node(&e.columns, attribute_node)));
 }
 
 fn container_head(m: &mut Vec<Entry>, c: &Container) {
@@ -308,6 +408,19 @@ fn connector_node(c: &Connector) -> Node {
             ends.push(entry("to", Node::string(t.as_str())));
         }
         m.push(entry("ends", Node::map(ends)));
+    }
+    if let Some(card) = &c.cardinality {
+        let mut pairs = Vec::new();
+        if let Some(f) = card.from {
+            pairs.push(entry("from", Node::string(f.as_str())));
+        }
+        if let Some(t) = card.to {
+            pairs.push(entry("to", Node::string(t.as_str())));
+        }
+        if let Some(n) = card.notation {
+            pairs.push(entry("notation", Node::string(n.as_str())));
+        }
+        m.push(entry("cardinality", Node::map(pairs)));
     }
     if let Some(j) = c.jumps {
         m.push(entry("jumps", Node::string(j.as_str())));

@@ -3,6 +3,7 @@
 #![allow(clippy::cast_precision_loss, clippy::many_single_char_names)]
 mod connectors;
 mod fonts;
+mod tables;
 
 use crate::{
     Budget, Limits, Loaded, Resolver,
@@ -543,13 +544,16 @@ fn draw(
         canvas.spend(area(geo.abs))?;
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
-            Body::Container(_) => Some(Shape::Rectangle),
+            Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
             Body::Text { .. } => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
+        if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
+            canvas.table(geo.abs, t, paint, style)?;
+        }
     }
     canvas.clip_to(None)?;
     for id in doc.connectors.keys() {

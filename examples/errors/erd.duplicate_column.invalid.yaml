@@ -1,0 +1,8 @@
+boxscape: "0.1"
+title: Columns that differ only by case
+elements:
+  users:
+    type: entity
+    columns:
+      id: uuid
+      ID: int
