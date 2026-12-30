@@ -599,7 +599,7 @@ pub mod code {
         ),
         (
             "anchor.name_collision",
-            "Two anchors share a name. Reserved for the callout feature.",
+            "Two anchors share a name. Reserved for a later feature.",
         ),
         (
             "anchor.coincident",

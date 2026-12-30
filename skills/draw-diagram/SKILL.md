@@ -1,6 +1,6 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape
@@ -101,7 +101,7 @@ callouts:
     target: queue
 ```
 
-If more than three or four notes would crowd the picture, number them: give each `marker: "1"`, `"2"`, and add a legend. The notes move into a list and badges sit on their targets.
+If more than three or four notes would crowd the picture, number them: give each `marker: "1"`, `"2"`, and add a legend. The notes move into a list and badges sit on their targets. To put the same number on a second spot, add it under `markers:` (`label: "1"`, `target: client`).
 
 ```yaml
 boxscape: "0.1"

@@ -1,4 +1,4 @@
-# Contract: callouts (feature 009)
+# Contract: callouts, markers and legend (feature 009)
 
 ## Format
 
@@ -13,7 +13,7 @@ callouts:
     style: { .. }
 ```
 
-At least one of `target` and `at` is required. A callout without a target is a note.
+At least one of `target`, `at` and `marker` is required. A callout without a target is a note.
 
 `target` is an element, anchor, slot, row or cell attachment; a connector id, optionally
 `id@fraction`; or a point.
@@ -84,3 +84,12 @@ legend: { title: string, at: [x, y], class, style }
   everything, at the left edge. A legend with no numbered notes is not drawn.
 - `marker.duplicate`: two callouts carry one label. `marker.unmatched`: a marker with no note, or a
   note with neither a target nor a marker. Both are warnings.
+
+## Published geometry
+
+- `callouts.<id>`: `box`, `text`, `bar` (absent when `callout.bar` is 0) and `leader`
+  (`from`, `to`, `marker`; absent for a note).
+- `markers.<id>`: `box`, `label`; keyed by marker id, or by callout id.
+- `legend`: `box`, `title`, `entries` (`marker`, `text`).
+
+All in diagram space. The canvas includes them.

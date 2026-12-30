@@ -166,7 +166,7 @@ Every diagnostic code, its default severity and what it means.
 | `number.range` | Error | A number is outside the supported range. |
 | `anchor.fraction_range` | Error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | Error | A reference names an empty slot. Reserved for the layout feature. |
-| `anchor.name_collision` | Error | Two anchors share a name. Reserved for the callout feature. |
+| `anchor.name_collision` | Error | Two anchors share a name. Reserved for a later feature. |
 | `anchor.coincident` | Warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 | `layout.cycle` | Error | A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named. |
 | `layout.overflow` | Warning | A child lies outside its parent's content box and the parent does not clip. |

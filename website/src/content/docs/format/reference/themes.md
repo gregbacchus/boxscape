@@ -39,7 +39,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 | Property | Value | Applies to |
 |---|---|---|
-| `fill` | color or `none` | box, container, callout (later), topic (later) |
+| `fill` | color or `none` | box, container, callout, topic (later) |
 | `stroke` | color or `none` | box, container, connector |
 | `stroke.width` | length ≥ 0 | box, container, connector |
 | `stroke.style` | `solid` / `dashed` / `dotted` | box, container, connector |
@@ -72,7 +72,7 @@ type       = box / container / text / icon / svg / table / entity / callout / no
 
 Selector parts `::column`, `::header`, `::row`, `::cell` and `::key` style the parts of a `table` or `entity` (feature 008), and `::badge` their cell badges.
 
-Later features add properties (for example callout properties) as minor versions.
+Later features add properties as minor versions. Callout properties (`callout.*`, `leader.*`) are listed in the generated properties reference.
 
 ## Specificity
 
