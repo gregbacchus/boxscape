@@ -11,3 +11,16 @@
 | [Lobe Icons](https://github.com/lobehub/lobe-icons) (AI providers) | MIT (from search, license file not read directly). | Yes, verify first |
 
 This is a reading of the published terms, not legal advice.
+
+## Aggregated libraries (surveyed 2026-12-30, READMEs and license files)
+
+| Library | Coverage | Notes |
+|---|---|---|
+| [theSVG](https://github.com/glincker/thesvg) | 8,100+ SVGs: AWS 739, Azure 626, Google Cloud 214, Kubernetes 38, brands 4,800+; JSON registry | MIT code; artwork stays with owners (AWS stated CC BY-ND 2.0; none stated for Azure or Google). Cloud sets labeled 2026-Q1 |
+| [tech-icons](https://github.com/zhiweio/tech-icons) | 21 vendors including Entra; JSON keyword index | MIT code; artwork per vendor terms. New (2026-06), counts inconsistent |
+| [diagrams](https://github.com/mingrammer/diagrams) | AWS, Azure, GCP, Kubernetes and more | MIT, long-standing redistribution precedent; PNG; no artwork license stated |
+| [aws-icons-for-plantuml](https://github.com/awslabs/aws-icons-for-plantuml) | AWS architecture icons | Published by AWS Labs; icons CC BY-ND 2.0: redistribution allowed unmodified with attribution |
+| [Iconify sets](https://github.com/iconify/icon-sets) | Google Cloud 221 (Apache 2.0 as listed), Kubernetes, Devicon, logos, Simple Icons | No AWS, Azure or Entra |
+| [Lobe Icons](https://github.com/lobehub/lobe-icons) | 300+ AI provider and model logos, SVG | MIT package; no artwork statement in the part read |
+
+No library of generic agentic components (agent, tool, memory, guardrail) was found.
