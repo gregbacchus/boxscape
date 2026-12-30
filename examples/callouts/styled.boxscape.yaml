@@ -17,8 +17,14 @@ styles:
       max-width: $size.callout.max-width
   - select: callout.plain
     set:
-      fill: none
-      stroke: none
+      callout.bar: 0
+  - select: callout.boxed
+    set:
+      callout.bar.color: $color.ink.indigo
+      fill: $color.container.fill
+      leader.style: solid
+      stroke: $color.container.line
+      width.share: boxed
 
 elements:
   queue:
@@ -28,6 +34,8 @@ elements:
 callouts:
   drain:
     text: Drained by four workers
+    class:
+      - boxed
     target: queue
   note:
     text: Jobs expire after one day

@@ -30,7 +30,7 @@ An agent adds a short explanation in free space, tied by a lead-line to an eleme
 1. **Given** a callout with a target, **When** the target moves, **Then** the lead-line end follows it.
 2. **Given** a note with no target, **When** rendered, **Then** it is a styled text block.
 3. **Given** a target that does not exist, **When** validated, **Then** the error names the callout and the target.
-4. **Given** several callouts with no size, **When** rendered, **Then** they share a width and long text wraps.
+4. **Given** several callouts with no size, **When** rendered, **Then** each fits its text and long text wraps.
 
 ### User Story 2 - Let boxscape place it (Priority: P1)
 
@@ -76,7 +76,8 @@ An agent tags spots with numbers and lists the longer explanations in one legend
 - **FR-003**: Lead-lines MUST be straight, with a settable end marker and color at the target.
 - **FR-004**: Callouts MUST NOT affect container layout (001 FR-030e).
 - **FR-005**: Placement MUST be explicit (`at`) or, when `at` is absent, automatic with a fully specified deterministic algorithm.
-- **FR-006**: Callouts without a size MUST share a width and wrap above a default maximum, adjustable by cascading styles, consistent with 008.
+- **FR-006**: Callouts MUST fit their text and wrap above a default maximum; a shared width MUST be available through cascading styles.
+- **FR-006a**: By default a callout MUST look unlike a diagram element: an accent bar on the side the lead-line attaches and a dashed lead-line.
 - **FR-007**: Shape, lead-line, placement direction and gap MUST be settable by theme classes and style rules, with defaults that need no inline styling.
 - **FR-008**: The format MUST provide numbered markers and a legend (001 FR-030d, FR-030g).
 - **FR-009**: Validation MUST report all callout problems in one pass with stable codes and hints.

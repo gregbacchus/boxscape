@@ -21,8 +21,15 @@ At least one of `target` and `at` is required. A callout without a target is a n
 ## Size
 
 Width is the natural text width plus padding, at most `max-width` (token `size.callout.max-width`,
-200); text wraps to it. Callouts with the same `width.share` group (default `callouts`, `none` to
-opt out) take the widest width in the group.
+200); text wraps to it, and the box fits the longest line. Callouts naming the same `width.share`
+group (default `none`) take the widest width in the group.
+
+## Appearance
+
+Default: no fill or outline, `color.text-muted` text, and an accent bar `callout.bar` thick (3, `0`
+for none) in `callout.bar.color`. The bar is on the side the lead-line leaves from (left for a
+note); unless `text.align` is set, text aligns to it (centered for a top or bottom bar). Hue classes
+color the bar.
 
 ## Placement
 
@@ -51,5 +58,5 @@ drawn above connectors.
 A straight line from the middle of the facing side of the callout box to the target: the named
 point, or the middle of the target's facing side. A connector without `@fraction` is targeted at the
 first of 0.5, 0.25, 0.75, 0.15, 0.85, 0.1, 0.9 that no label covers. Marker `leader.end`
-(default `dot`, size `marker.leader`, 5), color `leader.color`
-(`color.leader`, quieter than connectors), a hairline.
+(default `dot`, size `marker.leader`, 5), color `leader.color`, else
+the bar color (`color.leader` by default, quieter than connectors), a hairline, `leader.style` `dashed` by default.

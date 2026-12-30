@@ -82,6 +82,17 @@
       "description": "A placed callout.",
       "type": "object",
       "properties": {
+        "bar": {
+          "description": "The accent bar, on the side the lead-line leaves from (the left of a note).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "box": {
           "description": "The box in diagram space.",
           "$ref": "#/$defs/Rect"

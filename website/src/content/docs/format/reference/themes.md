@@ -165,7 +165,7 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
-| `callout` | `callout.gap: $space.5`, `fill: $color.container.fill`, `font.family: $font.base`, `font.size: $font.sm`, `leader.color: $color.leader`, `leader.end: dot`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
+| `callout` | `callout.bar: 3`, `callout.bar.color: $color.leader`, `callout.gap: $space.5`, `fill: none`, `font.family: $font.base`, `font.size: $font.sm`, `leader.end: dot`, `leader.style: dashed`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `stroke: none`, `stroke.width: $stroke.hairline`, `text.color: $color.text-muted` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
@@ -226,43 +226,43 @@ Rules, in order:
 | `entity::key` | `font.size: $font.sm`, `font.weight: bold`, `padding: [$space.1, $space.1, $space.1, $space.2]`, `text.color: $color.text-muted` |
 | `table.gray` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.gray` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
+| `callout.gray` | `callout.bar.color: #94a3b8`, `fill: none`, `text.color: $color.text-muted` |
 | `.gray::header` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.gray::row` | `fill: $color.fill.gray` |
 | `.gray::cell` | `text.color: $color.ink.gray` |
 | `table.blue` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.blue` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
+| `callout.blue` | `callout.bar.color: #60a5fa`, `fill: none`, `text.color: $color.text-muted` |
 | `.blue::header` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
 | `.blue::row` | `fill: $color.fill.blue` |
 | `.blue::cell` | `text.color: $color.ink.blue` |
 | `table.indigo` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.indigo` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
+| `callout.indigo` | `callout.bar.color: #818cf8`, `fill: none`, `text.color: $color.text-muted` |
 | `.indigo::header` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
 | `.indigo::row` | `fill: $color.fill.indigo` |
 | `.indigo::cell` | `text.color: $color.ink.indigo` |
 | `table.violet` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.violet` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.violet` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
+| `callout.violet` | `callout.bar.color: #a78bfa`, `fill: none`, `text.color: $color.text-muted` |
 | `.violet::header` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
 | `.violet::row` | `fill: $color.fill.violet` |
 | `.violet::cell` | `text.color: $color.ink.violet` |
 | `table.green` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.green` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
+| `callout.green` | `callout.bar.color: #34d399`, `fill: none`, `text.color: $color.text-muted` |
 | `.green::header` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `.green::row` | `fill: $color.fill.green` |
 | `.green::cell` | `text.color: $color.ink.green` |
 | `table.amber` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.amber` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
+| `callout.amber` | `callout.bar.color: #f59e0b`, `fill: none`, `text.color: $color.text-muted` |
 | `.amber::header` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `.amber::row` | `fill: $color.fill.amber` |
 | `.amber::cell` | `text.color: $color.ink.amber` |
 | `table.rose` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.rose` | `fill: $color.canvas`, `text.color: $color.text` |
-| `callout.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
+| `callout.rose` | `callout.bar.color: #fb7185`, `fill: none`, `text.color: $color.text-muted` |
 | `.rose::header` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `.rose::row` | `fill: $color.fill.rose` |
 | `.rose::cell` | `text.color: $color.ink.rose` |

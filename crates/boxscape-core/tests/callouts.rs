@@ -103,15 +103,56 @@ fn automatic_placement_overlaps_nothing() {
 }
 
 #[test]
-fn callouts_share_a_width_and_wrap() {
+fn callouts_hug_their_text_and_wrap() {
     let long = "word ".repeat(60);
-    let g = solve(&format!(
+    let body = format!(
         "{BOXES}callouts:\n  a:\n    text: {long}end\n    target: api\n  b:\n    text: hi\n    target: db\n"
-    ));
+    );
+    let g = solve(&body);
     let (a, b) = (&g.callouts["a"], &g.callouts["b"]);
-    assert_eq!(r(a.r#box)[2], 200_000);
-    assert_eq!(r(a.r#box)[2], r(b.r#box)[2]);
-    assert!(a.text.lines.len() > 1);
+    assert!(r(a.r#box)[2] <= 200_000 && a.text.lines.len() > 1);
+    assert!(r(b.r#box)[2] < 60_000);
+    // A share group opts back into one width.
+    let g = solve(&format!(
+        "styles:\n  - select: callout\n    set:\n      width.share: notes\n{body}"
+    ));
+    assert_eq!(r(g.callouts["a"].r#box)[2], r(g.callouts["b"].r#box)[2]);
+}
+
+#[test]
+fn the_accent_bar_is_on_the_side_the_lead_line_leaves_from() {
+    for (at, side) in [
+        ("[-300, 25]", 0),
+        ("[600, 25]", 1),
+        ("[80, -200]", 2),
+        ("[80, 300]", 3),
+    ] {
+        let g = solve(&format!(
+            "{BOXES}callouts:\n  n:\n    text: note\n    target: api\n    at: {at}\n"
+        ));
+        let c = &g.callouts["n"];
+        let (b, bar) = (r(c.r#box), r(c.bar.unwrap()));
+        let from = c.leader.as_ref().unwrap().from;
+        let (fx, fy) = (from.x.thousandths(), from.y.thousandths());
+        // The box was left of, right of, above or below the target.
+        match side {
+            0 => assert_eq!(
+                (bar[0] + bar[2], fx, bar[3]),
+                (b[0] + b[2], b[0] + b[2], b[3])
+            ),
+            1 => assert_eq!((bar[0], fx, bar[3]), (b[0], b[0], b[3])),
+            2 => assert_eq!(
+                (bar[1] + bar[3], fy, bar[2]),
+                (b[1] + b[3], b[1] + b[3], b[2])
+            ),
+            _ => assert_eq!((bar[1], fy, bar[2]), (b[1], b[1], b[2])),
+        }
+    }
+    let note = solve(&format!(
+        "{BOXES}callouts:\n  n:\n    text: x\n    at: [0, -200]\n"
+    ));
+    let c = &note.callouts["n"];
+    assert_eq!(r(c.bar.unwrap())[0], r(c.r#box)[0]);
 }
 
 #[test]

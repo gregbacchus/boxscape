@@ -13,6 +13,7 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::result::{
     CalloutGeometry, ConnectorGeometry, ElementGeometry, Leader, Point, Rect,
 };
+use crate::geom::text::Align;
 use crate::geom::{anchors, markers, text};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::callout::{Callout, CalloutTarget};
@@ -162,11 +163,13 @@ impl Engine<'_> {
             let pad = Self::style_edges(&style, "padding");
             let max = num_of(&style, "max-width").unwrap_or(MAX_WIDTH_DEFAULT);
             let natural = self.wrapped(&spec, None).width.thousandths() + pad[1] + pad[3];
-            let width = natural.min(max);
-            let group = text_of(&style, "width.share")
-                .unwrap_or("callouts")
-                .to_string();
-            if group != "none" {
+            let mut width = natural.min(max);
+            let group = text_of(&style, "width.share").unwrap_or("none").to_string();
+            if group == "none" {
+                // Hug the longest wrapped line.
+                let fit = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
+                width = fit.width.thousandths() + pad[1] + pad[3];
+            } else {
                 let widest = shared.entry(group.clone()).or_default();
                 *widest = (*widest).max(width);
             }
@@ -174,7 +177,7 @@ impl Engine<'_> {
         }
         sized.sort_by_key(|(id, c, ..)| (c.at.is_none(), (*id).clone()));
         let mut obstacles = self.obstacles(elements, connectors);
-        for (id, c, style, spec, width, group) in sized {
+        for (id, c, style, mut spec, width, group) in sized {
             if self.aborted() {
                 break;
             }
@@ -188,10 +191,39 @@ impl Engine<'_> {
                 .and_then(|t| self.aim(t, elements, connectors));
             let rect = self.place_callout(id, c, &style, aim.as_ref(), size, &obstacles);
             let leader = aim.as_ref().map(|a| lead(a, rect, &style));
+            // The bar goes where the lead-line leaves the box, and the text hugs it.
+            let edge = leader
+                .as_ref()
+                .map_or(Side::Left, |l| side_of(rect, l.from));
+            if !style.0.contains_key("text.align") {
+                spec.align = match edge {
+                    Side::Left => Align::Start,
+                    Side::Right => Align::End,
+                    Side::Top | Side::Bottom => Align::Center,
+                };
+            }
+            let layout = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
+            let free = width - pad[1] - pad[3] - layout.width.thousandths();
+            let shift = match spec.align {
+                Align::Start => 0,
+                Align::End => free,
+                Align::Center => free / 2,
+            };
             let at = Point {
-                x: Num::from_thousandths(rect[0] + pad[3]),
+                x: Num::from_thousandths(rect[0] + pad[3] + shift),
                 y: Num::from_thousandths(rect[1] + pad[0]),
             };
+            let thick = num_of(&style, "callout.bar").unwrap_or(0).max(0);
+            let bar = (thick > 0).then(|| {
+                let [x, y, w, h] = rect;
+                let [x, y, w, h] = match edge {
+                    Side::Left => [x, y, thick, h],
+                    Side::Right => [x + w - thick, y, thick, h],
+                    Side::Top => [x, y, w, thick],
+                    Side::Bottom => [x, y + h - thick, w, thick],
+                };
+                Self::rect(x, y, w, h)
+            });
             obstacles.push(Obstacle {
                 what: format!("callout '{id}'"),
                 rect: Some(rect),
@@ -213,6 +245,7 @@ impl Engine<'_> {
                 CalloutGeometry {
                     r#box: Self::rect(rect[0], rect[1], rect[2], rect[3]),
                     text: layout.into_box(at, spec.font, spec.substituted),
+                    bar,
                     leader,
                 },
             );
@@ -501,6 +534,20 @@ impl Engine<'_> {
                 .with_hint(hint)
                 .at(location),
         );
+    }
+}
+
+/// Which side of `r` the point `p` is on.
+fn side_of(r: Box4, p: Point) -> Side {
+    let (x, y) = (p.x.thousandths(), p.y.thousandths());
+    if x == r[0] {
+        Side::Left
+    } else if x == r[0] + r[2] {
+        Side::Right
+    } else if y == r[1] {
+        Side::Top
+    } else {
+        Side::Bottom
     }
 }
 

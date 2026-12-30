@@ -84,7 +84,7 @@ connectors:
 
 ## Callouts
 
-Put explanations in `callouts:`, not in extra boxes. Give each a `target` (`api`, `api.top`, `orders.rows.id`, a connector id, `query@0.25`) and leave `at` out: it is placed where it covers nothing, and nothing else moves. Add `at: [x, y]` only if the picture shows you need it. Keep the text to a sentence.
+Put explanations in `callouts:`, not in extra boxes. Give each a `target` (`api`, `api.top`, `orders.rows.id`, a connector id, `query@0.25`) and leave `at` out: it is placed where it covers nothing, and nothing else moves. Add `at: [x, y]` only if the picture shows you need it. Keep the text to a sentence. The default look (accent bar, dashed lead-line) needs no styling; a hue class colors the bar and lead-line.
 
 ```yaml
 boxscape: "0.1"

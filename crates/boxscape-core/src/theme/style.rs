@@ -32,6 +32,8 @@ enum Kind {
 
 const PROPERTIES: &[(&str, Kind)] = &[
     ("align", Kind::Enum(&["start", "center", "end", "stretch"])),
+    ("callout.bar", Kind::Length),
+    ("callout.bar.color", Kind::Color),
     ("callout.gap", Kind::PositiveLength),
     (
         "callout.side",
@@ -66,6 +68,7 @@ const PROPERTIES: &[(&str, Kind)] = &[
             "bar",
         ]),
     ),
+    ("leader.style", Kind::Enum(&["solid", "dashed", "dotted"])),
     ("line.height", Kind::Positive),
     ("margin", Kind::Edges),
     ("marker.size", Kind::PositiveLength),

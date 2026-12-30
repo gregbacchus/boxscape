@@ -336,6 +336,9 @@ pub struct CalloutGeometry {
     pub r#box: Rect,
     /// Its wrapped text.
     pub text: TextBox,
+    /// The accent bar, on the side the lead-line leaves from (the left of a note).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bar: Option<Rect>,
     /// The lead-line to the target; absent for a note.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub leader: Option<Leader>,
