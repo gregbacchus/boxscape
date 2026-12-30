@@ -1,7 +1,7 @@
 //! `cargo xtask icons DIR`: builds the bundled icon packs from unpacked upstream packages.
 //!
-//! `DIR` holds `thesvg/package` (from the `@thesvg/icons` tarball) and `lucide/package` (from
-//! `lucide-static`). SVG bytes are stored as published.
+//! `DIR` holds `thesvg/package` (from the `@thesvg/icons` tarball), `lucide/package` (from
+//! `lucide-static`) and `material/package` (from `material-icon-theme`). SVG bytes are stored as published.
 
 use std::collections::BTreeMap;
 use std::io::{Error, ErrorKind, Result};
@@ -97,13 +97,75 @@ fn lucide(package: &Path) -> Result<Vec<Icon>> {
     Ok(out)
 }
 
-/// Writes one pack per library, and Lucide's license beside them.
+/// Extensions the theme leaves to the editor's language detection.
+const EXTENSIONS: [(&str, &str); 4] = [
+    ("javascript", "js"),
+    ("typescript", "ts"),
+    ("yaml", "yml"),
+    ("html", "htm"),
+];
+
+/// File-type icons, found by name or by file extension. Folder icons and color variants are left out.
+fn file_types(package: &Path) -> Result<Vec<Icon>> {
+    let theme: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(
+        package.join("dist/material-icons.json"),
+    )?)
+    .map_err(bad)?;
+    let mut extensions: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (extension, name) in theme
+        .get("fileExtensions")
+        .and_then(|e| e.as_object())
+        .into_iter()
+        .flatten()
+    {
+        if let Some(name) = name.as_str() {
+            extensions.entry(name).or_default().push(extension);
+        }
+    }
+    for (name, extension) in EXTENSIONS {
+        extensions.entry(name).or_default().push(extension);
+    }
+    let mut out = Vec::new();
+    for entry in std::fs::read_dir(package.join("icons"))? {
+        let path = entry?.path();
+        let Some(name) = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.strip_suffix(".svg"))
+        else {
+            continue;
+        };
+        if name.starts_with("folder")
+            || ["_light", "_highcontrast", ".clone"]
+                .iter()
+                .any(|v| name.ends_with(v))
+        {
+            continue;
+        }
+        let mut words = extensions.get(name).cloned().unwrap_or_default();
+        words.sort_unstable();
+        out.push(Icon {
+            name: name.to_string(),
+            keywords: words.join(" "),
+            svg: std::fs::read_to_string(&path)?,
+        });
+    }
+    Ok(out)
+}
+
+/// Writes one pack per library, and the licenses beside them.
 pub fn write(root: &Path, source: &Path) -> Result<()> {
     let out = root.join("crates/boxscape-core/icons");
     std::fs::create_dir_all(&out)?;
     let mut packs = vendor_icons(&source.join("thesvg/package/dist"))?;
     let package = source.join("lucide/package");
     packs.insert("lucide", lucide(&package)?);
+    let material = source.join("material/package");
+    packs.insert("file", file_types(&material)?);
+    std::fs::copy(
+        material.join("LICENSE"),
+        out.join("LICENSE-material-icon-theme"),
+    )?;
     for (library, mut icons) in packs {
         icons.sort_by(|a, b| a.name.cmp(&b.name));
         let bytes = encode(&icons).ok_or_else(|| bad(format!("{library}: reserved byte")))?;

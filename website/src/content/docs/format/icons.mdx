@@ -21,11 +21,12 @@ An `icon` element draws a named icon, with an optional caption below it.
 |---|---|
 | `aws` | AWS Architecture Icons |
 | `azure` | Azure and Entra icons |
+| `file` | File types, from the Material Icon Theme: `file:pdf`, `file:rust`, `file:typescript` |
 | `gcp` | Google Cloud icons |
 | `k8s` | Kubernetes icons |
 | `lucide` | [Lucide](https://lucide.dev), general user-interface icons |
 
-A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. Searching by keyword is planned.
+A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. File types are named for the language or format, so `file:rs` suggests `file:rust`. Searching by keyword is planned.
 
 ## Size and color
 

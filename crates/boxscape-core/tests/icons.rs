@@ -38,3 +38,17 @@ fn an_unknown_name_suggests_close_ones() {
     assert!(icons::find("nope:x").is_err());
     assert!(icons::find("globe").is_err());
 }
+
+#[test]
+fn a_file_type_resolves_and_an_extension_suggests_it() {
+    assert!(icons::find("file:pdf").is_ok());
+    assert!(icons::find("file:typescript").is_ok());
+    for (wrong, right) in [("file:rs", "file:rust"), ("file:ts", "file:typescript")] {
+        let e = icons::find(wrong).unwrap_err();
+        assert_eq!(
+            e.suggestions.first().map(String::as_str),
+            Some(right),
+            "{e:?}"
+        );
+    }
+}

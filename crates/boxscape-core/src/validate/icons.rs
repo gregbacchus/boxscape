@@ -17,7 +17,7 @@ pub fn check(cx: &mut Cx<'_>) {
             continue;
         };
         let hint = if unknown.suggestions.is_empty() {
-            "Write library:name, with library aws, azure, gcp, k8s or lucide.".to_string()
+            "Write library:name, with library aws, azure, file, gcp, k8s or lucide.".to_string()
         } else {
             format!("Did you mean {}?", unknown.suggestions.join(", "))
         };

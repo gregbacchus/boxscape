@@ -19,7 +19,7 @@ macro_rules! packs {
         const PACKS: &[(&str, &[u8])] = &[$(($name, include_bytes!(concat!("../icons/", $name, ".icons")))),*];
     };
 }
-packs!("aws", "azure", "gcp", "k8s", "lucide");
+packs!("aws", "azure", "file", "gcp", "k8s", "lucide");
 
 /// One icon of a pack.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -113,11 +113,18 @@ pub fn find(reference: &str) -> Result<&'static Icon, Unknown> {
     let mut suggestions = Vec::new();
     for lib in libs {
         let Some(icons) = library(lib) else { continue };
-        // The same name elsewhere, a near spelling, then names containing it.
+        // The same name elsewhere, a keyword (such as a file extension), a near spelling, then
+        // names containing it.
         let close = icons
             .get(name)
             .map(|i| i.name.clone())
             .into_iter()
+            .chain(
+                icons
+                    .values()
+                    .filter(|i| i.keywords.split(' ').any(|k| k == name))
+                    .map(|i| i.name.clone()),
+            )
             .chain(nearest(icons.keys().map(String::as_str), name))
             .chain(
                 icons

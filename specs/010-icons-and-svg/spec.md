@@ -53,7 +53,7 @@ An agent supplies its own SVG as an object or an icon, with named anchors for co
 
 - **FR-001**: Icons MUST be referenced by namespaced, versioned name (001 FR-035).
 - **FR-002**: An icon MUST be usable alone and on a box, a container's `icon` slot and a table or entity header.
-- **FR-003**: These MUST work with no setup: AWS, Azure (which carries the Entra icons), Google Cloud, Kubernetes, Lucide for general UI icons, and an original set of AI/agentic components.
+- **FR-003**: These MUST work with no setup: AWS, Azure (which carries the Entra icons), Google Cloud, Kubernetes, file types, Lucide for general UI icons, and an original set of AI/agentic components.
 - **FR-004**: Single-color icons MUST take their color from the theme; full-color vendor icons MUST keep their colors and shape.
 - **FR-005**: Agents MUST be able to search icons by name and keyword, from the CLI and MCP.
 - **FR-006**: Brand logos (including AI provider logos) MUST be installed explicitly. Using one that is not installed MUST fail with an error that says how to install it. The general-purpose UI icons of the upstream brand source are not used.

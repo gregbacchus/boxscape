@@ -746,7 +746,7 @@ Reported:
 
 ```text
 Error ref.unknown_icon at line 6, column 11: No icon is called 'lucide:glob'.
-  hint: Did you mean lucide:globe, lucide:globe-2, lucide:globe-ban, lucide:globe-check, lucide:globe-clock?
+  hint: Did you mean lucide:asterisk, lucide:square-asterisk, lucide:globe, lucide:globe-2, lucide:globe-ban?
 ```
 
 ### Example: `ref.unresolved_external`

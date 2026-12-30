@@ -2,7 +2,7 @@
 
 ## Names
 
-`library:name`. Libraries: `aws`, `azure`, `gcp`, `k8s`, `lucide`, `ai` (bundled) and `brand`
+`library:name`. Libraries: `aws`, `azure`, `file`, `gcp`, `k8s`, `lucide`, `ai` (bundled) and `brand`
 (installed). `name` is the upstream slug without its library prefix (`azure-entra-connect` is
 `azure:entra-connect`).
 
