@@ -1,0 +1,31 @@
+agent: autonomous assistant bot agentic
+cache: prompt cache reuse
+chunker: chunking split documents ingestion
+context: context window tokens working set
+embedding: vectorize encoder encoding
+evaluator: eval judge grader scoring test
+gateway: api proxy model router access
+guardrail: guardrails safety policy filter moderation
+handoff: transfer delegation agent switch
+human-approval: human in the loop review approve confirm
+knowledge-base: documents corpus rag sources grounding
+llm: model foundation language inference neural
+loop: agent loop iterate retry reflection
+mcp-client: mcp model context protocol host
+mcp-server: mcp model context protocol server connector
+memory: state history recall persistence
+orchestrator: supervisor coordinator multi-agent manager
+planner: plan reasoning tasks steps decomposition
+prompt: instruction system message template input
+queue: task queue jobs backlog messages
+reranker: rerank ranking order score
+retriever: retrieval rag search lookup
+router: routing classifier dispatch intent
+sandbox: isolated code execution environment runtime
+skill: skills playbook instructions capability
+sub-agent: subagent worker delegate child
+tool: function call capability action
+trace: observability tracing spans logs telemetry
+trigger: event start webhook schedule
+vector-store: vector database embeddings index similarity
+workflow: pipeline graph chain steps flow

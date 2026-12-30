@@ -26,6 +26,8 @@ fn bundled_libraries_resolve_names_without_their_prefix() {
         "lucide:globe",
         "gcp:cloud-run",
         "k8s:pod",
+        "ai:agent",
+        "ai:mcp-server",
     ] {
         assert!(icons::find(name).is_ok(), "{name}");
     }

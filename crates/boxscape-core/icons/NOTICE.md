@@ -7,6 +7,7 @@ grants no right to use them.
 
 | Pack | Source of the artwork | Terms |
 |---|---|---|
+| `ai` | boxscape's own AI and agent components, in `ai/` | As boxscape itself |
 | `aws` | AWS Architecture Icons, © Amazon Web Services | [CC BY-ND 2.0](https://creativecommons.org/licenses/by-nd/2.0/) |
 | `azure` | Microsoft Azure and Entra icons, © Microsoft | [Microsoft's terms](https://learn.microsoft.com/en-us/azure/architecture/icons/): use in architecture diagrams, training and documentation; all other rights reserved |
 | `file` | File-type icons of the [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), © Material Extensions; some depict other projects' logos | MIT, in `LICENSE-material-icon-theme` |

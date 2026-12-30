@@ -10,8 +10,8 @@
 ## Phase 2: icons on other elements and search
 - [x] T006 `icon:` on boxes, container titles and table headers
 - [x] T007 `icons search` in the CLI and `find_icon` in MCP
-- [ ] T008 Original `ai:` component set
-- [ ] T009 Docs and skills
+- [x] T008 Original `ai:` component set
+- [x] T009 Docs and skills
 
 ## Phase 3: brand pack
 - [ ] T010 `icons install brands` (CLI and MCP), license allowlist notice per icon

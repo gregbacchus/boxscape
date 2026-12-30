@@ -19,7 +19,7 @@ macro_rules! packs {
         const PACKS: &[(&str, &[u8])] = &[$(($name, include_bytes!(concat!("../icons/", $name, ".icons")))),*];
     };
 }
-packs!("aws", "azure", "file", "gcp", "k8s", "lucide");
+packs!("ai", "aws", "azure", "file", "gcp", "k8s", "lucide");
 
 /// One icon of a pack.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -153,6 +153,22 @@ fn file_types(package: &Path) -> Result<Vec<Icon>> {
     Ok(out)
 }
 
+/// boxscape's own components for AI and agent diagrams, from `icons/ai`.
+fn components(dir: &Path) -> Result<Vec<Icon>> {
+    let keywords = std::fs::read_to_string(dir.join("keywords.txt"))?;
+    keywords
+        .lines()
+        .map(|line| {
+            let (name, words) = line.split_once(": ").ok_or_else(|| bad(line))?;
+            Ok(Icon {
+                name: name.to_string(),
+                keywords: words.to_string(),
+                svg: std::fs::read_to_string(dir.join(format!("{name}.svg")))?,
+            })
+        })
+        .collect()
+}
+
 /// Writes one pack per library, and the licenses beside them.
 pub fn write(root: &Path, source: &Path) -> Result<()> {
     let out = root.join("crates/boxscape-core/icons");
@@ -160,6 +176,7 @@ pub fn write(root: &Path, source: &Path) -> Result<()> {
     let mut packs = vendor_icons(&source.join("thesvg/package/dist"))?;
     let package = source.join("lucide/package");
     packs.insert("lucide", lucide(&package)?);
+    packs.insert("ai", components(&out.join("ai"))?);
     let material = source.join("material/package");
     packs.insert("file", file_types(&material)?);
     std::fs::copy(

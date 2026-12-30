@@ -37,7 +37,7 @@ struct RenderInput {
 struct FindIconInput {
     /// Words to look for, such as `queue` or `managed identity`.
     query: String,
-    /// Only this library: aws, azure, file, gcp, k8s or lucide.
+    /// Only this library: ai, aws, azure, file, gcp, k8s or lucide.
     library: Option<String>,
     /// Most names to return, 1 to 50 (default 10).
     limit: Option<usize>,
@@ -48,7 +48,7 @@ fn find_icon_response(arguments: JsonObject) -> CallToolResult {
         CallToolResult::structured_error(json!({
             "schema_version": "1",
             "error": {"code": "schema.wrong_type", "message": message,
-                "hint": "Give `query`, and optionally `library` (aws, azure, file, gcp, k8s, lucide) and `limit`."}
+                "hint": "Give `query`, and optionally `library` (ai, aws, azure, file, gcp, k8s, lucide) and `limit`."}
         }))
     };
     let input: FindIconInput = match serde_json::from_value(Value::Object(arguments)) {

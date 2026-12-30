@@ -6,6 +6,65 @@ description: "Working example diagrams, executed by the tests."
 
 Every example loads without errors and is in canonical form. The test suite compares each diagram with a PNG written by Boxscape. Geometry fixtures include intentional edge cases such as zero-sized elements.
 
+## `examples/agent-flow.boxscape.yaml`
+
+![Preview of agent-flow](../../../../../../crates/boxscape-cli/tests/snapshots/default/agent-flow.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Support agent
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: grid
+      gap: $space.5
+      columns: 3
+    children:
+      user:
+        type: icon
+        icon: lucide:user
+        text: Customer
+      agent:
+        type: icon
+        icon: ai:agent
+        text: Support agent
+      model:
+        type: icon
+        icon: ai:llm
+        text: Model
+      guard:
+        type: icon
+        icon: ai:guardrail
+        text: Guardrail
+      tools:
+        type: icon
+        icon: ai:mcp-server
+        text: Orders MCP
+      kb:
+        type: icon
+        icon: ai:vector-store
+        text: Help articles
+
+connectors:
+  c0:
+    from: user
+    to: agent
+  c1:
+    from: agent
+    to: model
+  c2:
+    from: agent
+    to: tools
+  c3:
+    from: agent
+    to: guard
+  c4:
+    from: tools
+    to: kb
+```
+
 ## `examples/basic/three-boxes.boxscape.yaml`
 
 ![Preview of basic/three-boxes](../../../../../../crates/boxscape-cli/tests/snapshots/default/basic/three-boxes.snap.png)
