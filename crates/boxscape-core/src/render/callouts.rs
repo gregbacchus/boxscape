@@ -2,9 +2,9 @@
 
 use tiny_skia::PathBuilder;
 
-use super::{Canvas, px};
+use super::{Canvas, color, number, px, rect, rounded, word};
 use crate::diag::Diagnostic;
-use crate::geom::result::CalloutGeometry;
+use crate::geom::result::{CalloutGeometry, Rect};
 use crate::model::element::Shape;
 use crate::model::theme::{Scalar, Style};
 
@@ -27,6 +27,21 @@ fn ink(s: &Style) -> Style {
     ink
 }
 
+/// Corner radii (top left, top right, bottom right, bottom left): square where the bar is, so it
+/// sits flush, and `radius` elsewhere.
+fn corners(b: Rect, bar: Option<Rect>, radius: f32) -> [f32; 4] {
+    let Some(bar) = bar else {
+        return [radius; 4];
+    };
+    let (flat, wide) = (bar.h == b.h, bar.w == b.w);
+    let left = flat && bar.x == b.x;
+    let right = flat && !left;
+    let top = wide && bar.y == b.y;
+    let bottom = wide && !top;
+    [left || top, right || top, right || bottom, left || bottom]
+        .map(|touched| if touched { 0. } else { radius })
+}
+
 impl Canvas {
     pub(super) fn lead_line(&mut self, c: &CalloutGeometry, s: &Style) -> Result<(), Diagnostic> {
         let Some(leader) = &c.leader else {
@@ -45,7 +60,13 @@ impl Canvas {
         if let Some(m) = c.leader.as_ref().and_then(|l| l.marker.as_ref()) {
             self.marker(m, &ink(s))?;
         }
-        self.shape(c.r#box, Shape::Rounded, s)?;
+        let radii = corners(c.r#box, c.bar, number(s, "radius", 0.));
+        if let Some(path) = rect(c.r#box).and_then(|b| rounded(b, radii)) {
+            if let Some(c) = color(word(s, "fill", "none"), number(s, "opacity", 1.)) {
+                self.fill(&path, c);
+            }
+            self.stroke(&path, s, false)?;
+        }
         if let Some(bar) = c.bar {
             let mut paint = Style(std::collections::BTreeMap::new());
             if let Some(color) = s.0.get("callout.bar.color") {
@@ -63,6 +84,7 @@ impl Canvas {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::value::Num;
 
     fn style(pairs: &[(&str, &str)]) -> Style {
         Style(
@@ -71,6 +93,24 @@ mod tests {
                 .map(|(k, v)| ((*k).to_string(), Scalar::Text((*v).to_string())))
                 .collect(),
         )
+    }
+
+    #[test]
+    fn only_the_corners_away_from_the_bar_are_rounded() {
+        let at = |x: i64, y: i64, w: i64, h: i64| Rect {
+            x: Num::from_thousandths(x * 1000),
+            y: Num::from_thousandths(y * 1000),
+            w: Num::from_thousandths(w * 1000),
+            h: Num::from_thousandths(h * 1000),
+        };
+        let b = at(10, 10, 100, 40);
+        let radii = |bar| corners(b, bar, 4.);
+        // Order: top left, top right, bottom right, bottom left.
+        assert_eq!(radii(Some(at(10, 10, 3, 40))), [0., 4., 4., 0.]);
+        assert_eq!(radii(Some(at(107, 10, 3, 40))), [4., 0., 0., 4.]);
+        assert_eq!(radii(Some(at(10, 10, 100, 3))), [0., 0., 4., 4.]);
+        assert_eq!(radii(Some(at(10, 47, 100, 3))), [4., 4., 0., 0.]);
+        assert_eq!(radii(None), [4.; 4]);
     }
 
     #[test]

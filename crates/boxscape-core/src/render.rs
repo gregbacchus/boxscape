@@ -235,23 +235,39 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
         Shape::Cylinder | Shape::CylinderHorizontal => {
             return cylinder(bounds, shape == Shape::CylinderHorizontal).map(|(body, _)| body);
         }
-        Shape::Rectangle | Shape::Rounded => {
-            let r = radius.min(w.min(h) / 2.);
-            if r <= 0. {
-                return Some(PathBuilder::from_rect(bounds));
-            }
-            let k = r * 0.447_715_25;
-            path.move_to(x + r, y);
-            path.line_to(right - r, y);
-            path.cubic_to(right - k, y, right, y + k, right, y + r);
-            path.line_to(right, bottom - r);
-            path.cubic_to(right, bottom - k, right - k, bottom, right - r, bottom);
-            path.line_to(x + r, bottom);
-            path.cubic_to(x + k, bottom, x, bottom - k, x, bottom - r);
-            path.line_to(x, y + r);
-            path.cubic_to(x, y + k, x + k, y, x + r, y);
-        }
+        Shape::Rectangle | Shape::Rounded => return rounded(bounds, [radius; 4]),
     }
+    path.close();
+    path.finish()
+}
+
+/// A rectangle with its own radius at each corner: top left, top right, bottom right, bottom left.
+fn rounded(bounds: tiny_skia::Rect, radii: [f32; 4]) -> Option<Path> {
+    let (x, y, right, bottom) = (bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
+    let most = bounds.width().min(bounds.height()) / 2.;
+    let [tl, tr, br, bl] = radii.map(|r| r.min(most).max(0.));
+    if [tl, tr, br, bl].iter().all(|r| *r <= 0.) {
+        return Some(PathBuilder::from_rect(bounds));
+    }
+    // The distance of a Bézier control point from the corner, for a quarter circle.
+    let k = 0.447_715_25;
+    let mut path = PathBuilder::new();
+    path.move_to(x + tl, y);
+    path.line_to(right - tr, y);
+    path.cubic_to(right - tr * k, y, right, y + tr * k, right, y + tr);
+    path.line_to(right, bottom - br);
+    path.cubic_to(
+        right,
+        bottom - br * k,
+        right - br * k,
+        bottom,
+        right - br,
+        bottom,
+    );
+    path.line_to(x + bl, bottom);
+    path.cubic_to(x + bl * k, bottom, x, bottom - bl * k, x, bottom - bl);
+    path.line_to(x, y + tl);
+    path.cubic_to(x, y + tl * k, x + tl * k, y, x + tl, y);
     path.close();
     path.finish()
 }

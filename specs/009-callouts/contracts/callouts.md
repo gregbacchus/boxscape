@@ -26,7 +26,8 @@ group (default `none`) take the widest width in the group.
 
 ## Appearance
 
-Default: a light `color.fill.gray` fill, no outline, and an accent bar `callout.bar` thick (3, `0`
+Default: a light `color.fill.gray` fill, no outline, corners rounded by `radius` (4) except the
+two the bar touches, and an accent bar `callout.bar` thick (3, `0`
 for none) in `callout.bar.color`. The bar is on the side the lead-line leaves from (left for a
 note); unless `text.align` is set, text aligns to it (centered for a top or bottom bar). Hue classes
 color the fill and bar.
