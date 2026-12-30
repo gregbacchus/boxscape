@@ -104,3 +104,54 @@ fn connectors_meet_the_icon_not_its_caption() {
     assert_eq!(start.point.x.thousandths(), icon[0] + icon[2]);
     assert_eq!(start.point.y.thousandths(), icon[1] + icon[3] / 2);
 }
+
+#[test]
+fn a_box_icon_sits_left_of_the_text_and_widens_the_box() {
+    let (g, d) = run(&doc(
+        "  a:\n    type: box\n    text: A service with a long name\n    size: [fit, fit]\n  b:\n    type: box\n    icon: lucide:globe\n    text: A service with a long name\n    size: [fit, fit]\n",
+    ));
+    assert!(d.is_empty(), "{d:?}");
+    let g = g.unwrap();
+    let (a, b) = (&g.elements["a"], &g.elements["b"]);
+    let icon = r(b.icon.as_ref().unwrap().r#box);
+    let text = b.text.as_ref().unwrap();
+    assert!(icon[0] + icon[2] < text.at.x.thousandths());
+    assert!(icon[0] >= r(b.abs)[0]);
+    assert_eq!(r(b.abs)[2] - r(a.abs)[2], icon[2] + 6_000);
+}
+
+#[test]
+fn containers_and_tables_put_the_icon_before_their_title() {
+    let (g, d) = run(&doc(
+        "  c:\n    type: container\n    icon: lucide:cloud\n    slots:\n      title: Production\n    children:\n      t:\n        type: entity\n        icon: lucide:user\n        columns:\n          id:\n            type: int\n",
+    ));
+    assert!(d.is_empty(), "{d:?}");
+    let g = g.unwrap();
+    let c = &g.elements["c"].slots["title"];
+    let title = c.text.as_ref().unwrap();
+    assert!(r(c.icon.as_ref().unwrap().r#box)[0] < title.at.x.thousandths());
+    let t = &g.elements["t"];
+    let cell = t.table.as_ref().unwrap().title.as_ref().unwrap();
+    let icon = r(t.icon.as_ref().unwrap().r#box);
+    assert!(icon[0] + icon[2] < cell.text.as_ref().unwrap().at.x.thousandths());
+}
+
+#[test]
+fn an_icon_needs_a_text_to_go_before() {
+    for body in [
+        "  a:\n    type: box\n    icon: lucide:globe\n",
+        "  a:\n    type: container\n    icon: lucide:globe\n",
+    ] {
+        let (g, d) = run(&doc(body));
+        assert!(g.is_none());
+        assert_eq!(d[0].0, "schema.missing_property", "{d:?}");
+    }
+}
+
+#[test]
+fn a_wrong_icon_on_a_box_is_reported() {
+    let (_, d) = run(&doc(
+        "  a:\n    type: box\n    text: x\n    icon: lucide:glob\n",
+    ));
+    assert_eq!(d[0].0, "ref.unknown_icon", "{d:?}");
+}

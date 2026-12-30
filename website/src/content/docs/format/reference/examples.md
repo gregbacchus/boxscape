@@ -3975,6 +3975,53 @@ elements:
       font.size: 10
 ```
 
+## `examples/icons-on-elements.boxscape.yaml`
+
+![Preview of icons-on-elements](../../../../../../crates/boxscape-cli/tests/snapshots/default/icons-on-elements.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Orders service
+
+elements:
+  prod:
+    type: container
+    icon: aws:group-aws-cloud-logo
+    layout:
+      mode: flow
+      gap: $space.5
+    slots:
+      title: Production
+    children:
+      web:
+        type: box
+        icon: lucide:globe
+        text: Web
+      api:
+        type: box
+        icon: aws:aws-lambda
+        text: Orders API
+      orders:
+        type: table
+        icon: aws:amazon-dynamodb
+        title: orders
+        columns:
+          id: Id
+          total: Total
+        rows:
+          a:
+            id: "1"
+            total: "9.50"
+
+connectors:
+  a:
+    from: web
+    to: api
+  b:
+    from: api
+    to: orders
+```
+
 ## `examples/icons.boxscape.yaml`
 
 ![Preview of icons](../../../../../../crates/boxscape-cli/tests/snapshots/default/icons.snap.png)

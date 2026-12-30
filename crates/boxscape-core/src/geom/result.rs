@@ -215,6 +215,9 @@ pub struct SlotGeometry {
     /// The slot content's text block, when it has text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextBox>,
+    /// The icon before the text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconGeometry>,
 }
 
 /// One laid-out line of text.

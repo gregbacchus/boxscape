@@ -1006,6 +1006,17 @@
           "description": "The band rectangle in diagram space.",
           "$ref": "#/$defs/Rect"
         },
+        "icon": {
+          "description": "The icon before the text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "text": {
           "description": "The slot content's text block, when it has text.",
           "anyOf": [

@@ -145,8 +145,16 @@ fn element_node(e: &Element) -> Node {
     }
     opt_string(&mut m, "name", e.name.as_ref());
     opt_string(&mut m, "description", e.description.as_ref());
+    // An icon element writes its own, before the caption.
+    if !matches!(e.body, Body::Icon { .. }) {
+        if let Some(icon) = e.body.icon() {
+            m.push(entry("icon", Node::string(icon.to_string())));
+        }
+    }
     match &e.body {
-        Body::Box { shape, text, badge } => {
+        Body::Box {
+            shape, text, badge, ..
+        } => {
             if *shape != Shape::Rectangle {
                 m.push(entry("shape", Node::string(shape.as_str())));
             }

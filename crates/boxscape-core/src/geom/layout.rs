@@ -59,6 +59,13 @@ pub enum Axis {
 
 /// The default side of an icon.
 const ICON_SIDE: i64 = 48_000;
+/// Between a leading icon and its text.
+pub(super) const LEAD_GAP: i64 = 6_000;
+
+/// The side of an icon as tall as a line of text.
+pub(super) fn line_side(size: i64, line_height: i64) -> i64 {
+    rdiv(i128::from(size) * i128::from(line_height), 1000)
+}
 
 impl Axis {
     const fn i(self) -> usize {
@@ -159,6 +166,8 @@ struct Node<'a> {
     pad: [i64; 4],
     margin: [i64; 4],
     kind: Option<ContainerKind>,
+    /// The icon drawn before the text of a box or a container title.
+    lead: Option<String>,
     table: Option<Rc<table::TableSpec>>,
 }
 
@@ -329,6 +338,7 @@ impl<'a> Engine<'a> {
             margin: [0; 4],
             kind: None,
             table: None,
+            lead: None,
         });
         let mut flow = Vec::new();
         let mut explicit = Vec::new();
@@ -580,7 +590,11 @@ impl<'a> Engine<'a> {
             margin,
             kind: None,
             table: None,
+            lead: None,
         };
+        if !matches!(el.body, Body::Icon { .. }) {
+            node.lead = el.body.icon().map(str::to_string);
+        }
         match &el.body {
             Body::Container(c) => {
                 node.kind = Some(c.kind);
@@ -701,6 +715,9 @@ impl<'a> Engine<'a> {
                     };
                     if let Some(n) = node_idx {
                         if let Some(nn) = self.nodes.get_mut(n) {
+                            if *name == "title" {
+                                nn.lead.clone_from(&c.icon);
+                            }
                             nn.slot = Some((*name).to_string());
                         }
                     }
@@ -1306,6 +1323,9 @@ impl<'a> Engine<'a> {
             })
         });
         let mut raw = tv + inset;
+        if (axis == Axis::Y) == turned {
+            raw += self.lead_width(n);
+        }
         if self.shape_of(n).0 == Shape::Diamond {
             raw *= 2; // the text fills the inscribed half-size rectangle
         }
@@ -1516,6 +1536,10 @@ impl<'a> Engine<'a> {
         if let Some(m) = maxw {
             let m = area(self.length(&m)) - inset;
             avail = Some(avail.map_or(m, |a| a.min(m)));
+        }
+        if !self.turned(n) {
+            let lead = self.lead_width(n);
+            avail = avail.map(|a| a - lead);
         }
         avail
     }
@@ -2385,6 +2409,52 @@ impl<'a> Engine<'a> {
         Some([r.x, r.y, r.w, r.h].map(Num::thousandths))
     }
 
+    /// The room the leading icon of `n` takes along the line of its text: the icon, which is as
+    /// tall as a line, and the gap after it.
+    fn lead_width(&mut self, n: usize) -> i64 {
+        let Some(node) = self.nodes.get(n) else {
+            return 0;
+        };
+        match (&node.lead, &node.text) {
+            (Some(_), Some(t)) => line_side(t.size, t.line_height) + LEAD_GAP,
+            _ => 0,
+        }
+    }
+
+    /// The text block of `n` in `content`, with room made for its leading icon, and that icon.
+    fn led_text(&mut self, n: usize, content: [i64; 4]) -> (Option<TextBox>, Option<IconGeometry>) {
+        let lead = self.lead_width(n);
+        if lead == 0 {
+            return (self.text_box(n, content), None);
+        }
+        let turned = self.turned(n);
+        let [x, y, w, h] = content;
+        let rest = if turned {
+            // Turned text reads upward, so the icon that leads it goes below.
+            [x, y, w, (h - lead).max(0)]
+        } else {
+            [x + lead, y, (w - lead).max(0), h]
+        };
+        let text = self.text_box(n, rest);
+        let side = lead - LEAD_GAP;
+        let icon = text.as_ref().and_then(|t| {
+            let node = self.nodes.get(n)?;
+            let (tx, ty) = (t.at.x.thousandths(), t.at.y.thousandths());
+            let (tw, th) = (t.width.thousandths(), t.height.thousandths());
+            let (ix, iy) = if turned {
+                // The turned block covers height by width.
+                (tx + (th - side) / 2, ty + tw + lead - side)
+            } else {
+                (tx - lead, ty)
+            };
+            Some(IconGeometry {
+                name: node.lead.clone()?,
+                r#box: Self::rect(ix, iy, side, side),
+            })
+        });
+        (text, icon)
+    }
+
     fn text_box(&mut self, n: usize, content: [i64; 4]) -> Option<TextBox> {
         let l = self.text_layout(n)?;
         if self.turned(n) {
@@ -2473,16 +2543,17 @@ impl<'a> Engine<'a> {
             if self.nodes[n].kind.is_some() {
                 for (i, band) in self.bands(n) {
                     let name = self.nodes[n].slots[i].name.clone();
-                    let text = self.nodes[n].slots[i].node.and_then(|sn| {
+                    let (text, icon) = self.nodes[n].slots[i].node.map_or((None, None), |sn| {
                         let (sx, sy) = (self.abs(sn, Axis::X), self.abs(sn, Axis::Y));
                         let (sw, sh) = (self.size(sn, Axis::X), self.size(sn, Axis::Y));
-                        self.text_box(sn, [sx, sy, sw, sh])
+                        self.led_text(sn, [sx, sy, sw, sh])
                     });
                     slots.insert(
                         name,
                         SlotGeometry {
                             r#box: Self::rect(ax + band[0], ay + band[1], band[2], band[3]),
                             text,
+                            icon,
                         },
                     );
                 }
@@ -2509,12 +2580,13 @@ impl<'a> Engine<'a> {
                 None => {}
             }
             let mut caption_content = text_content;
-            let icon = self.icon_box(n, text_content).map(|(icon, below)| {
+            let mut icon = self.icon_box(n, text_content).map(|(icon, below)| {
                 caption_content = below;
                 icon
             });
             let (text, texts) = if self.nodes[n].zones.is_empty() {
-                let t = self.text_box(n, caption_content);
+                let (t, led) = self.led_text(n, caption_content);
+                icon = icon.or(led);
                 let published = self.nodes[n].texts_published;
                 let texts = match (&t, published) {
                     (Some(t), true) => {
@@ -2535,6 +2607,7 @@ impl<'a> Engine<'a> {
                     .collect();
                 (center, texts)
             };
+            let icon = icon.or_else(|| self.title_icon(n));
             let clipped = self.layout_of_node(n).6;
             let placed = self.compute_badges(n, [ax, ay, w, h]);
             let geometry_badges = placed

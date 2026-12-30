@@ -2,12 +2,11 @@
 
 use super::Cx;
 use crate::diag::{Diagnostic, code};
-use crate::model::element::Body;
 
 /// Every `icon:` must name an icon of a library.
 pub fn check(cx: &mut Cx<'_>) {
     for f in cx.diagram.walk_elements() {
-        let Body::Icon { icon, .. } = &f.element.body else {
+        let Some(icon) = f.element.body.icon() else {
             continue;
         };
         if cx.spend(1) {

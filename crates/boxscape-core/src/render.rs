@@ -568,12 +568,13 @@ fn draw(
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
-        if let Some(icon) = &geo.icon {
-            canvas.icon(icon, style)?;
-        }
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
             canvas.table(geo.abs, t, paint, style)?;
+        }
+        if let Some(icon) = &geo.icon {
+            let title = styles.tables.get(id).and_then(|p| p.title.as_ref());
+            canvas.icon(icon, title.unwrap_or(style))?;
         }
     }
     canvas.clip_to(None)?;
@@ -632,6 +633,14 @@ impl Canvas {
             }
         }
         for (name, slot) in &geo.slots {
+            if let Some(icon) = &slot.icon {
+                let slot_style = styles
+                    .slots
+                    .get(id)
+                    .and_then(|s| s.iter().find(|(n, _)| n.as_str() == name.as_str()))
+                    .map_or(style, |(_, s)| s);
+                self.icon(icon, slot_style)?;
+            }
             if let Some(t) = &slot.text {
                 let slot_style = styles
                     .slots

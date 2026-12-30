@@ -621,6 +621,13 @@
           "description": "Whether overflow is hidden (default false).",
           "type": "boolean"
         },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Selects the slot set (default `group`).",
           "$ref": "#/$defs/ContainerKind"
@@ -873,6 +880,13 @@
                 }
               ]
             },
+            "icon": {
+              "description": "A `library:name` icon drawn before the text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "shape": {
               "description": "The outline shape.",
               "$ref": "#/$defs/Shape"
@@ -1025,6 +1039,13 @@
               "$ref": "#/$defs/Attribute"
             }
           }
+        },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "title": {
           "description": "Heading; the element id when absent.",
@@ -1785,6 +1806,13 @@
               "$ref": "#/$defs/Column"
             }
           }
+        },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "row-styles": {
           "description": "Classes and style by row id.",

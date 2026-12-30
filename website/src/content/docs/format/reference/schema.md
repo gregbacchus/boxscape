@@ -150,6 +150,7 @@ The extra properties of `type: container`.
 |---|---|---|---|
 | `children` | object | no | The body content. |
 | `clip` | boolean | no | Whether overflow is hidden (default false). |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `kind` | `ContainerKind` | no | Selects the slot set (default `group`). |
 | `layout` | `Layout` | no | How children are laid out. |
 | `padding` | `Edges` | no | Inner padding. |
@@ -204,6 +205,7 @@ A shape with optional text.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `badge` | `PartsSchema` | no | Badges: decorations centered on outline points of the box. |
+| `icon` | string | no | A `library:name` icon drawn before the text. |
 | `shape` | `Shape` | no | The outline shape. |
 | `text` | `PartsSchema` | no | Text content: one text at `center`, or texts at several positions. |
 | `type` | string | yes |  |
@@ -267,6 +269,7 @@ An entity of an entity-relationship diagram.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `columns` | object | yes | Columns by name, in authored order. |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `title` | string | no | Heading; the element id when absent. |
 
 ### `Jumps` values
@@ -494,6 +497,7 @@ A table: columns and rows of cells.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `columns` | object | yes | Columns by id, in authored order. |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `row-styles` | object | yes | Classes and style by row id. |
 | `rows` | object | yes | Rows by id, in authored order; each maps column id to cell. |
 | `title` | string | no | Caption row above the header. |

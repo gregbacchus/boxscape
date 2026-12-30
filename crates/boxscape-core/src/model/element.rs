@@ -283,6 +283,9 @@ pub enum Body {
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schemars(with = "Option<PartsSchema>")]
         badge: Option<PartMap>,
+        /// A `library:name` icon drawn before the text.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        icon: Option<String>,
     },
     /// Free text with no outline.
     Text {
@@ -303,6 +306,21 @@ pub enum Body {
     Table(Table),
     /// An entity of an entity-relationship diagram.
     Entity(Entity),
+}
+
+impl Body {
+    /// The icon this element names, whatever its type.
+    #[must_use]
+    pub fn icon(&self) -> Option<&str> {
+        match self {
+            Body::Icon { icon, .. } => Some(icon),
+            Body::Box { icon, .. } => icon.as_deref(),
+            Body::Container(c) => c.icon.as_deref(),
+            Body::Table(t) => t.icon.as_deref(),
+            Body::Entity(e) => e.icon.as_deref(),
+            Body::Text { .. } => None,
+        }
+    }
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]

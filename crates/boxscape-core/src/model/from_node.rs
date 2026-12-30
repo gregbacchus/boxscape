@@ -133,7 +133,7 @@ const COMMON_FIELDS: &[&str] = &[
     "meta",
     "style",
 ];
-const BOX_FIELDS: &[&str] = &["shape", "text", "badge", "max-width"];
+const BOX_FIELDS: &[&str] = &["icon", "shape", "text", "badge", "max-width"];
 /// Whether a position map is a `text` or a `badge`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PartKind {
@@ -204,14 +204,21 @@ const BADGE_STYLE: &[&str] = &[
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
 const ICON_FIELDS: &[&str] = &["icon", "text"];
-const TABLE_FIELDS: &[&str] = &["title", "columns", "rows", "row-styles", "max-width"];
-const ENTITY_FIELDS: &[&str] = &["title", "columns", "max-width"];
+const TABLE_FIELDS: &[&str] = &[
+    "icon",
+    "title",
+    "columns",
+    "rows",
+    "row-styles",
+    "max-width",
+];
+const ENTITY_FIELDS: &[&str] = &["icon", "title", "columns", "max-width"];
 const COLUMN_FIELDS: &[&str] = &["header", "width", "align"];
 const ATTRIBUTE_FIELDS: &[&str] = &["type", "key", "nullable", "references", "class", "style"];
 const CELL_FIELDS: &[&str] = &["text", "badge", "class", "style"];
 const ROW_STYLE_FIELDS: &[&str] = &["class", "style"];
 const CONTAINER_FIELDS: &[&str] = &[
-    "kind", "layout", "padding", "clip", "styles", "slots", "children",
+    "icon", "kind", "layout", "padding", "clip", "styles", "slots", "children",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
     "mode",
@@ -1167,7 +1174,7 @@ impl Rd<'_> {
                     }
                     "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
-                    "icon" if kind == ElKind::Icon => icon = rd.string(v),
+                    "icon" if kind != ElKind::Text => icon = rd.string(v),
                     "title" if is_tabular => title = rd.string(v),
                     "columns" if is_tabular => columns = Some(v),
                     "rows" if kind == ElKind::Table => rows = Some(v),
@@ -1214,7 +1221,30 @@ impl Rd<'_> {
             text_node.and_then(|n| self.at("text", |rd| rd.parts(n, shape, PartKind::Text)));
         let badge =
             badge_node.and_then(|n| self.at("badge", |rd| rd.parts(n, shape, PartKind::Badge)));
+        // An icon goes before a text, so there must be one.
+        if icon.is_some() {
+            let missing = match kind {
+                ElKind::Box => (!text_parts
+                    .as_ref()
+                    .is_some_and(|p| p.0.keys().eq([&crate::model::Position::Center])))
+                .then_some("text"),
+                ElKind::Container => (!matches!(cont.slots.get("title"), Some(Slot::Text(_))))
+                    .then_some("slots.title"),
+                ElKind::Table => title.is_none().then_some("title"),
+                ElKind::Text | ElKind::Icon | ElKind::Entity => None,
+            };
+            if let Some(field) = missing {
+                self.err(
+                    code::SCHEMA_MISSING_PROPERTY,
+                    span,
+                    format!("An element with 'icon' needs '{field}' as plain text."),
+                    "Add the text the icon goes before, or use type: icon.",
+                );
+                return None;
+            }
+        }
         el.body = if kind == ElKind::Container {
+            cont.icon = icon;
             Body::Container(cont)
         } else if is_tabular {
             let Some(columns) = columns else {
@@ -1222,20 +1252,27 @@ impl Rd<'_> {
                 return None;
             };
             if kind == ElKind::Table {
-                Body::Table(self.table(title, columns, rows, row_styles)?)
+                let mut table = self.table(title, columns, rows, row_styles)?;
+                table.icon = icon;
+                Body::Table(table)
             } else {
                 let columns = self.at("columns", |rd| rd.id_map(columns, Rd::attribute));
                 if columns.is_empty() {
                     self.no_columns(span);
                     return None;
                 }
-                Body::Entity(Entity { title, columns })
+                Body::Entity(Entity {
+                    title,
+                    columns,
+                    icon,
+                })
             }
         } else if is_box {
             Body::Box {
                 shape,
                 text: text_parts,
                 badge,
+                icon,
             }
         } else if kind == ElKind::Icon {
             let Some(icon) = icon else {
@@ -1334,6 +1371,7 @@ impl Rd<'_> {
             self.at("row-styles", |rd| rd.id_map(n, Rd::row_style))
         });
         Some(Table {
+            icon: None,
             title,
             columns,
             rows,

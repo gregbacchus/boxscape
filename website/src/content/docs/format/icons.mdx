@@ -15,6 +15,12 @@ An `icon` element draws a named icon, with an optional caption below it.
 | `icon` | yes | `library:name` |
 | `text` | no | Caption below the icon |
 
+## On boxes, containers and tables
+
+`icon` also goes on a `box`, a `container`, a `table` or an `entity`, where it is drawn as tall as a line, just before the box's text or the title. A box then needs a plain `text`, a container a plain `slots.title` and a table a `title`; without it the error is `schema.missing_property`.
+
+<Example name="icons-on-elements" />
+
 ## Libraries
 
 | Library | Contents |

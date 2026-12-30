@@ -84,7 +84,7 @@ connectors:
 
 ## Callouts
 
-Show a cloud service or a person as `type: icon` with `icon: library:name` and a short `text` caption. Libraries: `file` (file types: `file:pdf`, `file:rust`, `file:typescript`), `aws` (`aws:aws-lambda`), `azure` (includes Entra: `azure:entra-managed-identities`), `gcp` (`gcp:cloud-run`), `k8s` (`k8s:pod`), `lucide` (general UI: `lucide:user`, `lucide:database`). A wrong name fails with close names in the hint; use one of those.
+Show a cloud service or a person as `type: icon` with `icon: library:name` and a short `text` caption. Libraries: `file` (file types: `file:pdf`, `file:rust`, `file:typescript`), `aws` (`aws:aws-lambda`), `azure` (includes Entra: `azure:entra-managed-identities`), `gcp` (`gcp:cloud-run`), `k8s` (`k8s:pod`), `lucide` (general UI: `lucide:user`, `lucide:database`). A wrong name fails with close names in the hint; use one of those. To mark a box, container or table, add `icon:` beside its `text` or title; do not add a separate icon element for that.
 
 Put explanations in `callouts:`, not in extra boxes. Give each a `target` (`api`, `api.top`, `orders.rows.id`, a connector id, `query@0.25`) and leave `at` out: it is placed where it covers nothing, and nothing else moves. Add `at: [x, y]` only if the picture shows you need it. Keep the text to a sentence. The default look (light fill, accent bar, dashed lead-line) needs no styling; a hue class colors fill, bar and lead-line.
 
