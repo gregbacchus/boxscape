@@ -575,7 +575,7 @@ fn draw(
     canvas.clip_to(None)?;
     // Lead-lines go under the connectors so they never compete with them.
     for id in doc.callouts.keys() {
-        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.callouts.get(id)) {
+        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.notes.callouts.get(id)) {
             canvas.lead_line(c, s)?;
         }
     }
@@ -585,11 +585,7 @@ fn draw(
         }
     }
     canvas.gaps = None;
-    for id in doc.callouts.keys() {
-        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.callouts.get(id)) {
-            canvas.callout(c, s)?;
-        }
-    }
+    canvas.annotations(doc, g, &styles.notes)?;
     // Paint badges above all routes in the same reading order used in layout.
     for (id, geo, clip) in badged {
         canvas.clip_to(clip)?;

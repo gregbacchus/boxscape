@@ -1,5 +1,5 @@
-//! Callout sizing and placement (feature 009). Callouts are resolved after everything else and move
-//! nothing.
+//! Callouts, numbered markers and the legend (feature 009). They are resolved after everything
+//! else and move nothing.
 //!
 //! A callout with `at` sits there. Without it, candidates are tried outward from the target in steps,
 //! each distance in the preferred direction first, and the first that overlaps nothing and whose
@@ -11,7 +11,8 @@ use super::connect::to_outline;
 use super::{Axis, Engine, TextSpec, num_of, rdiv, text_of};
 use crate::diag::{Diagnostic, code};
 use crate::geom::result::{
-    CalloutGeometry, ConnectorGeometry, ElementGeometry, Leader, Point, Rect,
+    CalloutGeometry, ConnectorGeometry, ElementGeometry, Leader, LegendEntry, LegendGeometry,
+    MarkerBadge, Point, Rect,
 };
 use crate::geom::text::Align;
 use crate::geom::{anchors, markers, text};
@@ -31,6 +32,37 @@ const STEPS: i64 = 40;
 const SLIDES: [i64; 7] = [0, -24_000, 24_000, -48_000, 48_000, -96_000, 96_000];
 const GAP_DEFAULT: i64 = 32_000;
 const MAX_WIDTH_DEFAULT: i64 = 200_000;
+const BADGE: i64 = 18_000;
+const LEGEND_GAP: i64 = 32_000;
+
+/// Everything annotations add to the geometry.
+#[derive(Default)]
+pub(crate) struct Annotations {
+    pub callouts: BTreeMap<String, CalloutGeometry>,
+    pub markers: BTreeMap<String, MarkerBadge>,
+    pub legend: Option<LegendGeometry>,
+}
+
+impl Annotations {
+    /// The boxes the canvas must include.
+    pub(crate) fn boxes(&self) -> impl Iterator<Item = Rect> + '_ {
+        self.callouts
+            .values()
+            .map(|c| c.r#box)
+            .chain(self.markers.values().map(|m| m.r#box))
+            .chain(self.legend.iter().map(|l| l.r#box))
+    }
+}
+
+/// The styles the renderer paints annotations with.
+#[derive(Default)]
+pub(crate) struct NoteStyles {
+    pub callouts: BTreeMap<Id, Style>,
+    pub markers: BTreeMap<String, Style>,
+    pub legend: Option<Style>,
+    /// The badge style of each legend row.
+    pub rows: Vec<Style>,
+}
 
 /// What a lead-line points at.
 struct Aim {
@@ -42,6 +74,8 @@ struct Aim {
     side: Option<Side>,
     /// The connector targeted: its own labels do not block its lead-line.
     connector: Option<String>,
+    /// Where a marker on this target sits when no lead-line decides it.
+    badge: [i64; 2],
 }
 
 /// Something a callout must not cover.
@@ -139,27 +173,121 @@ fn along(c: &ConnectorGeometry, fraction: i64) -> Option<[i64; 2]> {
 }
 
 impl Engine<'_> {
-    /// Sizes and places every callout, those with `at` first so the others can avoid them.
-    pub(crate) fn callouts(
+    /// Places the markers, then every callout (those with `at` first, so the others can avoid
+    /// them), then the legend.
+    pub(crate) fn annotations(
         &mut self,
         elements: &BTreeMap<String, ElementGeometry>,
         connectors: &BTreeMap<String, ConnectorGeometry>,
-    ) -> BTreeMap<String, CalloutGeometry> {
-        let mut out = BTreeMap::new();
+    ) -> Annotations {
+        let mut out = Annotations::default();
         let loaded = self.loaded;
         let Some(diagram) = &loaded.diagram else {
             return out;
         };
-        if diagram.callouts.is_empty() {
+        if diagram.callouts.is_empty() && diagram.markers.is_empty() && diagram.legend.is_none() {
             return out;
         }
+        let listed = diagram.legend.is_some();
+        let mut obstacles = self.obstacles(elements, connectors);
+
+        // Badges that no callout decides: standalone markers, and listed notes with a target.
+        let spots = diagram
+            .markers
+            .iter()
+            .map(|(id, m)| (id, m.label.as_str(), &m.target, &m.class, m.style.as_ref()))
+            .chain(
+                diagram
+                    .callouts
+                    .iter()
+                    .filter(|_| listed)
+                    .filter_map(|(id, c)| {
+                        let (label, target) = (c.marker.as_deref()?, c.target.as_ref()?);
+                        Some((id, label, target, &c.class, c.style.as_ref()))
+                    }),
+            );
+        for (id, label, target, classes, inline) in spots {
+            let Some(aim) = self.aim(target, elements, connectors) else {
+                continue;
+            };
+            self.badge(id.as_str(), label, aim.badge, classes, inline, &mut out);
+        }
+        obstacles.extend(out.markers.iter().map(|(id, m)| Obstacle {
+            what: format!("marker '{id}'"),
+            rect: Some(four(m.r#box)),
+            line: None,
+            label_of: None,
+            solid: false,
+        }));
+
+        self.place_callouts(elements, connectors, &mut obstacles, &mut out);
+        self.place_legend(elements, connectors, &mut out);
+        out
+    }
+
+    fn badge(
+        &mut self,
+        id: &str,
+        label: &str,
+        center: [i64; 2],
+        classes: &[String],
+        inline: Option<&Style>,
+        out: &mut Annotations,
+    ) {
+        let loaded = self.loaded;
+        let Some(style) = self.cascade.annotation(loaded, "marker", classes, inline) else {
+            return;
+        };
+        let badge = self.badge_at(id, label, center, &style);
+        out.markers.insert(id.to_string(), badge);
+        self.note_styles.markers.insert(id.to_string(), style);
+    }
+
+    /// A badge centered on `center`.
+    fn badge_at(&mut self, id: &str, label: &str, center: [i64; 2], style: &Style) -> MarkerBadge {
+        let spec = self.text_spec(style, label, false, &format!("markers.{id}"));
+        let layout = self.wrapped(&spec, None);
+        let (w, h) = (layout.width.thousandths(), layout.height.thousandths());
+        let width = BADGE.max(w + 8_000);
+        let at = Point {
+            x: Num::from_thousandths(center[0] - w / 2),
+            y: Num::from_thousandths(center[1] - h / 2),
+        };
+        MarkerBadge {
+            r#box: Self::rect(center[0] - width / 2, center[1] - BADGE / 2, width, BADGE),
+            label: layout.into_box(at, spec.font, spec.substituted),
+        }
+    }
+
+    fn place_callouts(
+        &mut self,
+        elements: &BTreeMap<String, ElementGeometry>,
+        connectors: &BTreeMap<String, ConnectorGeometry>,
+        obstacles: &mut Vec<Obstacle>,
+        out: &mut Annotations,
+    ) {
+        let loaded = self.loaded;
+        let Some(diagram) = &loaded.diagram else {
+            return;
+        };
+        let listed = diagram.legend.is_some();
         let mut sized = Vec::new();
         let mut shared: BTreeMap<String, i64> = BTreeMap::new();
         for (id, c) in &diagram.callouts {
-            let Some(style) = self.cascade.callout(loaded, id) else {
+            if listed && c.marker.is_some() {
+                continue;
+            }
+            let Some(style) =
+                self.cascade
+                    .annotation(loaded, "callout", &c.class, c.style.as_ref())
+            else {
                 continue;
             };
-            let spec = self.text_spec(&style, &c.text, false, &format!("callouts.{id}"));
+            let text = match &c.marker {
+                Some(n) => format!("{n}. {}", c.text),
+                None => c.text.clone(),
+            };
+            let spec = self.text_spec(&style, &text, false, &format!("callouts.{id}"));
             let pad = Self::style_edges(&style, "padding");
             let max = num_of(&style, "max-width").unwrap_or(MAX_WIDTH_DEFAULT);
             let natural = self.wrapped(&spec, None).width.thousandths() + pad[1] + pad[3];
@@ -176,82 +304,233 @@ impl Engine<'_> {
             sized.push((id, c, style, spec, width, group));
         }
         sized.sort_by_key(|(id, c, ..)| (c.at.is_none(), (*id).clone()));
-        let mut obstacles = self.obstacles(elements, connectors);
-        for (id, c, style, mut spec, width, group) in sized {
+        for (id, c, style, spec, width, group) in sized {
             if self.aborted() {
                 break;
             }
             let width = shared.get(&group).copied().unwrap_or(width);
-            let pad = Self::style_edges(&style, "padding");
-            let layout = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
-            let size = [width, layout.height.thousandths() + pad[0] + pad[2]];
-            let aim = c
-                .target
-                .as_ref()
-                .and_then(|t| self.aim(t, elements, connectors));
-            let rect = self.place_callout(id, c, &style, aim.as_ref(), size, &obstacles);
-            let leader = aim.as_ref().map(|a| lead(a, rect, &style));
-            // The bar goes where the lead-line leaves the box, and the text hugs it.
-            let edge = leader
-                .as_ref()
-                .map_or(Side::Left, |l| side_of(rect, l.from));
-            if !style.0.contains_key("text.align") {
-                spec.align = match edge {
-                    Side::Left => Align::Start,
-                    Side::Right => Align::End,
-                    Side::Top | Side::Bottom => Align::Center,
-                };
-            }
-            let layout = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
-            let free = width - pad[1] - pad[3] - layout.width.thousandths();
-            let shift = match spec.align {
-                Align::Start => 0,
-                Align::End => free,
-                Align::Center => free / 2,
-            };
-            let at = Point {
-                x: Num::from_thousandths(rect[0] + pad[3] + shift),
-                y: Num::from_thousandths(rect[1] + pad[0]),
-            };
-            let thick = num_of(&style, "callout.bar").unwrap_or(0).max(0);
-            let bar = (thick > 0).then(|| {
-                let [x, y, w, h] = rect;
-                let [x, y, w, h] = match edge {
-                    Side::Left => [x, y, thick, h],
-                    Side::Right => [x + w - thick, y, thick, h],
-                    Side::Top => [x, y, w, thick],
-                    Side::Bottom => [x, y + h - thick, w, thick],
-                };
-                Self::rect(x, y, w, h)
-            });
-            obstacles.push(Obstacle {
-                what: format!("callout '{id}'"),
-                rect: Some(rect),
-                line: None,
-                label_of: None,
-                solid: true,
-            });
-            if let Some(l) = &leader {
-                obstacles.push(Obstacle {
-                    what: format!("the lead-line of '{id}'"),
-                    rect: None,
-                    line: Some([l.from, l.to].map(|p| [p.x.thousandths(), p.y.thousandths()])),
-                    label_of: None,
-                    solid: false,
-                });
-            }
-            out.insert(
-                id.to_string(),
-                CalloutGeometry {
-                    r#box: Self::rect(rect[0], rect[1], rect[2], rect[3]),
-                    text: layout.into_box(at, spec.font, spec.substituted),
-                    bar,
-                    leader,
-                },
+            self.place_one(
+                id, c, style, spec, width, elements, connectors, obstacles, out,
             );
-            self.callout_styles.insert(id.clone(), style);
         }
-        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn place_one(
+        &mut self,
+        id: &Id,
+        c: &Callout,
+        style: Style,
+        mut spec: TextSpec,
+        width: i64,
+        elements: &BTreeMap<String, ElementGeometry>,
+        connectors: &BTreeMap<String, ConnectorGeometry>,
+        obstacles: &mut Vec<Obstacle>,
+        out: &mut Annotations,
+    ) {
+        let pad = Self::style_edges(&style, "padding");
+        let layout = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
+        let size = [width, layout.height.thousandths() + pad[0] + pad[2]];
+        let aim = c
+            .target
+            .as_ref()
+            .and_then(|t| self.aim(t, elements, connectors));
+        let rect = self.place_callout(id, c, &style, aim.as_ref(), size, obstacles);
+        let mut leader = aim.as_ref().map(|a| lead(a, rect, &style));
+        // A numbered note's badge takes the place of the end marker.
+        if let (Some(label), Some(l)) = (&c.marker, leader.as_mut()) {
+            l.marker = None;
+            let at = [l.to.x.thousandths(), l.to.y.thousandths()];
+            self.badge(id.as_str(), label, at, &c.class, c.style.as_ref(), out);
+        }
+        // The bar goes where the lead-line leaves the box, and the text hugs it.
+        let edge = leader
+            .as_ref()
+            .map_or(Side::Left, |l| side_of(rect, l.from));
+        if !style.0.contains_key("text.align") {
+            spec.align = match edge {
+                Side::Left => Align::Start,
+                Side::Right => Align::End,
+                Side::Top | Side::Bottom => Align::Center,
+            };
+        }
+        let layout = self.wrapped(&spec, Some(width - pad[1] - pad[3]));
+        let free = width - pad[1] - pad[3] - layout.width.thousandths();
+        let shift = match spec.align {
+            Align::Start => 0,
+            Align::End => free,
+            Align::Center => free / 2,
+        };
+        let at = Point {
+            x: Num::from_thousandths(rect[0] + pad[3] + shift),
+            y: Num::from_thousandths(rect[1] + pad[0]),
+        };
+        let thick = num_of(&style, "callout.bar").unwrap_or(0).max(0);
+        let bar = (thick > 0).then(|| {
+            let [x, y, w, h] = rect;
+            let [x, y, w, h] = match edge {
+                Side::Left => [x, y, thick, h],
+                Side::Right => [x + w - thick, y, thick, h],
+                Side::Top => [x, y, w, thick],
+                Side::Bottom => [x, y + h - thick, w, thick],
+            };
+            Self::rect(x, y, w, h)
+        });
+        obstacles.push(Obstacle {
+            what: format!("callout '{id}'"),
+            rect: Some(rect),
+            line: None,
+            label_of: None,
+            solid: true,
+        });
+        if let Some(l) = &leader {
+            obstacles.push(Obstacle {
+                what: format!("the lead-line of '{id}'"),
+                rect: None,
+                line: Some([l.from, l.to].map(|p| [p.x.thousandths(), p.y.thousandths()])),
+                label_of: None,
+                solid: false,
+            });
+        }
+        out.callouts.insert(
+            id.to_string(),
+            CalloutGeometry {
+                r#box: Self::rect(rect[0], rect[1], rect[2], rect[3]),
+                text: layout.into_box(at, spec.font, spec.substituted),
+                bar,
+                leader,
+            },
+        );
+        self.note_styles.callouts.insert(id.clone(), style);
+    }
+
+    fn place_legend(
+        &mut self,
+        elements: &BTreeMap<String, ElementGeometry>,
+        connectors: &BTreeMap<String, ConnectorGeometry>,
+        out: &mut Annotations,
+    ) {
+        let loaded = self.loaded;
+        let Some(diagram) = &loaded.diagram else {
+            return;
+        };
+        let Some(legend) = &diagram.legend else {
+            return;
+        };
+        let mut notes: Vec<_> = diagram
+            .callouts
+            .iter()
+            .filter_map(|(id, c)| c.marker.as_deref().map(|label| (label, id, c)))
+            .collect();
+        // Numbers in numeric order, then everything else by text.
+        notes.sort_by_key(|(label, id, _)| {
+            let number = label.parse::<u32>().ok();
+            (number.is_none(), number, *label, *id)
+        });
+        let Some(style) =
+            self.cascade
+                .annotation(loaded, "legend", &legend.class, legend.style.as_ref())
+        else {
+            return;
+        };
+        if notes.is_empty() {
+            return;
+        }
+        let pad = Self::style_edges(&style, "padding");
+        let max = num_of(&style, "max-width").unwrap_or(MAX_WIDTH_DEFAULT) - pad[1] - pad[3];
+        let gap = num_of(&style, "text.gap").unwrap_or(8_000);
+        let mut heading = style.clone();
+        heading
+            .0
+            .insert("font.weight".to_string(), Scalar::Text("bold".to_string()));
+        let title_spec = self.text_spec(&heading, &legend.title, false, "legend.title");
+        let title = self.wrapped(&title_spec, Some(max));
+        let mut rows = Vec::new();
+        for (label, id, c) in notes {
+            let Some(badge_style) =
+                self.cascade
+                    .annotation(loaded, "marker", &c.class, c.style.as_ref())
+            else {
+                continue;
+            };
+            let badge = self.badge_at(id.as_str(), label, [0, 0], &badge_style);
+            let spec = self.text_spec(&style, &c.text, false, &format!("callouts.{id}"));
+            rows.push((badge, badge_style, spec));
+        }
+        let column = rows
+            .iter()
+            .map(|(b, ..)| b.r#box.w.thousandths())
+            .max()
+            .unwrap_or(BADGE);
+        let rows: Vec<_> = rows
+            .into_iter()
+            .map(|(badge, badge_style, spec)| {
+                let text = self.wrapped(&spec, Some(max - column - gap));
+                (badge, badge_style, spec, text)
+            })
+            .collect();
+        let inner = rows
+            .iter()
+            .map(|(.., text)| column + gap + text.width.thousandths())
+            .max()
+            .unwrap_or(0)
+            .max(title.width.thousandths());
+        let height = title.height.thousandths()
+            + rows
+                .iter()
+                .map(|(.., text)| gap + text.height.thousandths().max(BADGE))
+                .sum::<i64>();
+        let size = [inner + pad[1] + pad[3], height + pad[0] + pad[2]];
+        let origin = if let Some([ax, ay]) = &legend.at {
+            let x = self.diagram_coord(ax, Axis::X);
+            let y = self.diagram_coord(ay, Axis::Y);
+            [x - size[0] / 2, y - size[1] / 2]
+        } else {
+            below(elements, connectors, out)
+        };
+        let point = |x: i64, y: i64| Point {
+            x: Num::from_thousandths(x),
+            y: Num::from_thousandths(y),
+        };
+        let x = origin[0] + pad[3];
+        let mut y = origin[1] + pad[0];
+        let title_height = title.height.thousandths();
+        let title = title.into_box(point(x, y), title_spec.font, title_spec.substituted);
+        y += title_height;
+        let mut entries = Vec::new();
+        for (badge, badge_style, spec, text) in rows {
+            y += gap;
+            let tall = text.height.thousandths().max(BADGE);
+            let width = badge.r#box.w.thousandths();
+            let shift = [x + column / 2, y + BADGE / 2];
+            let marker = MarkerBadge {
+                r#box: Self::rect(shift[0] - width / 2, shift[1] - BADGE / 2, width, BADGE),
+                label: crate::geom::result::TextBox {
+                    at: point(
+                        shift[0] + badge.label.at.x.thousandths(),
+                        shift[1] + badge.label.at.y.thousandths(),
+                    ),
+                    ..badge.label
+                },
+            };
+            let nudge = (BADGE - spec.size * 13 / 10).max(0) / 2;
+            entries.push(LegendEntry {
+                marker,
+                text: text.into_box(
+                    point(x + column + gap, y + nudge),
+                    spec.font,
+                    spec.substituted,
+                ),
+            });
+            self.note_styles.rows.push(badge_style);
+            y += tall;
+        }
+        out.legend = Some(LegendGeometry {
+            r#box: Self::rect(origin[0], origin[1], size[0], size[1]),
+            title,
+            entries,
+        });
+        self.note_styles.legend = Some(style);
     }
 
     fn wrapped(&mut self, t: &TextSpec, avail: Option<i64>) -> text::TextLayout {
@@ -358,6 +637,7 @@ impl Engine<'_> {
             point: Some(p),
             side: None,
             connector: None,
+            badge: p,
         };
         let on_connector = |p: [i64; 2], id: &Id| Aim {
             connector: Some(id.to_string()),
@@ -415,11 +695,19 @@ impl Engine<'_> {
             Some(Anchor::Bottom) => Some(Side::Bottom),
             _ => None,
         };
+        let badge = point.unwrap_or_else(|| {
+            let [x, y, w, h] = rect;
+            match att.target {
+                Target::Row(_) | Target::Cell(..) => [x + w, y + h / 2],
+                _ => [x + w, y],
+            }
+        });
         Some(Aim {
             rect,
             point,
             side,
             connector: None,
+            badge,
         })
     }
 
@@ -535,6 +823,38 @@ impl Engine<'_> {
                 .at(location),
         );
     }
+}
+
+/// Below everything drawn, aligned with its left edge.
+fn below(
+    elements: &BTreeMap<String, ElementGeometry>,
+    connectors: &BTreeMap<String, ConnectorGeometry>,
+    notes: &Annotations,
+) -> [i64; 2] {
+    let mut left = i64::MAX;
+    let mut bottom = i64::MIN;
+    let boxes = elements
+        .values()
+        .map(|e| e.abs)
+        .chain(
+            connectors
+                .values()
+                .flat_map(|c| c.labels.iter().map(|l| l.r#box)),
+        )
+        .chain(notes.boxes())
+        .map(four);
+    let points = connectors
+        .values()
+        .flat_map(|c| c.path.iter().flat_map(|s| [s.from, s.to]))
+        .map(|p| [p.x.thousandths(), p.y.thousandths(), 0, 0]);
+    for [x, y, _, h] in boxes.chain(points) {
+        left = left.min(x);
+        bottom = bottom.max(y + h);
+    }
+    if left == i64::MAX {
+        return [0, 0];
+    }
+    [left, bottom + LEGEND_GAP]
 }
 
 /// Which side of `r` the point `p` is on.

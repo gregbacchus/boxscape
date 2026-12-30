@@ -274,18 +274,22 @@ pub fn effective_connector_style(loaded: &Loaded, id: &Id) -> Option<Style> {
 }
 
 impl Cascade {
-    pub(crate) fn callout(&mut self, loaded: &Loaded, id: &Id) -> Option<Style> {
+    /// The style of an annotation: themes, then diagram rules, then inline.
+    pub(crate) fn annotation(
+        &mut self,
+        loaded: &Loaded,
+        kind: &str,
+        classes: &[String],
+        inline: Option<&Style>,
+    ) -> Option<Style> {
         let d = loaded.diagram.as_ref()?;
-        let c = d.callouts.get(id)?;
-        let subject = Subject::from_owned("callout", {
-            let mut cl = c.class.clone();
-            cl.push("depth-0".to_string());
-            cl
-        });
+        let mut classes = classes.to_vec();
+        classes.push("depth-0".to_string());
+        let subject = Subject::from_owned(kind, classes);
         let mut out = BTreeMap::new();
         self.apply_layer(&mut out, &loaded.themes.rules, &subject, &[]);
         self.apply_layer(&mut out, &d.styles, &subject, &[]);
-        if let Some(s) = &c.style {
+        if let Some(s) = inline {
             for (name, v) in &s.0 {
                 out.insert(name.clone(), v.clone());
             }

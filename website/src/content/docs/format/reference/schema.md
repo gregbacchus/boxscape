@@ -18,6 +18,8 @@ A whole diagram document.
 | `connectors` | object | no | Connectors, keyed by id. |
 | `description` | string | no | Accessible description of the whole diagram. |
 | `elements` | object | no | Root-space elements, keyed by id, in authored order (the order of an auto-layout). |
+| `legend` | `Legend` | no | The list of numbered notes. |
+| `markers` | object | no | Extra numbered markers, keyed by id. |
 | `source` | string | no | Absolute http(s) URL of the source. |
 | `styles` | list of `Rule` | no | Diagram-level stylesheet (cascade layer 2), in source order. |
 | `theme` | list of string | no | Ordered theme `extends` list (later overrides earlier). |
@@ -57,6 +59,8 @@ A callout; without a target it is a note.
 | `at` | list of `Value` | no | The center of the box; absent places it automatically beside the target. |
 | `class` | list of string | no | Classes, for styling. |
 | `description` | string | no | Accessible description. |
+| `marker` | string | no | The number or short label that ties this note to a marker. With a legend, the note is listed
+there instead of being drawn. |
 | `style` | `Style` | no | Inline style. |
 | `target` | `CalloutTarget` | no | What the lead-line points at. |
 | `text` | string | yes | The text. |
@@ -332,6 +336,17 @@ The layout mode of a container's children.
 | `flow` | Wraps on overflow. |
 | `grid` | A grid with a fixed number of columns. |
 
+### `Legend`
+
+The list of numbered notes.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `at` | list of `Value` | no | The center; absent places it below the diagram, on the left. |
+| `class` | list of string | no | Classes, for styling. |
+| `style` | `Style` | no | Inline style. |
+| `title` | string | yes | The heading. |
+
 ### `Marker` values
 
 The end-marker catalog (FR-029a).
@@ -365,6 +380,18 @@ How cardinality is drawn.
 |---|---|
 | `crowfoot` | Crow's-foot end markers (default). |
 | `uml` | UML multiplicity labels. |
+
+### `NoteMarker`
+
+A badge on a target, repeating the label of a note.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | no | Classes, for styling. |
+| `description` | string | no | Accessible description. |
+| `label` | string | yes | The label of the note this points to. |
+| `style` | `Style` | no | Inline style. |
+| `target` | `CalloutTarget` | yes | Where the badge sits. |
 
 ### `PartFullSchema`
 

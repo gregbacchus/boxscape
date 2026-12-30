@@ -62,16 +62,16 @@ pub(crate) fn resolve_with_styles(
     } else {
         engine.connectors()
     };
-    let callouts = if engine.aborted() {
-        std::collections::BTreeMap::new()
+    let notes = if engine.aborted() {
+        layout::Annotations::default()
     } else {
-        engine.callouts(&elements, &connectors)
+        engine.annotations(&elements, &connectors)
     };
     let mut diags = std::mem::take(&mut engine.diags);
     if diags.iter().any(|d| d.severity == Severity::Error) {
         return Resolution::failed(diags);
     }
-    let Ok(canvas) = canvas(&engine, &elements, &callouts) else {
+    let Ok(canvas) = canvas(&engine, &elements, &notes) else {
         diags.push(
             Diagnostic::error(
                 code::RESOLVE_OVERFLOW,
@@ -85,7 +85,9 @@ pub(crate) fn resolve_with_styles(
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;
     geometry.connectors = connectors;
-    geometry.callouts = callouts;
+    geometry.callouts = notes.callouts;
+    geometry.markers = notes.markers;
+    geometry.legend = notes.legend;
     if let Some(out) = styles {
         *out = engine.into_styles();
     }
@@ -97,7 +99,7 @@ pub(crate) fn resolve_with_styles(
 fn canvas(
     engine: &Engine<'_>,
     elements: &std::collections::BTreeMap<String, result::ElementGeometry>,
-    callouts: &std::collections::BTreeMap<String, result::CalloutGeometry>,
+    notes: &layout::Annotations,
 ) -> Result<Rect, num::Overflow> {
     if let Some((w, h)) = engine.canvas_fixed() {
         return checked_canvas(0, 0, i128::from(w), i128::from(h));
@@ -117,9 +119,9 @@ fn canvas(
             bounds = bounds.map(|(l, t, rr, bb)| (l.min(x), t.min(y), rr.max(r), bb.max(b)));
         }
     }
-    for c in callouts.values() {
-        let (x, y) = (units(c.r#box.x), units(c.r#box.y));
-        let (r, b) = (x + units(c.r#box.w), y + units(c.r#box.h));
+    for rect in notes.boxes() {
+        let (x, y) = (units(rect.x), units(rect.y));
+        let (r, b) = (x + units(rect.w), y + units(rect.h));
         bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
             (l.min(x), t.min(y), rr.max(r), bb.max(b))
         }));

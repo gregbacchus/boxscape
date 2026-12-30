@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, code, nearest};
 use crate::limits::Limits;
-use crate::model::callout::{Callout, CalloutTarget};
+use crate::model::callout::{Callout, CalloutTarget, Legend, NoteMarker};
 use crate::model::connector::{
     Cardinalities, Cardinality, Connector, Ends, Jumps, Label, LabelAlign, LabelPos, Marker,
     Notation, Route, RouteStyle, Side,
@@ -114,6 +114,8 @@ const DIAGRAM_FIELDS: &[&str] = &[
     "elements",
     "connectors",
     "callouts",
+    "markers",
+    "legend",
 ];
 const COMMON_FIELDS: &[&str] = &[
     "type",
@@ -219,7 +221,17 @@ const LAYOUT_FIELDS: &[&str] = &[
     "columns",
     "wrap",
 ];
-const CALLOUT_FIELDS: &[&str] = &["text", "class", "description", "target", "at", "style"];
+const CALLOUT_FIELDS: &[&str] = &[
+    "text",
+    "marker",
+    "class",
+    "description",
+    "target",
+    "at",
+    "style",
+];
+const MARKER_FIELDS: &[&str] = &["label", "class", "description", "target", "style"];
+const LEGEND_FIELDS: &[&str] = &["title", "at", "class", "style"];
 const CONNECTOR_FIELDS: &[&str] = &[
     "from",
     "to",
@@ -284,7 +296,9 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
 fn later_feature(ty: &str) -> Option<&'static str> {
     match ty {
         "icon" | "svg" | "mindmap" | "topic" => Some("005 (mind maps, icons, SVG)"),
-        "marker" | "legend" => Some("004 (callouts and annotations)"),
+        "callout" | "note" | "marker" | "legend" => {
+            Some("the top-level callouts, markers and legend sections")
+        }
         _ => None,
     }
 }
@@ -898,6 +912,8 @@ impl Rd<'_> {
             "elements" => d.elements = self.elements(v),
             "connectors" => d.connectors = self.connectors(v),
             "callouts" => d.callouts = self.callouts(v),
+            "markers" => d.markers = self.markers(v),
+            "legend" => d.legend = self.legend(v),
             _ => {}
         }
     }
@@ -1801,12 +1817,114 @@ impl Rd<'_> {
         out
     }
 
+    fn markers(&mut self, node: &Node) -> BTreeMap<Id, NoteMarker> {
+        let mut out = BTreeMap::new();
+        let Some(entries) = self.entries(node, "a mapping of id to marker") else {
+            return out;
+        };
+        if let Some(d) = self.limits.check_elements(entries.len()) {
+            let loc = self.loc(node.span);
+            self.diags.push(d.at(loc));
+            return out;
+        }
+        for e in entries {
+            let Some(id) = self.at(e.key.clone(), |rd| rd.id_key(e)) else {
+                continue;
+            };
+            let c = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                rd.note_marker(&e.value)
+            });
+            match c {
+                Some(c) => {
+                    out.insert(id, c);
+                }
+                None => {
+                    self.skipped.insert(id);
+                }
+            }
+        }
+        out
+    }
+
+    fn note_marker(&mut self, node: &Node) -> Option<NoteMarker> {
+        let entries = self.entries(node, "a marker mapping")?;
+        self.unknown_fields(entries, MARKER_FIELDS);
+        let label = self.required(entries, "label", node.span, Self::string);
+        let target = self.required(entries, "target", node.span, Self::callout_target);
+        let mut m = NoteMarker {
+            label: label?,
+            class: Vec::new(),
+            description: None,
+            target: target?,
+            style: None,
+        };
+        for e in entries {
+            let v = &e.value;
+            self.at(e.key.clone(), |rd| match e.key.as_str() {
+                "class" => {
+                    rd.record(e.key_span, v.span);
+                    m.class = rd.classes(v);
+                }
+                "description" => {
+                    rd.record(e.key_span, v.span);
+                    m.description = rd.string(v);
+                }
+                "style" => {
+                    rd.record(e.key_span, v.span);
+                    m.style = Some(rd.style(v));
+                }
+                _ => {}
+            });
+        }
+        Some(m)
+    }
+
+    fn legend(&mut self, node: &Node) -> Option<Legend> {
+        let entries = self.entries(node, "a legend mapping")?;
+        self.unknown_fields(entries, LEGEND_FIELDS);
+        let mut l = Legend {
+            title: self.required(entries, "title", node.span, Self::string)?,
+            at: None,
+            class: Vec::new(),
+            style: None,
+        };
+        for e in entries {
+            let v = &e.value;
+            self.at(e.key.clone(), |rd| match e.key.as_str() {
+                "at" => {
+                    rd.record(e.key_span, v.span);
+                    l.at = rd.position(v);
+                }
+                "class" => {
+                    rd.record(e.key_span, v.span);
+                    l.class = rd.classes(v);
+                }
+                "style" => {
+                    rd.record(e.key_span, v.span);
+                    l.style = Some(rd.style(v));
+                }
+                _ => {}
+            });
+        }
+        Some(l)
+    }
+
+    fn callout_target(&mut self, node: &Node) -> Option<CalloutTarget> {
+        if matches!(node.kind, Kind::Scalar { .. }) {
+            self.reference(node).map(CalloutTarget::Ref)
+        } else {
+            self.position(node).map(CalloutTarget::Point)
+        }
+    }
+
     fn callout(&mut self, node: &Node) -> Option<Callout> {
         let entries = self.entries(node, "a callout mapping")?;
         self.unknown_fields(entries, CALLOUT_FIELDS);
         let text = self.required(entries, "text", node.span, Self::string)?;
         let mut c = Callout {
             text,
+            marker: None,
             class: Vec::new(),
             description: None,
             target: None,
@@ -1823,20 +1941,18 @@ impl Rd<'_> {
                 match e.key.as_str() {
                     "class" => c.class = rd.classes(v),
                     "description" => c.description = rd.string(v),
-                    "target" => {
-                        c.target = if matches!(v.kind, Kind::Scalar { .. }) {
-                            rd.reference(v).map(CalloutTarget::Ref)
-                        } else {
-                            rd.position(v).map(CalloutTarget::Point)
-                        }
-                    }
+                    "marker" => c.marker = rd.string(v),
+                    "target" => c.target = rd.callout_target(v),
                     "at" => c.at = rd.position(v),
                     "style" => c.style = Some(rd.style(v)),
                     _ => {}
                 }
             });
         }
-        if !entries.iter().any(|e| e.key == "target" || e.key == "at") {
+        if !entries
+            .iter()
+            .any(|e| matches!(e.key.as_str(), "target" | "at" | "marker"))
+        {
             self.err(
                 code::SCHEMA_MISSING_PROPERTY,
                 node.span,
@@ -2170,5 +2286,6 @@ pub fn defined_ids(d: &Diagram) -> BTreeSet<&Id> {
         .keys()
         .chain(d.connectors.keys())
         .chain(d.callouts.keys())
+        .chain(d.markers.keys())
         .collect()
 }

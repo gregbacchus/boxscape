@@ -30,6 +30,12 @@ fn duplicate_ids(cx: &mut Cx<'_>) {
                 .callouts
                 .keys()
                 .map(|id| (id, format!("callouts.{id}"))),
+        )
+        .chain(
+            cx.diagram
+                .markers
+                .keys()
+                .map(|id| (id, format!("markers.{id}"))),
         );
     let mut dups = Vec::new();
     for (id, path) in defs {

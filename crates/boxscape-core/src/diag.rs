@@ -680,11 +680,11 @@ pub mod code {
         ),
         (
             "marker.duplicate",
-            "A marker is attached twice. Reserved for the callout feature.",
+            "Two callouts carry the same marker label.",
         ),
         (
             "marker.unmatched",
-            "A marker has no partner. Reserved for the callout feature.",
+            "A marker has no note with its label, or a note has no marker to show where it belongs.",
         ),
         (
             "svg.unsafe",

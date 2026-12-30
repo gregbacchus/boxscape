@@ -190,8 +190,8 @@ Every diagnostic code, its default severity and what it means.
 | `erd.duplicate_column` | Error | Two column ids of a table or entity differ only by case. |
 | `erd.unknown_column` | Error | A row or a references declaration names a column that does not exist. |
 | `erd.bad_cardinality` | Error | A cardinality value is unknown, or an end has both a marker and a cardinality. |
-| `marker.duplicate` | Warning | A marker is attached twice. Reserved for the callout feature. |
-| `marker.unmatched` | Warning | A marker has no partner. Reserved for the callout feature. |
+| `marker.duplicate` | Warning | Two callouts carry the same marker label. |
+| `marker.unmatched` | Warning | A marker has no note with its label, or a note has no marker to show where it belongs. |
 | `svg.unsafe` | Error | A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature. |
 | `svg.no_bounds` | Error | A custom SVG has no usable bounds. Reserved for the SVG feature. |
 | `svg.too_large` | Error | A custom SVG is larger than the limit. Reserved for the SVG feature. |

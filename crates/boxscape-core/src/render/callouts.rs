@@ -4,7 +4,9 @@ use tiny_skia::PathBuilder;
 
 use super::{Canvas, color, number, px, rect, rounded, word};
 use crate::diag::Diagnostic;
-use crate::geom::result::{CalloutGeometry, Rect};
+use crate::geom::layout::NoteStyles;
+use crate::geom::result::{CalloutGeometry, LegendGeometry, MarkerBadge, Rect, ResolvedGeometry};
+use crate::model::diagram::Diagram;
 use crate::model::element::Shape;
 use crate::model::theme::{Scalar, Style};
 
@@ -56,7 +58,30 @@ impl Canvas {
         }
     }
 
-    pub(super) fn callout(&mut self, c: &CalloutGeometry, s: &Style) -> Result<(), Diagnostic> {
+    /// Callouts, then badges, then the legend.
+    pub(super) fn annotations(
+        &mut self,
+        doc: &Diagram,
+        g: &ResolvedGeometry,
+        styles: &NoteStyles,
+    ) -> Result<(), Diagnostic> {
+        for id in doc.callouts.keys() {
+            if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.callouts.get(id)) {
+                self.callout(c, s)?;
+            }
+        }
+        for (id, m) in &g.markers {
+            if let Some(s) = styles.markers.get(id) {
+                self.marker_badge(m, s)?;
+            }
+        }
+        if let (Some(l), Some(s)) = (&g.legend, &styles.legend) {
+            self.legend(l, s, &styles.rows)?;
+        }
+        Ok(())
+    }
+
+    fn callout(&mut self, c: &CalloutGeometry, s: &Style) -> Result<(), Diagnostic> {
         if let Some(m) = c.leader.as_ref().and_then(|l| l.marker.as_ref()) {
             self.marker(m, &ink(s))?;
         }
@@ -78,6 +103,21 @@ impl Canvas {
             self.shape(bar, Shape::Rectangle, &paint)?;
         }
         self.text(&c.text, s)
+    }
+
+    fn marker_badge(&mut self, m: &MarkerBadge, s: &Style) -> Result<(), Diagnostic> {
+        self.shape(m.r#box, Shape::Rounded, s)?;
+        self.text(&m.label, s)
+    }
+
+    fn legend(&mut self, l: &LegendGeometry, s: &Style, rows: &[Style]) -> Result<(), Diagnostic> {
+        self.shape(l.r#box, Shape::Rounded, s)?;
+        self.text(&l.title, s)?;
+        for (entry, badge) in l.entries.iter().zip(rows) {
+            self.marker_badge(&entry.marker, badge)?;
+            self.text(&entry.text, s)?;
+        }
+        Ok(())
     }
 }
 

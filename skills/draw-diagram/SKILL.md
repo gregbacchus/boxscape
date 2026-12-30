@@ -47,7 +47,7 @@ Read one with `boxscape skills show <name>` (or `get_skill` over MCP). To keep t
 
 The full tables (element types, hue classes, theme tokens, limits, every diagnostic code) are in [references/format-primer.md](references/format-primer.md).
 
-- First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`, `callouts`.
+- First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`, `callouts`, `markers`, `legend`.
 - Block-style YAML with 2-space indentation only. No anchors, aliases, tags, merge keys or folded scalars. Flow style only for 2 to 4 short scalars (`at: [40, 40]`, `class: [muted, small]`); a single class or a list of maps is written in block style (`class:` then `- blue`).
 - Quote strings YAML might retype: `"yes"`, `"50%"`. Scalars are never implicitly typed.
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
@@ -99,6 +99,27 @@ callouts:
   drain:
     text: Drained by four workers
     target: queue
+```
+
+If more than three or four notes would crowd the picture, number them: give each `marker: "1"`, `"2"`, and add a legend. The notes move into a list and badges sit on their targets.
+
+```yaml
+boxscape: "0.1"
+title: Numbered notes
+
+elements:
+  queue:
+    type: box
+    text: Job queue
+
+callouts:
+  drain:
+    text: Drained by four workers
+    marker: "1"
+    target: queue
+
+legend:
+  title: Notes
 ```
 
 ## Themes and styling

@@ -13,6 +13,7 @@ This feature delivers FR-030a to FR-030j and User Story 10 of `specs/001-diagram
 - Callouts are a top-level `callouts:` section, not an element type. They are resolved after everything else, so they cannot move anything (replaces the container placement of FR-030e).
 - Automatic placement is what happens when `at` is absent; there is no `place:` property (replaces the opt-in of FR-030h).
 - Connectors, labels and earlier lead-lines are obstacles too (replaces 001 algorithm A6).
+- `markers:` and `legend:` are top-level too; the legend is not an element and is placed below the diagram unless `at` is given. Restricting a legend to a group of markers (FR-030g) is deferred.
 - Lead-lines are straight. Elbow lead-lines and an end style at the callout (FR-030c) are deferred.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -88,7 +89,7 @@ An agent tags spots with numbers and lists the longer explanations in one legend
 
 - **Callout**: text, optional target, placement, lead-line settings.
 - **Marker**: a short label attached to a target.
-- **Legend**: an element listing markers with their note text.
+- **Legend**: a list of markers with their note text.
 
 ## Success Criteria *(mandatory)*
 

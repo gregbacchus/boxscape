@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use crate::Loaded;
 use indexmap::IndexMap;
 
-use crate::model::callout::{Callout, CalloutTarget};
+use crate::model::callout::{Callout, CalloutTarget, Legend, NoteMarker};
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
@@ -395,21 +395,58 @@ fn label_node(l: &Label) -> Node {
 
 fn callout_node(c: &Callout) -> Node {
     let mut m = vec![entry("text", Node::string(c.text.clone()))];
+    if let Some(n) = &c.marker {
+        m.push(entry("marker", Node::string(n.clone())));
+    }
     if !c.class.is_empty() {
         m.push(entry("class", string_list(&c.class)));
     }
     if let Some(d) = &c.description {
         m.push(entry("description", Node::string(d.clone())));
     }
-    match &c.target {
-        Some(CalloutTarget::Point(p)) => m.push(entry("target", value_pair(p))),
-        Some(CalloutTarget::Ref(r)) => m.push(entry("target", Node::string(r.to_string()))),
-        None => {}
+    if let Some(t) = &c.target {
+        m.push(entry("target", target_node(t)));
     }
     if let Some(at) = &c.at {
         m.push(entry("at", value_pair(at)));
     }
     if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn target_node(t: &CalloutTarget) -> Node {
+    match t {
+        CalloutTarget::Point(p) => value_pair(p),
+        CalloutTarget::Ref(r) => Node::string(r.to_string()),
+    }
+}
+
+fn marker_node(c: &NoteMarker) -> Node {
+    let mut m = vec![entry("label", Node::string(c.label.clone()))];
+    if !c.class.is_empty() {
+        m.push(entry("class", string_list(&c.class)));
+    }
+    if let Some(d) = &c.description {
+        m.push(entry("description", Node::string(d.clone())));
+    }
+    m.push(entry("target", target_node(&c.target)));
+    if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn legend_node(l: &Legend) -> Node {
+    let mut m = vec![entry("title", Node::string(l.title.clone()))];
+    if !l.class.is_empty() {
+        m.push(entry("class", string_list(&l.class)));
+    }
+    if let Some(at) = &l.at {
+        m.push(entry("at", value_pair(at)));
+    }
+    if let Some(s) = &l.style {
         m.push(entry("style", style_node(s)));
     }
     Node::map(m)
@@ -567,6 +604,20 @@ pub fn to_node(d: &Diagram) -> Node {
                     .collect(),
             ),
         ));
+    }
+    if !d.markers.is_empty() {
+        m.push(entry(
+            "markers",
+            Node::map(
+                d.markers
+                    .iter()
+                    .map(|(id, c)| entry(id.as_str(), marker_node(c)))
+                    .collect(),
+            ),
+        ));
+    }
+    if let Some(l) = &d.legend {
+        m.push(entry("legend", legend_node(l)));
     }
     Node::map(m)
 }

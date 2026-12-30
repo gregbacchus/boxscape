@@ -61,3 +61,26 @@ point, or the middle of the target's facing side. A connector without `@fraction
 first of 0.5, 0.25, 0.75, 0.15, 0.85, 0.1, 0.9 that no label covers. Marker `leader.end`
 (default `dot`, size `marker.leader`, 5), color `leader.color`, else
 the bar color (`color.leader` by default, quieter than connectors), a hairline, `leader.style` `dashed` by default.
+
+## Markers and legend
+
+```yaml
+callouts:
+  <id>: { marker: "1", ... }      # block style in real documents
+markers:
+  <id>: { label: "1", target: ref | [x, y], class, style, description }
+legend: { title: string, at: [x, y], class, style }
+```
+
+- A label is 1 to 4 characters. A callout with `marker` needs no `target` or `at` when there is a
+  legend.
+- With a legend, numbered callouts are listed and not drawn (`at` is ignored); each with a `target`
+  gets a badge there. Without one, the callout is drawn with its text prefixed `N. ` and its badge
+  replaces the lead-line's end marker.
+- `markers:` adds badges for a label. Badge ids in the geometry are the marker id, or the callout id.
+- A badge is 18 high, centered on: the named anchor or point; else the element's top right corner,
+  a row's or cell's right middle, or the place on a connector.
+- Legend rows are ordered by numeric label, then text. Without `at` the legend goes 32 below
+  everything, at the left edge. A legend with no numbered notes is not drawn.
+- `marker.duplicate`: two callouts carry one label. `marker.unmatched`: a marker with no note, or a
+  note with neither a target nor a marker. Both are warnings.

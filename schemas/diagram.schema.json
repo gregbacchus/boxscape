@@ -56,6 +56,27 @@
         }
       }
     },
+    "legend": {
+      "description": "The list of numbered notes.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Legend"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "markers": {
+      "description": "Extra numbered markers, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/NoteMarker"
+        }
+      }
+    },
     "source": {
       "description": "Absolute http(s) URL of the source.",
       "type": [
@@ -198,6 +219,13 @@
         },
         "description": {
           "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marker": {
+          "description": "The number or short label that ties this note to a marker. With a legend, the note is listed\nthere instead of being drawn.",
           "type": [
             "string",
             "null"
@@ -1205,6 +1233,49 @@
         }
       ]
     },
+    "Legend": {
+      "description": "The list of numbered notes.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The center; absent places it below the diagram, on the left.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "description": "The heading.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
     "Length": {
       "description": "A number of diagram units, or a $token.",
       "oneOf": [
@@ -1328,6 +1399,49 @@
           "type": "string",
           "const": "uml"
         }
+      ]
+    },
+    "NoteMarker": {
+      "description": "A badge on a target, repeating the label of a note.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "description": "The label of the note this points to.",
+          "type": "string"
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "description": "Where the badge sits.",
+          "$ref": "#/$defs/CalloutTarget"
+        }
+      },
+      "required": [
+        "label",
+        "target"
       ]
     },
     "Num": {

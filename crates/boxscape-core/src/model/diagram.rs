@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Serialize, Serializer};
 
-use crate::model::callout::Callout;
+use crate::model::callout::{Callout, Legend, NoteMarker};
 use crate::model::connector::Connector;
 use crate::model::container::Slot;
 use crate::model::element::{Body, Element};
@@ -104,6 +104,12 @@ pub struct Diagram {
     /// Callouts, keyed by id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub callouts: BTreeMap<Id, Callout>,
+    /// Extra numbered markers, keyed by id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub markers: BTreeMap<Id, NoteMarker>,
+    /// The list of numbered notes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub legend: Option<Legend>,
 }
 
 impl Diagram {
@@ -122,6 +128,8 @@ impl Diagram {
             elements: IndexMap::new(),
             connectors: BTreeMap::new(),
             callouts: BTreeMap::new(),
+            markers: BTreeMap::new(),
+            legend: None,
         }
     }
 }
@@ -171,6 +179,20 @@ impl Diagram {
                 lower_hex_style(st);
             }
             drop_empty_style(&mut c.style);
+        }
+        for m in self.markers.values_mut() {
+            normalize_classes(&mut m.class);
+            if let Some(st) = &mut m.style {
+                lower_hex_style(st);
+            }
+            drop_empty_style(&mut m.style);
+        }
+        if let Some(l) = &mut self.legend {
+            normalize_classes(&mut l.class);
+            if let Some(st) = &mut l.style {
+                lower_hex_style(st);
+            }
+            drop_empty_style(&mut l.style);
         }
         if self
             .canvas

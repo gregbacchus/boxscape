@@ -514,6 +514,50 @@
         "to"
       ]
     },
+    "LegendEntry": {
+      "description": "A row of the legend.",
+      "type": "object",
+      "properties": {
+        "marker": {
+          "description": "The badge.",
+          "$ref": "#/$defs/MarkerBadge"
+        },
+        "text": {
+          "description": "The note's text.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "marker",
+        "text"
+      ]
+    },
+    "LegendGeometry": {
+      "description": "The list of numbered notes.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The box in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "entries": {
+          "description": "One row per note, in label order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LegendEntry"
+          }
+        },
+        "title": {
+          "description": "The heading.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "title",
+        "entries"
+      ]
+    },
     "Location": {
       "description": "Where a diagnostic applies.",
       "type": "object",
@@ -559,6 +603,24 @@
       },
       "required": [
         "path"
+      ]
+    },
+    "MarkerBadge": {
+      "description": "A numbered badge.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The circle, or pill for a long label.",
+          "$ref": "#/$defs/Rect"
+        },
+        "label": {
+          "description": "The label, centered in it.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "label"
       ]
     },
     "MarkerFill": {
@@ -796,6 +858,24 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/ElementGeometry"
+          }
+        },
+        "legend": {
+          "description": "The legend.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegendGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "markers": {
+          "description": "Numbered badges, by marker id, or by callout id for a badge at a note's own target.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MarkerBadge"
           }
         }
       },

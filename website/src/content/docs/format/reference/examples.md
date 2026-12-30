@@ -47,6 +47,60 @@ connectors:
       - text: SQL
 ```
 
+## `examples/callouts/legend.boxscape.yaml`
+
+![Preview of callouts/legend](../../../../../../crates/boxscape-cli/tests/snapshots/default/callouts/legend.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Checkout, annotated
+
+elements:
+  client:
+    type: box
+    text: Client
+  api:
+    type: box
+    text: API
+  db:
+    type: box
+    shape: cylinder
+    text: Orders
+    size: [160, 90]
+
+connectors:
+  call:
+    from: client.right
+    to: api.left
+    ends:
+      to: arrow
+  query:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+
+callouts:
+  auth:
+    text: Every request carries a signed token that expires after five minutes.
+    marker: "1"
+    target: api
+  pool:
+    text: The pool holds 20 connections; callers wait when it is full.
+    marker: "2"
+    class:
+      - amber
+    target: query
+
+markers:
+  retry:
+    label: "1"
+    target: client
+
+legend:
+  title: Notes
+```
+
 ## `examples/callouts/service.boxscape.yaml`
 
 ![Preview of callouts/service](../../../../../../crates/boxscape-cli/tests/snapshots/default/callouts/service.snap.png)

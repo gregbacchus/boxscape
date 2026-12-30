@@ -36,6 +36,8 @@ use crate::value::{Keyword, Length, Num, Value};
 
 mod badge;
 mod callout;
+pub(super) use callout::Annotations;
+pub(crate) use callout::NoteStyles;
 mod connect;
 mod table;
 pub(crate) use table::TablePaint;
@@ -192,7 +194,7 @@ pub(crate) struct PaintStyles {
     pub badges: BTreeMap<Id, Vec<(Position, Style)>>,
     pub zones: BTreeMap<Id, Vec<(Position, Style)>>,
     pub tables: BTreeMap<Id, TablePaint>,
-    pub callouts: BTreeMap<crate::model::Id, crate::model::theme::Style>,
+    pub notes: NoteStyles,
 }
 
 /// The layout engine.
@@ -201,7 +203,7 @@ pub struct Engine<'a> {
     nodes: Vec<Node<'a>>,
     tables: HashMap<usize, Rc<crate::geom::result::TableGeometry>>,
     shared_tables: BTreeMap<String, Rc<table::Shared>>,
-    callout_styles: BTreeMap<crate::model::Id, crate::model::theme::Style>,
+    note_styles: callout::NoteStyles,
     node_ids: BTreeMap<&'a Id, usize>,
     labeled_pairs: BTreeMap<(usize, usize), Vec<&'a Id>>,
     cascade: Cascade,
@@ -273,7 +275,7 @@ impl<'a> Engine<'a> {
             nodes: Vec::new(),
             tables: HashMap::new(),
             shared_tables: BTreeMap::new(),
-            callout_styles: BTreeMap::new(),
+            note_styles: callout::NoteStyles::default(),
             node_ids: BTreeMap::new(),
             labeled_pairs: BTreeMap::new(),
             cascade,
@@ -363,7 +365,7 @@ impl<'a> Engine<'a> {
 
     pub(super) fn into_styles(self) -> PaintStyles {
         let mut out = PaintStyles {
-            callouts: self.callout_styles,
+            notes: self.note_styles,
             connectors: self.connector_styles,
             ..Default::default()
         };

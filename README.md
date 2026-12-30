@@ -67,7 +67,7 @@ Documentation lives in `website/` (`format/` guides and a generated `format/refe
 
 ### Callouts
 
-`callouts` are notes in free space with a lead-line to an element, row, connector or point. Give a `target` and no position and boxscape places each one where it covers nothing; adding one never moves anything else. See the [example](examples/callouts/service.boxscape.yaml).
+`callouts` are notes in free space with a lead-line to an element, row, connector or point. Give a `target` and no position and boxscape places each one where it covers nothing; adding one never moves anything else. Number the notes (`marker: "1"`) and add a `legend:` to move them into a list with badges on the diagram. See the [callouts](examples/callouts/service.boxscape.yaml) and [legend](examples/callouts/legend.boxscape.yaml) examples.
 
 ```yaml
 connectors:

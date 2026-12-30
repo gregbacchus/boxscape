@@ -99,7 +99,7 @@ fn missing_properties_are_reported() {
 fn later_feature_types_are_rejected_with_a_planned_hint() {
     let l = run("boxscape: \"0.1\"\ntitle: T\nelements:\n  t:\n    type: marker\n");
     let d = find(&l, "schema.bad_enum");
-    assert!(d.hint.as_deref().unwrap().contains("004"), "{d:?}");
+    assert!(d.hint.as_deref().unwrap().contains("callouts"), "{d:?}");
 }
 
 #[test]

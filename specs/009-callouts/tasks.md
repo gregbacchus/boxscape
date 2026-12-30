@@ -12,6 +12,6 @@
 
 ## Phase 2: markers and legend (story 3)
 
-- [ ] T008 Failing tests for markers and legend
-- [ ] T009 Markers, legend, `marker.duplicate` and `marker.unmatched`
-- [ ] T010 Documentation and skills for markers and legend
+- [X] T008 Failing tests for markers and legend
+- [X] T009 Markers, legend, `marker.duplicate` and `marker.unmatched`
+- [X] T010 Documentation and skills for markers and legend

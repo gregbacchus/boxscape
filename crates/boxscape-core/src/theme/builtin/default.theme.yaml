@@ -62,6 +62,55 @@ rules:
       leader.end: dot
       leader.style: dashed
       marker.size: $marker.leader
+  - select: marker
+    set:
+      fill: $color.line
+      stroke: none
+      radius: $radius.pill
+      font.family: $font.base
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.canvas
+  - select: legend
+    set:
+      fill: $color.container.fill
+      stroke: $color.container.line
+      stroke.width: $stroke.hairline
+      radius: 6
+      padding: $space.3
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      text.gap: $space.2
+      max-width: 360
+  - select: marker.gray
+    set:
+      fill: "#64748b"
+      text.color: "#ffffff"
+  - select: marker.blue
+    set:
+      fill: "#2563eb"
+      text.color: "#ffffff"
+  - select: marker.indigo
+    set:
+      fill: "#4f46e5"
+      text.color: "#ffffff"
+  - select: marker.violet
+    set:
+      fill: "#7c3aed"
+      text.color: "#ffffff"
+  - select: marker.green
+    set:
+      fill: "#059669"
+      text.color: "#ffffff"
+  - select: marker.amber
+    set:
+      fill: "#b45309"
+      text.color: "#ffffff"
+  - select: marker.rose
+    set:
+      fill: "#e11d48"
+      text.color: "#ffffff"
   - select: box
     set:
       fill: $color.fill.blue

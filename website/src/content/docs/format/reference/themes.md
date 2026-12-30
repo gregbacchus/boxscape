@@ -166,6 +166,15 @@ Rules, in order:
 | Selector | Sets |
 |---|---|
 | `callout` | `callout.bar: 3`, `callout.bar.color: $color.leader`, `callout.gap: $space.5`, `fill: $color.fill.gray`, `font.family: $font.base`, `font.size: $font.sm`, `leader.end: dot`, `leader.style: dashed`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `radius: 6`, `stroke: none`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
+| `marker` | `fill: $color.line`, `font.family: $font.base`, `font.size: $font.sm`, `font.weight: bold`, `radius: $radius.pill`, `stroke: none`, `text.color: $color.canvas` |
+| `legend` | `fill: $color.container.fill`, `font.family: $font.base`, `font.size: $font.sm`, `max-width: 360`, `padding: $space.3`, `radius: 6`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text`, `text.gap: $space.2` |
+| `marker.gray` | `fill: #64748b`, `text.color: #ffffff` |
+| `marker.blue` | `fill: #2563eb`, `text.color: #ffffff` |
+| `marker.indigo` | `fill: #4f46e5`, `text.color: #ffffff` |
+| `marker.violet` | `fill: #7c3aed`, `text.color: #ffffff` |
+| `marker.green` | `fill: #059669`, `text.color: #ffffff` |
+| `marker.amber` | `fill: #b45309`, `text.color: #ffffff` |
+| `marker.rose` | `fill: #e11d48`, `text.color: #ffffff` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |

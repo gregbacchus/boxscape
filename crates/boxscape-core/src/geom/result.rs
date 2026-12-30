@@ -94,6 +94,12 @@ pub struct ResolvedGeometry {
     /// Callouts by id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub callouts: BTreeMap<String, CalloutGeometry>,
+    /// Numbered badges, by marker id, or by callout id for a badge at a note's own target.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub markers: BTreeMap<String, MarkerBadge>,
+    /// The legend.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub legend: Option<LegendGeometry>,
 }
 
 impl ResolvedGeometry {
@@ -105,6 +111,8 @@ impl ResolvedGeometry {
             elements: BTreeMap::new(),
             connectors: BTreeMap::new(),
             callouts: BTreeMap::new(),
+            markers: BTreeMap::new(),
+            legend: None,
         }
     }
 }
@@ -342,6 +350,35 @@ pub struct CalloutGeometry {
     /// The lead-line to the target; absent for a note.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub leader: Option<Leader>,
+}
+
+/// A numbered badge.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct MarkerBadge {
+    /// The circle, or pill for a long label.
+    pub r#box: Rect,
+    /// The label, centered in it.
+    pub label: TextBox,
+}
+
+/// The list of numbered notes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct LegendGeometry {
+    /// The box in diagram space.
+    pub r#box: Rect,
+    /// The heading.
+    pub title: TextBox,
+    /// One row per note, in label order.
+    pub entries: Vec<LegendEntry>,
+}
+
+/// A row of the legend.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct LegendEntry {
+    /// The badge.
+    pub marker: MarkerBadge,
+    /// The note's text.
+    pub text: TextBox,
 }
 
 /// A straight lead-line.

@@ -1,5 +1,5 @@
 ---
-title: Callouts
+title: Callouts, markers and legend
 description: "Notes placed in free space, tied by a lead-line to an element, a row, a connector or a point, and placed automatically."
 ---
 import Example from '../../../components/Example.astro';
@@ -15,6 +15,7 @@ Give a `target` and no position: boxscape finds free space beside it.
 | `text` | required; wraps at the maximum width |
 | `target` | what the lead-line points at (below) |
 | `at` | `[x, y]`, the center of the box; omit it for automatic placement |
+| `marker` | a number that ties the note to a badge and the legend |
 | `class`, `style`, `description` | as on other elements |
 
 A callout needs `target`, `at`, or both. Without a target it is a plain note. Callout ids share one namespace with element and connector ids.
@@ -54,3 +55,20 @@ By default a callout has a light fill, small rounded corners on the sides away f
 Set `callout.bar: 0` and `fill: none` for plain text.
 
 <Example name="callouts/styled" />
+
+## Numbered markers and a legend
+
+When notes would crowd the picture, number them. Give a callout `marker: "1"` and add a top-level `legend:`. The note moves into the legend and a numbered badge sits on its `target`.
+
+<Example name="callouts/legend" />
+
+| Where | Property | Value |
+|---|---|---|
+| callout | `marker` | label of 1 to 4 characters |
+| `markers:` | `label`, `target` | one more badge for the same note; also `class`, `style`, `description` |
+| `legend:` | `title` | required heading |
+| `legend:` | `at` | center of the box; omitted, it goes below the diagram on the left |
+
+Without a legend the callout is drawn as usual, prefixed with its number, and its badge replaces the dot. A badge sits on the top right corner of an element, the right end of a row, or the named anchor, point or place on a connector. Rows are listed in numeric order, then alphabetically.
+
+Style badges with the `marker` selector (hue classes work) and the list with `legend`. Two notes with one label raise `marker.duplicate`; a marker with no note, or a note with nowhere to show its number, raises `marker.unmatched`.
