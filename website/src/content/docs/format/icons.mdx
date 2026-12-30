@@ -32,7 +32,15 @@ An `icon` element draws a named icon, with an optional caption below it.
 | `k8s` | Kubernetes icons |
 | `lucide` | [Lucide](https://lucide.dev), general user-interface icons |
 
-A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. File types are named for the language or format, so `file:rs` suggests `file:rust`. Searching by keyword is planned.
+A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. File types are named for the language or format, so `file:rs` suggests `file:rust`. 
+
+## Finding a name
+
+```bash
+boxscape icons search object storage --library aws
+```
+
+Every word must match a name, title, category, tag or file extension. Best matches come first; `--limit` takes 1 to 50 (default 10) and `--format json` returns `{ "schema_version": "1", "matches": [...] }`. Finding nothing is not an error. MCP clients use the `find_icon` tool, with `query`, `library` and `limit`.
 
 ## Size and color
 

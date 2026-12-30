@@ -142,3 +142,69 @@ pub fn find(reference: &str) -> Result<&'static Icon, Unknown> {
     suggestions.truncate(5);
     Err(Unknown { suggestions })
 }
+
+/// The most matches a search returns.
+pub const MAX_MATCHES: usize = 50;
+
+/// The names of the icons matching every word of `query`, best first, then by name.
+///
+/// A word scores by where it is found: a whole name, a part of the name between hyphens, a whole
+/// keyword (title, category, tag or file extension), or inside either.
+#[must_use]
+pub fn search(query: &str, only: Option<&str>, limit: usize) -> Vec<String> {
+    let words: Vec<String> = query
+        .split_whitespace()
+        .take(8)
+        .map(str::to_lowercase)
+        .collect();
+    if words.is_empty() {
+        return Vec::new();
+    }
+    let mut found: Vec<(u32, usize, String)> = Vec::new();
+    for lib in libraries().filter(|l| only.is_none_or(|o| o == *l)) {
+        for icon in library(lib).into_iter().flat_map(BTreeMap::values) {
+            let keywords = icon.keywords.to_lowercase();
+            let score = words.iter().try_fold(0, |total, word| {
+                let points = if icon.name == *word {
+                    16
+                } else if icon.name.split('-').any(|p| p == word) {
+                    8
+                } else if keywords.split(' ').any(|k| k == word) {
+                    4
+                } else if icon.name.contains(word.as_str()) {
+                    2
+                } else if keywords.contains(word.as_str()) {
+                    1
+                } else {
+                    return None;
+                };
+                Some(total + points)
+            });
+            if let Some(score) = score {
+                // Among equals the shorter name is the more general icon.
+                found.push((score, icon.name.len(), format!("{lib}:{}", icon.name)));
+            }
+        }
+    }
+    found.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+    found
+        .into_iter()
+        .take(limit.min(MAX_MATCHES))
+        .map(|(_, _, name)| name)
+        .collect()
+}
+
+/// The JSON result of a search, shared by the CLI and the MCP server.
+#[must_use]
+pub fn search_value(matches: &[String]) -> serde_json::Value {
+    let mut value = serde_json::json!({"schema_version": "1", "matches": matches});
+    if matches.is_empty() {
+        if let Some(fields) = value.as_object_mut() {
+            fields.insert(
+                "hint".into(),
+                "Try one plain word, such as 'database', 'queue' or a product name.".into(),
+            );
+        }
+    }
+    value
+}

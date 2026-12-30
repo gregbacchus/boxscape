@@ -52,3 +52,21 @@ fn a_file_type_resolves_and_an_extension_suggests_it() {
         );
     }
 }
+
+#[test]
+fn search_matches_names_and_keywords_best_first() {
+    let found = icons::search("aws lambda", None, 5);
+    assert_eq!(
+        found.first().map(String::as_str),
+        Some("aws:aws-lambda"),
+        "{found:?}"
+    );
+    assert!(icons::search("pdf", Some("file"), 5).contains(&"file:pdf".to_string()));
+    assert!(
+        icons::search("managed identity", None, 20)
+            .iter()
+            .any(|n| n.contains("managed-identit"))
+    );
+    assert!(icons::search("zzzzqq", None, 5).is_empty());
+    assert!(icons::search("", None, 5).is_empty());
+}

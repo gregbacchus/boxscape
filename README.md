@@ -67,7 +67,7 @@ Documentation lives in `website/` (`format/` guides and a generated `format/refe
 
 ### Callouts
 
-`type: icon` draws a named icon with an optional caption: `icon: aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `file:pdf` or `lucide:globe`. The icons are built in and belong to their owners; see [the notice](crates/boxscape-core/icons/NOTICE.md). `icon:` on a box, container, table or entity puts it before the text or title. See the [icons](examples/icons.boxscape.yaml) and [icons on elements](examples/icons-on-elements.boxscape.yaml) examples.
+`type: icon` draws a named icon with an optional caption: `icon: aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `file:pdf` or `lucide:globe`. The icons are built in and belong to their owners; see [the notice](crates/boxscape-core/icons/NOTICE.md). `icon:` on a box, container, table or entity puts it before the text or title. Find names with `boxscape icons search <words>` or the MCP `find_icon` tool. See the [icons](examples/icons.boxscape.yaml) and [icons on elements](examples/icons-on-elements.boxscape.yaml) examples.
 
 `callouts` are notes in free space with a lead-line to an element, row, connector or point. Give a `target` and no position and boxscape places each one where it covers nothing; adding one never moves anything else. Number the notes (`marker: "1"`) and add a `legend:` to move them into a list with badges on the diagram. See the [callouts](examples/callouts/service.boxscape.yaml) and [legend](examples/callouts/legend.boxscape.yaml) examples.
 

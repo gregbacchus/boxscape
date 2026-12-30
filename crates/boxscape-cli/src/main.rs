@@ -5,6 +5,7 @@ use boxscape_core::{
     diag::{Diagnostic, ValidationReport, code},
     render,
 };
+mod icons;
 mod skills;
 mod skills_install;
 
@@ -46,6 +47,11 @@ enum Command {
         /// JSON returns dimensions and the file path or base64 PNG.
         #[arg(long, value_enum, default_value = "png")]
         format: Format,
+    },
+    /// Find the names of the built-in icons (cloud, Kubernetes, file types, user interface).
+    Icons {
+        #[command(subcommand)]
+        command: icons::IconsCommand,
     },
     /// Built-in how-to guides ("skills") for drawing diagrams; start with `boxscape skills show draw-diagram`.
     Skills {
@@ -112,6 +118,7 @@ fn run(cli: Cli) -> io::Result<u8> {
             format,
         } => (input, output, default_theme, format),
         Command::Skills { command } => return skills::run(command),
+        Command::Icons { command } => return icons::run(command),
     };
     let (bytes, root) = if input == Path::new("-") {
         (read(io::stdin().lock())?, None)

@@ -3,7 +3,7 @@ use base64::{Engine, prelude::BASE64_STANDARD};
 use boxscape_core::{
     Limits,
     diag::{Diagnostic, ValidationReport, code},
-    render,
+    icons, render,
     resolver::InMemoryResolver,
 };
 use boxscape_mcp::skills;
@@ -30,6 +30,42 @@ struct RenderInput {
     /// Replace the theme list with the current default, preserving inline styles.
     #[serde(default)]
     default_theme: bool,
+}
+
+#[derive(serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct FindIconInput {
+    /// Words to look for, such as `queue` or `managed identity`.
+    query: String,
+    /// Only this library: aws, azure, file, gcp, k8s or lucide.
+    library: Option<String>,
+    /// Most names to return, 1 to 50 (default 10).
+    limit: Option<usize>,
+}
+
+fn find_icon_response(arguments: JsonObject) -> CallToolResult {
+    let error = |message: String| {
+        CallToolResult::structured_error(json!({
+            "schema_version": "1",
+            "error": {"code": "schema.wrong_type", "message": message,
+                "hint": "Give `query`, and optionally `library` (aws, azure, file, gcp, k8s, lucide) and `limit`."}
+        }))
+    };
+    let input: FindIconInput = match serde_json::from_value(Value::Object(arguments)) {
+        Ok(input) => input,
+        Err(err) => return error(err.to_string()),
+    };
+    if let Some(library) = &input.library
+        && !icons::libraries().any(|l| l == library)
+    {
+        return error(format!("No library is called '{library}'."));
+    }
+    let found = icons::search(
+        &input.query,
+        input.library.as_deref(),
+        input.limit.unwrap_or(10),
+    );
+    CallToolResult::structured(icons::search_value(&found))
 }
 
 #[derive(Clone)]
@@ -113,6 +149,15 @@ fn render_response(arguments: JsonObject) -> CallToolResult {
 
 #[tool_router]
 impl Server {
+    #[tool(
+        description = "Find the names of built-in icons (AWS, Azure and Entra, Google Cloud, Kubernetes, file types, user interface) to use as `icon:` in a diagram. Every word must match; best first. Example: {\"query\":\"object storage\",\"library\":\"aws\"}",
+        input_schema = rmcp::model::object(json!(schemars::schema_for!(FindIconInput))),
+        annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
+    )]
+    fn find_icon(arguments: JsonObject) -> CallToolResult {
+        find_icon_response(arguments)
+    }
+
     #[tool(
         description = "Render inline Boxscape YAML as a PNG image with dimensions and diagnostics. No filesystem access. Example: {\"diagram\":\"boxscape: \\\"0.1\\\"\\nelements:\\n  a:\\n    type: box\\n    text: API\\n\"}",
         input_schema = rmcp::model::object(json!(schemars::schema_for!(RenderInput))),
