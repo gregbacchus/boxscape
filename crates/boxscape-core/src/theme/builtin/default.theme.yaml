@@ -47,7 +47,7 @@ tokens:
 rules:
   - select: callout
     set:
-      fill: none
+      fill: $color.fill.gray
       stroke: none
       stroke.width: $stroke.hairline
       callout.bar: 3
@@ -55,7 +55,7 @@ rules:
       padding: $space.2
       font.family: $font.base
       font.size: $font.sm
-      text.color: $color.text-muted
+      text.color: $color.text
       max-width: $size.callout.max-width
       callout.gap: $space.5
       leader.end: dot
@@ -340,9 +340,9 @@ rules:
       text.color: $color.text
   - select: callout.gray
     set:
-      fill: none
+      fill: $color.fill.gray
       callout.bar.color: "#94a3b8"
-      text.color: $color.text-muted
+      text.color: $color.ink.gray
   - select: .gray::header
     set:
       fill: $color.fill.gray
@@ -363,9 +363,9 @@ rules:
       text.color: $color.text
   - select: callout.blue
     set:
-      fill: none
+      fill: $color.fill.blue
       callout.bar.color: "#60a5fa"
-      text.color: $color.text-muted
+      text.color: $color.ink.blue
   - select: .blue::header
     set:
       fill: $color.fill.blue
@@ -386,9 +386,9 @@ rules:
       text.color: $color.text
   - select: callout.indigo
     set:
-      fill: none
+      fill: $color.fill.indigo
       callout.bar.color: "#818cf8"
-      text.color: $color.text-muted
+      text.color: $color.ink.indigo
   - select: .indigo::header
     set:
       fill: $color.fill.indigo
@@ -409,9 +409,9 @@ rules:
       text.color: $color.text
   - select: callout.violet
     set:
-      fill: none
+      fill: $color.fill.violet
       callout.bar.color: "#a78bfa"
-      text.color: $color.text-muted
+      text.color: $color.ink.violet
   - select: .violet::header
     set:
       fill: $color.fill.violet
@@ -432,9 +432,9 @@ rules:
       text.color: $color.text
   - select: callout.green
     set:
-      fill: none
+      fill: $color.fill.green
       callout.bar.color: "#34d399"
-      text.color: $color.text-muted
+      text.color: $color.ink.green
   - select: .green::header
     set:
       fill: $color.fill.green
@@ -455,9 +455,9 @@ rules:
       text.color: $color.text
   - select: callout.amber
     set:
-      fill: none
+      fill: $color.fill.amber
       callout.bar.color: "#f59e0b"
-      text.color: $color.text-muted
+      text.color: $color.ink.amber
   - select: .amber::header
     set:
       fill: $color.fill.amber
@@ -478,9 +478,9 @@ rules:
       text.color: $color.text
   - select: callout.rose
     set:
-      fill: none
+      fill: $color.fill.rose
       callout.bar.color: "#fb7185"
-      text.color: $color.text-muted
+      text.color: $color.ink.rose
   - select: .rose::header
     set:
       fill: $color.fill.rose

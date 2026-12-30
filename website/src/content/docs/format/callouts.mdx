@@ -38,7 +38,7 @@ Callouts with `at` are placed first, then the others in id order. An automatic c
 
 ## Styling
 
-By default a callout is muted text with an accent bar, joined by a dashed lead-line. The bar is on the side the lead-line leaves from, or the left for a note, and the text is aligned toward it. Each box fits its text and wraps at `size.callout.max-width` (200). Style them with the `callout` selector; hue classes such as `amber` color the bar, dot and lead-line together.
+By default a callout has a light fill and an accent bar, joined by a dashed lead-line. The bar is on the side the lead-line leaves from, or the left for a note, and the text is aligned toward it. Each box fits its text and wraps at `size.callout.max-width` (200). Style them with the `callout` selector; hue classes such as `amber` color the fill, bar, dot and lead-line together.
 
 | Style property | Meaning |
 |---|---|
@@ -51,6 +51,6 @@ By default a callout is muted text with an accent bar, joined by a dashed lead-l
 | `callout.bar.color` | bar color |
 | `width.share` | callouts naming the same group take one width |
 
-Set `callout.bar: 0` for plain text, or `fill` and `stroke` for a box.
+Set `callout.bar: 0` and `fill: none` for plain text.
 
 <Example name="callouts/styled" />

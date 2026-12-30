@@ -124,6 +124,7 @@ styles:
   - select: callout.plain
     set:
       callout.bar: 0
+      fill: none
   - select: callout.boxed
     set:
       callout.bar.color: $color.ink.indigo
