@@ -115,7 +115,14 @@ fn example_themes() -> InMemoryResolver {
     let mut files = Vec::new();
     collect_with(&root, ".theme.yaml", &mut files);
     files.sort();
-    files.into_iter().fold(InMemoryResolver::new(), |r, f| {
+    let mut art = Vec::new();
+    collect_with(&root, ".svg", &mut art);
+    art.sort();
+    let with_art = art.into_iter().fold(InMemoryResolver::new(), |r, f| {
+        let name = f.file_name().unwrap().to_string_lossy().to_string();
+        r.with_asset(format!("./{name}"), std::fs::read(&f).unwrap())
+    });
+    files.into_iter().fold(with_art, |r, f| {
         let name = f.file_name().unwrap().to_string_lossy().to_string();
         r.with_theme(format!("./{name}"), std::fs::read_to_string(&f).unwrap())
     })

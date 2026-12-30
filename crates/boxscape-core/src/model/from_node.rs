@@ -19,6 +19,7 @@ use crate::model::container::{
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
 use crate::model::element::{Body, Edges, Element, Part, PartMap, Place, Position, Shape};
 use crate::model::id::Id;
+use crate::model::svg::{Svg, SvgFit, SvgSource};
 use crate::model::table::{
     Attribute, Cell, Column, ColumnAlign, ColumnWidth, Entity, Key, RowStyle, Table,
 };
@@ -204,6 +205,7 @@ const BADGE_STYLE: &[&str] = &[
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
 const ICON_FIELDS: &[&str] = &["icon", "text"];
+const SVG_FIELDS: &[&str] = &["source", "fit", "anchors"];
 const TABLE_FIELDS: &[&str] = &[
     "icon",
     "title",
@@ -282,6 +284,7 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("element:box", element(BOX_FIELDS)),
         ("element:text", element(TEXT_FIELDS)),
         ("element:icon", element(ICON_FIELDS)),
+        ("element:svg", element(SVG_FIELDS)),
         ("element:container", element(CONTAINER_FIELDS)),
         ("element:table", element(TABLE_FIELDS)),
         ("element:entity", element(ENTITY_FIELDS)),
@@ -317,6 +320,7 @@ enum ElKind {
     Box,
     Text,
     Icon,
+    Svg,
     Container,
     Table,
     Entity,
@@ -1087,16 +1091,17 @@ impl Rd<'_> {
             "box" => (BOX_FIELDS, ElKind::Box),
             "text" => (TEXT_FIELDS, ElKind::Text),
             "icon" => (ICON_FIELDS, ElKind::Icon),
+            "svg" => (SVG_FIELDS, ElKind::Svg),
             "container" => (CONTAINER_FIELDS, ElKind::Container),
             "table" => (TABLE_FIELDS, ElKind::Table),
             "entity" => (ENTITY_FIELDS, ElKind::Entity),
             other => {
                 let (msg, hint) = later_feature(other).map_or_else(
                     || {
-                        let known = ["box", "container", "text", "icon", "table", "entity"];
+                        let known = ["box", "container", "text", "icon", "svg", "table", "entity"];
                         let h = nearest(known, other).map_or_else(
                             || {
-                                "Valid types in this version: box, container, text, icon, table, entity."
+                                "Valid types in this version: box, container, text, icon, svg, table, entity."
                                     .to_string()
                             },
                             |n| format!("Did you mean '{n}'?"),
@@ -1150,6 +1155,9 @@ impl Rd<'_> {
         let mut badge_node: Option<&Node> = None;
         let mut title: Option<String> = None;
         let mut icon: Option<String> = None;
+        let mut source: Option<SvgSource> = None;
+        let mut fit = SvgFit::default();
+        let mut art_anchors = IndexMap::new();
         let mut columns: Option<&Node> = None;
         let mut rows: Option<&Node> = None;
         let mut row_styles: Option<&Node> = None;
@@ -1174,7 +1182,15 @@ impl Rd<'_> {
                     }
                     "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
-                    "icon" if kind != ElKind::Text => icon = rd.string(v),
+                    "icon" if kind != ElKind::Text && kind != ElKind::Svg => icon = rd.string(v),
+                    "source" if kind == ElKind::Svg => source = rd.svg_source(v),
+                    "fit" if kind == ElKind::Svg => {
+                        let table = [("contain", SvgFit::Contain), ("stretch", SvgFit::Stretch)];
+                        fit = rd.enumeration(v, &table).unwrap_or_default();
+                    }
+                    "anchors" if kind == ElKind::Svg => {
+                        art_anchors = rd.id_map(v, |rd, n| rd.pair(n, Rd::number));
+                    }
                     "title" if is_tabular => title = rd.string(v),
                     "columns" if is_tabular => columns = Some(v),
                     "rows" if kind == ElKind::Table => rows = Some(v),
@@ -1231,7 +1247,7 @@ impl Rd<'_> {
                 ElKind::Container => (!matches!(cont.slots.get("title"), Some(Slot::Text(_))))
                     .then_some("slots.title"),
                 ElKind::Table => title.is_none().then_some("title"),
-                ElKind::Text | ElKind::Icon | ElKind::Entity => None,
+                ElKind::Text | ElKind::Icon | ElKind::Svg | ElKind::Entity => None,
             };
             if let Some(field) = missing {
                 self.err(
@@ -1274,6 +1290,21 @@ impl Rd<'_> {
                 badge,
                 icon,
             }
+        } else if kind == ElKind::Svg {
+            let Some(source) = source else {
+                self.err(
+                    code::SCHEMA_MISSING_PROPERTY,
+                    span,
+                    "An svg element needs 'source'.",
+                    "Add source: with inline: (the SVG) or file: (a ./ path).",
+                );
+                return None;
+            };
+            Body::Svg(Svg {
+                source,
+                fit,
+                anchors: art_anchors,
+            })
         } else if kind == ElKind::Icon {
             let Some(icon) = icon else {
                 self.err(
@@ -1377,6 +1408,45 @@ impl Rd<'_> {
             rows,
             row_styles,
         })
+    }
+
+    fn number(&mut self, node: &Node) -> Option<Num> {
+        let text = self.text(node)?;
+        match Num::parse(text) {
+            Ok(n) => Some(n),
+            Err(d) => {
+                self.push(d, node.span);
+                None
+            }
+        }
+    }
+
+    /// Reads `source:`, exactly one of `inline:` and `file:`.
+    fn svg_source(&mut self, node: &Node) -> Option<SvgSource> {
+        let entries = self.entries(node, "a mapping with inline: or file:")?;
+        self.unknown_fields(entries, &["inline", "file"]);
+        let mut found = Vec::new();
+        for e in entries {
+            let text = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                rd.string(&e.value)
+            });
+            match (e.key.as_str(), text) {
+                ("inline", Some(t)) => found.push(SvgSource::Inline(t)),
+                ("file", Some(t)) => found.push(SvgSource::File(t)),
+                _ => {}
+            }
+        }
+        if found.len() != 1 {
+            self.err(
+                code::SCHEMA_WRONG_TYPE,
+                node.span,
+                "'source' takes exactly one of inline: and file:.",
+                "Keep one of them.",
+            );
+            return None;
+        }
+        found.pop()
     }
 
     fn column(&mut self, node: &Node) -> Option<Column> {

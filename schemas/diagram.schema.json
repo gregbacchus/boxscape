@@ -955,6 +955,20 @@
           ]
         },
         {
+          "description": "Custom SVG art with named anchors.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "svg"
+            }
+          },
+          "$ref": "#/$defs/Svg",
+          "required": [
+            "type"
+          ]
+        },
+        {
           "description": "A container with slots and children.",
           "type": "object",
           "properties": {
@@ -1792,6 +1806,84 @@
       "additionalProperties": {
         "$ref": "#/$defs/Scalar"
       }
+    },
+    "Svg": {
+      "description": "Custom art.",
+      "type": "object",
+      "properties": {
+        "anchors": {
+          "description": "Named points in `viewBox` coordinates, for connectors.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "fit": {
+          "description": "How it is scaled.",
+          "$ref": "#/$defs/SvgFit"
+        },
+        "source": {
+          "description": "The art.",
+          "$ref": "#/$defs/SvgSource"
+        }
+      },
+      "required": [
+        "source",
+        "fit",
+        "anchors"
+      ]
+    },
+    "SvgFit": {
+      "description": "How the art takes the element's box.",
+      "oneOf": [
+        {
+          "description": "Keeps the proportions, centered.",
+          "type": "string",
+          "const": "contain"
+        },
+        {
+          "description": "Fills the box.",
+          "type": "string",
+          "const": "stretch"
+        }
+      ]
+    },
+    "SvgSource": {
+      "description": "Where the art comes from.",
+      "oneOf": [
+        {
+          "description": "The SVG document itself.",
+          "type": "object",
+          "properties": {
+            "inline": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "inline"
+          ]
+        },
+        {
+          "description": "A `./` path beside the diagram, read by the caller.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ]
+        }
+      ]
     },
     "Table": {
       "description": "A table: columns and rows of cells.",

@@ -16,6 +16,7 @@ mod icons;
 mod meta;
 mod references;
 mod structure;
+mod svg;
 mod tables;
 pub mod theme;
 mod values;
@@ -34,6 +35,8 @@ pub struct Cx<'a> {
     pub limits: &'a Limits,
     /// The merged token table (themes, then the diagram).
     pub tokens: &'a BTreeMap<String, Scalar>,
+    /// The SVG files read for the diagram.
+    pub files: &'a BTreeMap<String, String>,
     /// The installed brand icons, if any.
     pub brand: Option<&'a crate::icons::Library>,
     budget: &'a mut Budget,
@@ -51,6 +54,15 @@ impl Cx<'_> {
     }
 }
 
+/// What the diagram names that came from outside it.
+#[derive(Debug, Clone, Copy)]
+pub struct External<'a> {
+    /// The installed brand icons, if any.
+    pub brand: Option<&'a crate::icons::Library>,
+    /// The SVG files read for the diagram, by path.
+    pub files: &'a BTreeMap<String, String>,
+}
+
 /// Validates a diagram and returns all diagnostics, sorted.
 #[must_use]
 pub fn validate(
@@ -60,7 +72,7 @@ pub fn validate(
     budget: &mut Budget,
     limits: &Limits,
     tokens: &BTreeMap<String, Scalar>,
-    brand: Option<&crate::icons::Library>,
+    external: External<'_>,
 ) -> Vec<Diagnostic> {
     let mut cx = Cx {
         diagram,
@@ -69,7 +81,8 @@ pub fn validate(
         diags: Vec::new(),
         limits,
         tokens,
-        brand,
+        brand: external.brand,
+        files: external.files,
         budget,
         exhausted: false,
     };
@@ -80,6 +93,7 @@ pub fn validate(
     tables::check(&mut cx);
     connectors::check(&mut cx);
     icons::check(&mut cx);
+    svg::check(&mut cx);
     callouts::check(&mut cx);
     values::check(&mut cx);
     let mut diags = cx.diags;

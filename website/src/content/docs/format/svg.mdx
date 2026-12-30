@@ -1,0 +1,35 @@
+---
+title: Custom SVG
+description: "Your own art, with named points for connectors."
+---
+import Example from '../../../components/Example.astro';
+
+An `svg` element draws art you supply. Name points on it and connectors can attach there.
+
+<Example name="svg/custom-art" />
+
+## Properties
+
+| Property | Required | Meaning |
+|---|---|---|
+| `source` | yes | Exactly one of `inline:` (the SVG itself) or `file:` (a `./` path beside the diagram) |
+| `fit` | no | `contain` (default) keeps the proportions and centers the art; `stretch` fills the box |
+| `anchors` | no | `name: [x, y]`, in the art's `viewBox` coordinates |
+
+Without `size`, the element is as large as the `viewBox`, one unit to a pixel.
+
+## Anchors
+
+Write `id.name` to connect to a declared anchor, such as `server.status`. The point stays on the same spot of the art at any size. The usual anchors of a rectangle (`server.left`, `server.top-right`) work too, and a name that one of them already has is `anchor.name_collision`. Anchor ranges are not supported yet.
+
+## What the art may contain
+
+Allowed elements: `svg`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `defs`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `use`, `symbol`, `title`, `desc`, `style` and `metadata`, plus editor data in other namespaces.
+
+Refused with `svg.unsafe`: scripts, event handlers, links or `url()` that leave the document, `@` rules or escapes in styles, `<use>` of something that holds a `<use>`, and everything not listed above. Text is not drawn, so convert it to paths.
+
+A `viewBox`, or `width` and `height` in pixels, is required (`svg.no_bounds`). One drawing is at most 256 KiB and all of them 4 MiB (`limit.svg`); an inline drawing is also held to the 64 KiB string limit. At most 4000 elements, nested 32 deep, with 64 `<use>` elements (`svg.too_large`). A document type declaration is refused.
+
+## Files
+
+A `file:` path is read by the CLI and must stay inside the diagram's folder; otherwise the error is `ref.unresolved_external`. The MCP server reads no files: use `inline:` there.

@@ -891,7 +891,7 @@ Error number.range at line 6, column 9: '999999999999' is outside +/-10000000.
 |---|---|---|
 | `anchor.fraction_range` | error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | error | A reference names an empty slot. Reserved for the layout feature. *(reserved)* |
-| `anchor.name_collision` | error | Two anchors share a name. Reserved for a later feature. *(reserved)* |
+| `anchor.name_collision` | error | A custom SVG declares an anchor with the name of a built-in anchor. |
 | `anchor.coincident` | warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 
 ### Example: `anchor.fraction_range`
@@ -915,6 +915,28 @@ Reported:
 ```text
 Error anchor.fraction_range at line 10, column 11: '@1.5' is out of range.
   hint: Use a fraction from 0 to 1.
+```
+
+### Example: `anchor.name_collision`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>
+    anchors:
+      top: [0, 0]
+```
+
+Reported:
+
+```text
+Error anchor.name_collision at line 10, column 7: 'top' is already an anchor of every element.
+  hint: Choose another name, such as 'port' or 'output'.
 ```
 
 ### Example: `anchor.coincident`
@@ -1615,9 +1637,69 @@ Warning marker.unmatched at line 8, column 12: Marker 'spot' has no note labeled
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `svg.unsafe` | error | A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature. *(reserved)* |
-| `svg.no_bounds` | error | A custom SVG has no usable bounds. Reserved for the SVG feature. *(reserved)* |
-| `svg.too_large` | error | A custom SVG is larger than the limit. Reserved for the SVG feature. *(reserved)* |
+| `svg.unsafe` | error | A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, text, or an element other than shapes, gradients, clip paths and styles. |
+| `svg.no_bounds` | error | A custom SVG has no viewBox, and no width and height. |
+| `svg.too_large` | error | A custom SVG has too many elements, nests too deeply or is too big on one side. |
+
+### Example: `svg.unsafe`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>
+```
+
+Reported:
+
+```text
+Error svg.unsafe at line 7, column 1: <script> is not allowed.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
+
+### Example: `svg.no_bounds`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg"/>
+```
+
+Reported:
+
+```text
+Error svg.no_bounds at line 7, column 1: The SVG has no viewBox, and no width and height in pixels.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
+
+### Example: `svg.too_large`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></svg>
+```
+
+Reported:
+
+```text
+Error svg.too_large at line 7, column 1: The SVG has elements nested more than 32 deep.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
 
 ## `meta.*`
 
@@ -2056,6 +2138,28 @@ Reported:
 
 ```text
 Error limit.extends_depth at line 3, column 5: theme extends depth 2 exceeds the limit of 1.
+  hint: Reduce the size of the input, or split the diagram.
+```
+
+### Example: `limit.svg`
+
+Setup: limit `svg_bytes` is 40.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>
+```
+
+Reported:
+
+```text
+Error limit.svg at line 7, column 1: SVG size (bytes) 65 exceeds the limit of 40.
   hint: Reduce the size of the input, or split the diagram.
 ```
 

@@ -94,6 +94,14 @@ pub(super) fn check_attachment(
     let el = f.element;
     let anchors = match &att.target {
         Target::Element => Anchor::for_element(el),
+        // `id.name`, where `name` is an anchor the art declares.
+        Target::Slot(name) if matches!(&el.body, crate::model::element::Body::Svg(s) if s.anchors.keys().any(|a| a.as_str() == name)) =>
+        {
+            if att.anchor.is_none() && att.fraction.is_none() {
+                return true;
+            }
+            Vec::new()
+        }
         Target::Slot(slot) => {
             let slots: &[&str] = el.container().map_or(&[], |c| c.kind.slots());
             if !slots.contains(&slot.as_str()) {
@@ -196,6 +204,7 @@ fn describe(f: &Found<'_>) -> String {
         Body::Box { shape, .. } => shape.as_str().to_string(),
         Body::Text { .. } => "text".to_string(),
         Body::Icon { .. } => "icon".to_string(),
+        Body::Svg(_) => "svg".to_string(),
         Body::Container(_) => "container".to_string(),
         Body::Table(_) => "table".to_string(),
         Body::Entity(_) => "entity".to_string(),

@@ -230,6 +230,7 @@ dependencies = [
  "png 0.18.1",
  "proptest",
  "resvg",
+ "roxmltree",
  "saphyr-parser",
  "schemars",
  "serde",

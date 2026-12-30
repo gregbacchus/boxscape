@@ -605,7 +605,7 @@ pub mod code {
         ),
         (
             "anchor.name_collision",
-            "Two anchors share a name. Reserved for a later feature.",
+            "A custom SVG declares an anchor with the name of a built-in anchor.",
         ),
         (
             "anchor.coincident",
@@ -694,15 +694,15 @@ pub mod code {
         ),
         (
             "svg.unsafe",
-            "A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature.",
+            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, text, or an element other than shapes, gradients, clip paths and styles.",
         ),
         (
             "svg.no_bounds",
-            "A custom SVG has no usable bounds. Reserved for the SVG feature.",
+            "A custom SVG has no viewBox, and no width and height.",
         ),
         (
             "svg.too_large",
-            "A custom SVG is larger than the limit. Reserved for the SVG feature.",
+            "A custom SVG has too many elements, nests too deeply or is too big on one side.",
         ),
         ("meta.no_title", "The diagram has no `title`."),
         (

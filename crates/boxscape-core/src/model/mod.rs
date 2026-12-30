@@ -8,6 +8,7 @@ pub mod diagram;
 pub mod element;
 pub mod from_node;
 pub mod id;
+pub mod svg;
 pub mod table;
 pub mod theme;
 

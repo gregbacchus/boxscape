@@ -46,6 +46,8 @@ struct End {
     center: [i64; 2],
     place: Placement,
     anchor: Option<Anchor>,
+    /// An anchor the element's art declares, which fixes the end.
+    custom: Option<[i64; 2]>,
     side: Side,
     fraction: i64,
     point: [i64; 2],
@@ -199,7 +201,16 @@ impl Engine<'_> {
         } else {
             [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)]
         };
+        let custom = slot.as_deref().and_then(|name| {
+            let r = self.target_rect(node, None);
+            let found = self
+                .art_anchors(node, r)
+                .into_iter()
+                .find(|(a, _)| a == name);
+            found.map(|(_, p)| p)
+        });
         let (place, side) = match att.anchor {
+            None if custom.is_some() => (Placement::Fixed, Side::Right),
             None => (Placement::Side(None), Side::Right),
             Some(a) if a.is_side() => {
                 let side = match a {
@@ -221,6 +232,7 @@ impl Engine<'_> {
             center,
             place,
             anchor: att.anchor,
+            custom,
             side,
             fraction: 0,
             point: center,
@@ -416,6 +428,10 @@ impl Engine<'_> {
         // 3. Fixed anchor points (they never move).
         for pair in ends.iter_mut().flatten() {
             for e in pair.iter_mut() {
+                if let Some(point) = e.custom {
+                    e.point = point;
+                    continue;
+                }
                 if e.place == Placement::Fixed {
                     // The far cap's center is inside the plain body, so a line there ends where the cap
                     // meets the outline instead (contracts/cylinders.md C4). The visible end face keeps

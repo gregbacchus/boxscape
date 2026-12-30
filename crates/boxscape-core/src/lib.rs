@@ -17,6 +17,7 @@ pub mod resolver;
 pub mod schema;
 pub mod skills;
 pub mod spelling;
+pub mod svg;
 pub mod theme;
 pub mod validate;
 pub mod value;
@@ -47,6 +48,19 @@ pub struct Loaded {
     pub themes: theme::Resolved,
     /// The installed brand icons, when the diagram names one and the resolver supplies them.
     pub brand: Option<std::sync::Arc<icons::Library>>,
+    /// The SVG files the diagram names and the resolver supplies, by path.
+    pub files: std::collections::BTreeMap<String, String>,
+}
+
+impl Loaded {
+    /// The SVG document of a source, if it is at hand.
+    #[must_use]
+    pub fn art<'a>(&'a self, source: &'a model::svg::SvgSource) -> Option<&'a str> {
+        match source {
+            model::svg::SvgSource::Inline(text) => Some(text),
+            model::svg::SvgSource::File(path) => self.files.get(path).map(String::as_str),
+        }
+    }
 }
 
 impl Loaded {
@@ -91,6 +105,7 @@ fn load_with_theme(
     let mut spans = read.spans;
     let mut themes = theme::Resolved::default();
     let mut brand = None;
+    let mut files = std::collections::BTreeMap::new();
     if let Some(d) = &read.diagram {
         let branded = d.walk_elements().iter().any(|f| {
             f.element
@@ -104,6 +119,30 @@ fn load_with_theme(
                 .and_then(|bytes| icons::open(&bytes))
                 .map(std::sync::Arc::new);
         }
+        let mut total = 0;
+        for f in d.walk_elements() {
+            let model::element::Body::Svg(model::svg::Svg {
+                source: model::svg::SvgSource::File(path),
+                ..
+            }) = &f.element.body
+            else {
+                continue;
+            };
+            if !path.starts_with("./") || files.contains_key(path) {
+                continue;
+            }
+            let text = resolver
+                .asset(path)
+                .filter(|b| b.len() <= limits.svg_bytes)
+                .and_then(|b| String::from_utf8(b).ok());
+            if let Some(text) = text {
+                total += text.len();
+                if total > limits.svg_total_bytes {
+                    break;
+                }
+                files.insert(path.clone(), text);
+            }
+        }
         let (merged, theme_diags, theme_spans) =
             theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
         diagnostics.extend(theme_diags);
@@ -115,7 +154,10 @@ fn load_with_theme(
             &mut budget,
             limits,
             &merged.tokens,
-            brand.as_deref(),
+            validate::External {
+                brand: brand.as_deref(),
+                files: &files,
+            },
         ));
         diagnostics.extend(match render_selectors {
             Some(cache) => validate::theme::check_with(d, &merged, &spans, cache),
@@ -132,6 +174,7 @@ fn load_with_theme(
         root,
         themes,
         brand,
+        files,
     }
 }
 

@@ -18,5 +18,11 @@
 - [x] T011 `icon.pack_not_installed`, docs and skills
 
 ## Phase 4: custom SVG (story 4)
-- [ ] T012 Validation and limits
-- [ ] T013 Element, anchors, scaling, docs and skills
+- [x] T012 Validation and limits
+- [x] T013 Element, anchors, scaling, docs and skills
+
+## Deferred
+
+Not built in 010, and to be specified before they are: other installable sets (FR-007), recording a
+set's version in a diagram (FR-008; versions are fixed per boxscape release), anchor ranges and the
+ellipse anchor family on art (001 FR-025, FR-025a), and SVG used as an `icon:`.

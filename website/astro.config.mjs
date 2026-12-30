@@ -28,6 +28,7 @@ export default defineConfig({
 						{ label: 'Tables and entity diagrams', slug: 'format/tables-and-erds' },
 						{ label: 'Callouts and legend', slug: 'format/callouts' },
 						{ label: 'Icons', slug: 'format/icons' },
+						{ label: 'Custom SVG', slug: 'format/svg' },
 						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
 						{ label: 'Themes and palette', slug: 'format/themes-and-palette' },
 						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },

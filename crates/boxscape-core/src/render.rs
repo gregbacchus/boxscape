@@ -566,11 +566,12 @@ fn draw(
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
             Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
-            Body::Text { .. } | Body::Icon { .. } => None,
+            Body::Text { .. } | Body::Icon { .. } | Body::Svg(_) => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
+        canvas.element_art(l, &e.element.body, geo.abs, style)?;
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
             canvas.table(geo.abs, t, paint, style)?;
@@ -609,6 +610,23 @@ fn draw(
 }
 
 impl Canvas {
+    /// The custom art of an `svg` element; other elements have none.
+    fn element_art(
+        &mut self,
+        l: &Loaded,
+        body: &Body,
+        r: Rect,
+        style: &Style,
+    ) -> Result<(), Diagnostic> {
+        let Body::Svg(svg) = body else {
+            return Ok(());
+        };
+        match l.art(&svg.source) {
+            Some(text) => self.art(svg, text, r, style),
+            None => Ok(()),
+        }
+    }
+
     fn element_text(
         &mut self,
         body: &Body,

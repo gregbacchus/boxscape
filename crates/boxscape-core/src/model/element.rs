@@ -300,6 +300,8 @@ pub enum Body {
         #[serde(skip_serializing_if = "Option::is_none")]
         text: Option<String>,
     },
+    /// Custom SVG art with named anchors.
+    Svg(crate::model::svg::Svg),
     /// A container with slots and children.
     Container(Container),
     /// A table of columns and rows.
@@ -318,7 +320,7 @@ impl Body {
             Body::Container(c) => c.icon.as_deref(),
             Body::Table(t) => t.icon.as_deref(),
             Body::Entity(e) => e.icon.as_deref(),
-            Body::Text { .. } => None,
+            Body::Text { .. } | Body::Svg(_) => None,
         }
     }
 }
@@ -413,6 +415,7 @@ impl Element {
             Body::Box { .. } => "box",
             Body::Text { .. } => "text",
             Body::Icon { .. } => "icon",
+            Body::Svg(_) => "svg",
             Body::Container(_) => "container",
             Body::Table(_) => "table",
             Body::Entity(_) => "entity",

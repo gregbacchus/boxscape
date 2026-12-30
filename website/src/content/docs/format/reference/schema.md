@@ -229,6 +229,14 @@ A named icon from a library, with an optional caption below it.
 | `text` | string | no | The caption. |
 | `type` | string | yes |  |
 
+#### `type: svg`
+
+Custom SVG art with named anchors.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+
 #### `type: container`
 
 A container with slots and children.
@@ -489,6 +497,25 @@ The side of an element a route leaves from or enters at.
 | `right` | Right. |
 | `bottom` | Bottom. |
 | `left` | Left. |
+
+### `Svg`
+
+Custom art.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `anchors` | object | yes | Named points in `viewBox` coordinates, for connectors. |
+| `fit` | `SvgFit` | yes | How it is scaled. |
+| `source` | `SvgSource` | yes | The art. |
+
+### `SvgFit` values
+
+How the art takes the element's box.
+
+| Value | Meaning |
+|---|---|
+| `contain` | Keeps the proportions, centered. |
+| `stretch` | Fills the box. |
 
 ### `Table`
 

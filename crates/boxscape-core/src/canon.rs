@@ -166,6 +166,27 @@ fn element_node(e: &Element) -> Node {
             }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Svg(svg) => {
+            use crate::model::svg::{SvgFit, SvgSource};
+            let (key, value) = match &svg.source {
+                SvgSource::Inline(t) => ("inline", t),
+                SvgSource::File(t) => ("file", t),
+            };
+            m.push(entry(
+                "source",
+                Node::map(vec![entry(key, Node::string(value.clone()))]),
+            ));
+            if svg.fit == SvgFit::Stretch {
+                m.push(entry("fit", Node::raw("stretch")));
+            }
+            if !svg.anchors.is_empty() {
+                let anchors = svg.anchors.iter().map(|(id, p)| {
+                    let point = p.iter().map(|n| Node::raw(n.to_string())).collect();
+                    entry(id.as_str(), Node::flow(point))
+                });
+                m.push(entry("anchors", Node::map(anchors.collect())));
+            }
+        }
         Body::Icon { icon, text } => {
             m.push(entry("icon", Node::string(icon.clone())));
             if let Some(t) = text {

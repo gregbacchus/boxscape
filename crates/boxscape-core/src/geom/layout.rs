@@ -27,6 +27,7 @@ use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMo
 use crate::model::diagram::CanvasSize;
 use crate::model::element::{Body, Edges, Element, Place, Position, Shape};
 use crate::model::id::Id;
+use crate::model::svg::SvgFit;
 use crate::model::theme::Scalar;
 use crate::theme::{
     cascade::{Cascade, subject_of},
@@ -504,21 +505,48 @@ impl<'a> Engine<'a> {
         (shape, radius)
     }
 
+    /// The anchors the art of node `n` declares, at the rectangle `r`.
+    fn art_anchors(&self, n: usize, r: [i64; 4]) -> Vec<(String, [i64; 2])> {
+        let Some(Body::Svg(svg)) = self.nodes.get(n).map(|node| &node.el.body) else {
+            return Vec::new();
+        };
+        if svg.anchors.is_empty() {
+            return Vec::new();
+        }
+        let Some(art) = self
+            .loaded
+            .art(&svg.source)
+            .and_then(|t| crate::svg::inspect(t).ok())
+        else {
+            return Vec::new();
+        };
+        let placed = crate::svg::place(art.view, r, svg.fit == SvgFit::Stretch);
+        svg.anchors
+            .iter()
+            .map(|(id, p)| (id.to_string(), placed.point(p.map(Num::thousandths))))
+            .collect()
+    }
+
     /// The anchors node `n` publishes, in diagram space.
     fn published_anchors(&self, n: usize, r: [i64; 4]) -> BTreeMap<String, Point> {
         let (shape, radius) = self.shape_of(n);
         anchors::anchor_names(shape)
             .iter()
             .filter_map(|name| {
-                anchors::anchor(shape, r, radius, name).map(|p| {
-                    (
-                        (*name).to_string(),
-                        Point {
-                            x: Num::from_thousandths(p[0]),
-                            y: Num::from_thousandths(p[1]),
-                        },
-                    )
-                })
+                Some((
+                    (*name).to_string(),
+                    anchors::anchor(shape, r, radius, name)?,
+                ))
+            })
+            .chain(self.art_anchors(n, r))
+            .map(|(name, p)| {
+                (
+                    name,
+                    Point {
+                        x: Num::from_thousandths(p[0]),
+                        y: Num::from_thousandths(p[1]),
+                    },
+                )
             })
             .collect()
     }
@@ -661,6 +689,9 @@ impl<'a> Engine<'a> {
             Body::Text { text } => {
                 node.pad = Self::style_edges(&node.style, "padding");
                 node.text = Some(self.text_spec(&node.style, text, false, &path));
+            }
+            Body::Svg(_) => {
+                node.pad = Self::style_edges(&node.style, "padding");
             }
             Body::Icon { text, .. } => {
                 node.pad = Self::style_edges(&node.style, "padding");
@@ -1297,6 +1328,20 @@ impl<'a> Engine<'a> {
         }
         if matches!(self.nodes[n].el.body, Body::Icon { .. }) {
             return self.icon_natural(n, axis);
+        }
+        if let Body::Svg(svg) = &self.nodes[n].el.body {
+            let loaded = self.loaded;
+            let view = loaded
+                .art(&svg.source)
+                .and_then(|t| crate::svg::inspect(t).ok())
+                .map_or([0, 0, ICON_SIDE, ICON_SIDE], |a| a.view);
+            let pad = self.nodes[n].pad;
+            let inset = if axis == Axis::X {
+                pad[1] + pad[3]
+            } else {
+                pad[0] + pad[2]
+            };
+            return view[axis.i() + 2] + inset;
         }
         // Boxes and text.
         let pad = self.nodes[n].pad;
@@ -2174,6 +2219,10 @@ impl<'a> Engine<'a> {
         let (shape, radius) = self.shape_of(t);
         let r = [rect[0], rect[1], w, h];
         let p = anchors::anchor(shape, r, radius, part)
+            .or_else(|| {
+                let found = self.art_anchors(t, r).into_iter().find(|(a, _)| a == part);
+                found.map(|(_, p)| p)
+            })
             .or_else(|| anchors::anchor(Shape::Rectangle, r, 0, part))
             .unwrap_or_else(|| [r[0] + rdiv(i128::from(w), 2), r[1] + rdiv(i128::from(h), 2)]);
         let mut c = if axis == Axis::X { p[0] } else { p[1] };
