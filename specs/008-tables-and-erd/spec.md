@@ -71,7 +71,7 @@ The same document renders as crow's-foot or as UML multiplicity labels, chosen p
 - **FR-003**: Connectors MUST support cardinality per end and both notations (001 FR-033, FR-033a).
 - **FR-004**: Themes and style rules MUST be able to target tables, entities, headers, rows and key markers (001 FR-020c), and built-in themes MUST give readable defaults so an ERD needs no inline styling.
 - **FR-005**: Validation MUST report every table and relationship problem in one pass with stable codes and hints.
-- **FR-006**: The format version MUST increase by a minor version; every 0.1 document MUST keep validating and resolving identically.
+- **FR-006**: The additions are additive within format version 0.1 (the format is in development; earlier features did the same). Every existing document MUST keep validating and resolving identically.
 - **FR-007**: Documentation, examples and shipped skills (including a new `draw-erd` skill) MUST be updated in the same change.
 - **FR-008**: CLI and MCP MUST render tables and entities identically.
 - **FR-009**: Resource limits MUST cover columns, rows and cells.
