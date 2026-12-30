@@ -49,6 +49,20 @@ boxscape icons search object storage --library aws
 
 Every word must match a name, title, category, tag or file extension. Best matches come first; `--limit` takes 1 to 50 (default 10) and `--format json` returns `{ "schema_version": "1", "matches": [...] }`. Finding nothing is not an error. MCP clients use the `find_icon` tool, with `query`, `library` and `limit`.
 
+## Brand logos
+
+Brand and product logos, AI providers included, are not built in. Install them once:
+
+```bash
+boxscape icons install brands
+```
+
+Then use `icon: brand:github`, `brand:anthropic`, `brand:openai` and so on, and find names with `boxscape icons search github --library brand`. Without the pack, a `brand:` name is the error `icon.pack_not_installed`. MCP clients use `install_brand_icons`.
+
+The command downloads one pinned release of [theSVG](https://github.com/glincker/thesvg) (about 20 MB), refuses it unless its SHA-256 matches, and writes it to `BOXSCAPE_ICON_DIR`, or else `boxscape/icons` in `XDG_DATA_HOME`, `LOCALAPPDATA` or `~/.local/share`. If you are offline, download the file yourself and pass `--from`. Its errors are `icons.download`, `icons.checksum`, `icons.archive`, `icons.io` and `icons.home_unknown` (exit 4).
+
+Every logo is a trademark of its owner and carries its own terms; some allow little reuse. Check before publishing a diagram that shows one.
+
 ## Size and color
 
 An icon is 48 by 48 unless `size` says otherwise, and keeps its proportions. `ai` and `lucide` icons take `text.color`. All others are drawn exactly as their owner publishes them.

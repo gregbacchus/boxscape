@@ -14,8 +14,8 @@
 - [x] T009 Docs and skills
 
 ## Phase 3: brand pack
-- [ ] T010 `icons install brands` (CLI and MCP), license allowlist notice per icon
-- [ ] T011 `icon.pack_not_installed`, docs and skills
+- [x] T010 `icons install brands` (CLI and MCP), license allowlist notice per icon
+- [x] T011 `icon.pack_not_installed`, docs and skills
 
 ## Phase 4: custom SVG (story 4)
 - [ ] T012 Validation and limits

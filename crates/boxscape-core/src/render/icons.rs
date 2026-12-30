@@ -12,7 +12,8 @@ use crate::model::theme::Style;
 impl Canvas {
     pub(super) fn icon(&mut self, i: &IconGeometry, s: &Style) -> Result<(), Diagnostic> {
         // Validation has already reported an unknown name.
-        let Ok(icon) = crate::icons::find(&i.name) else {
+        let brand = self.brand.clone();
+        let Ok(icon) = crate::icons::find_in(&i.name, brand.as_deref()) else {
             return Ok(());
         };
         let failed = || {

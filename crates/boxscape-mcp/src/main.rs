@@ -37,7 +37,7 @@ struct RenderInput {
 struct FindIconInput {
     /// Words to look for, such as `queue` or `managed identity`.
     query: String,
-    /// Only this library: ai, aws, azure, file, gcp, k8s or lucide.
+    /// Only this library: ai, aws, azure, brand, file, gcp, k8s or lucide.
     library: Option<String>,
     /// Most names to return, 1 to 50 (default 10).
     limit: Option<usize>,
@@ -48,7 +48,7 @@ fn find_icon_response(arguments: JsonObject) -> CallToolResult {
         CallToolResult::structured_error(json!({
             "schema_version": "1",
             "error": {"code": "schema.wrong_type", "message": message,
-                "hint": "Give `query`, and optionally `library` (ai, aws, azure, file, gcp, k8s, lucide) and `limit`."}
+                "hint": "Give `query`, and optionally `library` (ai, aws, azure, file, gcp, k8s, lucide, brand) and `limit`."}
         }))
     };
     let input: FindIconInput = match serde_json::from_value(Value::Object(arguments)) {
@@ -56,7 +56,9 @@ fn find_icon_response(arguments: JsonObject) -> CallToolResult {
         Err(err) => return error(err.to_string()),
     };
     if let Some(library) = &input.library
-        && !icons::libraries().any(|l| l == library)
+        && !icons::libraries()
+            .chain([icons::BRAND])
+            .any(|l| l == library)
     {
         return error(format!("No library is called '{library}'."));
     }
@@ -64,6 +66,9 @@ fn find_icon_response(arguments: JsonObject) -> CallToolResult {
         &input.query,
         input.library.as_deref(),
         input.limit.unwrap_or(10),
+        boxscape_brands::installed()
+            .and_then(|b| icons::open(&b))
+            .as_ref(),
     );
     CallToolResult::structured(icons::search_value(&found))
 }
@@ -113,6 +118,14 @@ impl RenderWorker {
     }
 }
 
+/// Built-in themes only; the one file read is the brand pack the user installed.
+fn resolver() -> InMemoryResolver {
+    match boxscape_brands::installed() {
+        Some(pack) => InMemoryResolver::new().with_asset(icons::BRAND_ASSET, pack),
+        None => InMemoryResolver::new(),
+    }
+}
+
 fn render_response(arguments: JsonObject) -> CallToolResult {
     // Decode here to keep argument errors in the same structured envelope as diagram errors.
     let input: RenderInput = match serde_json::from_value(Value::Object(arguments)) {
@@ -129,7 +142,7 @@ fn render_response(arguments: JsonObject) -> CallToolResult {
     match render::png(
         input.diagram.as_bytes(),
         &Limits::default(),
-        &InMemoryResolver::new(),
+        &resolver(),
         input.default_theme,
     ) {
         Ok(image) => {
@@ -150,6 +163,22 @@ fn render_response(arguments: JsonObject) -> CallToolResult {
 #[tool_router]
 impl Server {
     #[tool(
+        description = "Install the optional brand logos (`icon: brand:<name>`), needed when a diagram reports icon.pack_not_installed. Downloads one pinned 20 MB release, verifies it and writes it to the user's data folder. Ask the user first. Example: {}",
+        input_schema = rmcp::model::object(json!({"type":"object","properties":{},"additionalProperties":false})),
+        annotations(read_only_hint=false, destructive_hint=false, idempotent_hint=true, open_world_hint=true)
+    )]
+    async fn install_brand_icons(&self) -> Result<CallToolResult, ErrorData> {
+        self.worker
+            .run(
+                || match boxscape_brands::dir().and_then(|d| boxscape_brands::install(None, &d)) {
+                    Ok(done) => CallToolResult::structured(done.value()),
+                    Err(e) => CallToolResult::structured_error(e.envelope()),
+                },
+            )
+            .await
+    }
+
+    #[tool(
         description = "Find the names of built-in icons (AWS, Azure and Entra, Google Cloud, Kubernetes, file types, user interface) to use as `icon:` in a diagram. Every word must match; best first. Example: {\"query\":\"object storage\",\"library\":\"aws\"}",
         input_schema = rmcp::model::object(json!(schemars::schema_for!(FindIconInput))),
         annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
@@ -159,7 +188,7 @@ impl Server {
     }
 
     #[tool(
-        description = "Render inline Boxscape YAML as a PNG image with dimensions and diagnostics. No filesystem access. Example: {\"diagram\":\"boxscape: \\\"0.1\\\"\\nelements:\\n  a:\\n    type: box\\n    text: API\\n\"}",
+        description = "Render inline Boxscape YAML as a PNG image with dimensions and diagnostics. Reads no files of yours. Example: {\"diagram\":\"boxscape: \\\"0.1\\\"\\nelements:\\n  a:\\n    type: box\\n    text: API\\n\"}",
         input_schema = rmcp::model::object(json!(schemars::schema_for!(RenderInput))),
         annotations(read_only_hint=true, destructive_hint=false, idempotent_hint=true, open_world_hint=false)
     )]

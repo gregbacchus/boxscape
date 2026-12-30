@@ -378,6 +378,8 @@ fn padded(r: Rect, pad: f32) -> Option<tiny_skia::Rect> {
 }
 
 struct Canvas {
+    /// The installed brand icons.
+    brand: Option<std::sync::Arc<crate::icons::Library>>,
     image: Pixmap,
     transform: Transform,
     clip: Option<Mask>,
@@ -525,6 +527,7 @@ fn draw(
     };
     let background = color(bg, 1.).unwrap_or(Color::TRANSPARENT);
     let mut canvas = Canvas {
+        brand: l.brand.clone(),
         image: Pixmap::new(width, height).ok_or_else(limit)?,
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,

@@ -157,6 +157,7 @@ Every diagnostic code, its default severity and what it means.
 | `ref.retired_theme` | Error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | Error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
 | `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. |
+| `icon.pack_not_installed` | Error | A `brand:` icon is used and the brand icons are not installed. |
 | `ref.unresolved_external` | Error | A `./` theme path could not be loaded by the resolver. |
 | `value.bad_form` | Error | A value does not match any value form for this property. |
 | `value.cycle` | Error | Relative values form a cycle, such as `a.right` depending on `b.left` depending on `a.right`. |

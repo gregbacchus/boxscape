@@ -7,41 +7,12 @@ use std::collections::BTreeMap;
 use std::io::{Error, ErrorKind, Result};
 use std::path::Path;
 
-use boxscape_core::icons::{Icon, encode};
+use boxscape_core::icons::{Icon, encode, from_module};
 
 const VENDORS: [&str; 4] = ["aws", "azure", "gcp", "k8s"];
 
 fn bad(what: impl std::fmt::Display) -> Error {
     Error::new(ErrorKind::InvalidData, what.to_string())
-}
-
-/// The value of `export const NAME = "..."`, or `[...]`, as its quoted strings.
-fn strings(module: &str, name: &str) -> Vec<String> {
-    let Some((_, rest)) = module.split_once(&format!("export const {name} = ")) else {
-        return Vec::new();
-    };
-    let value = rest.split(";\n").next().unwrap_or_default();
-    value
-        .split('"')
-        .skip(1)
-        .step_by(2)
-        .map(str::to_string)
-        .collect()
-}
-
-/// The default variant: a template literal with its escapes undone.
-fn default_svg(module: &str) -> Option<String> {
-    let (_, rest) = module.split_once("\"default\": `")?;
-    let mut out = String::new();
-    let mut chars = rest.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '`' => return Some(out),
-            '\\' => out.push(chars.next()?),
-            _ => out.push(c),
-        }
-    }
-    None
 }
 
 fn vendor_icons(dir: &Path) -> Result<BTreeMap<&'static str, Vec<Icon>>> {
@@ -62,15 +33,9 @@ fn vendor_icons(dir: &Path) -> Result<BTreeMap<&'static str, Vec<Icon>>> {
             continue;
         };
         let module = std::fs::read_to_string(&path)?;
-        let svg = default_svg(&module).ok_or_else(|| bad(format!("{slug}: no default variant")))?;
-        let mut keywords = strings(&module, "title");
-        keywords.extend(strings(&module, "categories"));
-        keywords.extend(strings(&module, "aliases"));
-        packs.entry(library).or_default().push(Icon {
-            name: name.to_string(),
-            keywords: keywords.join(" "),
-            svg,
-        });
+        packs.entry(library).or_default().push(
+            from_module(name, &module).ok_or_else(|| bad(format!("{slug}: no default variant")))?,
+        );
     }
     Ok(packs)
 }

@@ -562,7 +562,6 @@ Error id.duplicate at line 9, column 3: The id 'a' is defined more than once.
 | `ref.retired_theme` | error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
 | `ref.unknown_icon` | error | An icon reference names an icon that does not exist. |
-| `ref.unresolved_external` | error | A `./` theme path could not be loaded by the resolver. |
 
 ### Example: `ref.unknown_element`
 
@@ -748,6 +747,36 @@ Reported:
 Error ref.unknown_icon at line 6, column 11: No icon is called 'lucide:glob'.
   hint: Did you mean lucide:asterisk, lucide:square-asterisk, lucide:globe, lucide:globe-2, lucide:globe-ban?
 ```
+
+## `icon.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `icon.pack_not_installed` | error | A `brand:` icon is used and the brand icons are not installed. |
+
+### Example: `icon.pack_not_installed`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  web:
+    type: icon
+    icon: brand:github
+```
+
+Reported:
+
+```text
+Error icon.pack_not_installed at line 6, column 11: 'brand:github' is a brand icon and the brand icons are not installed.
+  hint: Run `boxscape icons install brands` (MCP: install_brand_icons).
+```
+
+## `ref.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `ref.unresolved_external` | error | A `./` theme path could not be loaded by the resolver. |
 
 ### Example: `ref.unresolved_external`
 

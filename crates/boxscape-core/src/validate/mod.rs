@@ -34,6 +34,8 @@ pub struct Cx<'a> {
     pub limits: &'a Limits,
     /// The merged token table (themes, then the diagram).
     pub tokens: &'a BTreeMap<String, Scalar>,
+    /// The installed brand icons, if any.
+    pub brand: Option<&'a crate::icons::Library>,
     budget: &'a mut Budget,
     exhausted: bool,
 }
@@ -58,6 +60,7 @@ pub fn validate(
     budget: &mut Budget,
     limits: &Limits,
     tokens: &BTreeMap<String, Scalar>,
+    brand: Option<&crate::icons::Library>,
 ) -> Vec<Diagnostic> {
     let mut cx = Cx {
         diagram,
@@ -66,6 +69,7 @@ pub fn validate(
         diags: Vec::new(),
         limits,
         tokens,
+        brand,
         budget,
         exhausted: false,
     };

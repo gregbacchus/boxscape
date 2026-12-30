@@ -307,6 +307,8 @@ pub mod code {
     pub const REF_UNKNOWN_THEME: &str = "ref.unknown_theme";
     /// `ref.unknown_icon`
     pub const REF_UNKNOWN_ICON: &str = "ref.unknown_icon";
+    /// `icon.pack_not_installed`
+    pub const ICON_PACK_NOT_INSTALLED: &str = "icon.pack_not_installed";
     /// `ref.unresolved_external`
     pub const REF_UNRESOLVED_EXTERNAL: &str = "ref.unresolved_external";
     /// `value.bad_form`
@@ -568,6 +570,10 @@ pub mod code {
             "An icon reference names an icon that does not exist.",
         ),
         (
+            "icon.pack_not_installed",
+            "A `brand:` icon is used and the brand icons are not installed.",
+        ),
+        (
             "ref.unresolved_external",
             "A `./` theme path could not be loaded by the resolver.",
         ),
@@ -793,6 +799,7 @@ pub mod code {
         (REF_RETIRED_THEME, Severity::Error),
         (REF_UNKNOWN_THEME, Severity::Error),
         (REF_UNKNOWN_ICON, Severity::Error),
+        (ICON_PACK_NOT_INSTALLED, Severity::Error),
         (REF_UNRESOLVED_EXTERNAL, Severity::Error),
         (VALUE_BAD_FORM, Severity::Error),
         (VALUE_CYCLE, Severity::Error),

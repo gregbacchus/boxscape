@@ -2,6 +2,7 @@
 
 use super::Cx;
 use crate::diag::{Diagnostic, code};
+use crate::icons::BRAND;
 
 /// Every `icon:` must name an icon of a library.
 pub fn check(cx: &mut Cx<'_>) {
@@ -12,21 +13,33 @@ pub fn check(cx: &mut Cx<'_>) {
         if cx.spend(1) {
             return;
         }
-        let Err(unknown) = crate::icons::find(icon) else {
-            continue;
-        };
-        let hint = if unknown.suggestions.is_empty() {
-            "Write library:name, with library ai, aws, azure, file, gcp, k8s or lucide.".to_string()
+        let branded = icon.split_once(':').is_some_and(|(l, _)| l == BRAND);
+        let (code, message, hint) = if branded && cx.brand.is_none() {
+            (
+                code::ICON_PACK_NOT_INSTALLED,
+                format!("'{icon}' is a brand icon and the brand icons are not installed."),
+                "Run `boxscape icons install brands` (MCP: install_brand_icons).".to_string(),
+            )
         } else {
-            format!("Did you mean {}?", unknown.suggestions.join(", "))
-        };
-        cx.diags.push(
-            Diagnostic::coded(
+            let Err(unknown) = crate::icons::find_in(icon, cx.brand) else {
+                continue;
+            };
+            let hint = if unknown.suggestions.is_empty() {
+                "Write library:name, with library ai, aws, azure, brand, file, gcp, k8s or lucide."
+                    .to_string()
+            } else {
+                format!("Did you mean {}?", unknown.suggestions.join(", "))
+            };
+            (
                 code::REF_UNKNOWN_ICON,
                 format!("No icon is called '{icon}'."),
+                hint,
             )
-            .with_hint(hint)
-            .at(cx.spans.location(&format!("{}.icon", f.path), false)),
+        };
+        cx.diags.push(
+            Diagnostic::coded(code, message)
+                .with_hint(hint)
+                .at(cx.spans.location(&format!("{}.icon", f.path), false)),
         );
     }
 }

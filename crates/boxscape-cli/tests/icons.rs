@@ -27,3 +27,34 @@ fn search_has_versioned_json_and_an_empty_result_is_not_an_error() {
 fn an_unknown_library_is_a_usage_error() {
     boxscape(&["icons", "search", "x", "--library", "nope"]).code(2);
 }
+
+#[test]
+fn installing_from_a_wrong_file_fails_and_brand_icons_stay_unavailable() {
+    let dir = tempfile::tempdir().unwrap();
+    let wrong = dir.path().join("x.tgz");
+    std::fs::write(&wrong, b"nope").unwrap();
+    let diagram = dir.path().join("d.yaml");
+    std::fs::write(
+        &diagram,
+        "boxscape: \"0.1\"\nelements:\n  a:\n    type: icon\n    icon: brand:github\n",
+    )
+    .unwrap();
+    let run = |args: &[&std::ffi::OsStr]| {
+        Command::cargo_bin("boxscape")
+            .unwrap()
+            .env("BOXSCAPE_ICON_DIR", dir.path().join("icons"))
+            .args(args)
+            .assert()
+    };
+    let out = run(&[
+        "icons".as_ref(),
+        "install".as_ref(),
+        "brands".as_ref(),
+        "--from".as_ref(),
+        wrong.as_os_str(),
+    ])
+    .code(4);
+    assert!(String::from_utf8_lossy(&out.get_output().stderr).contains("icons.checksum"));
+    let out = run(&["render".as_ref(), diagram.as_os_str()]).code(3);
+    assert!(String::from_utf8_lossy(&out.get_output().stderr).contains("icon.pack_not_installed"));
+}

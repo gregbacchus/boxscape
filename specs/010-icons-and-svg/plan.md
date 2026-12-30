@@ -11,5 +11,7 @@ Spec: [spec.md](spec.md). Research: [research.md](research.md). Contract: [contr
 - **Brands**: `boxscape icons install brands` downloads the pinned tarball, checks its hash and
   writes a pack to the icon directory (`--from FILE` when offline). The core only reads packs through
   a resolver; it never touches the network.
+- **New dependencies**: `resvg` (drawing), `miniz_oxide` (packs); `ureq`, `flate2`, `tar` and `sha2`,
+  in the `boxscape-brands` crate only, so the core stays offline.
 - **Custom SVG**: validated against an allowlist before parsing; declared anchors in viewBox units.
 - **AI components**: an original set drawn on Lucide's 24-unit grid.

@@ -45,6 +45,8 @@ pub struct Loaded {
     pub root: Node,
     /// The resolved themes: layer L1 rules and the merged token table.
     pub themes: theme::Resolved,
+    /// The installed brand icons, when the diagram names one and the resolver supplies them.
+    pub brand: Option<std::sync::Arc<icons::Library>>,
 }
 
 impl Loaded {
@@ -88,7 +90,20 @@ fn load_with_theme(
     diagnostics.extend(read.diagnostics);
     let mut spans = read.spans;
     let mut themes = theme::Resolved::default();
+    let mut brand = None;
     if let Some(d) = &read.diagram {
+        let branded = d.walk_elements().iter().any(|f| {
+            f.element
+                .body
+                .icon()
+                .is_some_and(|i| i.starts_with("brand:"))
+        });
+        if branded {
+            brand = resolver
+                .asset(icons::BRAND_ASSET)
+                .and_then(|bytes| icons::open(&bytes))
+                .map(std::sync::Arc::new);
+        }
         let (merged, theme_diags, theme_spans) =
             theme::extends::resolve(d, &spans, resolver, limits, &mut budget);
         diagnostics.extend(theme_diags);
@@ -100,6 +115,7 @@ fn load_with_theme(
             &mut budget,
             limits,
             &merged.tokens,
+            brand.as_deref(),
         ));
         diagnostics.extend(match render_selectors {
             Some(cache) => validate::theme::check_with(d, &merged, &spans, cache),
@@ -115,6 +131,7 @@ fn load_with_theme(
         spans,
         root,
         themes,
+        brand,
     }
 }
 

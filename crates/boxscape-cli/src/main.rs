@@ -79,8 +79,10 @@ impl Resolver for LocalThemes {
         let bytes = read(File::open(path).ok()?).ok()?;
         String::from_utf8(bytes).ok()
     }
-    fn asset(&self, _: &str) -> Option<Vec<u8>> {
-        None
+    fn asset(&self, name: &str) -> Option<Vec<u8>> {
+        (name == boxscape_core::icons::BRAND_ASSET)
+            .then(boxscape_brands::installed)
+            .flatten()
     }
 }
 fn read(input: impl Read) -> io::Result<Vec<u8>> {
