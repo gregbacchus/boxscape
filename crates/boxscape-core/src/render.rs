@@ -1,6 +1,7 @@
 //! Direct PNG output from the same layout.geometry used for inspection.
 //! Layout stays fixed-point. Only the rasterizer uses floating-point device coordinates.
 #![allow(clippy::cast_precision_loss, clippy::many_single_char_names)]
+mod callouts;
 mod connectors;
 mod fonts;
 mod tables;
@@ -556,12 +557,23 @@ fn draw(
         }
     }
     canvas.clip_to(None)?;
+    // Lead-lines go under the connectors so they never compete with them.
+    for id in doc.callouts.keys() {
+        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.callouts.get(id)) {
+            canvas.lead_line(c, s)?;
+        }
+    }
     for id in doc.connectors.keys() {
         if let (Some(c), Some(s)) = (g.connectors.get(id.as_str()), styles.connectors.get(id)) {
             canvas.connector(c, g, s)?;
         }
     }
     canvas.gaps = None;
+    for id in doc.callouts.keys() {
+        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.callouts.get(id)) {
+            canvas.callout(c, s)?;
+        }
+    }
     // Paint badges above all routes in the same reading order used in layout.
     for (id, geo, clip) in badged {
         canvas.clip_to(clip)?;

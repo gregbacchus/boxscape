@@ -1,6 +1,7 @@
 //! The diagram model: typed data read from the document tree and written back canonically.
 
 pub mod attachment;
+pub mod callout;
 pub mod connector;
 pub mod container;
 pub mod diagram;

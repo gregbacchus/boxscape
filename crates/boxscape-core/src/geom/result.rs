@@ -91,6 +91,9 @@ pub struct ResolvedGeometry {
     pub elements: BTreeMap<String, ElementGeometry>,
     /// Every connector, by id.
     pub connectors: BTreeMap<String, ConnectorGeometry>,
+    /// Callouts by id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub callouts: BTreeMap<String, CalloutGeometry>,
 }
 
 impl ResolvedGeometry {
@@ -101,6 +104,7 @@ impl ResolvedGeometry {
             canvas,
             elements: BTreeMap::new(),
             connectors: BTreeMap::new(),
+            callouts: BTreeMap::new(),
         }
     }
 }
@@ -323,6 +327,30 @@ pub struct LabelBox {
     pub r#box: Rect,
     /// Where on the path it sits.
     pub position: String,
+}
+
+/// A placed callout.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct CalloutGeometry {
+    /// The box in diagram space.
+    pub r#box: Rect,
+    /// Its wrapped text.
+    pub text: TextBox,
+    /// The lead-line to the target; absent for a note.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub leader: Option<Leader>,
+}
+
+/// A straight lead-line.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Leader {
+    /// The end on the callout box.
+    pub from: Point,
+    /// The end on the target.
+    pub to: Point,
+    /// The marker at the target.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub marker: Option<MarkerOutline>,
 }
 
 /// Whether a closed marker primitive is filled.

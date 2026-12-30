@@ -1,0 +1,55 @@
+# Contract: callouts (feature 009)
+
+## Format
+
+```yaml
+callouts:
+  <id>:                 # shares the id namespace of elements and connectors
+    text: string        # required
+    target: ref | [x, y]
+    at: [x, y]          # center of the box, diagram space; numbers or relative references
+    class: [..]
+    description: string
+    style: { .. }
+```
+
+At least one of `target` and `at` is required. A callout without a target is a note.
+
+`target` is an element, anchor, slot, row or cell attachment; a connector id, optionally
+`id@fraction`; or a point.
+
+## Size
+
+Width is the natural text width plus padding, at most `max-width` (token `size.callout.max-width`,
+200); text wraps to it. Callouts with the same `width.share` group (default `callouts`, `none` to
+opt out) take the widest width in the group.
+
+## Placement
+
+Callouts with `at` are placed first, then the rest, each set in id order. A callout with `at` that
+covers something raises `layout.callout_overlap`.
+
+Obstacles: leaf element boxes, container borders, slot text, badges, connector segments (a curve
+counts as its chord), connector labels, and earlier callouts and their lead-lines.
+
+Without `at`:
+
+1. Preferred side: the target anchor's side (`top`, `right`, `bottom`, `left`), else `callout.side`
+   (default `right`). The rest follow in the order right, left, top, bottom.
+2. Distance from the target: `callout.gap` (32 by default) plus k x 16, k from 0 to 39.
+3. At each distance each side is tried with slides 0, -24, 24, -48, 48, -96, 96 along it. With an
+   anchor side, that side is searched at every distance before any other.
+4. A candidate is taken when it overlaps no obstacle and its lead-line passes through no leaf
+   element, slot text, connector label (other than one of the targeted connector) or earlier callout.
+5. If none qualifies: the preferred side at the gap, with `layout.callout_no_space`.
+
+## Lead-line
+
+Drawn above elements and below connectors and their labels; its end marker and the callout box are
+drawn above connectors.
+
+A straight line from the middle of the facing side of the callout box to the target: the named
+point, or the middle of the target's facing side. A connector without `@fraction` is targeted at the
+first of 0.5, 0.25, 0.75, 0.15, 0.85, 0.1, 0.9 that no label covers. Marker `leader.end`
+(default `dot`, size `marker.leader`, 5), color `leader.color`
+(`color.leader`, quieter than connectors), a hairline.

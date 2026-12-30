@@ -65,6 +65,10 @@ Documentation lives in `website/` (`format/` guides and a generated `format/refe
 
 `table` and `entity` elements size themselves from their text. Connectors attach to rows (`orders.rows.customer_id`) and state cardinality, drawn as crow's foot or, with `notation: uml`, as multiplicities. See the [example](examples/erd/shop.boxscape.yaml).
 
+### Callouts
+
+`callouts` are notes in free space with a lead-line to an element, row, connector or point. Give a `target` and no position and boxscape places each one where it covers nothing; adding one never moves anything else. See the [example](examples/callouts/service.boxscape.yaml).
+
 ```yaml
 connectors:
   places:

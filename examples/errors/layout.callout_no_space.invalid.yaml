@@ -1,0 +1,10 @@
+boxscape: "0.1"
+title: T
+elements:
+  wall:
+    type: box
+    size: [2000, 2000]
+callouts:
+  note:
+    text: Buried
+    target: wall.center

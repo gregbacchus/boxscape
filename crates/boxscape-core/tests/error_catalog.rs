@@ -21,7 +21,6 @@ const NOT_YET: &[&str] = &[
     "value.axis",
     "anchor.empty_slot",
     "anchor.name_collision",
-    "layout.callout_no_space",
     "marker.duplicate",
     "marker.unmatched",
     "svg.unsafe",

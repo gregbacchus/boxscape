@@ -8,6 +8,16 @@
       "description": "Format version, `\"MAJOR.MINOR\"`.",
       "type": "string"
     },
+    "callouts": {
+      "description": "Callouts, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Callout"
+        }
+      }
+    },
     "canvas": {
       "description": "Canvas settings.",
       "anyOf": [
@@ -161,6 +171,85 @@
         "key",
         "nullable",
         "class"
+      ]
+    },
+    "Callout": {
+      "description": "A callout; without a target it is a note.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The center of the box; absent places it automatically beside the target.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "description": "What the lead-line points at.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalloutTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "CalloutTarget": {
+      "description": "What a callout's lead-line points at.",
+      "anyOf": [
+        {
+          "description": "A point `[x, y]` in diagram space.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        {
+          "description": "An element, anchor, row or cell (`api.top`, `orders.rows.id`), or a fraction along a\nconnector (`query@0.25`; the midpoint without `@`).",
+          "type": "string"
+        }
       ]
     },
     "Canvas": {

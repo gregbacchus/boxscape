@@ -1,0 +1,52 @@
+---
+title: Callouts
+description: "Notes placed in free space, tied by a lead-line to an element, a row, a connector or a point, and placed automatically."
+---
+import Example from '../../../components/Example.astro';
+
+A callout is a short note in free space with an optional lead-line to what it explains. Callouts have their own top-level section and are placed after everything else, so adding one never moves an element or a connector.
+
+Give a `target` and no position: boxscape finds free space beside it.
+
+<Example name="callouts/service" />
+
+| Property | Value |
+|---|---|
+| `text` | required; wraps at the maximum width |
+| `target` | what the lead-line points at (below) |
+| `at` | `[x, y]`, the center of the box; omit it for automatic placement |
+| `class`, `style`, `description` | as on other elements |
+
+A callout needs `target`, `at`, or both. Without a target it is a plain note. Callout ids share one namespace with element and connector ids.
+
+## Targets
+
+| Target | Example |
+|---|---|
+| element | `api` |
+| anchor | `api.top` |
+| table row or cell | `orders.rows.id` |
+| connector, midpoint | `query` |
+| connector, fraction of its length | `query@0.25` |
+| point | `[120, 40]` |
+
+Without a fraction, a connector's lead-line moves off the midpoint when a label covers it.
+
+## Placement
+
+Callouts with `at` are placed first, then the others in id order. An automatic callout tries positions outward from its target and takes the first that covers no element, connector, label or other callout, with a lead-line that passes through no element. It starts on the anchor's side (`api.top` goes above) or on `callout.side`. If nothing is free you get `layout.callout_no_space`. A callout you position on top of something gets `layout.callout_overlap`.
+
+## Styling
+
+Callouts share one width and wrap at `size.callout.max-width` (200). Style them with the `callout` selector; hue classes such as `amber` work.
+
+| Style property | Meaning |
+|---|---|
+| `callout.side` | preferred side: `right` (default), `left`, `top`, `bottom` |
+| `callout.gap` | smallest distance from the target |
+| `leader.end` | marker at the target: `dot` (default), `arrow`, `none` and the other marker names |
+| `leader.color` | lead-line color |
+
+Set `fill: none` and `stroke: none` for text without a box.
+
+<Example name="callouts/styled" />

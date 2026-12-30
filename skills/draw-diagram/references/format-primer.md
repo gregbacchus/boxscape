@@ -62,6 +62,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$color.ink.indigo` | Color | `#1f2937` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | Color | `#1f2937` | Text color for use on the rose fill. |
 | `$color.ink.violet` | Color | `#1f2937` | Text color for use on the violet fill. |
+| `$color.leader` | Color | `#a8b4c6` | Callout lead-line color; quieter than connectors. |
 | `$color.line` | Color | `#566681` | Connector line color. |
 | `$color.text` | Color | `#1f2937` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | Color | `#64748b` | Quiet text such as connector labels and captions. |
@@ -70,6 +71,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$font.md` | Number | `14` | Body text size. |
 | `$font.sm` | Number | `12` | Small text size. |
 | `$jump.md` | Length | `8` | Line-jump (hop) size. |
+| `$marker.leader` | Length | `5` | Size of the marker at the target of a callout's lead-line. |
 | `$marker.md` | Length | `10` | Connector end-marker size. |
 | `$radius.box` | Length | `14` | Corner radius of boxes. |
 | `$radius.connector` | Length | `10` | Radius of rounded connector bends (`route.radius`). |
@@ -77,6 +79,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$radius.pill` | Length | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | Size | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | Size | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.callout.max-width` | Size | `200` | Width above which callout text wraps: the default `max-width` style of callouts. |
 | `$size.table.max-width` | Size | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | Length | `4` | Smallest spacing step. |
 | `$space.2` | Length | `8` | Small spacing step. |
@@ -169,7 +172,8 @@ Every diagnostic code, its default severity and what it means.
 | `layout.overflow` | Warning | A child lies outside its parent's content box and the parent does not clip. |
 | `layout.text_overflow` | Warning | A word is wider than the available width, or the text is taller than its box. |
 | `layout.badge_overlap` | Warning | A badge covers the box's own text block. Move the badge to another position or give the box more room. |
-| `layout.callout_no_space` | Warning | A callout has no room to be placed. Reserved for the callout feature. |
+| `layout.callout_overlap` | Warning | A callout with a position covers an element, connector, label or another callout. |
+| `layout.callout_no_space` | Warning | No free position was found for an automatically placed callout. |
 | `slot.unknown` | Error | A container has a slot its kind does not define. |
 | `route.overlap` | Warning | Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design. |
 | `route.crosses_element` | Warning | A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked. |

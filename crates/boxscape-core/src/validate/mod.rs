@@ -9,6 +9,7 @@ use crate::model::from_node::SpanTable;
 use crate::model::id::Id;
 use crate::model::theme::Scalar;
 
+mod callouts;
 mod connectors;
 mod containers;
 mod meta;
@@ -73,6 +74,7 @@ pub fn validate(
     containers::check(&mut cx);
     tables::check(&mut cx);
     connectors::check(&mut cx);
+    callouts::check(&mut cx);
     values::check(&mut cx);
     let mut diags = cx.diags;
     sort_diagnostics(&mut diags);

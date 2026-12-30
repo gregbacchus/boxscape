@@ -78,6 +78,35 @@
         "text"
       ]
     },
+    "CalloutGeometry": {
+      "description": "A placed callout.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The box in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "leader": {
+          "description": "The lead-line to the target; absent for a note.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Leader"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Its wrapped text.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text"
+      ]
+    },
     "CellGeometry": {
       "description": "One table cell.",
       "type": "object",
@@ -445,6 +474,35 @@
         "position"
       ]
     },
+    "Leader": {
+      "description": "A straight lead-line.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The end on the callout box.",
+          "$ref": "#/$defs/Point"
+        },
+        "marker": {
+          "description": "The marker at the target.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerOutline"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "description": "The end on the target.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
     "Location": {
       "description": "Where a diagnostic applies.",
       "type": "object",
@@ -704,6 +762,13 @@
       "description": "The resolved diagram.",
       "type": "object",
       "properties": {
+        "callouts": {
+          "description": "Callouts by id.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/CalloutGeometry"
+          }
+        },
         "canvas": {
           "description": "The canvas rectangle.",
           "$ref": "#/$defs/Rect"

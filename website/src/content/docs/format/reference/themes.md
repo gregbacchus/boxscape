@@ -134,6 +134,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$color.ink.indigo` | `#1f2937` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | `#1f2937` | Text color for use on the rose fill. |
 | `$color.ink.violet` | `#1f2937` | Text color for use on the violet fill. |
+| `$color.leader` | `#a8b4c6` | Callout lead-line color; quieter than connectors. |
 | `$color.line` | `#566681` | Connector line color. |
 | `$color.text` | `#1f2937` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | `#64748b` | Quiet text such as connector labels and captions. |
@@ -142,6 +143,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$font.md` | `14` | Body text size. |
 | `$font.sm` | `12` | Small text size. |
 | `$jump.md` | `8` | Line-jump (hop) size. |
+| `$marker.leader` | `5` | Size of the marker at the target of a callout's lead-line. |
 | `$marker.md` | `10` | Connector end-marker size. |
 | `$radius.box` | `14` | Corner radius of boxes. |
 | `$radius.connector` | `10` | Radius of rounded connector bends (`route.radius`). |
@@ -149,6 +151,7 @@ Immutable per version: `@1` never changes. The first explicit default version is
 | `$radius.pill` | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.callout.max-width` | `200` | Width above which callout text wraps: the default `max-width` style of callouts. |
 | `$size.table.max-width` | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | `4` | Smallest spacing step. |
 | `$space.2` | `8` | Small spacing step. |
@@ -162,6 +165,7 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
+| `callout` | `callout.gap: $space.5`, `fill: $color.container.fill`, `font.family: $font.base`, `font.size: $font.sm`, `leader.color: $color.leader`, `leader.end: dot`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
@@ -222,36 +226,43 @@ Rules, in order:
 | `entity::key` | `font.size: $font.sm`, `font.weight: bold`, `padding: [$space.1, $space.1, $space.1, $space.2]`, `text.color: $color.text-muted` |
 | `table.gray` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.gray` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.gray` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.gray::header` | `fill: $color.fill.gray`, `text.color: $color.ink.gray` |
 | `.gray::row` | `fill: $color.fill.gray` |
 | `.gray::cell` | `text.color: $color.ink.gray` |
 | `table.blue` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.blue` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.blue` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
 | `.blue::header` | `fill: $color.fill.blue`, `text.color: $color.ink.blue` |
 | `.blue::row` | `fill: $color.fill.blue` |
 | `.blue::cell` | `text.color: $color.ink.blue` |
 | `table.indigo` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.indigo` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.indigo` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
 | `.indigo::header` | `fill: $color.fill.indigo`, `text.color: $color.ink.indigo` |
 | `.indigo::row` | `fill: $color.fill.indigo` |
 | `.indigo::cell` | `text.color: $color.ink.indigo` |
 | `table.violet` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.violet` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.violet` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
 | `.violet::header` | `fill: $color.fill.violet`, `text.color: $color.ink.violet` |
 | `.violet::row` | `fill: $color.fill.violet` |
 | `.violet::cell` | `text.color: $color.ink.violet` |
 | `table.green` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.green` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `.green::header` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `.green::row` | `fill: $color.fill.green` |
 | `.green::cell` | `text.color: $color.ink.green` |
 | `table.amber` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.amber` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `.amber::header` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `.amber::row` | `fill: $color.fill.amber` |
 | `.amber::cell` | `text.color: $color.ink.amber` |
 | `table.rose` | `fill: $color.canvas`, `text.color: $color.text` |
 | `entity.rose` | `fill: $color.canvas`, `text.color: $color.text` |
+| `callout.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `.rose::header` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `.rose::row` | `fill: $color.fill.rose` |
 | `.rose::cell` | `text.color: $color.ink.rose` |
@@ -309,6 +320,7 @@ Container slot layouts:
 | `$color.ink.indigo` | `#ffffff` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | `#ffffff` | Text color for use on the rose fill. |
 | `$color.ink.violet` | `#ffffff` | Text color for use on the violet fill. |
+| `$color.leader` | `#94a3b8` | Callout lead-line color; quieter than connectors. |
 | `$color.line` | `#475569` | Connector line color. |
 | `$color.text` | `#1f2937` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | `#475569` | Quiet text such as connector labels and captions. |
@@ -334,6 +346,7 @@ Container slot layouts:
 | `$color.ink.indigo` | `#e0e7ff` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | `#ffe4e6` | Text color for use on the rose fill. |
 | `$color.ink.violet` | `#ede9fe` | Text color for use on the violet fill. |
+| `$color.leader` | `#475569` | Callout lead-line color; quieter than connectors. |
 | `$color.line` | `#64748b` | Connector line color. |
 | `$color.text` | `#e5e7eb` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | `#94a3b8` | Quiet text such as connector labels and captions. |

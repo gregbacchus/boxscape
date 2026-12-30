@@ -274,6 +274,28 @@ pub fn effective_connector_style(loaded: &Loaded, id: &Id) -> Option<Style> {
 }
 
 impl Cascade {
+    pub(crate) fn callout(&mut self, loaded: &Loaded, id: &Id) -> Option<Style> {
+        let d = loaded.diagram.as_ref()?;
+        let c = d.callouts.get(id)?;
+        let subject = Subject::from_owned("callout", {
+            let mut cl = c.class.clone();
+            cl.push("depth-0".to_string());
+            cl
+        });
+        let mut out = BTreeMap::new();
+        self.apply_layer(&mut out, &loaded.themes.rules, &subject, &[]);
+        self.apply_layer(&mut out, &d.styles, &subject, &[]);
+        if let Some(s) = &c.style {
+            for (name, v) in &s.0 {
+                out.insert(name.clone(), v.clone());
+            }
+        }
+        for v in out.values_mut() {
+            *v = tokens::substitute(&loaded.themes.tokens, v);
+        }
+        Some(Style(out))
+    }
+
     pub(crate) fn connector(&mut self, loaded: &Loaded, id: &Id) -> Option<Style> {
         let d = loaded.diagram.as_ref()?;
         let c = d.connectors.get(id)?;

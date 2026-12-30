@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Serialize, Serializer};
 
+use crate::model::callout::Callout;
 use crate::model::connector::Connector;
 use crate::model::container::Slot;
 use crate::model::element::{Body, Element};
@@ -100,6 +101,9 @@ pub struct Diagram {
     /// Connectors, keyed by id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub connectors: BTreeMap<Id, Connector>,
+    /// Callouts, keyed by id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub callouts: BTreeMap<Id, Callout>,
 }
 
 impl Diagram {
@@ -117,6 +121,7 @@ impl Diagram {
             canvas: None,
             elements: IndexMap::new(),
             connectors: BTreeMap::new(),
+            callouts: BTreeMap::new(),
         }
     }
 }
@@ -155,6 +160,13 @@ impl Diagram {
             normalize_classes(&mut c.class);
             c.labels
                 .sort_by(|a, b| (a.at.thousandths(), &a.text).cmp(&(b.at.thousandths(), &b.text)));
+            if let Some(st) = &mut c.style {
+                lower_hex_style(st);
+            }
+            drop_empty_style(&mut c.style);
+        }
+        for c in self.callouts.values_mut() {
+            normalize_classes(&mut c.class);
             if let Some(st) = &mut c.style {
                 lower_hex_style(st);
             }

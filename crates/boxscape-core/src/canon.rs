@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use crate::Loaded;
 use indexmap::IndexMap;
 
+use crate::model::callout::{Callout, CalloutTarget};
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
@@ -392,6 +393,28 @@ fn label_node(l: &Label) -> Node {
     Node::map(m)
 }
 
+fn callout_node(c: &Callout) -> Node {
+    let mut m = vec![entry("text", Node::string(c.text.clone()))];
+    if !c.class.is_empty() {
+        m.push(entry("class", string_list(&c.class)));
+    }
+    if let Some(d) = &c.description {
+        m.push(entry("description", Node::string(d.clone())));
+    }
+    match &c.target {
+        Some(CalloutTarget::Point(p)) => m.push(entry("target", value_pair(p))),
+        Some(CalloutTarget::Ref(r)) => m.push(entry("target", Node::string(r.to_string()))),
+        None => {}
+    }
+    if let Some(at) = &c.at {
+        m.push(entry("at", value_pair(at)));
+    }
+    if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
 fn connector_node(c: &Connector) -> Node {
     let mut m = vec![
         entry("from", Node::string(c.from.to_string())),
@@ -530,6 +553,17 @@ pub fn to_node(d: &Diagram) -> Node {
                 d.connectors
                     .iter()
                     .map(|(id, c)| entry(id.as_str(), connector_node(c)))
+                    .collect(),
+            ),
+        ));
+    }
+    if !d.callouts.is_empty() {
+        m.push(entry(
+            "callouts",
+            Node::map(
+                d.callouts
+                    .iter()
+                    .map(|(id, c)| entry(id.as_str(), callout_node(c)))
                     .collect(),
             ),
         ));

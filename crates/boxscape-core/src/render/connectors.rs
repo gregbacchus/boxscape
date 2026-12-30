@@ -4,7 +4,7 @@ use super::{
     number, padded, point, px, word,
 };
 use geom::{
-    result::{ConnectorGeometry, Hop, MarkerFill, MarkerPart, Point, Segment},
+    result::{ConnectorGeometry, Hop, MarkerFill, MarkerOutline, MarkerPart, Point, Segment},
     text,
 };
 
@@ -132,6 +132,46 @@ impl Canvas {
         }
         stroked
     }
+    /// Draws one end marker in the line's color.
+    pub(super) fn marker(&mut self, m: &MarkerOutline, s: &Style) -> Result<(), Diagnostic> {
+        for part in &m.parts {
+            let mut p = PathBuilder::new();
+            let fill = match part {
+                MarkerPart::Circle {
+                    center,
+                    radius,
+                    fill,
+                } => {
+                    p.push_circle(px(center.x), px(center.y), px(*radius));
+                    *fill
+                }
+                MarkerPart::Polygon { points, .. } | MarkerPart::Polyline { points } => {
+                    if let Some((first, rest)) = points.split_first() {
+                        p.move_to(px(first.x), px(first.y));
+                        for pt in rest {
+                            line(&mut p, *pt);
+                        }
+                    }
+                    if let MarkerPart::Polygon { fill, .. } = part {
+                        p.close();
+                        *fill
+                    } else {
+                        MarkerFill::None
+                    }
+                }
+            };
+            if let Some(path) = p.finish() {
+                if fill == MarkerFill::Line {
+                    if let Some(ink) = color(word(s, "stroke", "none"), number(s, "opacity", 1.)) {
+                        self.fill(&path, ink);
+                    }
+                }
+                self.stroke(&path, s, true)?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn connector(
         &mut self,
         c: &ConnectorGeometry,
@@ -147,43 +187,7 @@ impl Canvas {
             self.stroke_route(&path, c, s, (x, y))?;
         }
         for m in c.markers.start.iter().chain(&c.markers.end) {
-            for part in &m.parts {
-                let mut p = PathBuilder::new();
-                let fill = match part {
-                    MarkerPart::Circle {
-                        center,
-                        radius,
-                        fill,
-                    } => {
-                        p.push_circle(px(center.x), px(center.y), px(*radius));
-                        *fill
-                    }
-                    MarkerPart::Polygon { points, .. } | MarkerPart::Polyline { points } => {
-                        if let Some((first, rest)) = points.split_first() {
-                            p.move_to(px(first.x), px(first.y));
-                            for pt in rest {
-                                line(&mut p, *pt);
-                            }
-                        }
-                        if let MarkerPart::Polygon { fill, .. } = part {
-                            p.close();
-                            *fill
-                        } else {
-                            MarkerFill::None
-                        }
-                    }
-                };
-                if let Some(path) = p.finish() {
-                    if fill == MarkerFill::Line {
-                        if let Some(ink) =
-                            color(word(s, "stroke", "none"), number(s, "opacity", 1.))
-                        {
-                            self.fill(&path, ink);
-                        }
-                    }
-                    self.stroke(&path, s, true)?;
-                }
-            }
+            self.marker(m, s)?;
         }
         for label in &c.labels {
             let r = label.r#box;

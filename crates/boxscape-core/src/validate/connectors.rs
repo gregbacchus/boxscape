@@ -70,7 +70,7 @@ fn cardinality(cx: &mut Cx<'_>, cid: &Id, conn: &Connector) {
     }
 }
 
-fn attachment(cx: &mut Cx<'_>, r: &Ref, path: &str) -> Option<Attachment> {
+pub(super) fn attachment(cx: &mut Cx<'_>, r: &Ref, path: &str) -> Option<Attachment> {
     match Attachment::from_ref(r) {
         Ok(a) => Some(a),
         Err(d) => {
@@ -85,7 +85,12 @@ fn names(list: &[Anchor]) -> Vec<&'static str> {
 }
 
 /// Returns true when the attachment is fully valid (so later checks may rely on it).
-fn check_attachment(cx: &mut Cx<'_>, f: &Found<'_>, att: &Attachment, path: &str) -> bool {
+pub(super) fn check_attachment(
+    cx: &mut Cx<'_>,
+    f: &Found<'_>,
+    att: &Attachment,
+    path: &str,
+) -> bool {
     let el = f.element;
     let anchors = match &att.target {
         Target::Element => Anchor::for_element(el),

@@ -13,6 +13,7 @@ A whole diagram document.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `boxscape` | string | yes | Format version, `"MAJOR.MINOR"`. |
+| `callouts` | object | no | Callouts, keyed by id. |
 | `canvas` | `Canvas` | no | Canvas settings. |
 | `connectors` | object | no | Connectors, keyed by id. |
 | `description` | string | no | Accessible description of the whole diagram. |
@@ -46,6 +47,19 @@ An entity column; drawn as one row.
 | `references` | string | no | `entity.column` this column refers to; checked, never drawn. |
 | `style` | `Style` | no | Inline style for the row. |
 | `type` | string | yes | The data type, free text. |
+
+### `Callout`
+
+A callout; without a target it is a note.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `at` | list of `Value` | no | The center of the box; absent places it automatically beside the target. |
+| `class` | list of string | no | Classes, for styling. |
+| `description` | string | no | Accessible description. |
+| `style` | `Style` | no | Inline style. |
+| `target` | `CalloutTarget` | no | What the lead-line points at. |
+| `text` | string | yes | The text. |
 
 ### `Canvas`
 

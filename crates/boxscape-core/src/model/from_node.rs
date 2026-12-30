@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::diag::{Diagnostic, Location, code, nearest};
 use crate::limits::Limits;
+use crate::model::callout::{Callout, CalloutTarget};
 use crate::model::connector::{
     Cardinalities, Cardinality, Connector, Ends, Jumps, Label, LabelAlign, LabelPos, Marker,
     Notation, Route, RouteStyle, Side,
@@ -112,6 +113,7 @@ const DIAGRAM_FIELDS: &[&str] = &[
     "canvas",
     "elements",
     "connectors",
+    "callouts",
 ];
 const COMMON_FIELDS: &[&str] = &[
     "type",
@@ -217,6 +219,7 @@ const LAYOUT_FIELDS: &[&str] = &[
     "columns",
     "wrap",
 ];
+const CALLOUT_FIELDS: &[&str] = &["text", "class", "description", "target", "at", "style"];
 const CONNECTOR_FIELDS: &[&str] = &[
     "from",
     "to",
@@ -281,7 +284,7 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
 fn later_feature(ty: &str) -> Option<&'static str> {
     match ty {
         "icon" | "svg" | "mindmap" | "topic" => Some("005 (mind maps, icons, SVG)"),
-        "callout" | "note" | "marker" | "legend" => Some("004 (callouts and annotations)"),
+        "marker" | "legend" => Some("004 (callouts and annotations)"),
         _ => None,
     }
 }
@@ -894,6 +897,7 @@ impl Rd<'_> {
             "canvas" => d.canvas = self.canvas(v),
             "elements" => d.elements = self.elements(v),
             "connectors" => d.connectors = self.connectors(v),
+            "callouts" => d.callouts = self.callouts(v),
             _ => {}
         }
     }
@@ -1767,6 +1771,101 @@ impl Rd<'_> {
         out
     }
 
+    fn callouts(&mut self, node: &Node) -> BTreeMap<Id, Callout> {
+        let mut out = BTreeMap::new();
+        let Some(entries) = self.entries(node, "a mapping of id to callout") else {
+            return out;
+        };
+        if let Some(d) = self.limits.check_elements(entries.len()) {
+            let loc = self.loc(node.span);
+            self.diags.push(d.at(loc));
+            return out;
+        }
+        for e in entries {
+            let Some(id) = self.at(e.key.clone(), |rd| rd.id_key(e)) else {
+                continue;
+            };
+            let c = self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                rd.callout(&e.value)
+            });
+            match c {
+                Some(c) => {
+                    out.insert(id, c);
+                }
+                None => {
+                    self.skipped.insert(id);
+                }
+            }
+        }
+        out
+    }
+
+    fn callout(&mut self, node: &Node) -> Option<Callout> {
+        let entries = self.entries(node, "a callout mapping")?;
+        self.unknown_fields(entries, CALLOUT_FIELDS);
+        let text = self.required(entries, "text", node.span, Self::string)?;
+        let mut c = Callout {
+            text,
+            class: Vec::new(),
+            description: None,
+            target: None,
+            at: None,
+            style: None,
+        };
+        for e in entries {
+            let v = &e.value;
+            self.at(e.key.clone(), |rd| {
+                if e.key == "text" {
+                    return;
+                }
+                rd.record(e.key_span, v.span);
+                match e.key.as_str() {
+                    "class" => c.class = rd.classes(v),
+                    "description" => c.description = rd.string(v),
+                    "target" => {
+                        c.target = if matches!(v.kind, Kind::Scalar { .. }) {
+                            rd.reference(v).map(CalloutTarget::Ref)
+                        } else {
+                            rd.position(v).map(CalloutTarget::Point)
+                        }
+                    }
+                    "at" => c.at = rd.position(v),
+                    "style" => c.style = Some(rd.style(v)),
+                    _ => {}
+                }
+            });
+        }
+        if !entries.iter().any(|e| e.key == "target" || e.key == "at") {
+            self.err(
+                code::SCHEMA_MISSING_PROPERTY,
+                node.span,
+                "A callout needs a target, a position, or both.",
+                "Add 'target:' (it is then placed automatically) or 'at: [x, y]'.",
+            );
+            return None;
+        }
+        Some(c)
+    }
+
+    /// An `[x, y]` of numbers and relative references, in diagram space.
+    fn position(&mut self, node: &Node) -> Option<[Value; 2]> {
+        let pair = self.value_pair(node, ValueCtx::element_position())?;
+        if pair
+            .iter()
+            .all(|v| matches!(v, Value::Fixed(_) | Value::Relative { .. }))
+        {
+            return Some(pair);
+        }
+        self.err(
+            code::VALUE_BAD_FORM,
+            node.span,
+            "A callout position takes numbers or relative references.",
+            "Write a number, or a reference such as web.right + 16.",
+        );
+        None
+    }
+
     fn reference(&mut self, node: &Node) -> Option<Ref> {
         let text = self.text(node)?;
         match Ref::parse(text) {
@@ -2067,5 +2166,9 @@ impl Rd<'_> {
 /// Collects the ids defined in a model, for reference checks.
 #[must_use]
 pub fn defined_ids(d: &Diagram) -> BTreeSet<&Id> {
-    d.elements.keys().chain(d.connectors.keys()).collect()
+    d.elements
+        .keys()
+        .chain(d.connectors.keys())
+        .chain(d.callouts.keys())
+        .collect()
 }

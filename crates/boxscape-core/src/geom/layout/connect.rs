@@ -1292,7 +1292,10 @@ const fn opposite(d: Side) -> Side {
 }
 
 /// An outline as published, in diagram space (like label boxes; paths are in the owner's space).
-fn to_outline(marker: crate::model::connector::Marker, o: &markers::Outline) -> MarkerOutline {
+pub(super) fn to_outline(
+    marker: crate::model::connector::Marker,
+    o: &markers::Outline,
+) -> MarkerOutline {
     let fill = |f: markers::Fill| match f {
         markers::Fill::Line => MarkerFill::Line,
         markers::Fill::None => MarkerFill::None,

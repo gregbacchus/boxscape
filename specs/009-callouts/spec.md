@@ -8,7 +8,12 @@
 
 **Input**: User description: "Start on the next feature." This is the second of the diagram types left out of the initial implementation (planned as "004" in the 001 roadmap), after tables and ERDs (008).
 
-This feature delivers FR-030a to FR-030j and User Story 10 of `specs/001-diagram-file-format/spec.md`. Those requirements stay normative; this document scopes and orders them and adds the defaults learned from 008: consistent sizes, wrapping, and behavior set by cascading styles.
+This feature delivers FR-030a to FR-030j and User Story 10 of `specs/001-diagram-file-format/spec.md`. This document scopes and orders them, adds the defaults learned from 008 (consistent sizes, wrapping, behavior set by cascading styles), and replaces them where they differ:
+
+- Callouts are a top-level `callouts:` section, not an element type. They are resolved after everything else, so they cannot move anything (replaces the container placement of FR-030e).
+- Automatic placement is what happens when `at` is absent; there is no `place:` property (replaces the opt-in of FR-030h).
+- Connectors, labels and earlier lead-lines are obstacles too (replaces 001 algorithm A6).
+- Lead-lines are straight. Elbow lead-lines and an end style at the callout (FR-030c) are deferred.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -37,7 +42,7 @@ An agent gives a target and no coordinates, asks for automatic placement, and ge
 
 **Acceptance Scenarios**:
 
-1. **Given** `place: auto`, **When** resolved, **Then** the callout overlaps no element, text or other callout.
+1. **Given** a callout with no `at`, **When** resolved, **Then** it overlaps no element, connector, text or other callout.
 2. **Given** no free position, **When** resolved, **Then** the first candidate is used with a warning.
 3. **Given** an explicitly placed callout that overlaps something, **When** validated, **Then** a warning says what it overlaps.
 
@@ -68,9 +73,9 @@ An agent tags spots with numbers and lists the longer explanations in one legend
 
 - **FR-001**: The format MUST provide `callout` (a note is a callout without a target) per 001 FR-030a and FR-030f.
 - **FR-002**: Targets MUST cover element, anchor, row or cell, fraction along a connector, and free point (001 FR-030b).
-- **FR-003**: Lead-lines MUST follow 001 FR-030c, including end markers and no jumps by default.
+- **FR-003**: Lead-lines MUST be straight, with a settable end marker and color at the target.
 - **FR-004**: Callouts MUST NOT affect container layout (001 FR-030e).
-- **FR-005**: Placement MUST be explicit or opt-in automatic with a fully specified deterministic algorithm (001 FR-030h, FR-030i).
+- **FR-005**: Placement MUST be explicit (`at`) or, when `at` is absent, automatic with a fully specified deterministic algorithm.
 - **FR-006**: Callouts without a size MUST share a width and wrap above a default maximum, adjustable by cascading styles, consistent with 008.
 - **FR-007**: Shape, lead-line, placement direction and gap MUST be settable by theme classes and style rules, with defaults that need no inline styling.
 - **FR-008**: The format MUST provide numbered markers and a legend (001 FR-030d, FR-030g).

@@ -113,7 +113,7 @@
       "code": "ref.unknown_token",
       "severity": "error",
       "message": "Unknown token '$color.nope'.",
-      "hint": "Defined color tokens: color.a, color.b, color.c, color.canvas, color.container.fill, color.container.line, color.fill.amber, color.fill.blue, color.fill.gray, color.fill.green, color.fill.indigo, color.fill.rose, color.fill.violet, color.ink.amber, color.ink.blue, color.ink.gray, color.ink.green, color.ink.indigo, color.ink.rose, color.ink.violet, color.line, color.text, color.text-muted.",
+      "hint": "Defined color tokens: color.a, color.b, color.c, color.canvas, color.container.fill, color.container.line, color.fill.amber, color.fill.blue, color.fill.gray, color.fill.green, color.fill.indigo, color.fill.rose, color.fill.violet, color.ink.amber, color.ink.blue, color.ink.gray, color.ink.green, color.ink.indigo, color.ink.rose, color.ink.violet, color.leader, color.line, color.text, color.text-muted.",
       "location": {
         "path": "styles.1.set.text.color",
         "line": 20,

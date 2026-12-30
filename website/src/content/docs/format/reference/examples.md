@@ -47,6 +47,101 @@ connectors:
       - text: SQL
 ```
 
+## `examples/callouts/service.boxscape.yaml`
+
+![Preview of callouts/service](../../../../../../crates/boxscape-cli/tests/snapshots/default/callouts/service.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Annotated service
+
+elements:
+  client:
+    type: box
+    text: Client
+  api:
+    type: box
+    text: API
+  db:
+    type: box
+    shape: cylinder
+    text: Orders
+    size: [160, 90]
+
+connectors:
+  call:
+    from: client.right
+    to: api.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTPS
+  query:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+
+callouts:
+  auth:
+    text: Every request carries a signed token that expires after five minutes.
+    target: call
+  pool:
+    text: Connection pool of 20
+    class:
+      - amber
+    target: query
+  primary:
+    text: Writes go to the primary only
+    target: db
+  retries:
+    text: Retries three times
+    target: api.top
+```
+
+## `examples/callouts/styled.boxscape.yaml`
+
+![Preview of callouts/styled](../../../../../../crates/boxscape-cli/tests/snapshots/default/callouts/styled.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Callout styles
+
+tokens:
+  color.leader: "#8b93b5"
+  marker.leader: 8
+  size.callout.max-width: 160
+
+styles:
+  - select: callout
+    set:
+      callout.gap: 24
+      callout.side: bottom
+      leader.color: $color.leader
+      leader.end: arrow
+      marker.size: $marker.leader
+      max-width: $size.callout.max-width
+  - select: callout.plain
+    set:
+      fill: none
+      stroke: none
+
+elements:
+  queue:
+    type: box
+    text: Job queue
+
+callouts:
+  drain:
+    text: Drained by four workers
+    target: queue
+  note:
+    text: Jobs expire after one day
+    class:
+      - plain
+    at: [80, -40]
+```
+
 ## `examples/connectors/fan-out.boxscape.yaml`
 
 ![Preview of connectors/fan-out](../../../../../../crates/boxscape-cli/tests/snapshots/default/connectors/fan-out.snap.png)

@@ -1,0 +1,36 @@
+boxscape: "0.1"
+title: Callout styles
+
+tokens:
+  color.leader: "#8b93b5"
+  marker.leader: 8
+  size.callout.max-width: 160
+
+styles:
+  - select: callout
+    set:
+      callout.gap: 24
+      callout.side: bottom
+      leader.color: $color.leader
+      leader.end: arrow
+      marker.size: $marker.leader
+      max-width: $size.callout.max-width
+  - select: callout.plain
+    set:
+      fill: none
+      stroke: none
+
+elements:
+  queue:
+    type: box
+    text: Job queue
+
+callouts:
+  drain:
+    text: Drained by four workers
+    target: queue
+  note:
+    text: Jobs expire after one day
+    class:
+      - plain
+    at: [80, -40]
