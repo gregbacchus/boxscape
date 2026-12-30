@@ -52,7 +52,7 @@ rules:
       stroke.width: $stroke.hairline
       callout.bar: 3
       callout.bar.color: $color.leader
-      radius: $space.2
+      radius: 6
       padding: $space.2
       font.family: $font.base
       font.size: $font.sm

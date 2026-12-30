@@ -165,7 +165,7 @@ Rules, in order:
 
 | Selector | Sets |
 |---|---|
-| `callout` | `callout.bar: 3`, `callout.bar.color: $color.leader`, `callout.gap: $space.5`, `fill: $color.fill.gray`, `font.family: $font.base`, `font.size: $font.sm`, `leader.end: dot`, `leader.style: dashed`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `radius: $space.2`, `stroke: none`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
+| `callout` | `callout.bar: 3`, `callout.bar.color: $color.leader`, `callout.gap: $space.5`, `fill: $color.fill.gray`, `font.family: $font.base`, `font.size: $font.sm`, `leader.end: dot`, `leader.style: dashed`, `marker.size: $marker.leader`, `max-width: $size.callout.max-width`, `padding: $space.2`, `radius: 6`, `stroke: none`, `stroke.width: $stroke.hairline`, `text.color: $color.text` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
