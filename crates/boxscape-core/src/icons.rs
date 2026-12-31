@@ -203,6 +203,16 @@ pub fn find(reference: &str) -> Result<&'static Icon, Unknown> {
     Err(suggest(&libs, name))
 }
 
+/// Whether `reference` names an icon, without the search for close names that [`find_in`] makes.
+#[must_use]
+pub fn exists(reference: &str, brand: Option<&Library>) -> bool {
+    match (reference.split_once(':'), brand) {
+        (Some((BRAND, name)), Some(pack)) => pack.contains_key(name),
+        (Some((lib, name)), _) => library(lib).is_some_and(|l| l.contains_key(name)),
+        (None, _) => false,
+    }
+}
+
 /// As [`find`], with `brand:` names looked up in the installed pack.
 ///
 /// # Errors

@@ -3,13 +3,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::Cx;
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::element::Body;
 use crate::model::id::Id;
 use crate::model::sequence::{Message, MessageKind, NotePlace, Sequence, Step};
-
-/// Unknown names that get a "did you mean": each search reads every name.
-const SUGGESTIONS: usize = 20;
 
 /// What has happened so far.
 #[derive(Clone, Default)]
@@ -26,8 +23,6 @@ struct Walk<'a, 'c, 'd> {
     /// Participants that some message creates.
     born: BTreeSet<&'a Id>,
     path: String,
-    /// Suggestions still to make.
-    suggestions: usize,
 }
 
 impl<'a> Walk<'a, '_, '_> {
@@ -43,10 +38,7 @@ impl<'a> Walk<'a, '_, '_> {
             return true;
         }
         let names = self.seq.participants.keys().map(Id::as_str);
-        let near = (self.suggestions > 0)
-            .then(|| nearest(names, id.as_str()))
-            .flatten();
-        self.suggestions = self.suggestions.saturating_sub(1);
+        let near = self.cx.nearest(names, id.as_str());
         let hint = near.map_or_else(
             || "Declare it under participants.".to_string(),
             |n| format!("Did you mean '{n}'?"),
@@ -213,7 +205,6 @@ pub fn check(cx: &mut Cx<'_>) {
             seq,
             born,
             path: f.path.clone(),
-            suggestions: SUGGESTIONS,
         };
         let path = format!("{}.steps", walk.path);
         walk.steps(&seq.steps, &path, &mut State::default());

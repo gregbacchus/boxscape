@@ -22,6 +22,10 @@ mod tables;
 pub mod theme;
 mod values;
 
+/// Errors that guess at the intended name. Each guess reads every candidate, so a file of wrong
+/// names would otherwise cost the square of its size.
+const SUGGESTIONS: usize = 20;
+
 /// Shared state for validation passes.
 pub struct Cx<'a> {
     /// The diagram under validation.
@@ -42,9 +46,28 @@ pub struct Cx<'a> {
     pub brand: Option<&'a crate::icons::Library>,
     budget: &'a mut Budget,
     exhausted: bool,
+    suggestions: usize,
 }
 
 impl Cx<'_> {
+    /// Takes one of the suggestions left.
+    pub fn may_suggest(&mut self) -> bool {
+        let left = self.suggestions > 0;
+        self.suggestions = self.suggestions.saturating_sub(1);
+        left
+    }
+
+    /// The candidate closest to `wrong`, while suggestions last.
+    pub fn nearest<'n>(
+        &mut self,
+        candidates: impl IntoIterator<Item = &'n str>,
+        wrong: &str,
+    ) -> Option<String> {
+        self.may_suggest()
+            .then(|| crate::diag::nearest(candidates, wrong))
+            .flatten()
+    }
+
     /// Spends `n` units of the work budget; returns true when the budget is exhausted and the pass must stop.
     pub fn spend(&mut self, n: u64) -> bool {
         if let Some(d) = self.budget.spend(n) {
@@ -86,6 +109,7 @@ pub fn validate(
         files: external.files,
         budget,
         exhausted: false,
+        suggestions: SUGGESTIONS,
     };
     references::check(&mut cx);
     structure::check(&mut cx);

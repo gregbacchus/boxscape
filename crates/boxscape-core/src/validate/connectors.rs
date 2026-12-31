@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::connector::{Connector, RouteStyle};
 use crate::model::element::Found;
@@ -177,7 +177,7 @@ fn check_row(
     let Some((what, name, known)) = problem else {
         return true;
     };
-    let hint = nearest(known.iter().copied(), name).map_or_else(
+    let hint = cx.nearest(known.iter().copied(), name).map_or_else(
         || {
             if known.is_empty() {
                 "Only table and entity elements have rows and cells.".to_string()
@@ -222,7 +222,7 @@ fn bad_slot_or_anchor(
 ) {
     let anchors = Anchor::for_element(f.element);
     let loc = cx.spans.location(path, false);
-    if let Some(n) = nearest(slots.iter().copied(), slot) {
+    if let Some(n) = cx.nearest(slots.iter().copied(), slot) {
         cx.diags.push(
             Diagnostic::coded(
                 code::REF_UNKNOWN_SLOT,
@@ -231,7 +231,7 @@ fn bad_slot_or_anchor(
             .with_hint(format!("Did you mean '{n}'?"))
             .at(loc),
         );
-    } else if let Some(n) = nearest(names(&anchors), slot) {
+    } else if let Some(n) = cx.nearest(names(&anchors), slot) {
         cx.diags.push(
             Diagnostic::coded(
                 code::REF_UNKNOWN_ANCHOR,

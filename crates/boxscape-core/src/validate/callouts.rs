@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use super::Cx;
 use super::connectors::{attachment, check_attachment};
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::attachment::Target;
 use crate::model::callout::CalloutTarget;
 use crate::model::element::Found;
@@ -171,10 +171,12 @@ fn unknown(cx: &mut Cx<'_>, base: &str, r: &Ref, path: &str, by_id: &BTreeMap<&I
     if cx.skipped.contains(&r.id) {
         return;
     }
-    let hint = nearest(by_id.keys().map(|k| k.as_str()), r.id.as_str()).map_or_else(
-        || "Name an element or a connector.".to_string(),
-        |n| format!("Did you mean '{n}'?"),
-    );
+    let hint = cx
+        .nearest(by_id.keys().map(|k| k.as_str()), r.id.as_str())
+        .map_or_else(
+            || "Name an element or a connector.".to_string(),
+            |n| format!("Did you mean '{n}'?"),
+        );
     cx.diags.push(
         Diagnostic::coded(
             code::REF_UNKNOWN_ELEMENT,

@@ -19,14 +19,19 @@ pub fn check(cx: &mut Cx<'_>) {
                     "Run `boxscape icons install brands` (MCP: install_brand_icons).".to_string(),
                 )
             } else {
-                let Err(unknown) = crate::icons::find_in(icon, cx.brand) else {
+                if crate::icons::exists(icon, cx.brand) {
                     continue;
-                };
-                let hint = if unknown.suggestions.is_empty() {
+                }
+                let suggestions = cx
+                    .may_suggest()
+                    .then(|| crate::icons::find_in(icon, cx.brand).err())
+                    .flatten()
+                    .map_or_else(Vec::new, |u| u.suggestions);
+                let hint = if suggestions.is_empty() {
                     "Write library:name, with library ai, aws, azure, brand, file, gcp, k8s or lucide."
                     .to_string()
                 } else {
-                    format!("Did you mean {}?", unknown.suggestions.join(", "))
+                    format!("Did you mean {}?", suggestions.join(", "))
                 };
                 (
                     code::REF_UNKNOWN_ICON,

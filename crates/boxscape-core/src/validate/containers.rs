@@ -1,6 +1,6 @@
 //! Container validity: slot sets per kind and layout consistency (FR-012, FR-015, FR-015a).
 
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::container::{Container, LayoutMode};
 
 use super::Cx;
@@ -22,7 +22,7 @@ pub fn check(cx: &mut Cx<'_>) {
             let hint = if name == "icon" {
                 "The 'icon' slot is planned for feature 005 (mind maps, icons, SVG).".to_string()
             } else {
-                nearest(allowed.iter().copied(), name).map_or_else(
+                cx.nearest(allowed.iter().copied(), name).map_or_else(
                     || {
                         format!(
                             "A '{}' container has the slots: {}. The body is 'children'.",

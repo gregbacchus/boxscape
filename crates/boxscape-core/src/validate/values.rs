@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::element::{Edges, Element, Found};
 use crate::model::id::Id;
 use crate::value::{Amount, Length, Value};
@@ -177,10 +177,12 @@ fn check_target(
         if cx.skipped.contains(&target.id) {
             return;
         }
-        let hint = nearest(by_id.keys().map(|i| i.as_str()), target.id.as_str()).map_or_else(
-            || "Check that the element is defined.".to_string(),
-            |n| format!("Did you mean '{n}'?"),
-        );
+        let hint = cx
+            .nearest(by_id.keys().map(|i| i.as_str()), target.id.as_str())
+            .map_or_else(
+                || "Check that the element is defined.".to_string(),
+                |n| format!("Did you mean '{n}'?"),
+            );
         let d = Diagnostic::coded(
             code::REF_UNKNOWN_ELEMENT,
             format!("Unknown element '{}'.", target.id),
@@ -198,7 +200,7 @@ fn check_target(
     if slots.contains(&slot) {
         return;
     }
-    let hint = nearest(slots.iter().copied(), slot).map_or_else(
+    let hint = cx.nearest(slots.iter().copied(), slot).map_or_else(
         || {
             if slots.is_empty() {
                 format!(
