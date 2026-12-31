@@ -694,7 +694,7 @@ pub mod code {
         ),
         (
             "svg.unsafe",
-            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, text, or an element other than shapes, gradients, clip paths and styles.",
+            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, a dash pattern, text, or an element other than shapes, gradients, clip paths and styles.",
         ),
         (
             "svg.no_bounds",

@@ -39,7 +39,11 @@ impl Canvas {
         };
         // Art is drawn shape by shape, so its cost grows with both.
         let shapes = u64::try_from(art.normalized.matches('<').count()).unwrap_or(u64::MAX);
-        self.spend(area(r).saturating_mul(1 + shapes / 64))?;
+        // Each `<use>` may draw everything again.
+        let uses = art.normalized.matches("<use").count();
+        let repeats = u64::try_from(uses).unwrap_or(u64::MAX).saturating_add(1);
+        let cost = area(r).saturating_mul(1 + shapes / 64);
+        self.spend(cost.saturating_mul(repeats))?;
         let tree = parse(&art.normalized).ok_or_else(failed)?;
         let placed = crate::svg::place(
             art.view,
