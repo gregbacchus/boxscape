@@ -23,6 +23,10 @@ const FIXED: &[(&str, &str)] = &[
     ),
     ("color.line", "Connector line color."),
     (
+        "color.leader",
+        "Callout lead-line color; quieter than connectors.",
+    ),
+    (
         "color.container.fill",
         "Fill of containers (groups, cards, panels, lanes).",
     ),
@@ -55,6 +59,10 @@ const FIXED: &[(&str, &str)] = &[
     ("font.md", "Body text size."),
     ("font.lg", "Large text size."),
     ("marker.md", "Connector end-marker size."),
+    (
+        "marker.leader",
+        "Size of the marker at the target of a callout's lead-line.",
+    ),
     ("jump.md", "Line-jump (hop) size."),
     (
         "size.box.width",
@@ -63,6 +71,10 @@ const FIXED: &[(&str, &str)] = &[
     (
         "size.box.height",
         "Height of a box that has no `size`: a length, or `fit` for the text height.",
+    ),
+    (
+        "size.callout.max-width",
+        "Width above which callout text wraps: the default `max-width` style of callouts.",
     ),
     (
         "size.table.max-width",

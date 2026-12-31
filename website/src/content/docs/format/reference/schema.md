@@ -13,10 +13,13 @@ A whole diagram document.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `boxscape` | string | yes | Format version, `"MAJOR.MINOR"`. |
+| `callouts` | object | no | Callouts, keyed by id. |
 | `canvas` | `Canvas` | no | Canvas settings. |
 | `connectors` | object | no | Connectors, keyed by id. |
 | `description` | string | no | Accessible description of the whole diagram. |
 | `elements` | object | no | Root-space elements, keyed by id, in authored order (the order of an auto-layout). |
+| `legend` | `Legend` | no | The list of numbered notes. |
+| `markers` | object | no | Extra numbered markers, keyed by id. |
 | `source` | string | no | Absolute http(s) URL of the source. |
 | `styles` | list of `Rule` | no | Diagram-level stylesheet (cascade layer 2), in source order. |
 | `theme` | list of string | no | Ordered theme `extends` list (later overrides earlier). |
@@ -46,6 +49,30 @@ An entity column; drawn as one row.
 | `references` | string | no | `entity.column` this column refers to; checked, never drawn. |
 | `style` | `Style` | no | Inline style for the row. |
 | `type` | string | yes | The data type, free text. |
+
+### `Branch`
+
+A further branch of a fragment.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `steps` | list of `Step` | yes | What happens in it. |
+| `text` | string | yes | The guard. |
+
+### `Callout`
+
+A callout; without a target it is a note.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `at` | list of `Value` | no | The center of the box; absent places it automatically beside the target. |
+| `class` | list of string | no | Classes, for styling. |
+| `description` | string | no | Accessible description. |
+| `marker` | string | no | The number or short label that ties this note to a marker. With a legend, the note is listed
+there instead of being drawn. |
+| `style` | `Style` | no | Inline style. |
+| `target` | `CalloutTarget` | no | What the lead-line points at. |
+| `text` | string | yes | The text. |
 
 ### `Canvas`
 
@@ -84,6 +111,17 @@ How many rows of one end relate to one row of the other.
 | `exactly-one` | Exactly one. |
 | `zero-or-many` | Any number. |
 | `one-or-many` | At least one. |
+
+### `CellSchema`
+
+The schema of a cell: a string or a mapping.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `badge` | string | no |  |
+| `class` | list of string | no |  |
+| `style` | `Style` | no |  |
+| `text` | string | yes |  |
 
 ### `Column`
 
@@ -132,6 +170,7 @@ The extra properties of `type: container`.
 |---|---|---|---|
 | `children` | object | no | The body content. |
 | `clip` | boolean | no | Whether overflow is hidden (default false). |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `kind` | `ContainerKind` | no | Selects the slot set (default `group`). |
 | `layout` | `Layout` | no | How children are laid out. |
 | `padding` | `Edges` | no | Inner padding. |
@@ -186,6 +225,7 @@ A shape with optional text.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `badge` | `PartsSchema` | no | Badges: decorations centered on outline points of the box. |
+| `icon` | string | no | A `library:name` icon drawn before the text. |
 | `shape` | `Shape` | no | The outline shape. |
 | `text` | `PartsSchema` | no | Text content: one text at `center`, or texts at several positions. |
 | `type` | string | yes |  |
@@ -197,6 +237,32 @@ Free text with no outline.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `text` | string | yes | Text content. |
+| `type` | string | yes |  |
+
+#### `type: icon`
+
+A named icon from a library, with an optional caption below it.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `icon` | string | yes | `library:name`. |
+| `text` | string | no | The caption. |
+| `type` | string | yes |  |
+
+#### `type: svg`
+
+Custom SVG art with named anchors.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `type` | string | yes |  |
+
+#### `type: sequence`
+
+An interaction over time.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
 | `type` | string | yes |  |
 
 #### `type: container`
@@ -239,7 +305,34 @@ An entity of an entity-relationship diagram.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `columns` | object | yes | Columns by name, in authored order. |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `title` | string | no | Heading; the element id when absent. |
+
+### `Fragment`
+
+A frame around steps.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Style classes. |
+| `else` | list of `Branch` | yes | Further branches. |
+| `fragment` | `FragmentKind` | yes | The operator. |
+| `steps` | list of `Step` | yes | What happens in it. |
+| `text` | string | yes | The guard or title. |
+
+### `FragmentKind` values
+
+The operator of a fragment.
+
+| Value | Meaning |
+|---|---|
+| `alt` | Alternatives. |
+| `opt` | Optional. |
+| `loop` | Repeated. |
+| `par` | In parallel. |
+| `critical` | Not to be interrupted. |
+| `break` | Leaves the enclosing interaction. |
+| `group` | A plain labeled group. |
 
 ### `Jumps` values
 
@@ -318,6 +411,17 @@ The layout mode of a container's children.
 | `flow` | Wraps on overflow. |
 | `grid` | A grid with a fixed number of columns. |
 
+### `Legend`
+
+The list of numbered notes.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `at` | list of `Value` | no | The center; absent places it below the diagram, on the left. |
+| `class` | list of string | no | Classes, for styling. |
+| `style` | `Style` | no | Inline style. |
+| `title` | string | yes | The heading. |
+
 ### `Marker` values
 
 The end-marker catalog (FR-029a).
@@ -343,6 +447,33 @@ The end-marker catalog (FR-029a).
 | `zero-or-many` | Crow's-foot: any number (circle and foot). |
 | `one-or-many` | Crow's-foot: at least one (bar and foot). |
 
+### `Message`
+
+A message between participants, or to or from outside the diagram.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `activate` | boolean | yes | The receiver starts an activation. |
+| `class` | list of string | yes | Style classes. |
+| `create` | boolean | yes | The receiver begins to exist here. |
+| `deactivate` | boolean | yes | The sender ends its latest activation. |
+| `destroy` | boolean | yes | The receiver ceases to exist here. |
+| `from` | string | no | The sender; absent for a found message. |
+| `text` | string | yes | The label. |
+| `to` | string | no | The receiver; absent for a lost message. |
+| `type` | `MessageKind` | yes | What the message is. |
+
+### `MessageKind` values
+
+What a message is.
+
+| Value | Meaning |
+|---|---|
+| `sync` | A call: a solid line with a filled head. |
+| `async` | A one-way send: a solid line with an open head. |
+| `reply` | An answer: a dashed line with an open head. |
+| `stream` | An answer that arrives in parts: a dashed line with two open heads. |
+
 ### `Notation` values
 
 How cardinality is drawn.
@@ -352,6 +483,45 @@ How cardinality is drawn.
 | `crowfoot` | Crow's-foot end markers (default). |
 | `uml` | UML multiplicity labels. |
 
+### `Note`
+
+A note.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Style classes. |
+| `note` | string | yes | The words. |
+
+Over one participant, or spanning from the first to the last listed.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `over` | list of string | yes |  |
+
+Left of a participant.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `left-of` | string | yes |  |
+
+Right of a participant.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `right-of` | string | yes |  |
+
+### `NoteMarker`
+
+A badge on a target, repeating the label of a note.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | no | Classes, for styling. |
+| `description` | string | no | Accessible description. |
+| `label` | string | yes | The label of the note this points to. |
+| `style` | `Style` | no | Inline style. |
+| `target` | `CalloutTarget` | yes | Where the badge sits. |
+
 ### `PartFullSchema`
 
 | Property | Type | Required | Description |
@@ -359,6 +529,38 @@ How cardinality is drawn.
 | `class` | list of string | no |  |
 | `style` | `Style` | no |  |
 | `text` | string | yes |  |
+
+### `Participant`
+
+One participant.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Style classes. |
+| `icon` | string | no | A `library:name` icon above the name. |
+| `kind` | `ParticipantKind` | yes | The look. |
+| `text` | string | yes | The name shown. |
+
+### `ParticipantGroup`
+
+A named band behind adjacent participants.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `participants` | list of string | yes | Its participants, which must be next to each other. |
+| `text` | string | yes | The band's title. |
+
+### `ParticipantKind` values
+
+The look of a participant's head.
+
+| Value | Meaning |
+|---|---|
+| `service` | A rectangle. |
+| `actor` | A person, with no outline. |
+| `database` | A cylinder. |
+| `queue` | A lying cylinder. |
+| `boundary` | A dashed rectangle, for a system that is not yours. |
 
 ### `Place` values
 
@@ -371,6 +573,16 @@ Which point of an element is placed at its `at` position, on one axis (feature 0
 | `start` | Left or top edge. |
 | `center` | The middle (the default). |
 | `end` | Right or bottom edge. |
+
+### `Reference`
+
+A reference to another interaction.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `class` | list of string | yes | Style classes. |
+| `over` | list of string | yes | The participants it covers. |
+| `ref` | string | yes | Its name. |
 
 ### `Route`
 
@@ -412,6 +624,17 @@ One stylesheet rule: a selector and the properties it sets.
 | `select` | string | yes | The selector (contracts/theme-rules.md). |
 | `set` | `Style` | yes | The properties set. |
 
+### `Sequence`
+
+An interaction between participants, over time.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `autonumber` | boolean | yes | Number the messages. |
+| `groups` | object | yes | Named bands behind adjacent participants. |
+| `participants` | object | yes | Who takes part, by id, left to right. |
+| `steps` | list of `Step` | yes | What happens, in order. |
+
 ### `Shape` values
 
 The built-in box shapes (FR-008a).
@@ -436,6 +659,57 @@ The side of an element a route leaves from or enters at.
 | `bottom` | Bottom. |
 | `left` | Left. |
 
+### `Step`
+
+One thing that happens.
+
+A section heading across the diagram.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `divider` | string | yes | The heading. |
+
+Time passing.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `delay` | string | yes | How it reads. |
+
+### `Svg`
+
+Custom art.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `anchors` | object | yes | Named points in `viewBox` coordinates, for connectors. |
+| `fit` | `SvgFit` | yes | How it is scaled. |
+| `source` | `SvgSource` | yes | The art. |
+
+### `SvgFit` values
+
+How the art takes the element's box.
+
+| Value | Meaning |
+|---|---|
+| `contain` | Keeps the proportions, centered. |
+| `stretch` | Fills the box. |
+
+### `SvgSource`
+
+Where the art comes from.
+
+The SVG document itself.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `inline` | string | yes |  |
+
+A `./` path beside the diagram, read by the caller.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `file` | string | yes |  |
+
 ### `Table`
 
 A table: columns and rows of cells.
@@ -443,6 +717,7 @@ A table: columns and rows of cells.
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `columns` | object | yes | Columns by id, in authored order. |
+| `icon` | string | no | A `library:name` icon drawn before the title. |
 | `row-styles` | object | yes | Classes and style by row id. |
 | `rows` | object | yes | Rows by id, in authored order; each maps column id to cell. |
 | `title` | string | no | Caption row above the header. |

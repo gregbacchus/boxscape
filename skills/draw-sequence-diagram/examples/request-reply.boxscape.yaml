@@ -1,0 +1,22 @@
+# title: A request and its reply
+# description: The smallest sequence diagram: a call, its answer and the activation between them.
+# tags: sequence, interaction, starter, reply, request
+boxscape: "0.1"
+title: A request and its reply
+
+elements:
+  call:
+    type: sequence
+    participants:
+      client: Client
+      server: Server
+    steps:
+      - from: client
+        to: server
+        text: GET /orders
+        activate: true
+      - from: server
+        to: client
+        text: 200 OK
+        type: reply
+        deactivate: true

@@ -2,6 +2,7 @@
 //!
 
 mod docs;
+mod icons;
 mod metrics;
 
 use std::path::{Path, PathBuf};
@@ -83,6 +84,19 @@ fn main() -> ExitCode {
                 ExitCode::from(1)
             }
         },
+        Some("icons") => {
+            let Some(dir) = std::env::args().nth(2) else {
+                eprintln!("usage: cargo xtask icons DIR");
+                return ExitCode::from(2);
+            };
+            match icons::write(&repo_root(), Path::new(&dir)) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("xtask icons: {e}");
+                    ExitCode::from(1)
+                }
+            }
+        }
         Some("metrics") => {
             let args: Vec<String> = std::env::args().skip(2).collect();
             let fonts = match args.as_slice() {

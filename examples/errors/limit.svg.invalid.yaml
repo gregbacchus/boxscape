@@ -1,0 +1,8 @@
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>

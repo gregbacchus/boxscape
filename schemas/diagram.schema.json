@@ -8,6 +8,16 @@
       "description": "Format version, `\"MAJOR.MINOR\"`.",
       "type": "string"
     },
+    "callouts": {
+      "description": "Callouts, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/Callout"
+        }
+      }
+    },
     "canvas": {
       "description": "Canvas settings.",
       "anyOf": [
@@ -43,6 +53,27 @@
       "patternProperties": {
         "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
           "$ref": "#/$defs/Element"
+        }
+      }
+    },
+    "legend": {
+      "description": "The list of numbered notes.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Legend"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "markers": {
+      "description": "Extra numbered markers, keyed by id.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Za-z][A-Za-z0-9_-]{0,63}$": {
+          "$ref": "#/$defs/NoteMarker"
         }
       }
     },
@@ -161,6 +192,113 @@
         "key",
         "nullable",
         "class"
+      ]
+    },
+    "Branch": {
+      "description": "A further branch of a fragment.",
+      "type": "object",
+      "properties": {
+        "steps": {
+          "description": "What happens in it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "text": {
+          "description": "The guard.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "steps"
+      ]
+    },
+    "Callout": {
+      "description": "A callout; without a target it is a note.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The center of the box; absent places it automatically beside the target.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "marker": {
+          "description": "The number or short label that ties this note to a marker. With a legend, the note is listed\nthere instead of being drawn.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "description": "What the lead-line points at.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalloutTarget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "CalloutTarget": {
+      "description": "What a callout's lead-line points at.",
+      "anyOf": [
+        {
+          "description": "A point `[x, y]` in diagram space.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        {
+          "description": "An element, anchor, row or cell (`api.top`, `orders.rows.id`), or a fraction along a\nconnector (`query@0.25`; the midpoint without `@`).",
+          "type": "string"
+        }
       ]
     },
     "Canvas": {
@@ -504,6 +642,13 @@
           "description": "Whether overflow is hidden (default false).",
           "type": "boolean"
         },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "kind": {
           "description": "Selects the slot set (default `group`).",
           "$ref": "#/$defs/ContainerKind"
@@ -756,6 +901,13 @@
                 }
               ]
             },
+            "icon": {
+              "description": "A `library:name` icon drawn before the text.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "shape": {
               "description": "The outline shape.",
               "$ref": "#/$defs/Shape"
@@ -796,6 +948,59 @@
           "required": [
             "type",
             "text"
+          ]
+        },
+        {
+          "description": "A named icon from a library, with an optional caption below it.",
+          "type": "object",
+          "properties": {
+            "icon": {
+              "description": "`library:name`.",
+              "type": "string"
+            },
+            "text": {
+              "description": "The caption.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "const": "icon"
+            }
+          },
+          "required": [
+            "type",
+            "icon"
+          ]
+        },
+        {
+          "description": "Custom SVG art with named anchors.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "svg"
+            }
+          },
+          "$ref": "#/$defs/Svg",
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "An interaction over time.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "sequence"
+            }
+          },
+          "$ref": "#/$defs/Sequence",
+          "required": [
+            "type"
           ]
         },
         {
@@ -884,6 +1089,13 @@
             }
           }
         },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "title": {
           "description": "Heading; the element id when absent.",
           "type": [
@@ -894,6 +1106,88 @@
       },
       "required": [
         "columns"
+      ]
+    },
+    "Fragment": {
+      "description": "A frame around steps.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Style classes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "else": {
+          "description": "Further branches.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Branch"
+          }
+        },
+        "fragment": {
+          "description": "The operator.",
+          "$ref": "#/$defs/FragmentKind"
+        },
+        "steps": {
+          "description": "What happens in it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "text": {
+          "description": "The guard or title.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fragment",
+        "text",
+        "steps",
+        "else",
+        "class"
+      ]
+    },
+    "FragmentKind": {
+      "description": "The operator of a fragment.",
+      "oneOf": [
+        {
+          "description": "Alternatives.",
+          "type": "string",
+          "const": "alt"
+        },
+        {
+          "description": "Optional.",
+          "type": "string",
+          "const": "opt"
+        },
+        {
+          "description": "Repeated.",
+          "type": "string",
+          "const": "loop"
+        },
+        {
+          "description": "In parallel.",
+          "type": "string",
+          "const": "par"
+        },
+        {
+          "description": "Not to be interrupted.",
+          "type": "string",
+          "const": "critical"
+        },
+        {
+          "description": "Leaves the enclosing interaction.",
+          "type": "string",
+          "const": "break"
+        },
+        {
+          "description": "A plain labeled group.",
+          "type": "string",
+          "const": "group"
+        }
       ]
     },
     "Jumps": {
@@ -1116,6 +1410,49 @@
         }
       ]
     },
+    "Legend": {
+      "description": "The list of numbered notes.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The center; absent places it below the diagram, on the left.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Value"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "title": {
+          "description": "The heading.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
     "Length": {
       "description": "A number of diagram units, or a $token.",
       "oneOf": [
@@ -1226,6 +1563,91 @@
         }
       ]
     },
+    "Message": {
+      "description": "A message between participants, or to or from outside the diagram.",
+      "type": "object",
+      "properties": {
+        "activate": {
+          "description": "The receiver starts an activation.",
+          "type": "boolean"
+        },
+        "class": {
+          "description": "Style classes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "create": {
+          "description": "The receiver begins to exist here.",
+          "type": "boolean"
+        },
+        "deactivate": {
+          "description": "The sender ends its latest activation.",
+          "type": "boolean"
+        },
+        "destroy": {
+          "description": "The receiver ceases to exist here.",
+          "type": "boolean"
+        },
+        "from": {
+          "description": "The sender; absent for a found message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "The label.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The receiver; absent for a lost message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "What the message is.",
+          "$ref": "#/$defs/MessageKind"
+        }
+      },
+      "required": [
+        "text",
+        "type",
+        "activate",
+        "deactivate",
+        "create",
+        "destroy",
+        "class"
+      ]
+    },
+    "MessageKind": {
+      "description": "What a message is.",
+      "oneOf": [
+        {
+          "description": "A call: a solid line with a filled head.",
+          "type": "string",
+          "const": "sync"
+        },
+        {
+          "description": "A one-way send: a solid line with an open head.",
+          "type": "string",
+          "const": "async"
+        },
+        {
+          "description": "An answer: a dashed line with an open head.",
+          "type": "string",
+          "const": "reply"
+        },
+        {
+          "description": "An answer that arrives in parts: a dashed line with two open heads.",
+          "type": "string",
+          "const": "stream"
+        }
+      ]
+    },
     "Notation": {
       "description": "How cardinality is drawn.",
       "oneOf": [
@@ -1239,6 +1661,111 @@
           "type": "string",
           "const": "uml"
         }
+      ]
+    },
+    "Note": {
+      "description": "A note.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Style classes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "description": "The words.",
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "description": "Over one participant, or spanning from the first to the last listed.",
+          "type": "object",
+          "properties": {
+            "over": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "over"
+          ]
+        },
+        {
+          "description": "Left of a participant.",
+          "type": "object",
+          "properties": {
+            "left-of": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "left-of"
+          ]
+        },
+        {
+          "description": "Right of a participant.",
+          "type": "object",
+          "properties": {
+            "right-of": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "right-of"
+          ]
+        }
+      ],
+      "required": [
+        "note",
+        "class"
+      ]
+    },
+    "NoteMarker": {
+      "description": "A badge on a target, repeating the label of a note.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Classes, for styling.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": {
+          "description": "Accessible description.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "description": "The label of the note this points to.",
+          "type": "string"
+        },
+        "style": {
+          "description": "Inline style.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Style"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "description": "Where the badge sits.",
+          "$ref": "#/$defs/CalloutTarget"
+        }
+      },
+      "required": [
+        "label",
+        "target"
       ]
     },
     "Num": {
@@ -1287,6 +1814,90 @@
         }
       ]
     },
+    "Participant": {
+      "description": "One participant.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Style classes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "icon": {
+          "description": "A `library:name` icon above the name.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "The look.",
+          "$ref": "#/$defs/ParticipantKind"
+        },
+        "text": {
+          "description": "The name shown.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "kind",
+        "class"
+      ]
+    },
+    "ParticipantGroup": {
+      "description": "A named band behind adjacent participants.",
+      "type": "object",
+      "properties": {
+        "participants": {
+          "description": "Its participants, which must be next to each other.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "text": {
+          "description": "The band's title.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "participants"
+      ]
+    },
+    "ParticipantKind": {
+      "description": "The look of a participant's head.",
+      "oneOf": [
+        {
+          "description": "A rectangle.",
+          "type": "string",
+          "const": "service"
+        },
+        {
+          "description": "A person, with no outline.",
+          "type": "string",
+          "const": "actor"
+        },
+        {
+          "description": "A cylinder.",
+          "type": "string",
+          "const": "database"
+        },
+        {
+          "description": "A lying cylinder.",
+          "type": "string",
+          "const": "queue"
+        },
+        {
+          "description": "A dashed rectangle, for a system that is not yours.",
+          "type": "string",
+          "const": "boundary"
+        }
+      ]
+    },
     "PartsSchema": {
       "description": "The schema of a `text` or `badge` value: a string, or a map from position to a string or a part.",
       "anyOf": [
@@ -1319,6 +1930,35 @@
           "type": "string",
           "const": "end"
         }
+      ]
+    },
+    "Reference": {
+      "description": "A reference to another interaction.",
+      "type": "object",
+      "properties": {
+        "class": {
+          "description": "Style classes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "over": {
+          "description": "The participants it covers.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ref": {
+          "description": "Its name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "over",
+        "class"
       ]
     },
     "Route": {
@@ -1464,6 +2104,43 @@
         }
       ]
     },
+    "Sequence": {
+      "description": "An interaction between participants, over time.",
+      "type": "object",
+      "properties": {
+        "autonumber": {
+          "description": "Number the messages.",
+          "type": "boolean"
+        },
+        "groups": {
+          "description": "Named bands behind adjacent participants.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ParticipantGroup"
+          }
+        },
+        "participants": {
+          "description": "Who takes part, by id, left to right.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Participant"
+          }
+        },
+        "steps": {
+          "description": "What happens, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        }
+      },
+      "required": [
+        "autonumber",
+        "participants",
+        "groups",
+        "steps"
+      ]
+    },
     "Shape": {
       "description": "The built-in box shapes (FR-008a).",
       "oneOf": [
@@ -1537,12 +2214,137 @@
         }
       ]
     },
+    "Step": {
+      "description": "One thing that happens.",
+      "anyOf": [
+        {
+          "description": "A frame around steps.",
+          "$ref": "#/$defs/Fragment"
+        },
+        {
+          "description": "A note.",
+          "$ref": "#/$defs/Note"
+        },
+        {
+          "description": "A reference to another interaction.",
+          "$ref": "#/$defs/Reference"
+        },
+        {
+          "description": "A section heading across the diagram.",
+          "type": "object",
+          "properties": {
+            "divider": {
+              "description": "The heading.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "divider"
+          ]
+        },
+        {
+          "description": "Time passing.",
+          "type": "object",
+          "properties": {
+            "delay": {
+              "description": "How it reads.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "delay"
+          ]
+        },
+        {
+          "description": "A message.",
+          "$ref": "#/$defs/Message"
+        }
+      ]
+    },
     "Style": {
       "description": "A flat map of style properties (`fill`, `font.size`, ...), sorted by name in canonical form.",
       "type": "object",
       "additionalProperties": {
         "$ref": "#/$defs/Scalar"
       }
+    },
+    "Svg": {
+      "description": "Custom art.",
+      "type": "object",
+      "properties": {
+        "anchors": {
+          "description": "Named points in `viewBox` coordinates, for connectors.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 2,
+            "minItems": 2
+          }
+        },
+        "fit": {
+          "description": "How it is scaled.",
+          "$ref": "#/$defs/SvgFit"
+        },
+        "source": {
+          "description": "The art.",
+          "$ref": "#/$defs/SvgSource"
+        }
+      },
+      "required": [
+        "source",
+        "fit",
+        "anchors"
+      ]
+    },
+    "SvgFit": {
+      "description": "How the art takes the element's box.",
+      "oneOf": [
+        {
+          "description": "Keeps the proportions, centered.",
+          "type": "string",
+          "const": "contain"
+        },
+        {
+          "description": "Fills the box.",
+          "type": "string",
+          "const": "stretch"
+        }
+      ]
+    },
+    "SvgSource": {
+      "description": "Where the art comes from.",
+      "oneOf": [
+        {
+          "description": "The SVG document itself.",
+          "type": "object",
+          "properties": {
+            "inline": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "inline"
+          ]
+        },
+        {
+          "description": "A `./` path beside the diagram, read by the caller.",
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ]
+        }
+      ]
     },
     "Table": {
       "description": "A table: columns and rows of cells.",
@@ -1557,6 +2359,13 @@
               "$ref": "#/$defs/Column"
             }
           }
+        },
+        "icon": {
+          "description": "A `library:name` icon drawn before the title.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "row-styles": {
           "description": "Classes and style by row id.",

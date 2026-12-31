@@ -1,0 +1,14 @@
+boxscape: "0.1"
+title: T
+elements:
+  api:
+    type: box
+callouts:
+  a:
+    text: First
+    marker: "1"
+    target: api
+  b:
+    text: Second
+    marker: "1"
+    target: api

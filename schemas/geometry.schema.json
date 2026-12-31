@@ -78,6 +78,46 @@
         "text"
       ]
     },
+    "CalloutGeometry": {
+      "description": "A placed callout.",
+      "type": "object",
+      "properties": {
+        "bar": {
+          "description": "The accent bar, on the side the lead-line leaves from (the left of a note).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "box": {
+          "description": "The box in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "leader": {
+          "description": "The lead-line to the target; absent for a note.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Leader"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Its wrapped text.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text"
+      ]
+    },
     "CellGeometry": {
       "description": "One table cell.",
       "type": "object",
@@ -323,11 +363,33 @@
           "description": "Content box (inside padding and reserved slots).",
           "$ref": "#/$defs/Rect"
         },
+        "icon": {
+          "description": "Where the icon of an `icon` element is drawn (feature 010).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "origin": {
           "description": "For containers: the local origin, in diagram space. Children's `at` coordinates are measured from\nit; it differs from the content box's corner when the container pans (a `fit` axis).",
           "anyOf": [
             {
               "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sequence": {
+          "description": "Parts of a sequence diagram (feature 011).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SequenceGeometry"
             },
             {
               "type": "null"
@@ -422,6 +484,24 @@
         "merged"
       ]
     },
+    "IconGeometry": {
+      "description": "A placed icon.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The square it is drawn in, in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "name": {
+          "description": "`library:name`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "box"
+      ]
+    },
     "LabelBox": {
       "description": "A connector label's box.",
       "type": "object",
@@ -443,6 +523,79 @@
         "text",
         "box",
         "position"
+      ]
+    },
+    "Leader": {
+      "description": "A straight lead-line.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "The end on the callout box.",
+          "$ref": "#/$defs/Point"
+        },
+        "marker": {
+          "description": "The marker at the target.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerOutline"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "description": "The end on the target.",
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "LegendEntry": {
+      "description": "A row of the legend.",
+      "type": "object",
+      "properties": {
+        "marker": {
+          "description": "The badge.",
+          "$ref": "#/$defs/MarkerBadge"
+        },
+        "text": {
+          "description": "The note's text.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "marker",
+        "text"
+      ]
+    },
+    "LegendGeometry": {
+      "description": "The list of numbered notes.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The box in diagram space.",
+          "$ref": "#/$defs/Rect"
+        },
+        "entries": {
+          "description": "One row per note, in label order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LegendEntry"
+          }
+        },
+        "title": {
+          "description": "The heading.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "title",
+        "entries"
       ]
     },
     "Location": {
@@ -490,6 +643,24 @@
       },
       "required": [
         "path"
+      ]
+    },
+    "MarkerBadge": {
+      "description": "A numbered badge.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The circle, or pill for a long label.",
+          "$ref": "#/$defs/Rect"
+        },
+        "label": {
+          "description": "The label, centered in it.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "label"
       ]
     },
     "MarkerFill": {
@@ -704,6 +875,13 @@
       "description": "The resolved diagram.",
       "type": "object",
       "properties": {
+        "callouts": {
+          "description": "Callouts by id.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/CalloutGeometry"
+          }
+        },
         "canvas": {
           "description": "The canvas rectangle.",
           "$ref": "#/$defs/Rect"
@@ -720,6 +898,24 @@
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/ElementGeometry"
+          }
+        },
+        "legend": {
+          "description": "The legend.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegendGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "markers": {
+          "description": "Numbered badges, by marker id, or by callout id for a badge at a note's own target.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MarkerBadge"
           }
         }
       },
@@ -766,6 +962,293 @@
       "required": [
         "from",
         "to"
+      ]
+    },
+    "SequenceBox": {
+      "description": "A rectangle with optional text: a group band, activation, note or reference.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The rectangle.",
+          "$ref": "#/$defs/Rect"
+        },
+        "tab": {
+          "description": "The `ref` corner label of a reference.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SequenceTab"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Its words.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "box"
+      ]
+    },
+    "SequenceFragment": {
+      "description": "A frame around steps.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The frame.",
+          "$ref": "#/$defs/Rect"
+        },
+        "guards": {
+          "description": "Guards, the first beside the corner and one under each separator.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextBox"
+          }
+        },
+        "separators": {
+          "description": "The tops of the further branches.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Num"
+          }
+        },
+        "tab": {
+          "description": "The operator in its corner.",
+          "$ref": "#/$defs/SequenceTab"
+        }
+      },
+      "required": [
+        "box",
+        "tab",
+        "guards",
+        "separators"
+      ]
+    },
+    "SequenceGeometry": {
+      "description": "A sequence diagram, in diagram space.",
+      "type": "object",
+      "properties": {
+        "activations": {
+          "description": "Activation bars, outer before inner.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "fragments": {
+          "description": "Frames, outer before inner.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceFragment"
+          }
+        },
+        "groups": {
+          "description": "Bands behind grouped participants.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "messages": {
+          "description": "Messages in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceMessage"
+          }
+        },
+        "notes": {
+          "description": "Notes and references, in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "participants": {
+          "description": "Participants, left to right.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceParticipant"
+          }
+        },
+        "rules": {
+          "description": "Dividers and delays, in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceRule"
+          }
+        }
+      },
+      "required": [
+        "participants",
+        "groups",
+        "activations",
+        "fragments",
+        "messages",
+        "notes",
+        "rules"
+      ]
+    },
+    "SequenceMessage": {
+      "description": "One message.",
+      "type": "object",
+      "properties": {
+        "destroy": {
+          "description": "The cross where the receiver ends.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "found": {
+          "description": "It comes from outside the diagram.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "`sync`, `async`, `reply` or `stream`.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "It goes outside the diagram.",
+          "type": "boolean"
+        },
+        "points": {
+          "description": "The line, from sender to receiver; four points for a message to itself.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "text": {
+          "description": "The label, with its number.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "points",
+        "kind",
+        "found",
+        "lost"
+      ]
+    },
+    "SequenceParticipant": {
+      "description": "A participant: its head and lifeline.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The head.",
+          "$ref": "#/$defs/Rect"
+        },
+        "figure": {
+          "description": "Where a person is drawn, for an actor without an icon.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "icon": {
+          "description": "The icon above the name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Its id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`service`, `actor`, `database`, `queue` or `boundary`.",
+          "type": "string"
+        },
+        "lifeline": {
+          "description": "Top and bottom of the lifeline.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "text": {
+          "description": "The name.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "box",
+        "text",
+        "lifeline"
+      ]
+    },
+    "SequenceRule": {
+      "description": "A divider or a delay across the diagram.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The band.",
+          "$ref": "#/$defs/Rect"
+        },
+        "delay": {
+          "description": "A delay rather than a section divider.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "Its words.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text",
+        "delay"
+      ]
+    },
+    "SequenceTab": {
+      "description": "The labeled corner of a frame.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The corner box.",
+          "$ref": "#/$defs/Rect"
+        },
+        "text": {
+          "description": "The operator.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text"
       ]
     },
     "Severity": {
@@ -820,6 +1303,17 @@
         "box": {
           "description": "The band rectangle in diagram space.",
           "$ref": "#/$defs/Rect"
+        },
+        "icon": {
+          "description": "The icon before the text.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "text": {
           "description": "The slot content's text block, when it has text.",

@@ -1,0 +1,9 @@
+boxscape: "0.1"
+title: T
+elements:
+  api:
+    type: box
+markers:
+  spot:
+    label: "7"
+    target: api

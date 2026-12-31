@@ -1,12 +1,15 @@
 //! The diagram model: typed data read from the document tree and written back canonically.
 
 pub mod attachment;
+pub mod callout;
 pub mod connector;
 pub mod container;
 pub mod diagram;
 pub mod element;
 pub mod from_node;
 pub mod id;
+pub mod sequence;
+pub mod svg;
 pub mod table;
 pub mod theme;
 

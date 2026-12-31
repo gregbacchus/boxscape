@@ -32,6 +32,13 @@ enum Kind {
 
 const PROPERTIES: &[(&str, Kind)] = &[
     ("align", Kind::Enum(&["start", "center", "end", "stretch"])),
+    ("callout.bar", Kind::Length),
+    ("callout.bar.color", Kind::Color),
+    ("callout.gap", Kind::PositiveLength),
+    (
+        "callout.side",
+        Kind::Enum(&["right", "left", "top", "bottom"]),
+    ),
     ("cardinality.notation", Kind::Enum(&["crowfoot", "uml"])),
     ("column.width", Kind::ColumnWidth),
     ("fill", Kind::Color),
@@ -46,6 +53,22 @@ const PROPERTIES: &[(&str, Kind)] = &[
     ("jump.shape", Kind::Enum(&["arc", "gap", "square"])),
     ("jump.size", Kind::PositiveLength),
     ("label.padding", Kind::Length),
+    ("leader.color", Kind::Color),
+    (
+        "leader.end",
+        Kind::Enum(&[
+            "none",
+            "dot",
+            "circle",
+            "arrow",
+            "arrow-open",
+            "vee",
+            "square",
+            "diamond",
+            "bar",
+        ]),
+    ),
+    ("leader.style", Kind::Enum(&["solid", "dashed", "dotted"])),
     ("line.height", Kind::Positive),
     ("margin", Kind::Edges),
     ("marker.size", Kind::PositiveLength),

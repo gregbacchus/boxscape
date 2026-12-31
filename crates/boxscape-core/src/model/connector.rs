@@ -480,7 +480,7 @@ pub struct Connector {
     pub style: Option<Style>,
 }
 
-fn ser_ref<S: Serializer>(r: &Ref, s: S) -> Result<S::Ok, S::Error> {
+pub(super) fn ser_ref<S: Serializer>(r: &Ref, s: S) -> Result<S::Ok, S::Error> {
     s.serialize_str(&r.to_string())
 }
 

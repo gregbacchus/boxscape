@@ -1,0 +1,64 @@
+boxscape: "0.1"
+title: A sub-agent's life
+
+elements:
+  run:
+    type: sequence
+    participants:
+      lead:
+        text: Lead agent
+        icon: ai:orchestrator
+      worker:
+        text: Worker
+        icon: ai:sub-agent
+      tools: Tool server
+    steps:
+      - fragment: loop
+        text: for each task
+        steps:
+          - from: lead
+            to: worker
+            text: Spawn
+            create: true
+          - fragment: par
+            text: research
+            steps:
+              - from: worker
+                to: tools
+                text: Search
+                type: async
+            else:
+              - text: monitor
+                steps:
+                  - from: lead
+                    to: worker
+                    text: Progress?
+          - fragment: critical
+            text: write result
+            steps:
+              - from: worker
+                to: tools
+                text: Save
+            else:
+              - text: on timeout
+                steps:
+                  - from: tools
+                    text: Alert
+                    type: async
+          - fragment: break
+            text: out of budget
+            steps:
+              - note: Stops here
+                left-of: lead
+          - fragment: opt
+            text: verbose
+            steps:
+              - fragment: group
+                text: Logging
+                steps:
+                  - note: Traced
+                    right-of: tools
+          - from: lead
+            to: worker
+            text: Stop
+            destroy: true

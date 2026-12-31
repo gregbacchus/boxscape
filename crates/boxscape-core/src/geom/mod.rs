@@ -62,11 +62,16 @@ pub(crate) fn resolve_with_styles(
     } else {
         engine.connectors()
     };
+    let notes = if engine.aborted() {
+        layout::Annotations::default()
+    } else {
+        engine.annotations(&elements, &connectors)
+    };
     let mut diags = std::mem::take(&mut engine.diags);
     if diags.iter().any(|d| d.severity == Severity::Error) {
         return Resolution::failed(diags);
     }
-    let Ok(canvas) = canvas(&engine, &elements) else {
+    let Ok(canvas) = canvas(&engine, &elements, &notes) else {
         diags.push(
             Diagnostic::error(
                 code::RESOLVE_OVERFLOW,
@@ -80,6 +85,9 @@ pub(crate) fn resolve_with_styles(
     let mut geometry = ResolvedGeometry::empty(canvas);
     geometry.elements = elements;
     geometry.connectors = connectors;
+    geometry.callouts = notes.callouts;
+    geometry.markers = notes.markers;
+    geometry.legend = notes.legend;
     if let Some(out) = styles {
         *out = engine.into_styles();
     }
@@ -91,6 +99,7 @@ pub(crate) fn resolve_with_styles(
 fn canvas(
     engine: &Engine<'_>,
     elements: &std::collections::BTreeMap<String, result::ElementGeometry>,
+    notes: &layout::Annotations,
 ) -> Result<Rect, num::Overflow> {
     if let Some((w, h)) = engine.canvas_fixed() {
         return checked_canvas(0, 0, i128::from(w), i128::from(h));
@@ -109,6 +118,13 @@ fn canvas(
             let (r, b) = (x + units(badge.r#box.w), y + units(badge.r#box.h));
             bounds = bounds.map(|(l, t, rr, bb)| (l.min(x), t.min(y), rr.max(r), bb.max(b)));
         }
+    }
+    for rect in notes.boxes() {
+        let (x, y) = (units(rect.x), units(rect.y));
+        let (r, b) = (x + units(rect.w), y + units(rect.h));
+        bounds = Some(bounds.map_or((x, y, r, b), |(l, t, rr, bb)| {
+            (l.min(x), t.min(y), rr.max(r), bb.max(b))
+        }));
     }
     if let Some([l, t, r, b]) = engine
         .connector_bounds()

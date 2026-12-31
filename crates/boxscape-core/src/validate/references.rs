@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::id::Id;
 
 use super::Cx;
@@ -24,6 +24,18 @@ fn duplicate_ids(cx: &mut Cx<'_>) {
                 .connectors
                 .keys()
                 .map(|id| (id, format!("connectors.{id}"))),
+        )
+        .chain(
+            cx.diagram
+                .callouts
+                .keys()
+                .map(|id| (id, format!("callouts.{id}"))),
+        )
+        .chain(
+            cx.diagram
+                .markers
+                .keys()
+                .map(|id| (id, format!("markers.{id}"))),
         );
     let mut dups = Vec::new();
     for (id, path) in defs {
@@ -64,10 +76,12 @@ fn connector_targets(cx: &mut Cx<'_>) {
             if known.contains(&r.id) || cx.skipped.contains(&r.id) {
                 continue;
             }
-            let hint = nearest(known.iter().map(Id::as_str), r.id.as_str()).map_or_else(
-                || "Check that the element is defined under 'elements'.".to_string(),
-                |n| format!("Did you mean '{n}'?"),
-            );
+            let hint = cx
+                .nearest(known.iter().map(Id::as_str), r.id.as_str())
+                .map_or_else(
+                    || "Check that the element is defined under 'elements'.".to_string(),
+                    |n| format!("Did you mean '{n}'?"),
+                );
             let msg = format!("Connector '{cid}' targets unknown element '{}'.", r.id);
             let d = Diagnostic::coded(code::REF_UNKNOWN_ELEMENT, msg)
                 .with_hint(hint)

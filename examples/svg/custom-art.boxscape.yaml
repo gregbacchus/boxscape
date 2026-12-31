@@ -1,0 +1,31 @@
+boxscape: "0.1"
+title: Custom art
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.5
+    children:
+      server:
+        type: svg
+        source:
+          file: ./server.svg
+        anchors:
+          status: [102, 24]
+      # fit: contain, the default, keeps the proportions; stretch fills the box.
+      log:
+        type: svg
+        source:
+          inline: |
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50">
+              <path d="M4 4h22l10 10v32H4z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            </svg>
+        fit: stretch
+        size: [60, 40]
+
+connectors:
+  report:
+    from: server.status
+    to: log

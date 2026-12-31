@@ -5,6 +5,7 @@ tokens:
   color.text: "#1f2937"
   color.text-muted: "#64748b"
   color.line: "#566681"
+  color.leader: "#a8b4c6"
   color.container.fill: "#f8fafc"
   color.container.line: "#e2e8f0"
   color.fill.gray: "#f1f5f9"
@@ -37,11 +38,86 @@ tokens:
   font.md: 14
   font.lg: 18
   marker.md: 10
+  marker.leader: 5
   jump.md: 8
   size.box.width: 160
   size.box.height: fit
+  size.callout.max-width: 200
   size.table.max-width: 360
 rules:
+  - select: callout
+    set:
+      fill: $color.fill.gray
+      stroke: none
+      stroke.width: $stroke.hairline
+      callout.bar: 3
+      callout.bar.color: $color.leader
+      radius: 6
+      padding: $space.2
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      max-width: $size.callout.max-width
+      callout.gap: $space.5
+      leader.end: dot
+      leader.style: dashed
+      marker.size: $marker.leader
+  - select: marker
+    set:
+      fill: $color.line
+      stroke: none
+      radius: $radius.pill
+      font.family: $font.base
+      font.size: $font.sm
+      font.weight: bold
+      text.color: $color.canvas
+  - select: legend
+    set:
+      fill: $color.container.fill
+      stroke: $color.container.line
+      stroke.width: $stroke.hairline
+      radius: 6
+      padding: $space.3
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      text.gap: $space.2
+      max-width: 360
+  - select: marker.gray
+    set:
+      fill: "#64748b"
+      text.color: "#ffffff"
+  - select: marker.blue
+    set:
+      fill: "#2563eb"
+      text.color: "#ffffff"
+  - select: marker.indigo
+    set:
+      fill: "#4f46e5"
+      text.color: "#ffffff"
+  - select: marker.violet
+    set:
+      fill: "#7c3aed"
+      text.color: "#ffffff"
+  - select: marker.green
+    set:
+      fill: "#059669"
+      text.color: "#ffffff"
+  - select: marker.amber
+    set:
+      fill: "#b45309"
+      text.color: "#ffffff"
+  - select: marker.rose
+    set:
+      fill: "#e11d48"
+      text.color: "#ffffff"
+  - select: icon
+    set:
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      text.align: center
+      text.gap: $space.1
   - select: box
     set:
       fill: $color.fill.blue
@@ -224,6 +300,75 @@ rules:
     set:
       fill: $color.fill.rose
       text.color: $color.ink.rose
+  - select: sequence
+    set:
+      text.color: $color.text
+  - select: sequence::participant
+    set:
+      # Heads look like boxes, so a class such as `.green` colors one.
+      fill: $color.fill.blue
+      stroke: none
+      stroke.width: $stroke.line
+      radius: $radius.box
+      text.color: $color.ink.blue
+      max-width: 160
+      font.weight: bold
+      text.align: center
+      padding: [$space.2, $space.3, $space.2, $space.3]
+  - select: sequence::lifeline
+    set:
+      stroke: $color.leader
+      stroke.style: dashed
+      stroke.width: $stroke.line
+  - select: sequence::message
+    set:
+      stroke: $color.line
+      stroke.width: $stroke.line
+      font.size: $font.sm
+      max-width: 200
+      text.align: center
+  - select: sequence::activation
+    set:
+      # A stronger tone than the fills, to show on gray bands; the canvas edge separates nested bars.
+      fill: "#a596d1"
+      stroke: $color.canvas
+      stroke.width: $stroke.hairline
+  - select: sequence::fragment
+    set:
+      fill: $color.container.fill
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      max-width: 240
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::note
+    set:
+      fill: $color.fill.amber
+      stroke: none
+      radius: $space.1
+      font.size: $font.sm
+      max-width: 200
+      padding: [$space.2, $space.2, $space.2, $space.2]
+  - select: sequence::group
+    set:
+      fill: $color.fill.gray
+      stroke: none
+      radius: $space.2
+      font.weight: bold
+      font.size: $font.sm
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::rule
+    set:
+      fill: $color.canvas
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      font.weight: bold
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
   - select: table
     set:
       max-width: $size.table.max-width
@@ -319,6 +464,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.gray
+    set:
+      fill: $color.fill.gray
+      callout.bar.color: "#94a3b8"
+      text.color: $color.ink.gray
   - select: .gray::header
     set:
       fill: $color.fill.gray
@@ -337,6 +487,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.blue
+    set:
+      fill: $color.fill.blue
+      callout.bar.color: "#60a5fa"
+      text.color: $color.ink.blue
   - select: .blue::header
     set:
       fill: $color.fill.blue
@@ -355,6 +510,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.indigo
+    set:
+      fill: $color.fill.indigo
+      callout.bar.color: "#818cf8"
+      text.color: $color.ink.indigo
   - select: .indigo::header
     set:
       fill: $color.fill.indigo
@@ -373,6 +533,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.violet
+    set:
+      fill: $color.fill.violet
+      callout.bar.color: "#a78bfa"
+      text.color: $color.ink.violet
   - select: .violet::header
     set:
       fill: $color.fill.violet
@@ -391,6 +556,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.green
+    set:
+      fill: $color.fill.green
+      callout.bar.color: "#34d399"
+      text.color: $color.ink.green
   - select: .green::header
     set:
       fill: $color.fill.green
@@ -409,6 +579,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.amber
+    set:
+      fill: $color.fill.amber
+      callout.bar.color: "#f59e0b"
+      text.color: $color.ink.amber
   - select: .amber::header
     set:
       fill: $color.fill.amber
@@ -427,6 +602,11 @@ rules:
     set:
       fill: $color.canvas
       text.color: $color.text
+  - select: callout.rose
+    set:
+      fill: $color.fill.rose
+      callout.bar.color: "#fb7185"
+      text.color: $color.ink.rose
   - select: .rose::header
     set:
       fill: $color.fill.rose

@@ -9,6 +9,10 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | Property | Accepts | Inherited |
 |---|---|---|
 | `align` | one of start, center, end, stretch | no |
+| `callout.bar` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
+| `callout.bar.color` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
+| `callout.gap` | a length greater than 0 (a number or a token) | no |
+| `callout.side` | one of right, left, top, bottom | no |
 | `cardinality.notation` | one of crowfoot, uml | no |
 | `column.width` | fit, fill, or a length greater than 0 | no |
 | `fill` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
@@ -20,6 +24,9 @@ Style properties accepted in a `set:` block, in `style:` overrides, in `styles:`
 | `jump.shape` | one of arc, gap, square | no |
 | `jump.size` | a length greater than 0 (a number or a token) | no |
 | `label.padding` | a length of at least 0 (a number or a $space.*, $stroke.*, $radius.* token) | no |
+| `leader.color` | a color: #rgb, #rrggbb, #rrggbbaa, none, transparent, or a $color.* token | no |
+| `leader.end` | one of none, dot, circle, arrow, arrow-open, vee, square, diamond, bar | no |
+| `leader.style` | one of solid, dashed, dotted | no |
 | `line.height` | a number greater than 0 | yes |
 | `margin` | a length, or a list of four lengths [top, right, bottom, left] | no |
 | `marker.size` | a length greater than 0 (a number or a token) | no |

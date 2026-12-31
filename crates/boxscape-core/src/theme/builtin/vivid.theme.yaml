@@ -5,6 +5,7 @@ tokens:
   color.text: "#1f2937"
   color.text-muted: "#475569"
   color.line: "#475569"
+  color.leader: "#94a3b8"
   color.container.fill: "#f1f5f9"
   color.container.line: "#cbd5e1"
   color.fill.gray: "#64748b"

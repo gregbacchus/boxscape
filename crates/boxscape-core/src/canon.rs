@@ -3,11 +3,14 @@
 //! Property order is the declared order below, maps keyed by id are sorted ascending (they are `BTreeMap`s),
 //! defaults are omitted, and nothing here iterates a hash map (INV-D3).
 
+mod sequence;
+
 use std::collections::BTreeMap;
 
 use crate::Loaded;
 use indexmap::IndexMap;
 
+use crate::model::callout::{Callout, CalloutTarget, Legend, NoteMarker};
 use crate::model::connector::{Connector, Label, LabelAlign, LabelPos, Route, RouteStyle};
 use crate::model::container::{Container, ContainerKind, Layout, Slot};
 use crate::model::diagram::{Canvas, CanvasSize, Diagram};
@@ -144,8 +147,16 @@ fn element_node(e: &Element) -> Node {
     }
     opt_string(&mut m, "name", e.name.as_ref());
     opt_string(&mut m, "description", e.description.as_ref());
+    // An icon element writes its own, before the caption.
+    if !matches!(e.body, Body::Icon { .. }) {
+        if let Some(icon) = e.body.icon() {
+            m.push(entry("icon", Node::string(icon.to_string())));
+        }
+    }
     match &e.body {
-        Body::Box { shape, text, badge } => {
+        Body::Box {
+            shape, text, badge, ..
+        } => {
             if *shape != Shape::Rectangle {
                 m.push(entry("shape", Node::string(shape.as_str())));
             }
@@ -157,6 +168,34 @@ fn element_node(e: &Element) -> Node {
             }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Sequence(s) => sequence::entries(&mut m, s),
+        Body::Svg(svg) => {
+            use crate::model::svg::{SvgFit, SvgSource};
+            let (key, value) = match &svg.source {
+                SvgSource::Inline(t) => ("inline", t),
+                SvgSource::File(t) => ("file", t),
+            };
+            m.push(entry(
+                "source",
+                Node::map(vec![entry(key, Node::string(value.clone()))]),
+            ));
+            if svg.fit == SvgFit::Stretch {
+                m.push(entry("fit", Node::raw("stretch")));
+            }
+            if !svg.anchors.is_empty() {
+                let anchors = svg.anchors.iter().map(|(id, p)| {
+                    let point = p.iter().map(|n| Node::raw(n.to_string())).collect();
+                    entry(id.as_str(), Node::flow(point))
+                });
+                m.push(entry("anchors", Node::map(anchors.collect())));
+            }
+        }
+        Body::Icon { icon, text } => {
+            m.push(entry("icon", Node::string(icon.clone())));
+            if let Some(t) = text {
+                m.push(entry("text", Node::string(t.clone())));
+            }
+        }
         Body::Container(c) => container_head(&mut m, c),
         Body::Table(t) => table_entries(&mut m, t),
         Body::Entity(t) => entity_entries(&mut m, t),
@@ -392,6 +431,65 @@ fn label_node(l: &Label) -> Node {
     Node::map(m)
 }
 
+fn callout_node(c: &Callout) -> Node {
+    let mut m = vec![entry("text", Node::string(c.text.clone()))];
+    if let Some(n) = &c.marker {
+        m.push(entry("marker", Node::string(n.clone())));
+    }
+    if !c.class.is_empty() {
+        m.push(entry("class", string_list(&c.class)));
+    }
+    if let Some(d) = &c.description {
+        m.push(entry("description", Node::string(d.clone())));
+    }
+    if let Some(t) = &c.target {
+        m.push(entry("target", target_node(t)));
+    }
+    if let Some(at) = &c.at {
+        m.push(entry("at", value_pair(at)));
+    }
+    if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn target_node(t: &CalloutTarget) -> Node {
+    match t {
+        CalloutTarget::Point(p) => value_pair(p),
+        CalloutTarget::Ref(r) => Node::string(r.to_string()),
+    }
+}
+
+fn marker_node(c: &NoteMarker) -> Node {
+    let mut m = vec![entry("label", Node::string(c.label.clone()))];
+    if !c.class.is_empty() {
+        m.push(entry("class", string_list(&c.class)));
+    }
+    if let Some(d) = &c.description {
+        m.push(entry("description", Node::string(d.clone())));
+    }
+    m.push(entry("target", target_node(&c.target)));
+    if let Some(s) = &c.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
+fn legend_node(l: &Legend) -> Node {
+    let mut m = vec![entry("title", Node::string(l.title.clone()))];
+    if !l.class.is_empty() {
+        m.push(entry("class", string_list(&l.class)));
+    }
+    if let Some(at) = &l.at {
+        m.push(entry("at", value_pair(at)));
+    }
+    if let Some(s) = &l.style {
+        m.push(entry("style", style_node(s)));
+    }
+    Node::map(m)
+}
+
 fn connector_node(c: &Connector) -> Node {
     let mut m = vec![
         entry("from", Node::string(c.from.to_string())),
@@ -533,6 +631,31 @@ pub fn to_node(d: &Diagram) -> Node {
                     .collect(),
             ),
         ));
+    }
+    if !d.callouts.is_empty() {
+        m.push(entry(
+            "callouts",
+            Node::map(
+                d.callouts
+                    .iter()
+                    .map(|(id, c)| entry(id.as_str(), callout_node(c)))
+                    .collect(),
+            ),
+        ));
+    }
+    if !d.markers.is_empty() {
+        m.push(entry(
+            "markers",
+            Node::map(
+                d.markers
+                    .iter()
+                    .map(|(id, c)| entry(id.as_str(), marker_node(c)))
+                    .collect(),
+            ),
+        ));
+    }
+    if let Some(l) = &d.legend {
+        m.push(entry("legend", legend_node(l)));
     }
     Node::map(m)
 }

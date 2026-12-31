@@ -1,0 +1,45 @@
+boxscape: "0.1"
+title: Annotated service
+
+elements:
+  client:
+    type: box
+    text: Client
+  api:
+    type: box
+    text: API
+  db:
+    type: box
+    shape: cylinder
+    text: Orders
+    size: [160, 90]
+
+connectors:
+  call:
+    from: client.right
+    to: api.left
+    ends:
+      to: arrow
+    labels:
+      - text: HTTPS
+  query:
+    from: api.right
+    to: db.left
+    ends:
+      to: arrow
+
+callouts:
+  auth:
+    text: Every request carries a signed token that expires after five minutes.
+    target: call
+  pool:
+    text: Connection pool of 20
+    class:
+      - amber
+    target: query
+  primary:
+    text: Writes go to the primary only
+    target: db
+  retries:
+    text: Retries three times
+    target: api.top

@@ -1,8 +1,11 @@
 //! Direct PNG output from the same layout.geometry used for inspection.
 //! Layout stays fixed-point. Only the rasterizer uses floating-point device coordinates.
 #![allow(clippy::cast_precision_loss, clippy::many_single_char_names)]
+mod callouts;
 mod connectors;
 mod fonts;
+mod icons;
+mod sequence;
 mod tables;
 
 use crate::{
@@ -234,23 +237,39 @@ fn outline(r: Rect, shape: Shape, radius: f32) -> Option<Path> {
         Shape::Cylinder | Shape::CylinderHorizontal => {
             return cylinder(bounds, shape == Shape::CylinderHorizontal).map(|(body, _)| body);
         }
-        Shape::Rectangle | Shape::Rounded => {
-            let r = radius.min(w.min(h) / 2.);
-            if r <= 0. {
-                return Some(PathBuilder::from_rect(bounds));
-            }
-            let k = r * 0.447_715_25;
-            path.move_to(x + r, y);
-            path.line_to(right - r, y);
-            path.cubic_to(right - k, y, right, y + k, right, y + r);
-            path.line_to(right, bottom - r);
-            path.cubic_to(right, bottom - k, right - k, bottom, right - r, bottom);
-            path.line_to(x + r, bottom);
-            path.cubic_to(x + k, bottom, x, bottom - k, x, bottom - r);
-            path.line_to(x, y + r);
-            path.cubic_to(x, y + k, x + k, y, x + r, y);
-        }
+        Shape::Rectangle | Shape::Rounded => return rounded(bounds, [radius; 4]),
     }
+    path.close();
+    path.finish()
+}
+
+/// A rectangle with its own radius at each corner: top left, top right, bottom right, bottom left.
+fn rounded(bounds: tiny_skia::Rect, radii: [f32; 4]) -> Option<Path> {
+    let (x, y, right, bottom) = (bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
+    let most = bounds.width().min(bounds.height()) / 2.;
+    let [tl, tr, br, bl] = radii.map(|r| r.min(most).max(0.));
+    if [tl, tr, br, bl].iter().all(|r| *r <= 0.) {
+        return Some(PathBuilder::from_rect(bounds));
+    }
+    // The distance of a Bézier control point from the corner, for a quarter circle.
+    let k = 0.447_715_25;
+    let mut path = PathBuilder::new();
+    path.move_to(x + tl, y);
+    path.line_to(right - tr, y);
+    path.cubic_to(right - tr * k, y, right, y + tr * k, right, y + tr);
+    path.line_to(right, bottom - br);
+    path.cubic_to(
+        right,
+        bottom - br * k,
+        right - br * k,
+        bottom,
+        right - br,
+        bottom,
+    );
+    path.line_to(x + bl, bottom);
+    path.cubic_to(x + bl * k, bottom, x, bottom - bl * k, x, bottom - bl);
+    path.line_to(x, y + tl);
+    path.cubic_to(x, y + tl * k, x + tl * k, y, x + tl, y);
     path.close();
     path.finish()
 }
@@ -360,6 +379,8 @@ fn padded(r: Rect, pad: f32) -> Option<tiny_skia::Rect> {
 }
 
 struct Canvas {
+    /// The installed brand icons.
+    brand: Option<std::sync::Arc<crate::icons::Library>>,
     image: Pixmap,
     transform: Transform,
     clip: Option<Mask>,
@@ -507,6 +528,7 @@ fn draw(
     };
     let background = color(bg, 1.).unwrap_or(Color::TRANSPARENT);
     let mut canvas = Canvas {
+        brand: l.brand.clone(),
         image: Pixmap::new(width, height).ok_or_else(limit)?,
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,
@@ -545,23 +567,36 @@ fn draw(
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
             Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
-            Body::Text { .. } => None,
+            Body::Text { .. } | Body::Icon { .. } | Body::Svg(_) | Body::Sequence(_) => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
+        canvas.element_art(l, &e.element.body, geo.abs, style)?;
+        canvas.element_sequence(e.id, geo, styles)?;
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
             canvas.table(geo.abs, t, paint, style)?;
         }
+        if let Some(icon) = &geo.icon {
+            let title = styles.tables.get(id).and_then(|p| p.title.as_ref());
+            canvas.icon(icon, title.unwrap_or(style))?;
+        }
     }
     canvas.clip_to(None)?;
+    // Lead-lines go under the connectors so they never compete with them.
+    for id in doc.callouts.keys() {
+        if let (Some(c), Some(s)) = (g.callouts.get(id.as_str()), styles.notes.callouts.get(id)) {
+            canvas.lead_line(c, s)?;
+        }
+    }
     for id in doc.connectors.keys() {
         if let (Some(c), Some(s)) = (g.connectors.get(id.as_str()), styles.connectors.get(id)) {
             canvas.connector(c, g, s)?;
         }
     }
     canvas.gaps = None;
+    canvas.annotations(doc, g, &styles.notes)?;
     // Paint badges above all routes in the same reading order used in layout.
     for (id, geo, clip) in badged {
         canvas.clip_to(clip)?;
@@ -577,6 +612,23 @@ fn draw(
 }
 
 impl Canvas {
+    /// The custom art of an `svg` element; other elements have none.
+    fn element_art(
+        &mut self,
+        l: &Loaded,
+        body: &Body,
+        r: Rect,
+        style: &Style,
+    ) -> Result<(), Diagnostic> {
+        let Body::Svg(svg) = body else {
+            return Ok(());
+        };
+        match l.art(&svg.source) {
+            Some(text) => self.art(svg, text, r, style),
+            None => Ok(()),
+        }
+    }
+
     fn element_text(
         &mut self,
         body: &Body,
@@ -604,6 +656,14 @@ impl Canvas {
             }
         }
         for (name, slot) in &geo.slots {
+            if let Some(icon) = &slot.icon {
+                let slot_style = styles
+                    .slots
+                    .get(id)
+                    .and_then(|s| s.iter().find(|(n, _)| n.as_str() == name.as_str()))
+                    .map_or(style, |(_, s)| s);
+                self.icon(icon, slot_style)?;
+            }
             if let Some(t) = &slot.text {
                 let slot_style = styles
                     .slots

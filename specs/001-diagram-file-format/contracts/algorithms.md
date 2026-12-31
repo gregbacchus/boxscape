@@ -63,6 +63,8 @@ Two-sided tree centered on the root topic:
 
 ## A6. Callout auto-placement (FR-030h, FR-030i)
 
+> **Superseded by feature 009** (`specs/009-callouts/contracts/callouts.md`): placement is the default when `at` is absent, and connectors are obstacles; this section is kept for history.
+
 For each callout with `place: auto`, processed in ascending id order:
 1. Target point T and preferred directions (author `prefer`, default `[right, bottom, left, top]`).
 2. Candidate k for direction d at step n (n = 1, 2, …, N): the callout box with its nearest edge-midpoint at `T + d × (gap + n × step)`; defaults `gap = space.callout-gap` **[provisional]** 12 du, `step` = 16 du, `N` = 40 (**max search distance** = gap + 640 du).

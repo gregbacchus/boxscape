@@ -1,0 +1,74 @@
+---
+title: Callouts, markers and legend
+description: "Notes placed in free space, tied by a lead-line to an element, a row, a connector or a point, and placed automatically."
+---
+import Example from '../../../components/Example.astro';
+
+A callout is a short note in free space with an optional lead-line to what it explains. Callouts have their own top-level section and are placed after everything else, so adding one never moves an element or a connector.
+
+Give a `target` and no position: boxscape finds free space beside it.
+
+<Example name="callouts/service" />
+
+| Property | Value |
+|---|---|
+| `text` | required; wraps at the maximum width |
+| `target` | what the lead-line points at (below) |
+| `at` | `[x, y]`, the center of the box; omit it for automatic placement |
+| `marker` | a number that ties the note to a badge and the legend |
+| `class`, `style`, `description` | as on other elements |
+
+A callout needs `target`, `at`, or both. Without a target it is a plain note. Callout ids share one namespace with element and connector ids.
+
+## Targets
+
+| Target | Example |
+|---|---|
+| element | `api` |
+| anchor | `api.top` |
+| table row or cell | `orders.rows.id` |
+| connector, midpoint | `query` |
+| connector, fraction of its length | `query@0.25` |
+| point | `[120, 40]` |
+
+Without a fraction, a connector's lead-line moves off the midpoint when a label covers it.
+
+## Placement
+
+Callouts with `at` are placed first, then the others in id order. An automatic callout tries positions outward from its target and takes the first that covers no element, connector, label or other callout, with a lead-line that passes through no element. It starts on the anchor's side (`api.top` goes above) or on `callout.side`. If nothing is free you get `layout.callout_no_space`. A callout you position on top of something gets `layout.callout_overlap`.
+
+## Styling
+
+By default a callout has a light fill, small rounded corners on the sides away from the bar, and an accent bar, joined by a dashed lead-line. The bar is on the side the lead-line leaves from, or the left for a note, and the text is aligned toward it. Each box fits its text and wraps at `size.callout.max-width` (200). Style them with the `callout` selector; hue classes such as `amber` color the fill, bar, dot and lead-line together.
+
+| Style property | Meaning |
+|---|---|
+| `callout.side` | preferred side: `right` (default), `left`, `top`, `bottom` |
+| `callout.gap` | smallest distance from the target |
+| `leader.end` | marker at the target: `dot` (default), `arrow`, `none` and the other marker names |
+| `leader.color` | lead-line and dot color; follows the bar unless set |
+| `leader.style` | `dashed` (default), `solid`, `dotted` |
+| `callout.bar` | bar thickness (3); `0` removes it |
+| `callout.bar.color` | bar color |
+| `width.share` | callouts naming the same group take one width |
+
+Set `callout.bar: 0` and `fill: none` for plain text.
+
+<Example name="callouts/styled" />
+
+## Numbered markers and a legend
+
+When notes would crowd the picture, number them. Give a callout `marker: "1"` and add a top-level `legend:`. The note moves into the legend and a numbered badge sits on its `target`.
+
+<Example name="callouts/legend" />
+
+| Where | Property | Value |
+|---|---|---|
+| callout | `marker` | label of 1 to 4 characters |
+| `markers:` | `label`, `target` | one more badge for the same note; also `class`, `style`, `description` |
+| `legend:` | `title` | required heading |
+| `legend:` | `at` | center of the box; omitted, it goes below the diagram on the left |
+
+Without a legend the callout is drawn as usual, prefixed with its number, and its badge replaces the dot. A badge sits on the top right corner of an element, the right end of a row, or the named anchor, point or place on a connector. Rows are listed in numeric order, then alphabetically.
+
+Style badges with the `marker` selector (hue classes work) and the list with `legend`. Two notes with one label raise `marker.duplicate`; a marker with no note, or a note with nowhere to show its number, raises `marker.unmatched`.

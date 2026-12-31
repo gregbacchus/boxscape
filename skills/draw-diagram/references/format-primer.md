@@ -62,6 +62,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$color.ink.indigo` | Color | `#1f2937` | Text color for use on the indigo fill. |
 | `$color.ink.rose` | Color | `#1f2937` | Text color for use on the rose fill. |
 | `$color.ink.violet` | Color | `#1f2937` | Text color for use on the violet fill. |
+| `$color.leader` | Color | `#a8b4c6` | Callout lead-line color; quieter than connectors. |
 | `$color.line` | Color | `#566681` | Connector line color. |
 | `$color.text` | Color | `#1f2937` | Default text color on the canvas and on containers. |
 | `$color.text-muted` | Color | `#64748b` | Quiet text such as connector labels and captions. |
@@ -70,6 +71,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$font.md` | Number | `14` | Body text size. |
 | `$font.sm` | Number | `12` | Small text size. |
 | `$jump.md` | Length | `8` | Line-jump (hop) size. |
+| `$marker.leader` | Length | `5` | Size of the marker at the target of a callout's lead-line. |
 | `$marker.md` | Length | `10` | Connector end-marker size. |
 | `$radius.box` | Length | `14` | Corner radius of boxes. |
 | `$radius.connector` | Length | `10` | Radius of rounded connector bends (`route.radius`). |
@@ -77,6 +79,7 @@ Tokens named in a theme or a diagram's `tokens:` map; reference one as `$name`.
 | `$radius.pill` | Length | `999` | Corner radius of a badge: larger than half its height, so the ends are fully round. |
 | `$size.box.height` | Size | `fit` | Height of a box that has no `size`: a length, or `fit` for the text height. |
 | `$size.box.width` | Size | `160` | Width of a box that has no `size`: a length, or `fit` for the text width. |
+| `$size.callout.max-width` | Size | `200` | Width above which callout text wraps: the default `max-width` style of callouts. |
 | `$size.table.max-width` | Size | `360` | Width above which the columns of a table or entity wrap: the default `max-width` style. |
 | `$space.1` | Length | `4` | Smallest spacing step. |
 | `$space.2` | Length | `8` | Small spacing step. |
@@ -153,7 +156,12 @@ Every diagnostic code, its default severity and what it means.
 | `ref.unknown_token` | Error | A `$token` reference names a token that no theme or diagram defines. |
 | `ref.retired_theme` | Error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | Error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
-| `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. Icons arrive in a later feature. |
+| `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. |
+| `ref.unknown_participant` | Error | A step or group of a sequence names a participant that is not declared. |
+| `sequence.not_active` | Error | A message ends an activation of a participant that has none. |
+| `sequence.lifetime` | Error | A message involves a participant before it is created or after it is destroyed. |
+| `sequence.reply_without_call` | Warning | A reply answers no earlier call between the two participants. |
+| `icon.pack_not_installed` | Error | A `brand:` icon is used and the brand icons are not installed. |
 | `ref.unresolved_external` | Error | A `./` theme path could not be loaded by the resolver. |
 | `value.bad_form` | Error | A value does not match any value form for this property. |
 | `value.cycle` | Error | Relative values form a cycle, such as `a.right` depending on `b.left` depending on `a.right`. |
@@ -163,13 +171,14 @@ Every diagnostic code, its default severity and what it means.
 | `number.range` | Error | A number is outside the supported range. |
 | `anchor.fraction_range` | Error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | Error | A reference names an empty slot. Reserved for the layout feature. |
-| `anchor.name_collision` | Error | Two anchors share a name. Reserved for the callout feature. |
+| `anchor.name_collision` | Error | A custom SVG declares an anchor with the name of a built-in anchor. |
 | `anchor.coincident` | Warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 | `layout.cycle` | Error | A size or position depends on itself, through a percentage of a content-fit parent or a relative reference. Every element in the cycle is named. |
 | `layout.overflow` | Warning | A child lies outside its parent's content box and the parent does not clip. |
 | `layout.text_overflow` | Warning | A word is wider than the available width, or the text is taller than its box. |
 | `layout.badge_overlap` | Warning | A badge covers the box's own text block. Move the badge to another position or give the box more room. |
-| `layout.callout_no_space` | Warning | A callout has no room to be placed. Reserved for the callout feature. |
+| `layout.callout_overlap` | Warning | A callout with a position covers an element, connector, label or another callout. |
+| `layout.callout_no_space` | Warning | No free position was found for an automatically placed callout. |
 | `slot.unknown` | Error | A container has a slot its kind does not define. |
 | `route.overlap` | Warning | Two connectors run along the same line over a positive length. Raised when geometry is resolved; connectors that share an explicit attachment point overlap by design. |
 | `route.crosses_element` | Warning | A resolved route passes through the interior of an element that is neither an endpoint nor an ancestor of one. The route is not changed. Curves are not checked. |
@@ -186,11 +195,11 @@ Every diagnostic code, its default severity and what it means.
 | `erd.duplicate_column` | Error | Two column ids of a table or entity differ only by case. |
 | `erd.unknown_column` | Error | A row or a references declaration names a column that does not exist. |
 | `erd.bad_cardinality` | Error | A cardinality value is unknown, or an end has both a marker and a cardinality. |
-| `marker.duplicate` | Warning | A marker is attached twice. Reserved for the callout feature. |
-| `marker.unmatched` | Warning | A marker has no partner. Reserved for the callout feature. |
-| `svg.unsafe` | Error | A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature. |
-| `svg.no_bounds` | Error | A custom SVG has no usable bounds. Reserved for the SVG feature. |
-| `svg.too_large` | Error | A custom SVG is larger than the limit. Reserved for the SVG feature. |
+| `marker.duplicate` | Warning | Two callouts carry the same marker label. |
+| `marker.unmatched` | Warning | A marker has no note with its label, or a note has no marker to show where it belongs. |
+| `svg.unsafe` | Error | A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, text, or an element other than shapes, gradients, clip paths and styles. |
+| `svg.no_bounds` | Error | A custom SVG has no viewBox, and no width and height. |
+| `svg.too_large` | Error | A custom SVG has too many elements or dashes, nests too deeply or is too big on one side. |
 | `meta.no_title` | Warning | The diagram has no `title`. |
 | `meta.bad_source` | Error | `source` is not an absolute http(s) URL without credentials. |
 | `limit.size` | Error | The document is larger than the size limit. |

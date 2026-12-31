@@ -1,0 +1,74 @@
+---
+title: Icons
+description: "Cloud and UI icons by name."
+---
+import Example from '../../../components/Example.astro';
+
+An `icon` element draws a named icon, with an optional caption below it.
+
+<Example name="icons" />
+
+## Properties
+
+| Property | Required | Meaning |
+|---|---|---|
+| `icon` | yes | `library:name` |
+| `text` | no | Caption below the icon |
+
+## On boxes, containers and tables
+
+`icon` also goes on a `box`, a `container`, a `table` or an `entity`, where it is drawn as tall as a line, just before the box's text or the title. A box then needs a plain `text`, a container a plain `slots.title` and a table a `title`; without it the error is `schema.missing_property`.
+
+<Example name="icons-on-elements" />
+
+## Libraries
+
+| Library | Contents |
+|---|---|
+| `ai` | AI and agent components, drawn for boxscape |
+| `aws` | AWS Architecture Icons |
+| `azure` | Azure and Entra icons |
+| `file` | File types, from the Material Icon Theme: `file:pdf`, `file:rust`, `file:typescript` |
+| `gcp` | Google Cloud icons |
+| `k8s` | Kubernetes icons |
+| `lucide` | [Lucide](https://lucide.dev), general user-interface icons |
+
+A name is the icon's upstream name without its library prefix: `aws:aws-lambda`, `azure:entra-managed-identities`, `gcp:cloud-run`, `k8s:pod`, `lucide:globe`. A name that does not exist is the error `ref.unknown_icon`, and its hint lists close names. File types are named for the language or format, so `file:rs` suggests `file:rust`. 
+
+## AI and agent components
+
+The `ai` library has `agent`, `cache`, `chunker`, `context`, `embedding`, `evaluator`, `gateway`, `guardrail`, `handoff`, `human-approval`, `knowledge-base`, `llm`, `loop`, `mcp-client`, `mcp-server`, `memory`, `orchestrator`, `planner`, `prompt`, `queue`, `reranker`, `retriever`, `router`, `sandbox`, `skill`, `sub-agent`, `tool`, `trace`, `trigger`, `vector-store`, `workflow`.
+
+<Example name="agent-flow" />
+
+## Finding a name
+
+```bash
+boxscape icons search object storage --library aws
+```
+
+Every word must match a name, title, category, tag or file extension. Best matches come first; `--limit` takes 1 to 50 (default 10) and `--format json` returns `{ "schema_version": "1", "matches": [...] }`. Finding nothing is not an error. MCP clients use the `find_icon` tool, with `query`, `library` and `limit`.
+
+## Brand logos
+
+Brand and product logos, AI providers included, are not built in. Install them once:
+
+```bash
+boxscape icons install brands
+```
+
+Then use `icon: brand:github`, `brand:anthropic`, `brand:openai` and so on, and find names with `boxscape icons search github --library brand`. Without the pack, a `brand:` name is the error `icon.pack_not_installed`. MCP clients use `install_brand_icons`.
+
+The command downloads one pinned release of [theSVG](https://github.com/glincker/thesvg) (about 20 MB), refuses it unless its SHA-256 matches, and writes it to `BOXSCAPE_ICON_DIR`, or else `boxscape/icons` in `XDG_DATA_HOME`, `LOCALAPPDATA` or `~/.local/share`. If you are offline, download the file yourself and pass `--from`. Its errors are `icons.download`, `icons.checksum`, `icons.archive`, `icons.io` and `icons.home_unknown` (exit 4).
+
+Every logo is a trademark of its owner and carries its own terms; some allow little reuse. Check before publishing a diagram that shows one.
+
+## Size and color
+
+An icon is 48 by 48 unless `size` says otherwise, and keeps its proportions. `ai` and `lucide` icons take `text.color`. All others are drawn exactly as their owner publishes them.
+
+Connectors meet the icon itself, not the box that holds its caption. A connector leaving from the bottom starts below the caption.
+
+## Licenses
+
+The icons belong to their owners and are not covered by boxscape's own license. Read [`icons/NOTICE.md`](https://github.com/gregbacchus/boxscape/blob/main/crates/boxscape-core/icons/NOTICE.md) before redistributing them.

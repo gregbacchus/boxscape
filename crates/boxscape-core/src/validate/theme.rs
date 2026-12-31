@@ -193,10 +193,16 @@ impl Check<'_> {
             .map(|(id, k)| (format!("connectors.{id}"), &k.class))
             .chain(found.iter().map(|f| (f.path.clone(), &f.element.class)));
         let mut out = Vec::new();
+        // As elsewhere, only the first few get a guess: each one reads every class.
+        let mut guesses = super::SUGGESTIONS;
         for (path, classes) in used {
             for c in classes {
                 if !known.contains(c.as_str()) {
-                    let hint = nearest(known.iter().copied(), c).map_or_else(
+                    let near = (guesses > 0)
+                        .then(|| nearest(known.iter().copied(), c))
+                        .flatten();
+                    guesses = guesses.saturating_sub(1);
+                    let hint = near.map_or_else(
                         || format!("Add a rule that selects '.{c}' to a theme or to 'styles', or remove the class."),
                         |n| format!("Did you mean '{n}'?"),
                     );

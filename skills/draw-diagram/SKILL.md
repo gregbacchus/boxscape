@@ -1,6 +1,6 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML. Use when asked to draw, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, sequence diagrams, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape
@@ -47,7 +47,7 @@ Read one with `boxscape skills show <name>` (or `get_skill` over MCP). To keep t
 
 The full tables (element types, hue classes, theme tokens, limits, every diagnostic code) are in [references/format-primer.md](references/format-primer.md).
 
-- First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`.
+- First line `boxscape: "0.1"`, then `title`, optional `theme`, `elements`, `connectors`, `callouts`, `markers`, `legend`.
 - Block-style YAML with 2-space indentation only. No anchors, aliases, tags, merge keys or folded scalars. Flow style only for 2 to 4 short scalars (`at: [40, 40]`, `class: [muted, small]`); a single class or a list of maps is written in block style (`class:` then `- blue`).
 - Quote strings YAML might retype: `"yes"`, `"50%"`. Scalars are never implicitly typed.
 - Every element and connector has an id (its key): letters, digits, `_`, `-`, starting with a letter, unique across the whole diagram.
@@ -80,6 +80,50 @@ connectors:
       to: arrow
     labels:
       - text: calls
+```
+
+## Callouts
+
+Show a cloud service or a person as `type: icon` with `icon: library:name` and a short `text` caption. Libraries: `ai` (agentic systems: `ai:agent`, `ai:sub-agent`, `ai:orchestrator`, `ai:llm`, `ai:tool`, `ai:mcp-server`, `ai:memory`, `ai:vector-store`, `ai:guardrail`, `ai:human-approval`), `file` (file types: `file:pdf`, `file:rust`, `file:typescript`), `aws` (`aws:aws-lambda`), `azure` (includes Entra: `azure:entra-managed-identities`), `gcp` (`gcp:cloud-run`), `k8s` (`k8s:pod`), `lucide` (general UI: `lucide:user`, `lucide:database`). Company and product logos are `brand:<name>` and must be installed: if you get `icon.pack_not_installed`, ask the user before running `boxscape icons install brands` (MCP: `install_brand_icons`), a 20 MB download. Do not guess names: run `boxscape icons search <words>` (MCP: `find_icon`). To mark a box, container or table, add `icon:` beside its `text` or title; do not add a separate icon element for that.
+
+For art no icon covers, use `type: svg` with a `source:` mapping holding `inline: |` (the SVG) or `file: ./art.svg` (CLI only). Give it a `viewBox`, use shapes only (no text, scripts, links or filters), name connection points under `anchors:` as `name: [x, y]` in viewBox units, and connect to them by element id and anchor name (`server.status`).
+
+Put explanations in `callouts:`, not in extra boxes. Give each a `target` (`api`, `api.top`, `orders.rows.id`, a connector id, `query@0.25`) and leave `at` out: it is placed where it covers nothing, and nothing else moves. Add `at: [x, y]` only if the picture shows you need it. Keep the text to a sentence. The default look (light fill, accent bar, dashed lead-line) needs no styling; a hue class colors fill, bar and lead-line.
+
+```yaml
+boxscape: "0.1"
+title: A note on a box
+
+elements:
+  queue:
+    type: box
+    text: Job queue
+
+callouts:
+  drain:
+    text: Drained by four workers
+    target: queue
+```
+
+If more than three or four notes would crowd the picture, number them: give each `marker: "1"`, `"2"`, and add a legend. The notes move into a list and badges sit on their targets. To put the same number on a second spot, add it under `markers:` (`label: "1"`, `target: client`).
+
+```yaml
+boxscape: "0.1"
+title: Numbered notes
+
+elements:
+  queue:
+    type: box
+    text: Job queue
+
+callouts:
+  drain:
+    text: Drained by four workers
+    marker: "1"
+    target: queue
+
+legend:
+  title: Notes
 ```
 
 ## Themes and styling
