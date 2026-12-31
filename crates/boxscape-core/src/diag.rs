@@ -305,8 +305,18 @@ pub mod code {
     pub const REF_RETIRED_THEME: &str = "ref.retired_theme";
     /// `ref.unknown_theme`
     pub const REF_UNKNOWN_THEME: &str = "ref.unknown_theme";
+    /// `ref.unknown_participant`
+    pub const REF_UNKNOWN_PARTICIPANT: &str = "ref.unknown_participant";
+    /// `sequence.not_active`
+    pub const SEQUENCE_NOT_ACTIVE: &str = "sequence.not_active";
+    /// `sequence.lifetime`
+    pub const SEQUENCE_LIFETIME: &str = "sequence.lifetime";
+    /// `sequence.reply_without_call`
+    pub const SEQUENCE_REPLY_WITHOUT_CALL: &str = "sequence.reply_without_call";
     /// `ref.unknown_icon`
     pub const REF_UNKNOWN_ICON: &str = "ref.unknown_icon";
+    /// `icon.pack_not_installed`
+    pub const ICON_PACK_NOT_INSTALLED: &str = "icon.pack_not_installed";
     /// `ref.unresolved_external`
     pub const REF_UNRESOLVED_EXTERNAL: &str = "ref.unresolved_external";
     /// `value.bad_form`
@@ -564,8 +574,28 @@ pub mod code {
             "A `theme` entry is neither a built-in theme nor a resolvable `./` path.",
         ),
         (
+            "ref.unknown_participant",
+            "A step or group of a sequence names a participant that is not declared.",
+        ),
+        (
+            "sequence.not_active",
+            "A message ends an activation of a participant that has none.",
+        ),
+        (
+            "sequence.lifetime",
+            "A message involves a participant before it is created or after it is destroyed.",
+        ),
+        (
+            "sequence.reply_without_call",
+            "A reply answers no earlier call between the two participants.",
+        ),
+        (
             "ref.unknown_icon",
-            "An icon reference names an icon that does not exist. Icons arrive in a later feature.",
+            "An icon reference names an icon that does not exist.",
+        ),
+        (
+            "icon.pack_not_installed",
+            "A `brand:` icon is used and the brand icons are not installed.",
         ),
         (
             "ref.unresolved_external",
@@ -599,7 +629,7 @@ pub mod code {
         ),
         (
             "anchor.name_collision",
-            "Two anchors share a name. Reserved for a later feature.",
+            "A custom SVG declares an anchor with the name of a built-in anchor.",
         ),
         (
             "anchor.coincident",
@@ -688,15 +718,15 @@ pub mod code {
         ),
         (
             "svg.unsafe",
-            "A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature.",
+            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, text, or an element other than shapes, gradients, clip paths and styles.",
         ),
         (
             "svg.no_bounds",
-            "A custom SVG has no usable bounds. Reserved for the SVG feature.",
+            "A custom SVG has no viewBox, and no width and height.",
         ),
         (
             "svg.too_large",
-            "A custom SVG is larger than the limit. Reserved for the SVG feature.",
+            "A custom SVG has too many elements or dashes, nests too deeply or is too big on one side.",
         ),
         ("meta.no_title", "The diagram has no `title`."),
         (
@@ -793,6 +823,11 @@ pub mod code {
         (REF_RETIRED_THEME, Severity::Error),
         (REF_UNKNOWN_THEME, Severity::Error),
         (REF_UNKNOWN_ICON, Severity::Error),
+        (REF_UNKNOWN_PARTICIPANT, Severity::Error),
+        (SEQUENCE_NOT_ACTIVE, Severity::Error),
+        (SEQUENCE_LIFETIME, Severity::Error),
+        (SEQUENCE_REPLY_WITHOUT_CALL, Severity::Warning),
+        (ICON_PACK_NOT_INSTALLED, Severity::Error),
         (REF_UNRESOLVED_EXTERNAL, Severity::Error),
         (VALUE_BAD_FORM, Severity::Error),
         (VALUE_CYCLE, Severity::Error),

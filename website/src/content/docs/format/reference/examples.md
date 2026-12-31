@@ -6,6 +6,65 @@ description: "Working example diagrams, executed by the tests."
 
 Every example loads without errors and is in canonical form. The test suite compares each diagram with a PNG written by Boxscape. Geometry fixtures include intentional edge cases such as zero-sized elements.
 
+## `examples/agent-flow.boxscape.yaml`
+
+![Preview of agent-flow](../../../../../../crates/boxscape-cli/tests/snapshots/default/agent-flow.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Support agent
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: grid
+      gap: $space.5
+      columns: 3
+    children:
+      user:
+        type: icon
+        icon: lucide:user
+        text: Customer
+      agent:
+        type: icon
+        icon: ai:agent
+        text: Support agent
+      model:
+        type: icon
+        icon: ai:llm
+        text: Model
+      guard:
+        type: icon
+        icon: ai:guardrail
+        text: Guardrail
+      tools:
+        type: icon
+        icon: ai:mcp-server
+        text: Orders MCP
+      kb:
+        type: icon
+        icon: ai:vector-store
+        text: Help articles
+
+connectors:
+  c0:
+    from: user
+    to: agent
+  c1:
+    from: agent
+    to: model
+  c2:
+    from: agent
+    to: tools
+  c3:
+    from: agent
+    to: guard
+  c4:
+    from: tools
+    to: kb
+```
+
 ## `examples/basic/three-boxes.boxscape.yaml`
 
 ![Preview of basic/three-boxes](../../../../../../crates/boxscape-cli/tests/snapshots/default/basic/three-boxes.snap.png)
@@ -3975,6 +4034,97 @@ elements:
       font.size: 10
 ```
 
+## `examples/icons-on-elements.boxscape.yaml`
+
+![Preview of icons-on-elements](../../../../../../crates/boxscape-cli/tests/snapshots/default/icons-on-elements.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Orders service
+
+elements:
+  prod:
+    type: container
+    icon: aws:group-aws-cloud-logo
+    layout:
+      mode: flow
+      gap: $space.5
+    slots:
+      title: Production
+    children:
+      web:
+        type: box
+        icon: lucide:globe
+        text: Web
+      api:
+        type: box
+        icon: aws:aws-lambda
+        text: Orders API
+      orders:
+        type: table
+        icon: aws:amazon-dynamodb
+        title: orders
+        columns:
+          id: Id
+          total: Total
+        rows:
+          a:
+            id: "1"
+            total: "9.50"
+
+connectors:
+  a:
+    from: web
+    to: api
+  b:
+    from: api
+    to: orders
+```
+
+## `examples/icons.boxscape.yaml`
+
+![Preview of icons](../../../../../../crates/boxscape-cli/tests/snapshots/default/icons.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Image pipeline
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.5
+    children:
+      user:
+        type: icon
+        icon: lucide:user
+        text: User
+      upload:
+        type: icon
+        icon: aws:aws-lambda
+        text: Resize
+      store:
+        type: icon
+        icon: azure:entra-managed-identities
+        text: Identity
+      run:
+        type: icon
+        icon: gcp:cloud-run
+        text: Publish
+
+connectors:
+  a:
+    from: user
+    to: upload
+  b:
+    from: upload
+    to: store
+  c:
+    from: store
+    to: run
+```
+
 ## `examples/layout/connector-room.boxscape.yaml`
 
 ![Preview of layout/connector-room](../../../../../../crates/boxscape-cli/tests/snapshots/default/layout/connector-room.snap.png)
@@ -4222,6 +4372,172 @@ elements:
         type: box
         text: Fixed 120 by 80
         size: [120, 80]
+```
+
+## `examples/sequence-lifecycle.boxscape.yaml`
+
+![Preview of sequence-lifecycle](../../../../../../crates/boxscape-cli/tests/snapshots/default/sequence-lifecycle.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: A sub-agent's life
+
+elements:
+  run:
+    type: sequence
+    participants:
+      lead:
+        text: Lead agent
+        icon: ai:orchestrator
+      worker:
+        text: Worker
+        icon: ai:sub-agent
+      tools: Tool server
+    steps:
+      - fragment: loop
+        text: for each task
+        steps:
+          - from: lead
+            to: worker
+            text: Spawn
+            create: true
+          - fragment: par
+            text: research
+            steps:
+              - from: worker
+                to: tools
+                text: Search
+                type: async
+            else:
+              - text: monitor
+                steps:
+                  - from: lead
+                    to: worker
+                    text: Progress?
+          - fragment: critical
+            text: write result
+            steps:
+              - from: worker
+                to: tools
+                text: Save
+            else:
+              - text: on timeout
+                steps:
+                  - from: tools
+                    text: Alert
+                    type: async
+          - fragment: break
+            text: out of budget
+            steps:
+              - note: Stops here
+                left-of: lead
+          - fragment: opt
+            text: verbose
+            steps:
+              - fragment: group
+                text: Logging
+                steps:
+                  - note: Traced
+                    right-of: tools
+          - from: lead
+            to: worker
+            text: Stop
+            destroy: true
+```
+
+## `examples/sequence.boxscape.yaml`
+
+![Preview of sequence](../../../../../../crates/boxscape-cli/tests/snapshots/default/sequence.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Placing an order
+
+elements:
+  order:
+    type: sequence
+    autonumber: true
+    participants:
+      customer:
+        text: Customer
+        kind: actor
+      api: Orders API
+      agent:
+        text: Fraud agent
+        icon: ai:agent
+      store:
+        text: Orders
+        kind: database
+      events:
+        text: Events
+        kind: queue
+      bank:
+        text: Bank
+        kind: boundary
+    groups:
+      backend:
+        text: Backend
+        participants:
+          - api
+          - agent
+          - store
+          - events
+    # type: sync, the default, is a call.
+    steps:
+      - from: customer
+        to: api
+        text: Place order
+        activate: true
+      - from: api
+        to: agent
+        text: Score the order
+        activate: true
+      - from: agent
+        to: agent
+        text: Check history
+      - from: agent
+        to: api
+        text: Risk score, streamed
+        type: stream
+        deactivate: true
+      - fragment: alt
+        text: low risk
+        steps:
+          - from: api
+            to: bank
+            text: Authorize payment
+          - from: bank
+            to: api
+            text: Authorized
+            type: reply
+          - from: api
+            to: store
+            text: Save order
+          - from: api
+            to: events
+            text: order.placed
+            type: async
+        else:
+          - text: high risk
+            steps:
+              - note: A person reviews the order before anything is charged.
+                over:
+                  - api
+                  - store
+              - ref: Manual review
+                over:
+                  - api
+                  - store
+      - divider: Fulfilment
+      - delay: The next morning
+      - to: api
+        text: Warehouse webhook
+        type: async
+      - from: api
+        to: customer
+        text: Order shipped
+        type: reply
+        deactivate: true
 ```
 
 ## `examples/shapes/anchors.boxscape.yaml`
@@ -4987,6 +5303,44 @@ connectors:
     to: group.bottom
     class:
       - gapped
+```
+
+## `examples/svg/custom-art.boxscape.yaml`
+
+![Preview of svg/custom-art](../../../../../../crates/boxscape-cli/tests/snapshots/default/svg/custom-art.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Custom art
+
+elements:
+  app:
+    type: container
+    layout:
+      mode: flow
+      gap: $space.5
+    children:
+      server:
+        type: svg
+        source:
+          file: ./server.svg
+        anchors:
+          status: [102, 24]
+      # fit: contain, the default, keeps the proportions; stretch fills the box.
+      log:
+        type: svg
+        source:
+          inline: |
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50">
+              <path d="M4 4h22l10 10v32H4z" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+            </svg>
+        fit: stretch
+        size: [60, 40]
+
+connectors:
+  report:
+    from: server.status
+    to: log
 ```
 
 ## `examples/tables/price-list.boxscape.yaml`

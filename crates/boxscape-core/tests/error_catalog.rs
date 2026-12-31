@@ -15,17 +15,7 @@ use boxscape_core::diag::{Severity, code};
 use boxscape_core::error_example::{self, Setup};
 
 /// Codes reserved for later features (002 to 005); the format reserves them now so they are never reused.
-const NOT_YET: &[&str] = &[
-    "ref.unknown_icon",
-    "value.unresolvable",
-    "value.axis",
-    "anchor.empty_slot",
-    "anchor.name_collision",
-    "svg.unsafe",
-    "svg.no_bounds",
-    "svg.too_large",
-    "limit.svg",
-];
+const NOT_YET: &[&str] = &["value.unresolvable", "value.axis", "anchor.empty_slot"];
 
 fn catalog() -> BTreeMap<String, Severity> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))

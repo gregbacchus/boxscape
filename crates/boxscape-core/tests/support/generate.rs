@@ -218,7 +218,12 @@ fn element(ids: Vec<Id>) -> impl Strategy<Value = Element> {
                     let at = *shape.badge_positions().first().unwrap();
                     PartMap::single(at, b)
                 });
-                Body::Box { shape, text, badge }
+                Body::Box {
+                    shape,
+                    text,
+                    badge,
+                    icon: None,
+                }
             }),
         text().prop_map(|text| Body::Text { text }),
     ];

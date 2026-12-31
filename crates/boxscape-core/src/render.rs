@@ -4,6 +4,8 @@
 mod callouts;
 mod connectors;
 mod fonts;
+mod icons;
+mod sequence;
 mod tables;
 
 use crate::{
@@ -377,6 +379,8 @@ fn padded(r: Rect, pad: f32) -> Option<tiny_skia::Rect> {
 }
 
 struct Canvas {
+    /// The installed brand icons.
+    brand: Option<std::sync::Arc<crate::icons::Library>>,
     image: Pixmap,
     transform: Transform,
     clip: Option<Mask>,
@@ -524,6 +528,7 @@ fn draw(
     };
     let background = color(bg, 1.).unwrap_or(Color::TRANSPARENT);
     let mut canvas = Canvas {
+        brand: l.brand.clone(),
         image: Pixmap::new(width, height).ok_or_else(limit)?,
         transform: Transform::from_translate(-px(r.x), -px(r.y)),
         clip: None,
@@ -562,14 +567,20 @@ fn draw(
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
             Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
-            Body::Text { .. } => None,
+            Body::Text { .. } | Body::Icon { .. } | Body::Svg(_) | Body::Sequence(_) => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
+        canvas.element_art(l, &e.element.body, geo.abs, style)?;
+        canvas.element_sequence(e.id, geo, styles)?;
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
             canvas.table(geo.abs, t, paint, style)?;
+        }
+        if let Some(icon) = &geo.icon {
+            let title = styles.tables.get(id).and_then(|p| p.title.as_ref());
+            canvas.icon(icon, title.unwrap_or(style))?;
         }
     }
     canvas.clip_to(None)?;
@@ -601,6 +612,23 @@ fn draw(
 }
 
 impl Canvas {
+    /// The custom art of an `svg` element; other elements have none.
+    fn element_art(
+        &mut self,
+        l: &Loaded,
+        body: &Body,
+        r: Rect,
+        style: &Style,
+    ) -> Result<(), Diagnostic> {
+        let Body::Svg(svg) = body else {
+            return Ok(());
+        };
+        match l.art(&svg.source) {
+            Some(text) => self.art(svg, text, r, style),
+            None => Ok(()),
+        }
+    }
+
     fn element_text(
         &mut self,
         body: &Body,
@@ -628,6 +656,14 @@ impl Canvas {
             }
         }
         for (name, slot) in &geo.slots {
+            if let Some(icon) = &slot.icon {
+                let slot_style = styles
+                    .slots
+                    .get(id)
+                    .and_then(|s| s.iter().find(|(n, _)| n.as_str() == name.as_str()))
+                    .map_or(style, |(_, s)| s);
+                self.icon(icon, slot_style)?;
+            }
             if let Some(t) = &slot.text {
                 let slot_style = styles
                     .slots

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use crate::geom::result::{
-    BadgeGeometry, CellGeometry, Point, RowGeometry, TableGeometry, TextBox,
+    BadgeGeometry, CellGeometry, IconGeometry, Point, RowGeometry, TableGeometry, TextBox,
 };
 use crate::geom::text;
 use crate::model::element::{Body, Element};
@@ -16,7 +16,7 @@ use crate::model::table::{ColumnAlign, ColumnWidth, ENTITY_CELLS};
 use crate::model::theme::{Scalar, Style};
 use crate::value::Num;
 
-use super::{Axis, Engine, Rule, TextSpec, rdiv};
+use super::{Axis, Engine, LEAD_GAP, Rule, TextSpec, line_side, rdiv};
 
 /// The resolved paint styles of a table, for the renderer.
 #[derive(Default, Clone)]
@@ -75,6 +75,8 @@ pub(super) struct Shared {
 #[derive(Clone)]
 pub(super) struct TableSpec {
     title: Option<Cell>,
+    /// The icon before the title.
+    icon: Option<String>,
     header: Option<Row>,
     cols: Vec<Col>,
     rows: Vec<Row>,
@@ -152,6 +154,7 @@ impl Engine<'_> {
         };
         let mut spec = TableSpec {
             title: None,
+            icon: el.body.icon().map(str::to_string),
             header: None,
             cols: Vec::new(),
             rows: Vec::new(),
@@ -535,9 +538,35 @@ impl Engine<'_> {
     }
 
     fn title_width(&mut self, spec: &TableSpec) -> i64 {
+        let lead = Self::title_lead(spec);
         spec.title
             .as_ref()
-            .map_or(0, |c| self.cell_size(c, None)[0])
+            .map_or(0, |c| self.cell_size(c, None)[0] + lead)
+    }
+
+    /// The room the title's icon takes: a line-high icon and the gap after it.
+    fn title_lead(spec: &TableSpec) -> i64 {
+        match (&spec.icon, &spec.title) {
+            (Some(_), Some(Cell { text: Some(t), .. })) => {
+                line_side(t.size, t.line_height) + LEAD_GAP
+            }
+            _ => 0,
+        }
+    }
+
+    /// The icon before the title of the table at node `n`.
+    pub(super) fn title_icon(&mut self, n: usize) -> Option<IconGeometry> {
+        let spec = self.nodes.get(n)?.table.clone()?;
+        let lead = Self::title_lead(&spec);
+        if lead == 0 {
+            return None;
+        }
+        let at = self.table_geometry(n)?.title.as_ref()?.text.as_ref()?.at;
+        let side = lead - LEAD_GAP;
+        Some(IconGeometry {
+            name: spec.icon.clone()?,
+            r#box: Self::rect(at.x.thousandths() - lead, at.y.thousandths(), side, side),
+        })
     }
 
     /// The widths shared by `group`, computed once from its tables and entities.
@@ -620,10 +649,11 @@ impl Engine<'_> {
         };
         let header = spec.header.as_ref().map_or(0, |r| heights(self, r));
         let rows = spec.rows.iter().map(|r| heights(self, r)).collect();
+        let lead = Self::title_lead(spec);
         let title = spec
             .title
             .as_ref()
-            .map_or(0, |c| self.cell_size(c, Some(width))[1]);
+            .map_or(0, |c| self.cell_size(c, Some(width - lead))[1]);
         Grid {
             widths,
             title,
@@ -669,8 +699,10 @@ impl Engine<'_> {
         }
         let width = g.width();
         let mut top = y;
+        let lead = Self::title_lead(&spec);
         let title = spec.title.as_ref().map(|c| {
-            let cell = self.place(c, [x, top, width, g.title]);
+            let mut cell = self.place(c, [x + lead, top, width - lead, g.title]);
+            cell.r#box = Self::rect(x, top, width, g.title);
             top += g.title;
             cell
         });

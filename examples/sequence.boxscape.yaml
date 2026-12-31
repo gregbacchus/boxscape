@@ -1,0 +1,88 @@
+boxscape: "0.1"
+title: Placing an order
+
+elements:
+  order:
+    type: sequence
+    autonumber: true
+    participants:
+      customer:
+        text: Customer
+        kind: actor
+      api: Orders API
+      agent:
+        text: Fraud agent
+        icon: ai:agent
+      store:
+        text: Orders
+        kind: database
+      events:
+        text: Events
+        kind: queue
+      bank:
+        text: Bank
+        kind: boundary
+    groups:
+      backend:
+        text: Backend
+        participants:
+          - api
+          - agent
+          - store
+          - events
+    # type: sync, the default, is a call.
+    steps:
+      - from: customer
+        to: api
+        text: Place order
+        activate: true
+      - from: api
+        to: agent
+        text: Score the order
+        activate: true
+      - from: agent
+        to: agent
+        text: Check history
+      - from: agent
+        to: api
+        text: Risk score, streamed
+        type: stream
+        deactivate: true
+      - fragment: alt
+        text: low risk
+        steps:
+          - from: api
+            to: bank
+            text: Authorize payment
+          - from: bank
+            to: api
+            text: Authorized
+            type: reply
+          - from: api
+            to: store
+            text: Save order
+          - from: api
+            to: events
+            text: order.placed
+            type: async
+        else:
+          - text: high risk
+            steps:
+              - note: A person reviews the order before anything is charged.
+                over:
+                  - api
+                  - store
+              - ref: Manual review
+                over:
+                  - api
+                  - store
+      - divider: Fulfilment
+      - delay: The next morning
+      - to: api
+        text: Warehouse webhook
+        type: async
+      - from: api
+        to: customer
+        text: Order shipped
+        type: reply
+        deactivate: true

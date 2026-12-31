@@ -46,6 +46,8 @@ struct End {
     center: [i64; 2],
     place: Placement,
     anchor: Option<Anchor>,
+    /// An anchor the element's art declares, which fixes the end.
+    custom: Option<[i64; 2]>,
     side: Side,
     fraction: i64,
     point: [i64; 2],
@@ -176,7 +178,13 @@ impl Engine<'_> {
             Target::Row(r) => Some(format!("rows.{r}")),
             Target::Cell(r, c) => Some(format!("cells.{r}.{c}")),
         };
-        let rect = self.target_rect(node, slot.as_deref());
+        let mut rect = self.target_rect(node, slot.as_deref());
+        // Connectors meet the icon itself, not the box it shares with its caption (feature 010).
+        if slot.is_none() {
+            if let Some(square) = self.icon_square(node) {
+                rect = square;
+            }
+        }
         let (shape, radius) = if slot.is_some() {
             (Shape::Rectangle, 0)
         } else {
@@ -185,7 +193,7 @@ impl Engine<'_> {
         let (ax, ay) = (self.abs(node, Axis::X), self.abs(node, Axis::Y));
         let (w, h) = (self.size(node, Axis::X), self.size(node, Axis::Y));
         let part = matches!(att.target, Target::Row(_) | Target::Cell(..));
-        let center = if part {
+        let center = if part || rect != self.target_rect(node, slot.as_deref()) {
             [
                 rect[0] + rdiv(i128::from(rect[2]), 2),
                 rect[1] + rdiv(i128::from(rect[3]), 2),
@@ -193,7 +201,16 @@ impl Engine<'_> {
         } else {
             [ax + rdiv(i128::from(w), 2), ay + rdiv(i128::from(h), 2)]
         };
+        let custom = slot.as_deref().and_then(|name| {
+            let r = self.target_rect(node, None);
+            let found = self
+                .art_anchors(node, r)
+                .into_iter()
+                .find(|(a, _)| a == name);
+            found.map(|(_, p)| p)
+        });
         let (place, side) = match att.anchor {
+            None if custom.is_some() => (Placement::Fixed, Side::Right),
             None => (Placement::Side(None), Side::Right),
             Some(a) if a.is_side() => {
                 let side = match a {
@@ -215,6 +232,7 @@ impl Engine<'_> {
             center,
             place,
             anchor: att.anchor,
+            custom,
             side,
             fraction: 0,
             point: center,
@@ -410,6 +428,10 @@ impl Engine<'_> {
         // 3. Fixed anchor points (they never move).
         for pair in ends.iter_mut().flatten() {
             for e in pair.iter_mut() {
+                if let Some(point) = e.custom {
+                    e.point = point;
+                    continue;
+                }
                 if e.place == Placement::Fixed {
                     // The far cap's center is inside the plain body, so a line there ends where the cap
                     // meets the outline instead (contracts/cylinders.md C4). The visible end face keeps
@@ -506,6 +528,14 @@ impl Engine<'_> {
                     e.side = spacing::default_side(other[0] - this[0], other[1] - this[1]);
                     e.fraction = along_fraction(e.rect, e.side, this);
                 }
+            }
+        }
+
+        // An end below a captioned icon leaves from under the caption, not through it.
+        for e in ends.iter_mut().flatten().flatten() {
+            if e.slot.is_none() && e.side == Side::Bottom && self.icon_square(e.node).is_some() {
+                let outer = self.target_rect(e.node, None);
+                e.point[1] += outer[1] + outer[3] - (e.rect[1] + e.rect[3]);
             }
         }
 

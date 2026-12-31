@@ -209,6 +209,9 @@ pub struct Container {
     /// The body content.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub children: IndexMap<Id, Element>,
+    /// A `library:name` icon drawn before the title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 impl Direction {

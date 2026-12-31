@@ -111,6 +111,13 @@ rules:
     set:
       fill: "#e11d48"
       text.color: "#ffffff"
+  - select: icon
+    set:
+      font.family: $font.base
+      font.size: $font.sm
+      text.color: $color.text
+      text.align: center
+      text.gap: $space.1
   - select: box
     set:
       fill: $color.fill.blue
@@ -293,6 +300,75 @@ rules:
     set:
       fill: $color.fill.rose
       text.color: $color.ink.rose
+  - select: sequence
+    set:
+      text.color: $color.text
+  - select: sequence::participant
+    set:
+      # Heads look like boxes, so a class such as `.green` colors one.
+      fill: $color.fill.blue
+      stroke: none
+      stroke.width: $stroke.line
+      radius: $radius.box
+      text.color: $color.ink.blue
+      max-width: 160
+      font.weight: bold
+      text.align: center
+      padding: [$space.2, $space.3, $space.2, $space.3]
+  - select: sequence::lifeline
+    set:
+      stroke: $color.leader
+      stroke.style: dashed
+      stroke.width: $stroke.line
+  - select: sequence::message
+    set:
+      stroke: $color.line
+      stroke.width: $stroke.line
+      font.size: $font.sm
+      max-width: 200
+      text.align: center
+  - select: sequence::activation
+    set:
+      # A stronger tone than the fills, to show on gray bands; the canvas edge separates nested bars.
+      fill: "#a596d1"
+      stroke: $color.canvas
+      stroke.width: $stroke.hairline
+  - select: sequence::fragment
+    set:
+      fill: $color.container.fill
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      max-width: 240
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::note
+    set:
+      fill: $color.fill.amber
+      stroke: none
+      radius: $space.1
+      font.size: $font.sm
+      max-width: 200
+      padding: [$space.2, $space.2, $space.2, $space.2]
+  - select: sequence::group
+    set:
+      fill: $color.fill.gray
+      stroke: none
+      radius: $space.2
+      font.weight: bold
+      font.size: $font.sm
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::rule
+    set:
+      fill: $color.canvas
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      font.weight: bold
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
   - select: table
     set:
       max-width: $size.table.max-width

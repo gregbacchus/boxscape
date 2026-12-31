@@ -146,9 +146,144 @@ pub struct ElementGeometry {
     /// Rows and cells of a table or entity (feature 008).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub table: Option<TableGeometry>,
+    /// Where the icon of an `icon` element is drawn (feature 010).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconGeometry>,
+    /// Parts of a sequence diagram (feature 011).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sequence: Option<SequenceGeometry>,
     /// Badges by position, only when the box has any (feature 006).
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub badges: BTreeMap<String, BadgeGeometry>,
+}
+
+/// A sequence diagram, in diagram space.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceGeometry {
+    /// Participants, left to right.
+    pub participants: Vec<SequenceParticipant>,
+    /// Bands behind grouped participants.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<SequenceBox>,
+    /// Activation bars, outer before inner.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub activations: Vec<SequenceBox>,
+    /// Frames, outer before inner.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fragments: Vec<SequenceFragment>,
+    /// Messages in time order.
+    pub messages: Vec<SequenceMessage>,
+    /// Notes and references, in time order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<SequenceBox>,
+    /// Dividers and delays, in time order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<SequenceRule>,
+}
+
+/// A participant: its head and lifeline.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceParticipant {
+    /// Its id.
+    pub id: String,
+    /// `service`, `actor`, `database`, `queue` or `boundary`.
+    pub kind: String,
+    /// The head.
+    pub r#box: Rect,
+    /// The name.
+    pub text: TextBox,
+    /// The icon above the name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconGeometry>,
+    /// Where a person is drawn, for an actor without an icon.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub figure: Option<Rect>,
+    /// Top and bottom of the lifeline.
+    pub lifeline: [Point; 2],
+    #[serde(skip)]
+    pub(crate) paint: usize,
+}
+
+/// A rectangle with optional text: a group band, activation, note or reference.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceBox {
+    /// The rectangle.
+    pub r#box: Rect,
+    /// Its words.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextBox>,
+    /// The `ref` corner label of a reference.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tab: Option<SequenceTab>,
+    #[serde(skip)]
+    pub(crate) paint: usize,
+}
+
+/// The labeled corner of a frame.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceTab {
+    /// The corner box.
+    pub r#box: Rect,
+    /// The operator.
+    pub text: TextBox,
+}
+
+/// A frame around steps.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceFragment {
+    /// The frame.
+    pub r#box: Rect,
+    /// The operator in its corner.
+    pub tab: SequenceTab,
+    /// Guards, the first beside the corner and one under each separator.
+    pub guards: Vec<TextBox>,
+    /// The tops of the further branches.
+    pub separators: Vec<Num>,
+    #[serde(skip)]
+    pub(crate) paint: usize,
+}
+
+/// One message.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceMessage {
+    /// The line, from sender to receiver; four points for a message to itself.
+    pub points: Vec<Point>,
+    /// `sync`, `async`, `reply` or `stream`.
+    pub kind: String,
+    /// The label, with its number.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<TextBox>,
+    /// The cross where the receiver ends.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub destroy: Option<Point>,
+    /// It comes from outside the diagram.
+    pub found: bool,
+    /// It goes outside the diagram.
+    pub lost: bool,
+    #[serde(skip)]
+    pub(crate) paint: usize,
+}
+
+/// A divider or a delay across the diagram.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct SequenceRule {
+    /// The band.
+    pub r#box: Rect,
+    /// Its words.
+    pub text: TextBox,
+    /// A delay rather than a section divider.
+    pub delay: bool,
+    #[serde(skip)]
+    pub(crate) paint: usize,
+}
+
+/// A placed icon.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct IconGeometry {
+    /// `library:name`.
+    pub name: String,
+    /// The square it is drawn in, in diagram space.
+    pub r#box: Rect,
 }
 
 /// A badge: the pill rectangle (diagram space) and its text block.
@@ -203,6 +338,9 @@ pub struct SlotGeometry {
     /// The slot content's text block, when it has text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<TextBox>,
+    /// The icon before the text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<IconGeometry>,
 }
 
 /// One laid-out line of text.

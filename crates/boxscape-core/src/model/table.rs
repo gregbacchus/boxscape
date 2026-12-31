@@ -115,6 +115,9 @@ pub struct Table {
     /// Classes and style by row id.
     #[serde(rename = "row-styles", skip_serializing_if = "IndexMap::is_empty")]
     pub row_styles: IndexMap<Id, RowStyle>,
+    /// A `library:name` icon drawn before the title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 /// A key marker on an entity column.
@@ -185,6 +188,9 @@ pub struct Entity {
     pub title: Option<String>,
     /// Columns by name, in authored order.
     pub columns: IndexMap<Id, Attribute>,
+    /// A `library:name` icon drawn before the title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 /// The cell column names of an entity row, for `cells.<row>.<column>`.

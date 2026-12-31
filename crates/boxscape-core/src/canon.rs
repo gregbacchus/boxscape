@@ -3,6 +3,8 @@
 //! Property order is the declared order below, maps keyed by id are sorted ascending (they are `BTreeMap`s),
 //! defaults are omitted, and nothing here iterates a hash map (INV-D3).
 
+mod sequence;
+
 use std::collections::BTreeMap;
 
 use crate::Loaded;
@@ -145,8 +147,16 @@ fn element_node(e: &Element) -> Node {
     }
     opt_string(&mut m, "name", e.name.as_ref());
     opt_string(&mut m, "description", e.description.as_ref());
+    // An icon element writes its own, before the caption.
+    if !matches!(e.body, Body::Icon { .. }) {
+        if let Some(icon) = e.body.icon() {
+            m.push(entry("icon", Node::string(icon.to_string())));
+        }
+    }
     match &e.body {
-        Body::Box { shape, text, badge } => {
+        Body::Box {
+            shape, text, badge, ..
+        } => {
             if *shape != Shape::Rectangle {
                 m.push(entry("shape", Node::string(shape.as_str())));
             }
@@ -158,6 +168,34 @@ fn element_node(e: &Element) -> Node {
             }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Sequence(s) => sequence::entries(&mut m, s),
+        Body::Svg(svg) => {
+            use crate::model::svg::{SvgFit, SvgSource};
+            let (key, value) = match &svg.source {
+                SvgSource::Inline(t) => ("inline", t),
+                SvgSource::File(t) => ("file", t),
+            };
+            m.push(entry(
+                "source",
+                Node::map(vec![entry(key, Node::string(value.clone()))]),
+            ));
+            if svg.fit == SvgFit::Stretch {
+                m.push(entry("fit", Node::raw("stretch")));
+            }
+            if !svg.anchors.is_empty() {
+                let anchors = svg.anchors.iter().map(|(id, p)| {
+                    let point = p.iter().map(|n| Node::raw(n.to_string())).collect();
+                    entry(id.as_str(), Node::flow(point))
+                });
+                m.push(entry("anchors", Node::map(anchors.collect())));
+            }
+        }
+        Body::Icon { icon, text } => {
+            m.push(entry("icon", Node::string(icon.clone())));
+            if let Some(t) = text {
+                m.push(entry("text", Node::string(t.clone())));
+            }
+        }
         Body::Container(c) => container_head(&mut m, c),
         Body::Table(t) => table_entries(&mut m, t),
         Body::Entity(t) => entity_entries(&mut m, t),

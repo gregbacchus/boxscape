@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::diag::{Diagnostic, code, nearest};
+use crate::diag::{Diagnostic, code};
 use crate::model::attachment::{Anchor, Attachment, Target};
 use crate::model::connector::{Connector, RouteStyle};
 use crate::model::element::Found;
@@ -94,6 +94,14 @@ pub(super) fn check_attachment(
     let el = f.element;
     let anchors = match &att.target {
         Target::Element => Anchor::for_element(el),
+        // `id.name`, where `name` is an anchor the art declares.
+        Target::Slot(name) if matches!(&el.body, crate::model::element::Body::Svg(s) if s.anchors.keys().any(|a| a.as_str() == name)) =>
+        {
+            if att.anchor.is_none() && att.fraction.is_none() {
+                return true;
+            }
+            Vec::new()
+        }
         Target::Slot(slot) => {
             let slots: &[&str] = el.container().map_or(&[], |c| c.kind.slots());
             if !slots.contains(&slot.as_str()) {
@@ -169,7 +177,7 @@ fn check_row(
     let Some((what, name, known)) = problem else {
         return true;
     };
-    let hint = nearest(known.iter().copied(), name).map_or_else(
+    let hint = cx.nearest(known.iter().copied(), name).map_or_else(
         || {
             if known.is_empty() {
                 "Only table and entity elements have rows and cells.".to_string()
@@ -195,9 +203,12 @@ fn describe(f: &Found<'_>) -> String {
     match &f.element.body {
         Body::Box { shape, .. } => shape.as_str().to_string(),
         Body::Text { .. } => "text".to_string(),
+        Body::Icon { .. } => "icon".to_string(),
+        Body::Svg(_) => "svg".to_string(),
         Body::Container(_) => "container".to_string(),
         Body::Table(_) => "table".to_string(),
         Body::Entity(_) => "entity".to_string(),
+        Body::Sequence(_) => "sequence".to_string(),
     }
 }
 
@@ -211,7 +222,7 @@ fn bad_slot_or_anchor(
 ) {
     let anchors = Anchor::for_element(f.element);
     let loc = cx.spans.location(path, false);
-    if let Some(n) = nearest(slots.iter().copied(), slot) {
+    if let Some(n) = cx.nearest(slots.iter().copied(), slot) {
         cx.diags.push(
             Diagnostic::coded(
                 code::REF_UNKNOWN_SLOT,
@@ -220,7 +231,7 @@ fn bad_slot_or_anchor(
             .with_hint(format!("Did you mean '{n}'?"))
             .at(loc),
         );
-    } else if let Some(n) = nearest(names(&anchors), slot) {
+    } else if let Some(n) = cx.nearest(names(&anchors), slot) {
         cx.diags.push(
             Diagnostic::coded(
                 code::REF_UNKNOWN_ANCHOR,

@@ -1,6 +1,6 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, sequence diagrams, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape
@@ -83,6 +83,10 @@ connectors:
 ```
 
 ## Callouts
+
+Show a cloud service or a person as `type: icon` with `icon: library:name` and a short `text` caption. Libraries: `ai` (agentic systems: `ai:agent`, `ai:sub-agent`, `ai:orchestrator`, `ai:llm`, `ai:tool`, `ai:mcp-server`, `ai:memory`, `ai:vector-store`, `ai:guardrail`, `ai:human-approval`), `file` (file types: `file:pdf`, `file:rust`, `file:typescript`), `aws` (`aws:aws-lambda`), `azure` (includes Entra: `azure:entra-managed-identities`), `gcp` (`gcp:cloud-run`), `k8s` (`k8s:pod`), `lucide` (general UI: `lucide:user`, `lucide:database`). Company and product logos are `brand:<name>` and must be installed: if you get `icon.pack_not_installed`, ask the user before running `boxscape icons install brands` (MCP: `install_brand_icons`), a 20 MB download. Do not guess names: run `boxscape icons search <words>` (MCP: `find_icon`). To mark a box, container or table, add `icon:` beside its `text` or title; do not add a separate icon element for that.
+
+For art no icon covers, use `type: svg` with a `source:` mapping holding `inline: |` (the SVG) or `file: ./art.svg` (CLI only). Give it a `viewBox`, use shapes only (no text, scripts, links or filters), name connection points under `anchors:` as `name: [x, y]` in viewBox units, and connect to them by element id and anchor name (`server.status`).
 
 Put explanations in `callouts:`, not in extra boxes. Give each a `target` (`api`, `api.top`, `orders.rows.id`, a connector id, `query@0.25`) and leave `at` out: it is placed where it covers nothing, and nothing else moves. Add `at: [x, y]` only if the picture shows you need it. Keep the text to a sentence. The default look (light fill, accent bar, dashed lead-line) needs no styling; a hue class colors fill, bar and lead-line.
 

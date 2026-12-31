@@ -175,6 +175,7 @@ Rules, in order:
 | `marker.green` | `fill: #059669`, `text.color: #ffffff` |
 | `marker.amber` | `fill: #b45309`, `text.color: #ffffff` |
 | `marker.rose` | `fill: #e11d48`, `text.color: #ffffff` |
+| `icon` | `font.family: $font.base`, `font.size: $font.sm`, `text.align: center`, `text.color: $color.text`, `text.gap: $space.1` |
 | `box` | `fill: $color.fill.blue`, `font.family: $font.base`, `font.size: $font.md`, `padding: $space.3`, `radius: $radius.box`, `stroke: none`, `text.color: $color.ink.blue`, `text.gap: $space.2` |
 | `box.shape-cylinder` | `padding: $space.2` |
 | `box.shape-cylinder-horizontal` | `padding: $space.2` |
@@ -216,6 +217,15 @@ Rules, in order:
 | `container box.green` | `fill: $color.fill.green`, `text.color: $color.ink.green` |
 | `container box.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `container box.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
+| `sequence` | `text.color: $color.text` |
+| `sequence::participant` | `fill: $color.fill.blue`, `font.weight: bold`, `max-width: 160`, `padding: [$space.2, $space.3, $space.2, $space.3]`, `radius: $radius.box`, `stroke: none`, `stroke.width: $stroke.line`, `text.align: center`, `text.color: $color.ink.blue` |
+| `sequence::lifeline` | `stroke: $color.leader`, `stroke.style: dashed`, `stroke.width: $stroke.line` |
+| `sequence::message` | `font.size: $font.sm`, `max-width: 200`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.align: center` |
+| `sequence::activation` | `fill: #a596d1`, `stroke: $color.canvas`, `stroke.width: $stroke.hairline` |
+| `sequence::fragment` | `fill: $color.container.fill`, `font.size: $font.sm`, `max-width: 240`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `stroke: $color.line`, `stroke.width: $stroke.hairline` |
+| `sequence::note` | `fill: $color.fill.amber`, `font.size: $font.sm`, `max-width: 200`, `padding: [$space.2, $space.2, $space.2, $space.2]`, `radius: $space.1`, `stroke: none` |
+| `sequence::group` | `fill: $color.fill.gray`, `font.size: $font.sm`, `font.weight: bold`, `max-width: 240`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `radius: $space.2`, `stroke: none`, `text.align: center` |
+| `sequence::rule` | `fill: $color.canvas`, `font.size: $font.sm`, `font.weight: bold`, `max-width: 240`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `stroke: $color.line`, `stroke.width: $stroke.hairline`, `text.align: center` |
 | `table` | `fill: $color.canvas`, `font.family: $font.base`, `font.size: $font.md`, `max-width: $size.table.max-width`, `radius: $space.2`, `stroke: $color.container.line`, `stroke.width: $stroke.line`, `text.color: $color.text` |
 | `table::header` | `fill: $color.fill.indigo`, `font.weight: bold`, `padding: [$space.2, $space.2, $space.2, $space.2]`, `text.color: $color.ink.indigo` |
 | `table::row` | `stroke: $color.container.line`, `stroke.width: $stroke.hairline` |

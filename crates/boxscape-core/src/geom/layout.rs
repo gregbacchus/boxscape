@@ -27,6 +27,7 @@ use crate::model::container::{Align, ContainerKind, Direction, Justify, LayoutMo
 use crate::model::diagram::CanvasSize;
 use crate::model::element::{Body, Edges, Element, Place, Position, Shape};
 use crate::model::id::Id;
+use crate::model::svg::SvgFit;
 use crate::model::theme::Scalar;
 use crate::theme::{
     cascade::{Cascade, subject_of},
@@ -39,13 +40,15 @@ mod callout;
 pub(super) use callout::Annotations;
 pub(crate) use callout::NoteStyles;
 mod connect;
+mod sequence;
 mod table;
+pub(crate) use sequence::SequencePaint;
 pub(crate) use table::TablePaint;
 mod zones;
 
 use super::anchors;
 use super::num::{CANVAS_MARGIN_DEFAULT, LINE_HEIGHT_DEFAULT, RANGE_LIMIT};
-use super::result::{ElementGeometry, Point, Rect, SlotGeometry, TextBox};
+use super::result::{ElementGeometry, IconGeometry, Point, Rect, SlotGeometry, TextBox};
 use super::text::{self, Family, Font, TextLayout};
 
 /// A coordinate axis.
@@ -55,6 +58,16 @@ pub enum Axis {
     X,
     /// Vertical.
     Y,
+}
+
+/// The default side of an icon.
+const ICON_SIDE: i64 = 48_000;
+/// Between a leading icon and its text.
+pub(super) const LEAD_GAP: i64 = 6_000;
+
+/// The side of an icon as tall as a line of text.
+pub(super) fn line_side(size: i64, line_height: i64) -> i64 {
+    rdiv(i128::from(size) * i128::from(line_height), 1000)
 }
 
 impl Axis {
@@ -156,7 +169,10 @@ struct Node<'a> {
     pad: [i64; 4],
     margin: [i64; 4],
     kind: Option<ContainerKind>,
+    /// The icon drawn before the text of a box or a container title.
+    lead: Option<String>,
     table: Option<Rc<table::TableSpec>>,
+    sequence: Option<Rc<sequence::Laid>>,
 }
 
 /// The arrangement of a container's in-flow children, relative to its content box.
@@ -194,6 +210,7 @@ pub(crate) struct PaintStyles {
     pub badges: BTreeMap<Id, Vec<(Position, Style)>>,
     pub zones: BTreeMap<Id, Vec<(Position, Style)>>,
     pub tables: BTreeMap<Id, TablePaint>,
+    pub sequences: BTreeMap<Id, SequencePaint>,
     pub notes: NoteStyles,
 }
 
@@ -326,6 +343,8 @@ impl<'a> Engine<'a> {
             margin: [0; 4],
             kind: None,
             table: None,
+            sequence: None,
+            lead: None,
         });
         let mut flow = Vec::new();
         let mut explicit = Vec::new();
@@ -385,6 +404,9 @@ impl<'a> Engine<'a> {
             if let Some(id) = node.id {
                 if let Some(t) = &node.table {
                     out.tables.insert(id.clone(), t.paint.clone());
+                }
+                if let Some(s) = &node.sequence {
+                    out.sequences.insert(id.clone(), s.paint.clone());
                 }
                 out.elements.insert(id.clone(), node.style);
                 if !node.badge_styles.is_empty() {
@@ -491,21 +513,48 @@ impl<'a> Engine<'a> {
         (shape, radius)
     }
 
+    /// The anchors the art of node `n` declares, at the rectangle `r`.
+    fn art_anchors(&self, n: usize, r: [i64; 4]) -> Vec<(String, [i64; 2])> {
+        let Some(Body::Svg(svg)) = self.nodes.get(n).map(|node| &node.el.body) else {
+            return Vec::new();
+        };
+        if svg.anchors.is_empty() {
+            return Vec::new();
+        }
+        let Some(art) = self
+            .loaded
+            .art(&svg.source)
+            .and_then(|t| crate::svg::inspect(t).ok())
+        else {
+            return Vec::new();
+        };
+        let placed = crate::svg::place(art.view, r, svg.fit == SvgFit::Stretch);
+        svg.anchors
+            .iter()
+            .map(|(id, p)| (id.to_string(), placed.point(p.map(Num::thousandths))))
+            .collect()
+    }
+
     /// The anchors node `n` publishes, in diagram space.
     fn published_anchors(&self, n: usize, r: [i64; 4]) -> BTreeMap<String, Point> {
         let (shape, radius) = self.shape_of(n);
         anchors::anchor_names(shape)
             .iter()
             .filter_map(|name| {
-                anchors::anchor(shape, r, radius, name).map(|p| {
-                    (
-                        (*name).to_string(),
-                        Point {
-                            x: Num::from_thousandths(p[0]),
-                            y: Num::from_thousandths(p[1]),
-                        },
-                    )
-                })
+                Some((
+                    (*name).to_string(),
+                    anchors::anchor(shape, r, radius, name)?,
+                ))
+            })
+            .chain(self.art_anchors(n, r))
+            .map(|(name, p)| {
+                (
+                    name,
+                    Point {
+                        x: Num::from_thousandths(p[0]),
+                        y: Num::from_thousandths(p[1]),
+                    },
+                )
             })
             .collect()
     }
@@ -577,7 +626,12 @@ impl<'a> Engine<'a> {
             margin,
             kind: None,
             table: None,
+            sequence: None,
+            lead: None,
         };
+        if !matches!(el.body, Body::Icon { .. }) {
+            node.lead = el.body.icon().map(str::to_string);
+        }
         match &el.body {
             Body::Container(c) => {
                 node.kind = Some(c.kind);
@@ -635,6 +689,15 @@ impl<'a> Engine<'a> {
                     }
                 }
             }
+            Body::Sequence(seq) => {
+                node.pad = Self::style_edges(&node.style, "padding");
+                node.sequence = Some(Rc::new(self.sequence_layout(
+                    el.as_ref(),
+                    seq,
+                    chain,
+                    &path,
+                )));
+            }
             Body::Table(_) | Body::Entity(_) => {
                 let name = id.map_or("", Id::as_str);
                 node.table = self
@@ -644,6 +707,15 @@ impl<'a> Engine<'a> {
             Body::Text { text } => {
                 node.pad = Self::style_edges(&node.style, "padding");
                 node.text = Some(self.text_spec(&node.style, text, false, &path));
+            }
+            Body::Svg(_) => {
+                node.pad = Self::style_edges(&node.style, "padding");
+            }
+            Body::Icon { text, .. } => {
+                node.pad = Self::style_edges(&node.style, "padding");
+                node.text = text
+                    .as_ref()
+                    .map(|t| self.text_spec(&node.style, t, false, &path));
             }
         }
         self.nodes.push(node);
@@ -692,6 +764,9 @@ impl<'a> Engine<'a> {
                     };
                     if let Some(n) = node_idx {
                         if let Some(nn) = self.nodes.get_mut(n) {
+                            if *name == "title" {
+                                nn.lead.clone_from(&c.icon);
+                            }
                             nn.slot = Some((*name).to_string());
                         }
                     }
@@ -1269,6 +1344,32 @@ impl<'a> Engine<'a> {
         if self.nodes[n].table.is_some() {
             return self.table_natural(n, axis);
         }
+        if let Some(s) = &self.nodes[n].sequence {
+            let pad = self.nodes[n].pad;
+            let inset = if axis == Axis::X {
+                pad[1] + pad[3]
+            } else {
+                pad[0] + pad[2]
+            };
+            return s.size[axis.i()] + inset;
+        }
+        if matches!(self.nodes[n].el.body, Body::Icon { .. }) {
+            return self.icon_natural(n, axis);
+        }
+        if let Body::Svg(svg) = &self.nodes[n].el.body {
+            let loaded = self.loaded;
+            let view = loaded
+                .art(&svg.source)
+                .and_then(|t| crate::svg::inspect(t).ok())
+                .map_or([0, 0, ICON_SIDE, ICON_SIDE], |a| a.view);
+            let pad = self.nodes[n].pad;
+            let inset = if axis == Axis::X {
+                pad[1] + pad[3]
+            } else {
+                pad[0] + pad[2]
+            };
+            return view[axis.i() + 2] + inset;
+        }
         // Boxes and text.
         let pad = self.nodes[n].pad;
         let inset = if axis == Axis::X {
@@ -1294,6 +1395,9 @@ impl<'a> Engine<'a> {
             })
         });
         let mut raw = tv + inset;
+        if (axis == Axis::Y) == turned {
+            raw += self.lead_width(n);
+        }
         if self.shape_of(n).0 == Shape::Diamond {
             raw *= 2; // the text fills the inscribed half-size rectangle
         }
@@ -1310,7 +1414,7 @@ impl<'a> Engine<'a> {
             };
         }
         // `max-width` caps the width. A table wraps its columns to it instead.
-        if axis == Axis::X && self.nodes[n].table.is_none() {
+        if axis == Axis::X && self.nodes[n].table.is_none() && self.nodes[n].sequence.is_none() {
             if let Some(m) = self.nodes[n].el.max_width.clone() {
                 return raw.min(self.length(&m).max(0));
             }
@@ -1504,6 +1608,10 @@ impl<'a> Engine<'a> {
         if let Some(m) = maxw {
             let m = area(self.length(&m)) - inset;
             avail = Some(avail.map_or(m, |a| a.min(m)));
+        }
+        if !self.turned(n) {
+            let lead = self.lead_width(n);
+            avail = avail.map(|a| a - lead);
         }
         avail
     }
@@ -2138,6 +2246,10 @@ impl<'a> Engine<'a> {
         let (shape, radius) = self.shape_of(t);
         let r = [rect[0], rect[1], w, h];
         let p = anchors::anchor(shape, r, radius, part)
+            .or_else(|| {
+                let found = self.art_anchors(t, r).into_iter().find(|(a, _)| a == part);
+                found.map(|(_, p)| p)
+            })
             .or_else(|| anchors::anchor(Shape::Rectangle, r, 0, part))
             .unwrap_or_else(|| [r[0] + rdiv(i128::from(w), 2), r[1] + rdiv(i128::from(h), 2)]);
         let mut c = if axis == Axis::X { p[0] } else { p[1] };
@@ -2317,6 +2429,108 @@ impl<'a> Engine<'a> {
             .is_some_and(|node| node.slots.iter().any(|s| s.node == Some(n) && s.turned))
     }
 
+    /// The icon square, then the caption below it, inside the padding.
+    fn icon_natural(&mut self, n: usize, axis: Axis) -> i64 {
+        let pad = self.nodes[n].pad;
+        let gap = self.icon_gap(n);
+        let caption = self
+            .text_layout(n)
+            .map(|t| [t.width.thousandths(), t.height.thousandths()]);
+        match (axis, caption) {
+            (Axis::X, c) => c.map_or(ICON_SIDE, |c| c[0].max(ICON_SIDE)) + pad[1] + pad[3],
+            (Axis::Y, c) => ICON_SIDE + c.map_or(0, |c| c[1] + gap) + pad[0] + pad[2],
+        }
+    }
+
+    fn icon_gap(&self, n: usize) -> i64 {
+        self.nodes
+            .get(n)
+            .and_then(|node| num_of(&node.style, "text.gap"))
+            .unwrap_or(4_000)
+    }
+
+    /// The square an icon is drawn in, and the rectangle left below it for the caption.
+    fn icon_box(&mut self, n: usize, content: [i64; 4]) -> Option<(IconGeometry, [i64; 4])> {
+        let Body::Icon { icon, .. } = &self.nodes.get(n)?.el.body else {
+            return None;
+        };
+        let name = icon.clone();
+        let [x, y, w, h] = content;
+        let below = self
+            .text_layout(n)
+            .map_or(0, |t| t.height.thousandths() + self.icon_gap(n));
+        let side = w.min(h - below).max(0);
+        let top = y + (h - below - side) / 2;
+        let geometry = IconGeometry {
+            name,
+            r#box: Self::rect(x + (w - side) / 2, top, side, side),
+        };
+        let caption = [x, top + side + self.icon_gap(n), w, below];
+        Some((geometry, caption))
+    }
+
+    /// The icon square of node `n` in diagram space, for an `icon` element.
+    fn icon_square(&mut self, n: usize) -> Option<[i64; 4]> {
+        let pad = self.nodes.get(n)?.pad;
+        let (x, y) = (self.abs(n, Axis::X), self.abs(n, Axis::Y));
+        let (w, h) = (self.size(n, Axis::X), self.size(n, Axis::Y));
+        let content = [
+            x + pad[3],
+            y + pad[0],
+            (w - pad[1] - pad[3]).max(0),
+            (h - pad[0] - pad[2]).max(0),
+        ];
+        let (icon, _) = self.icon_box(n, content)?;
+        let r = icon.r#box;
+        Some([r.x, r.y, r.w, r.h].map(Num::thousandths))
+    }
+
+    /// The room the leading icon of `n` takes along the line of its text: the icon, which is as
+    /// tall as a line, and the gap after it.
+    fn lead_width(&mut self, n: usize) -> i64 {
+        let Some(node) = self.nodes.get(n) else {
+            return 0;
+        };
+        match (&node.lead, &node.text) {
+            (Some(_), Some(t)) => line_side(t.size, t.line_height) + LEAD_GAP,
+            _ => 0,
+        }
+    }
+
+    /// The text block of `n` in `content`, with room made for its leading icon, and that icon.
+    fn led_text(&mut self, n: usize, content: [i64; 4]) -> (Option<TextBox>, Option<IconGeometry>) {
+        let lead = self.lead_width(n);
+        if lead == 0 {
+            return (self.text_box(n, content), None);
+        }
+        let turned = self.turned(n);
+        let [x, y, w, h] = content;
+        let rest = if turned {
+            // Turned text reads upward, so the icon that leads it goes below.
+            [x, y, w, (h - lead).max(0)]
+        } else {
+            [x + lead, y, (w - lead).max(0), h]
+        };
+        let text = self.text_box(n, rest);
+        let side = lead - LEAD_GAP;
+        let icon = text.as_ref().and_then(|t| {
+            let node = self.nodes.get(n)?;
+            let (tx, ty) = (t.at.x.thousandths(), t.at.y.thousandths());
+            let (tw, th) = (t.width.thousandths(), t.height.thousandths());
+            let (ix, iy) = if turned {
+                // The turned block covers height by width.
+                (tx + (th - side) / 2, ty + tw + lead - side)
+            } else {
+                (tx - lead, ty)
+            };
+            Some(IconGeometry {
+                name: node.lead.clone()?,
+                r#box: Self::rect(ix, iy, side, side),
+            })
+        });
+        (text, icon)
+    }
+
     fn text_box(&mut self, n: usize, content: [i64; 4]) -> Option<TextBox> {
         let l = self.text_layout(n)?;
         if self.turned(n) {
@@ -2405,16 +2619,17 @@ impl<'a> Engine<'a> {
             if self.nodes[n].kind.is_some() {
                 for (i, band) in self.bands(n) {
                     let name = self.nodes[n].slots[i].name.clone();
-                    let text = self.nodes[n].slots[i].node.and_then(|sn| {
+                    let (text, icon) = self.nodes[n].slots[i].node.map_or((None, None), |sn| {
                         let (sx, sy) = (self.abs(sn, Axis::X), self.abs(sn, Axis::Y));
                         let (sw, sh) = (self.size(sn, Axis::X), self.size(sn, Axis::Y));
-                        self.text_box(sn, [sx, sy, sw, sh])
+                        self.led_text(sn, [sx, sy, sw, sh])
                     });
                     slots.insert(
                         name,
                         SlotGeometry {
                             r#box: Self::rect(ax + band[0], ay + band[1], band[2], band[3]),
                             text,
+                            icon,
                         },
                     );
                 }
@@ -2440,8 +2655,14 @@ impl<'a> Engine<'a> {
                 }
                 None => {}
             }
+            let mut caption_content = text_content;
+            let mut icon = self.icon_box(n, text_content).map(|(icon, below)| {
+                caption_content = below;
+                icon
+            });
             let (text, texts) = if self.nodes[n].zones.is_empty() {
-                let t = self.text_box(n, text_content);
+                let (t, led) = self.led_text(n, caption_content);
+                icon = icon.or(led);
                 let published = self.nodes[n].texts_published;
                 let texts = match (&t, published) {
                     (Some(t), true) => {
@@ -2462,6 +2683,7 @@ impl<'a> Engine<'a> {
                     .collect();
                 (center, texts)
             };
+            let icon = icon.or_else(|| self.title_icon(n));
             let clipped = self.layout_of_node(n).6;
             let placed = self.compute_badges(n, [ax, ay, w, h]);
             let geometry_badges = placed
@@ -2498,8 +2720,13 @@ impl<'a> Engine<'a> {
                         BTreeMap::new()
                     },
                     origin,
+                    icon,
                     badges: geometry_badges,
                     table: self.table_geometry(n).map(|t| (*t).clone()),
+                    sequence: self.nodes[n]
+                        .sequence
+                        .as_ref()
+                        .map(|s| s.at([content[0], content[1]])),
                 },
             );
         }

@@ -5,6 +5,7 @@ use boxscape_core::{
     diag::{Diagnostic, ValidationReport, code},
     render,
 };
+mod icons;
 mod skills;
 mod skills_install;
 
@@ -47,6 +48,11 @@ enum Command {
         #[arg(long, value_enum, default_value = "png")]
         format: Format,
     },
+    /// Find the names of the built-in icons (cloud, Kubernetes, file types, user interface).
+    Icons {
+        #[command(subcommand)]
+        command: icons::IconsCommand,
+    },
     /// Built-in how-to guides ("skills") for drawing diagrams; start with `boxscape skills show draw-diagram`.
     Skills {
         #[command(subcommand)]
@@ -60,21 +66,28 @@ enum Format {
 }
 
 struct LocalThemes(Option<PathBuf>);
-impl Resolver for LocalThemes {
-    fn theme(&self, reference: &str) -> Option<String> {
+impl LocalThemes {
+    /// The file a `./` path names, only if it is inside the diagram's folder.
+    fn beside(&self, reference: &str) -> Option<PathBuf> {
         let root = self.0.as_ref()?;
         let path = root
             .join(reference.strip_prefix("./")?)
             .canonicalize()
             .ok()?;
-        if !path.starts_with(root) || !path.is_file() {
-            return None;
-        }
-        let bytes = read(File::open(path).ok()?).ok()?;
+        (path.starts_with(root) && path.is_file()).then_some(path)
+    }
+}
+impl Resolver for LocalThemes {
+    fn theme(&self, reference: &str) -> Option<String> {
+        let bytes = read(File::open(self.beside(reference)?).ok()?).ok()?;
         String::from_utf8(bytes).ok()
     }
-    fn asset(&self, _: &str) -> Option<Vec<u8>> {
-        None
+    fn asset(&self, name: &str) -> Option<Vec<u8>> {
+        if name == boxscape_core::icons::BRAND_ASSET {
+            return boxscape_brands::installed();
+        }
+        // A file beside the diagram, held to the same rule as a theme.
+        read(File::open(self.beside(name)?).ok()?).ok()
     }
 }
 fn read(input: impl Read) -> io::Result<Vec<u8>> {
@@ -112,6 +125,7 @@ fn run(cli: Cli) -> io::Result<u8> {
             format,
         } => (input, output, default_theme, format),
         Command::Skills { command } => return skills::run(command),
+        Command::Icons { command } => return icons::run(command),
     };
     let (bytes, root) = if input == Path::new("-") {
         (read(io::stdin().lock())?, None)

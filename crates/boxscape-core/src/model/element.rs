@@ -283,18 +283,65 @@ pub enum Body {
         #[serde(skip_serializing_if = "Option::is_none")]
         #[schemars(with = "Option<PartsSchema>")]
         badge: Option<PartMap>,
+        /// A `library:name` icon drawn before the text.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        icon: Option<String>,
     },
     /// Free text with no outline.
     Text {
         /// Text content.
         text: String,
     },
+    /// A named icon from a library, with an optional caption below it.
+    Icon {
+        /// `library:name`.
+        icon: String,
+        /// The caption.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        text: Option<String>,
+    },
+    /// Custom SVG art with named anchors.
+    Svg(crate::model::svg::Svg),
+    /// An interaction over time.
+    Sequence(crate::model::sequence::Sequence),
     /// A container with slots and children.
     Container(Container),
     /// A table of columns and rows.
     Table(Table),
     /// An entity of an entity-relationship diagram.
     Entity(Entity),
+}
+
+impl Body {
+    /// Every icon this element names, with the property path of each below the element.
+    #[must_use]
+    pub fn icons(&self) -> Vec<(String, &str)> {
+        match self {
+            Body::Sequence(s) => s
+                .participants
+                .iter()
+                .filter_map(|(id, p)| Some((format!("participants.{id}.icon"), p.icon.as_deref()?)))
+                .collect(),
+            _ => self
+                .icon()
+                .map(|i| ("icon".to_string(), i))
+                .into_iter()
+                .collect(),
+        }
+    }
+
+    /// The icon this element names, whatever its type.
+    #[must_use]
+    pub fn icon(&self) -> Option<&str> {
+        match self {
+            Body::Icon { icon, .. } => Some(icon),
+            Body::Box { icon, .. } => icon.as_deref(),
+            Body::Container(c) => c.icon.as_deref(),
+            Body::Table(t) => t.icon.as_deref(),
+            Body::Entity(e) => e.icon.as_deref(),
+            Body::Text { .. } | Body::Svg(_) | Body::Sequence(_) => None,
+        }
+    }
 }
 
 #[allow(clippy::trivially_copy_pass_by_ref)]
@@ -386,6 +433,9 @@ impl Element {
         match self.body {
             Body::Box { .. } => "box",
             Body::Text { .. } => "text",
+            Body::Icon { .. } => "icon",
+            Body::Svg(_) => "svg",
+            Body::Sequence(_) => "sequence",
             Body::Container(_) => "container",
             Body::Table(_) => "table",
             Body::Entity(_) => "entity",

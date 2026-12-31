@@ -1,0 +1,11 @@
+boxscape: "0.1"
+title: T
+elements:
+  s:
+    type: sequence
+    participants:
+      a: A
+      b: B
+    steps:
+      - from: a
+        to: c

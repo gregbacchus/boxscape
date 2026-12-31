@@ -561,8 +561,8 @@ Error id.duplicate at line 9, column 3: The id 'a' is defined more than once.
 | `ref.unknown_token` | error | A `$token` reference names a token that no theme or diagram defines. |
 | `ref.retired_theme` | error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
-| `ref.unknown_icon` | error | An icon reference names an icon that does not exist. Icons arrive in a later feature. *(reserved)* |
-| `ref.unresolved_external` | error | A `./` theme path could not be loaded by the resolver. |
+| `ref.unknown_icon` | error | An icon reference names an icon that does not exist. |
+| `ref.unknown_participant` | error | A step or group of a sequence names a participant that is not declared. |
 
 ### Example: `ref.unknown_element`
 
@@ -731,6 +731,159 @@ Error ref.unknown_theme at line 4, column 5: Unknown theme 'boxscape/lght@1'.
   hint: Did you mean 'boxscape/night@1'?
 ```
 
+### Example: `ref.unknown_icon`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  web:
+    type: icon
+    icon: lucide:glob
+```
+
+Reported:
+
+```text
+Error ref.unknown_icon at line 6, column 11: No icon is called 'lucide:glob'.
+  hint: Did you mean lucide:asterisk, lucide:square-asterisk, lucide:globe, lucide:globe-2, lucide:globe-ban?
+```
+
+### Example: `ref.unknown_participant`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  s:
+    type: sequence
+    participants:
+      a: A
+      b: B
+    steps:
+      - from: a
+        to: c
+```
+
+Reported:
+
+```text
+Error ref.unknown_participant at line 11, column 13: There is no participant 'c'.
+  hint: Did you mean 'a'?
+```
+
+## `sequence.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `sequence.not_active` | error | A message ends an activation of a participant that has none. |
+| `sequence.lifetime` | error | A message involves a participant before it is created or after it is destroyed. |
+| `sequence.reply_without_call` | warning | A reply answers no earlier call between the two participants. |
+
+### Example: `sequence.not_active`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  s:
+    type: sequence
+    participants:
+      a: A
+      b: B
+    steps:
+      - from: a
+        to: b
+        deactivate: true
+```
+
+Reported:
+
+```text
+Error sequence.not_active at line 12, column 21: The sender has no activation to end.
+  hint: Put activate: true on the message that starts it.
+```
+
+### Example: `sequence.lifetime`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  s:
+    type: sequence
+    participants:
+      a: A
+      b: B
+    steps:
+      - from: a
+        to: b
+        destroy: true
+      - from: a
+        to: b
+```
+
+Reported:
+
+```text
+Error sequence.lifetime at line 14, column 13: 'b' is destroyed here.
+  hint: Move the message between the participant's create and destroy.
+```
+
+### Example: `sequence.reply_without_call`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  s:
+    type: sequence
+    participants:
+      a: A
+      b: B
+    steps:
+      - from: a
+        to: b
+        type: reply
+```
+
+Reported:
+
+```text
+Warning sequence.reply_without_call at line 10, column 1: 'b' has no unanswered call to 'a'.
+  hint: Use type: async for a message that answers nothing.
+```
+
+## `icon.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `icon.pack_not_installed` | error | A `brand:` icon is used and the brand icons are not installed. |
+
+### Example: `icon.pack_not_installed`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  web:
+    type: icon
+    icon: brand:github
+```
+
+Reported:
+
+```text
+Error icon.pack_not_installed at line 6, column 11: 'brand:github' is a brand icon and the brand icons are not installed.
+  hint: Run `boxscape icons install brands` (MCP: install_brand_icons).
+```
+
+## `ref.*`
+
+| Code | Severity | Meaning |
+|---|---|---|
+| `ref.unresolved_external` | error | A `./` theme path could not be loaded by the resolver. |
+
 ### Example: `ref.unresolved_external`
 
 ```yaml
@@ -844,7 +997,7 @@ Error number.range at line 6, column 9: '999999999999' is outside +/-10000000.
 |---|---|---|
 | `anchor.fraction_range` | error | A `@fraction` is outside 0 to 1. |
 | `anchor.empty_slot` | error | A reference names an empty slot. Reserved for the layout feature. *(reserved)* |
-| `anchor.name_collision` | error | Two anchors share a name. Reserved for a later feature. *(reserved)* |
+| `anchor.name_collision` | error | A custom SVG declares an anchor with the name of a built-in anchor. |
 | `anchor.coincident` | warning | Two connectors attach to the same point on one element without equal explicit fractions. Raised on load for different spellings of one point and again when geometry is resolved for points within 0.5 units. |
 
 ### Example: `anchor.fraction_range`
@@ -868,6 +1021,28 @@ Reported:
 ```text
 Error anchor.fraction_range at line 10, column 11: '@1.5' is out of range.
   hint: Use a fraction from 0 to 1.
+```
+
+### Example: `anchor.name_collision`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>
+    anchors:
+      top: [0, 0]
+```
+
+Reported:
+
+```text
+Error anchor.name_collision at line 10, column 7: 'top' is already an anchor of every element.
+  hint: Choose another name, such as 'port' or 'output'.
 ```
 
 ### Example: `anchor.coincident`
@@ -1568,9 +1743,69 @@ Warning marker.unmatched at line 8, column 12: Marker 'spot' has no note labeled
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `svg.unsafe` | error | A custom SVG contains scripts, external references or other unsafe content. Reserved for the SVG feature. *(reserved)* |
-| `svg.no_bounds` | error | A custom SVG has no usable bounds. Reserved for the SVG feature. *(reserved)* |
-| `svg.too_large` | error | A custom SVG is larger than the limit. Reserved for the SVG feature. *(reserved)* |
+| `svg.unsafe` | error | A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, text, or an element other than shapes, gradients, clip paths and styles. |
+| `svg.no_bounds` | error | A custom SVG has no viewBox, and no width and height. |
+| `svg.too_large` | error | A custom SVG has too many elements or dashes, nests too deeply or is too big on one side. |
+
+### Example: `svg.unsafe`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><script/></svg>
+```
+
+Reported:
+
+```text
+Error svg.unsafe at line 7, column 1: <script> is not allowed.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
+
+### Example: `svg.no_bounds`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg"/>
+```
+
+Reported:
+
+```text
+Error svg.no_bounds at line 7, column 1: The SVG has no viewBox, and no width and height in pixels.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
+
+### Example: `svg.too_large`
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g><g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></g></svg>
+```
+
+Reported:
+
+```text
+Error svg.too_large at line 7, column 1: The SVG has elements nested more than 32 deep.
+  hint: Use plain shapes and gradients, with a viewBox; convert text to paths.
+```
 
 ## `meta.*`
 
@@ -1754,163 +1989,177 @@ Error limit.string at line 76, column 13: string length (bytes) 21 exceeds the l
   hint: Reduce the size of the input, or split the diagram.
 Error limit.string at line 77, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 124, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 131, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 127, column 13: string length (bytes) 29 exceeds the limit of 16.
+Error limit.string at line 134, column 13: string length (bytes) 29 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 132, column 13: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 139, column 13: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 133, column 15: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 140, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 135, column 15: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 142, column 15: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 164, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 171, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 165, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 172, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 168, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 175, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 169, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 176, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 172, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 179, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 176, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 183, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 186, column 21: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 193, column 21: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 193, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 200, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 196, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 203, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 199, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 206, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 202, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 209, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 222, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 229, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 223, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 230, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 226, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 233, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 227, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 234, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 230, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 237, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 234, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 241, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 268, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 275, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 272, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 279, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 276, column 13: string length (bytes) 20 exceeds the limit of 16.
+Error limit.string at line 283, column 13: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 278, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 285, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 279, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 286, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 280, column 13: string length (bytes) 20 exceeds the limit of 16.
+Error limit.string at line 287, column 13: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 282, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 289, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 283, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 290, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 284, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 291, column 13: string length (bytes) 19 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 286, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 293, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 288, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 295, column 13: string length (bytes) 19 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 290, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 297, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 292, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 299, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 298, column 18: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 306, column 13: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 300, column 15: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 318, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 308, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 323, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 309, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 330, column 13: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 314, column 15: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 336, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 327, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 338, column 13: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 330, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 346, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 331, column 13: string length (bytes) 20 exceeds the limit of 16.
+Error limit.string at line 374, column 18: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 334, column 13: string length (bytes) 26 exceeds the limit of 16.
+Error limit.string at line 376, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 336, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 384, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 337, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 385, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 340, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 390, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 343, column 13: string length (bytes) 19 exceeds the limit of 16.
+Error limit.string at line 403, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 348, column 18: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 406, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 350, column 15: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 407, column 13: string length (bytes) 20 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 358, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 410, column 13: string length (bytes) 26 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 359, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 412, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 364, column 15: string length (bytes) 21 exceeds the limit of 16.
+Error limit.string at line 413, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 382, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 416, column 13: string length (bytes) 19 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 394, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 419, column 13: string length (bytes) 19 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 417, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 424, column 18: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 439, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 426, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 440, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 434, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 441, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 435, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 444, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 440, column 15: string length (bytes) 21 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 445, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 458, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 448, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 470, column 7: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 451, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 493, column 7: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 462, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 515, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 463, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 516, column 7: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 464, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 517, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 467, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 520, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 468, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 521, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 471, column 13: string length (bytes) 18 exceeds the limit of 16.
+Error limit.string at line 524, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 474, column 19: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 527, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 485, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 538, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 486, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 539, column 7: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 490, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 540, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 494, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 543, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 508, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 544, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 509, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 547, column 13: string length (bytes) 18 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 513, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 550, column 19: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 517, column 13: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 561, column 13: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.string at line 532, column 7: string length (bytes) 17 exceeds the limit of 16.
+Error limit.string at line 562, column 7: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 566, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 570, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 584, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 585, column 7: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 589, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 593, column 13: string length (bytes) 17 exceeds the limit of 16.
+  hint: Reduce the size of the input, or split the diagram.
+Error limit.string at line 608, column 7: string length (bytes) 17 exceeds the limit of 16.
   hint: Reduce the size of the input, or split the diagram.
 ```
 
@@ -1968,7 +2217,7 @@ Reported:
 ```text
 Error limit.rules at line 4, column 1: rule count 3 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
-Error limit.rules at line 48, column 1: rule count 110 exceeds the limit of 2.
+Error limit.rules at line 48, column 1: rule count 120 exceeds the limit of 2.
   hint: Reduce the size of the input, or split the diagram.
 ```
 
@@ -2009,6 +2258,28 @@ Reported:
 
 ```text
 Error limit.extends_depth at line 3, column 5: theme extends depth 2 exceeds the limit of 1.
+  hint: Reduce the size of the input, or split the diagram.
+```
+
+### Example: `limit.svg`
+
+Setup: limit `svg_bytes` is 40.
+
+```yaml
+boxscape: "0.1"
+title: T
+elements:
+  a:
+    type: svg
+    source:
+      inline: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>
+```
+
+Reported:
+
+```text
+Error limit.svg at line 7, column 1: SVG size (bytes) 65 exceeds the limit of 40.
   hint: Reduce the size of the input, or split the diagram.
 ```
 

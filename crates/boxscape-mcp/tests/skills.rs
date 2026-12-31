@@ -424,3 +424,18 @@ fn the_tool_call_checker_rejects_unknown_tools_keys_and_types() {
     assert!(!check_tool_arguments(schema, &json!({})).is_empty());
     assert!(tools.iter().all(|t| t["name"] != "nope"));
 }
+
+#[test]
+fn find_icon_tool_returns_names_and_validates_input() {
+    let (mut c, _) = Client::start("2025-11-25");
+    let r = c.tool("find_icon", json!({"query":"aws lambda","limit":2}));
+    assert_eq!(
+        r["structuredContent"]["matches"][0], "aws:aws-lambda",
+        "{r}"
+    );
+    for bad in [json!({}), json!({"query":"x","library":"nope"})] {
+        let r = c.tool("find_icon", bad.clone());
+        assert_eq!(r["isError"], true, "{bad}: {r}");
+        assert!(r["structuredContent"]["error"]["hint"].is_string());
+    }
+}

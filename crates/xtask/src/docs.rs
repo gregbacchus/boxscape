@@ -463,7 +463,10 @@ fn props_table(obj: &Value, out: &mut String) {
 }
 
 fn variants(d: &Value, level: &str, out: &mut String) {
-    let Some(list) = d.get("oneOf").and_then(Value::as_array) else {
+    let Some(list) = ["oneOf", "anyOf"]
+        .iter()
+        .find_map(|k| d.get(*k).and_then(Value::as_array))
+    else {
         return;
     };
     for v in list {
@@ -476,6 +479,14 @@ fn variants(d: &Value, level: &str, out: &mut String) {
             let _ = writeln!(out, "{level} `type: {kind}`\n");
             if let Some(t) = v.get("description").and_then(Value::as_str) {
                 let _ = writeln!(out, "{t}\n");
+            }
+            props_table(v, out);
+        } else {
+            // An untagged variant is told apart by its keys.
+            if let Some(t) = v.get("description").and_then(Value::as_str) {
+                if v.get("properties").is_some() {
+                    let _ = writeln!(out, "{t}\n");
+                }
             }
             props_table(v, out);
         }
@@ -527,6 +538,17 @@ fn walk_schema(name: &str, root: &Value, out: &mut String) {
             }
             props_table(d, out);
             variants(d, "####", out);
+        } else if d.get("anyOf").is_some() || d.get("oneOf").is_some() {
+            // An enum of mappings told apart by their keys.
+            let mut inner = String::new();
+            variants(d, "####", &mut inner);
+            if !inner.is_empty() {
+                let _ = writeln!(out, "### `{n}`\n");
+                if let Some(t) = d.get("description").and_then(Value::as_str) {
+                    let _ = writeln!(out, "{t}\n");
+                }
+                out.push_str(&inner);
+            }
         }
     }
 }
