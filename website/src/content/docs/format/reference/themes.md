@@ -218,10 +218,10 @@ Rules, in order:
 | `container box.amber` | `fill: $color.fill.amber`, `text.color: $color.ink.amber` |
 | `container box.rose` | `fill: $color.fill.rose`, `text.color: $color.ink.rose` |
 | `sequence` | `text.color: $color.text` |
-| `sequence::participant` | `fill: $color.container.fill`, `font.weight: bold`, `max-width: 160`, `padding: [$space.2, $space.3, $space.2, $space.3]`, `radius: $space.2`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.align: center` |
+| `sequence::participant` | `fill: $color.fill.blue`, `font.weight: bold`, `max-width: 160`, `padding: [$space.2, $space.3, $space.2, $space.3]`, `radius: $radius.box`, `stroke: none`, `stroke.width: $stroke.line`, `text.align: center`, `text.color: $color.ink.blue` |
 | `sequence::lifeline` | `stroke: $color.leader`, `stroke.style: dashed`, `stroke.width: $stroke.line` |
 | `sequence::message` | `font.size: $font.sm`, `max-width: 200`, `stroke: $color.line`, `stroke.width: $stroke.line`, `text.align: center` |
-| `sequence::activation` | `fill: $color.fill.gray`, `stroke: $color.line`, `stroke.width: $stroke.hairline` |
+| `sequence::activation` | `fill: #a596d1`, `stroke: $color.canvas`, `stroke.width: $stroke.hairline` |
 | `sequence::fragment` | `fill: $color.container.fill`, `font.size: $font.sm`, `max-width: 240`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `stroke: $color.line`, `stroke.width: $stroke.hairline` |
 | `sequence::note` | `fill: $color.fill.amber`, `font.size: $font.sm`, `max-width: 200`, `padding: [$space.2, $space.2, $space.2, $space.2]`, `radius: $space.1`, `stroke: none` |
 | `sequence::group` | `fill: $color.fill.gray`, `font.size: $font.sm`, `font.weight: bold`, `max-width: 240`, `padding: [$space.1, $space.2, $space.1, $space.2]`, `radius: $space.2`, `stroke: none`, `text.align: center` |

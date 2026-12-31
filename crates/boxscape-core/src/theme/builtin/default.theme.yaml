@@ -305,10 +305,12 @@ rules:
       text.color: $color.text
   - select: sequence::participant
     set:
-      fill: $color.container.fill
-      stroke: $color.line
+      # Heads look like boxes, so a class such as `.green` colors one.
+      fill: $color.fill.blue
+      stroke: none
       stroke.width: $stroke.line
-      radius: $space.2
+      radius: $radius.box
+      text.color: $color.ink.blue
       max-width: 160
       font.weight: bold
       text.align: center
@@ -327,8 +329,9 @@ rules:
       text.align: center
   - select: sequence::activation
     set:
-      fill: $color.fill.gray
-      stroke: $color.line
+      # A stronger tone than the fills, to show on gray bands; the canvas edge separates nested bars.
+      fill: "#a596d1"
+      stroke: $color.canvas
       stroke.width: $stroke.hairline
   - select: sequence::fragment
     set:

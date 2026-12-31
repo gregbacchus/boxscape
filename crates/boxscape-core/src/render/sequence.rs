@@ -206,8 +206,15 @@ impl Canvas {
                 self.shape(p.r#box, crate::model::element::Shape::CylinderHorizontal, s)?;
             }
             kind => {
-                let dashed = with(s, "stroke.style", "dashed");
-                let s = if kind == "boundary" { &dashed } else { s };
+                // A system that is not yours is only outlined.
+                let outlined = with(
+                    &with(s, "stroke.style", "dashed"),
+                    "stroke",
+                    word(s, "text.color", "#1f2937"),
+                );
+                let boundary = kind == "boundary";
+                let fill = fill.filter(|_| !boundary);
+                let s = if boundary { &outlined } else { s };
                 if let Some(path) =
                     rect(p.r#box).and_then(|r| rounded(r, [number(s, "radius", 0.); 4]))
                 {
@@ -219,7 +226,7 @@ impl Canvas {
             }
         }
         if let Some(f) = p.figure {
-            self.figure(f, s)?;
+            self.figure(f, &with(s, "stroke", word(s, "text.color", "#1f2937")))?;
         }
         if let Some(icon) = &p.icon {
             self.icon(icon, s)?;
