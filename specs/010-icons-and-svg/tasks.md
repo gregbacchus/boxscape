@@ -33,7 +33,8 @@ Custom SVG and the brand pack download were reviewed after T013. Fixed, with reg
 `crates/boxscape-core/tests/svg_attacks.rs`:
 
 - Filter functions (`filter="blur(100000)"`) and tiny `stroke-dasharray` patterns hung the
-  renderer. Both are now refused, which also refuses honest dashed outlines in custom art.
+  renderer. Filters are refused; a drawing may have at most 10,000 dashes, counted after CSS,
+  inheritance and `<use>` are resolved.
 - A second `href`, or `xml:id`, got past the check for a `<use>` of a `<use>`.
 - The work budget ignored what `<use>` repeats.
 

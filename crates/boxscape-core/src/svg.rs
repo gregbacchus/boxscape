@@ -3,6 +3,8 @@
 //! Only shapes, gradients, clip paths and styles are accepted: nothing that runs, loads something
 //! else, or multiplies the work of drawing. Text is refused because no fonts are loaded for art.
 
+use resvg::usvg;
+
 use crate::diag::code;
 use crate::value::Num;
 
@@ -32,6 +34,8 @@ const IGNORED: [&str; 1] = ["metadata"];
 const MAX_NODES: usize = 4_000;
 const MAX_DEPTH: usize = 32;
 const MAX_USES: usize = 64;
+/// The most dashes one drawing may have, after `<use>` is expanded.
+const MAX_DASHES: u64 = 10_000;
 /// The largest side of a `viewBox`, in thousandths.
 const MAX_SIDE: i64 = 100_000_000;
 
@@ -63,6 +67,8 @@ pub struct Art {
     /// The document with the root's `width`, `height` and `preserveAspectRatio` taken out, so
     /// that it is drawn exactly in `viewBox` units.
     pub normalized: String,
+    /// How many dashes drawing it makes.
+    pub dashes: u64,
 }
 
 /// Whether a `url(...)` anywhere in `value` points outside the document.
@@ -128,11 +134,70 @@ fn shallow_enough(source: &str) -> bool {
     true
 }
 
-/// Whether CSS asks for something whose cost has no bound in the size of the art: a filter (a
-/// blur of any radius) or a dash pattern (any number of dashes).
+/// Whether CSS asks for a filter, whose cost has no bound in the size of the art.
 fn costly_css(css: &str) -> bool {
-    let lower = css.to_ascii_lowercase();
-    lower.contains("filter") || lower.contains("stroke-dasharray")
+    css.to_ascii_lowercase().contains("filter")
+}
+
+/// Parses SVG that may not pull in anything from outside itself.
+pub(crate) fn parse(text: &str) -> Option<usvg::Tree> {
+    let options = usvg::Options {
+        image_href_resolver: usvg::ImageHrefResolver {
+            resolve_data: Box::new(|_, _, _| None),
+            resolve_string: Box::new(|_, _| None),
+        },
+        ..usvg::Options::default()
+    };
+    usvg::Tree::from_str(text, &options).ok()
+}
+
+/// How many dashes drawing `group` makes: the length of each dashed outline over the length of
+/// its pattern. Both are in the path's own units, so no transform changes the ratio. A curve's
+/// control polygon is at least as long as the curve.
+fn dashes(group: &usvg::Group) -> f64 {
+    use usvg::tiny_skia_path::{PathSegment, Point};
+    let mut total = 0.0;
+    for node in group.children() {
+        let path = match node {
+            usvg::Node::Group(inner) => {
+                total += dashes(inner);
+                continue;
+            }
+            usvg::Node::Path(path) => path,
+            _ => continue,
+        };
+        let Some(pattern) = path.stroke().and_then(usvg::Stroke::dasharray) else {
+            continue;
+        };
+        let period: f64 = pattern.iter().map(|v| f64::from(*v)).sum();
+        let mut length = 0.0;
+        let mut at = Point::zero();
+        let mut start = Point::zero();
+        let mut to = |from: &mut Point, next: Point| {
+            length += f64::from((next.x - from.x).hypot(next.y - from.y));
+            *from = next;
+        };
+        for segment in path.data().segments() {
+            match segment {
+                PathSegment::MoveTo(p) => (at, start) = (p, p),
+                PathSegment::LineTo(p) => to(&mut at, p),
+                PathSegment::QuadTo(a, p) => {
+                    to(&mut at, a);
+                    to(&mut at, p);
+                }
+                PathSegment::CubicTo(a, b, p) => {
+                    to(&mut at, a);
+                    to(&mut at, b);
+                    to(&mut at, p);
+                }
+                PathSegment::Close => to(&mut at, start),
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let marks = (pattern.len() / 2).max(1) as f64;
+        total += length / period.max(f64::MIN_POSITIVE) * marks;
+    }
+    total
 }
 
 /// Refuses anything that is not a plain drawing.
@@ -160,7 +225,7 @@ fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
             let css: String = node.descendants().filter_map(|n| n.text()).collect();
             if css.contains('\\') || css.contains('@') || external_url(&css) || costly_css(&css) {
                 return Err(unsafe_art(
-                    "<style> may not import, escape, load, filter or dash anything.",
+                    "<style> may not import, escape, load or filter anything.",
                 ));
             }
         } else if !ELEMENTS.contains(&name) && !IGNORED.contains(&name) {
@@ -183,9 +248,8 @@ fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
             if external_url(value) || value.contains('\\') && key == "style" {
                 return Err(unsafe_art("url() may only point inside the document."));
             }
-            let dashed = key == "stroke-dasharray" && value.trim() != "none";
-            if key == "filter" || dashed || key == "style" && costly_css(value) {
-                return Err(unsafe_art("Filters and dash patterns are not allowed."));
+            if key == "filter" || key == "style" && costly_css(value) {
+                return Err(unsafe_art("Filters are not allowed."));
             }
         }
         if name == "use" {
@@ -287,9 +351,24 @@ pub fn inspect(source: &str) -> Result<Art, Refused> {
     }
     check_elements(&document)?;
     let view = bounds(root)?;
+    let normalized = normalize(source, root, view);
+    // The renderer's own parser resolves CSS, inheritance and `<use>`. A drawing it cannot read
+    // is reported when it is drawn.
+    let count = if source.contains("stroke-dasharray") {
+        parse(&normalized).map_or(0.0, |tree| dashes(tree.root()))
+    } else {
+        0.0
+    };
+    #[allow(clippy::cast_precision_loss)]
+    if count > MAX_DASHES as f64 {
+        return Err(too_large("more than 10000 dashes"));
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let dashes = count.ceil() as u64;
     Ok(Art {
         view,
-        normalized: normalize(source, root, view),
+        normalized,
+        dashes,
     })
 }
 

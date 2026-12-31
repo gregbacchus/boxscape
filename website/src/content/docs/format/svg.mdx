@@ -26,9 +26,9 @@ Write `id.name` to connect to a declared anchor, such as `server.status`. The po
 
 Allowed elements: `svg`, `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `defs`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `use`, `symbol`, `title`, `desc`, `style` and `metadata`, plus editor data in other namespaces.
 
-Refused with `svg.unsafe`: scripts, event handlers, links or `url()` that leave the document, `@` rules or escapes in styles, filters, dash patterns (`stroke-dasharray`), a second `href`, `<use>` of something that holds a `<use>`, and everything not listed above. Text is not drawn, so convert it to paths.
+Refused with `svg.unsafe`: scripts, event handlers, links or `url()` that leave the document, `@` rules or escapes in styles, filters, a second `href`, `<use>` of something that holds a `<use>`, and everything not listed above. Text is not drawn, so convert it to paths.
 
-A `viewBox`, or `width` and `height` in pixels, is required (`svg.no_bounds`). One drawing is at most 256 KiB and all of them 4 MiB (`limit.svg`); an inline drawing is also held to the 64 KiB string limit. At most 4000 elements, nested 32 deep, with 64 `<use>` elements (`svg.too_large`). A document type declaration is refused.
+A `viewBox`, or `width` and `height` in pixels, is required (`svg.no_bounds`). One drawing is at most 256 KiB and all of them 4 MiB (`limit.svg`); an inline drawing is also held to the 64 KiB string limit. At most 4000 elements, nested 32 deep, with 64 `<use>` elements (`svg.too_large`). Dashed strokes are allowed, up to 10,000 dashes in one drawing. A document type declaration is refused.
 
 ## Files
 
