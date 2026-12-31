@@ -385,6 +385,17 @@
             }
           ]
         },
+        "sequence": {
+          "description": "Parts of a sequence diagram (feature 011).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SequenceGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "slots": {
           "description": "Non-empty or reserved slots, by name.",
           "type": "object",
@@ -951,6 +962,293 @@
       "required": [
         "from",
         "to"
+      ]
+    },
+    "SequenceBox": {
+      "description": "A rectangle with optional text: a group band, activation, note or reference.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The rectangle.",
+          "$ref": "#/$defs/Rect"
+        },
+        "tab": {
+          "description": "The `ref` corner label of a reference.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SequenceTab"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "description": "Its words.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "box"
+      ]
+    },
+    "SequenceFragment": {
+      "description": "A frame around steps.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The frame.",
+          "$ref": "#/$defs/Rect"
+        },
+        "guards": {
+          "description": "Guards, the first beside the corner and one under each separator.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextBox"
+          }
+        },
+        "separators": {
+          "description": "The tops of the further branches.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Num"
+          }
+        },
+        "tab": {
+          "description": "The operator in its corner.",
+          "$ref": "#/$defs/SequenceTab"
+        }
+      },
+      "required": [
+        "box",
+        "tab",
+        "guards",
+        "separators"
+      ]
+    },
+    "SequenceGeometry": {
+      "description": "A sequence diagram, in diagram space.",
+      "type": "object",
+      "properties": {
+        "activations": {
+          "description": "Activation bars, outer before inner.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "fragments": {
+          "description": "Frames, outer before inner.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceFragment"
+          }
+        },
+        "groups": {
+          "description": "Bands behind grouped participants.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "messages": {
+          "description": "Messages in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceMessage"
+          }
+        },
+        "notes": {
+          "description": "Notes and references, in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceBox"
+          }
+        },
+        "participants": {
+          "description": "Participants, left to right.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceParticipant"
+          }
+        },
+        "rules": {
+          "description": "Dividers and delays, in time order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SequenceRule"
+          }
+        }
+      },
+      "required": [
+        "participants",
+        "groups",
+        "activations",
+        "fragments",
+        "messages",
+        "notes",
+        "rules"
+      ]
+    },
+    "SequenceMessage": {
+      "description": "One message.",
+      "type": "object",
+      "properties": {
+        "destroy": {
+          "description": "The cross where the receiver ends.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "found": {
+          "description": "It comes from outside the diagram.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "`sync`, `async`, `reply` or `stream`.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "It goes outside the diagram.",
+          "type": "boolean"
+        },
+        "points": {
+          "description": "The line, from sender to receiver; four points for a message to itself.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          }
+        },
+        "text": {
+          "description": "The label, with its number.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextBox"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "points",
+        "kind",
+        "found",
+        "lost"
+      ]
+    },
+    "SequenceParticipant": {
+      "description": "A participant: its head and lifeline.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The head.",
+          "$ref": "#/$defs/Rect"
+        },
+        "figure": {
+          "description": "Where a person is drawn, for an actor without an icon.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rect"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "icon": {
+          "description": "The icon above the name.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IconGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Its id.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "`service`, `actor`, `database`, `queue` or `boundary`.",
+          "type": "string"
+        },
+        "lifeline": {
+          "description": "Top and bottom of the lifeline.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "text": {
+          "description": "The name.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "box",
+        "text",
+        "lifeline"
+      ]
+    },
+    "SequenceRule": {
+      "description": "A divider or a delay across the diagram.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The band.",
+          "$ref": "#/$defs/Rect"
+        },
+        "delay": {
+          "description": "A delay rather than a section divider.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "Its words.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text",
+        "delay"
+      ]
+    },
+    "SequenceTab": {
+      "description": "The labeled corner of a frame.",
+      "type": "object",
+      "properties": {
+        "box": {
+          "description": "The corner box.",
+          "$ref": "#/$defs/Rect"
+        },
+        "text": {
+          "description": "The operator.",
+          "$ref": "#/$defs/TextBox"
+        }
+      },
+      "required": [
+        "box",
+        "text"
       ]
     },
     "Severity": {

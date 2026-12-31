@@ -1,0 +1,47 @@
+---
+title: Sequence diagrams
+description: "Participants and messages in order; lifelines and spacing follow."
+---
+import Example from '../../../components/Example.astro';
+
+A `sequence` element draws an interaction. List who takes part and what happens, in order; there are no coordinates. It can sit inside containers beside other elements.
+
+<Example name="sequence" />
+
+## Properties
+
+| Property | Required | Meaning |
+|---|---|---|
+| `participants` | yes | `id: name`, or `id: {text, kind, icon, class}`; written order is left to right |
+| `steps` | yes | What happens, in time order |
+| `autonumber` | no | `true` numbers the messages |
+| `groups` | no | `id: {text, participants}`, a band behind participants that are next to each other |
+
+`kind` is `service` (default), `actor`, `database`, `queue` or `boundary`.
+
+## Steps
+
+Each step is one of these.
+
+| Step | Keys |
+|---|---|
+| Message | `from`, `to`, `text`, `type`, `activate`, `deactivate`, `create`, `destroy`, `class` |
+| Fragment | `fragment`, `text`, `steps`, `else`, `class` |
+| Note | `note`, and one of `over`, `left-of`, `right-of`; `class` |
+| Reference | `ref`, `over`, `class` |
+| Divider | `divider` |
+| Delay | `delay` |
+
+`type` is `sync` (default, filled head), `async` (open head), `reply` (dashed) or `stream` (dashed, two heads). A message with no `from` is found, and one with no `to` is lost. `fragment` is `alt`, `opt`, `loop`, `par`, `critical`, `break` or `group`; `else` is a list of `{text, steps}`, for `alt`, `par` and `critical`.
+
+## Lifetimes and nesting
+
+<Example name="sequence-lifecycle" />
+
+## Layout and style
+
+Every head has the same size. Lifelines are spaced so each label fits between the ends of its message, and labels wrap at the part's `max-width`. Style the parts with `sequence::participant`, `::lifeline`, `::message`, `::activation`, `::fragment`, `::note`, `::group` and `::rule` (dividers and delays); a `class` on a participant or step selects it, as in `sequence.slow::message`.
+
+## Diagnostics
+
+`ref.unknown_participant`, `sequence.not_active` (nothing to deactivate), `sequence.lifetime` (a message before `create` or after `destroy`), `sequence.reply_without_call` (warning).

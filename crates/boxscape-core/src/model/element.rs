@@ -302,6 +302,8 @@ pub enum Body {
     },
     /// Custom SVG art with named anchors.
     Svg(crate::model::svg::Svg),
+    /// An interaction over time.
+    Sequence(crate::model::sequence::Sequence),
     /// A container with slots and children.
     Container(Container),
     /// A table of columns and rows.
@@ -311,6 +313,23 @@ pub enum Body {
 }
 
 impl Body {
+    /// Every icon this element names, with the property path of each below the element.
+    #[must_use]
+    pub fn icons(&self) -> Vec<(String, &str)> {
+        match self {
+            Body::Sequence(s) => s
+                .participants
+                .iter()
+                .filter_map(|(id, p)| Some((format!("participants.{id}.icon"), p.icon.as_deref()?)))
+                .collect(),
+            _ => self
+                .icon()
+                .map(|i| ("icon".to_string(), i))
+                .into_iter()
+                .collect(),
+        }
+    }
+
     /// The icon this element names, whatever its type.
     #[must_use]
     pub fn icon(&self) -> Option<&str> {
@@ -320,7 +339,7 @@ impl Body {
             Body::Container(c) => c.icon.as_deref(),
             Body::Table(t) => t.icon.as_deref(),
             Body::Entity(e) => e.icon.as_deref(),
-            Body::Text { .. } | Body::Svg(_) => None,
+            Body::Text { .. } | Body::Svg(_) | Body::Sequence(_) => None,
         }
     }
 }
@@ -416,6 +435,7 @@ impl Element {
             Body::Text { .. } => "text",
             Body::Icon { .. } => "icon",
             Body::Svg(_) => "svg",
+            Body::Sequence(_) => "sequence",
             Body::Container(_) => "container",
             Body::Table(_) => "table",
             Body::Entity(_) => "entity",

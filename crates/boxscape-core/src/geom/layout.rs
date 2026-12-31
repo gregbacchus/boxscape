@@ -40,7 +40,9 @@ mod callout;
 pub(super) use callout::Annotations;
 pub(crate) use callout::NoteStyles;
 mod connect;
+mod sequence;
 mod table;
+pub(crate) use sequence::SequencePaint;
 pub(crate) use table::TablePaint;
 mod zones;
 
@@ -170,6 +172,7 @@ struct Node<'a> {
     /// The icon drawn before the text of a box or a container title.
     lead: Option<String>,
     table: Option<Rc<table::TableSpec>>,
+    sequence: Option<Rc<sequence::Laid>>,
 }
 
 /// The arrangement of a container's in-flow children, relative to its content box.
@@ -207,6 +210,7 @@ pub(crate) struct PaintStyles {
     pub badges: BTreeMap<Id, Vec<(Position, Style)>>,
     pub zones: BTreeMap<Id, Vec<(Position, Style)>>,
     pub tables: BTreeMap<Id, TablePaint>,
+    pub sequences: BTreeMap<Id, SequencePaint>,
     pub notes: NoteStyles,
 }
 
@@ -339,6 +343,7 @@ impl<'a> Engine<'a> {
             margin: [0; 4],
             kind: None,
             table: None,
+            sequence: None,
             lead: None,
         });
         let mut flow = Vec::new();
@@ -399,6 +404,9 @@ impl<'a> Engine<'a> {
             if let Some(id) = node.id {
                 if let Some(t) = &node.table {
                     out.tables.insert(id.clone(), t.paint.clone());
+                }
+                if let Some(s) = &node.sequence {
+                    out.sequences.insert(id.clone(), s.paint.clone());
                 }
                 out.elements.insert(id.clone(), node.style);
                 if !node.badge_styles.is_empty() {
@@ -618,6 +626,7 @@ impl<'a> Engine<'a> {
             margin,
             kind: None,
             table: None,
+            sequence: None,
             lead: None,
         };
         if !matches!(el.body, Body::Icon { .. }) {
@@ -679,6 +688,15 @@ impl<'a> Engine<'a> {
                         }
                     }
                 }
+            }
+            Body::Sequence(seq) => {
+                node.pad = Self::style_edges(&node.style, "padding");
+                node.sequence = Some(Rc::new(self.sequence_layout(
+                    el.as_ref(),
+                    seq,
+                    chain,
+                    &path,
+                )));
             }
             Body::Table(_) | Body::Entity(_) => {
                 let name = id.map_or("", Id::as_str);
@@ -1326,6 +1344,15 @@ impl<'a> Engine<'a> {
         if self.nodes[n].table.is_some() {
             return self.table_natural(n, axis);
         }
+        if let Some(s) = &self.nodes[n].sequence {
+            let pad = self.nodes[n].pad;
+            let inset = if axis == Axis::X {
+                pad[1] + pad[3]
+            } else {
+                pad[0] + pad[2]
+            };
+            return s.size[axis.i()] + inset;
+        }
         if matches!(self.nodes[n].el.body, Body::Icon { .. }) {
             return self.icon_natural(n, axis);
         }
@@ -1387,7 +1414,7 @@ impl<'a> Engine<'a> {
             };
         }
         // `max-width` caps the width. A table wraps its columns to it instead.
-        if axis == Axis::X && self.nodes[n].table.is_none() {
+        if axis == Axis::X && self.nodes[n].table.is_none() && self.nodes[n].sequence.is_none() {
             if let Some(m) = self.nodes[n].el.max_width.clone() {
                 return raw.min(self.length(&m).max(0));
             }
@@ -2696,6 +2723,10 @@ impl<'a> Engine<'a> {
                     icon,
                     badges: geometry_badges,
                     table: self.table_geometry(n).map(|t| (*t).clone()),
+                    sequence: self.nodes[n]
+                        .sequence
+                        .as_ref()
+                        .map(|s| s.at([content[0], content[1]])),
                 },
             );
         }

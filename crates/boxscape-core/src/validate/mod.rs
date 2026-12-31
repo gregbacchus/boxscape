@@ -15,6 +15,7 @@ mod containers;
 mod icons;
 mod meta;
 mod references;
+mod sequence;
 mod structure;
 mod svg;
 mod tables;
@@ -94,6 +95,7 @@ pub fn validate(
     connectors::check(&mut cx);
     icons::check(&mut cx);
     svg::check(&mut cx);
+    sequence::check(&mut cx);
     callouts::check(&mut cx);
     values::check(&mut cx);
     let mut diags = cx.diags;

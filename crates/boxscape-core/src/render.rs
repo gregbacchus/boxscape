@@ -5,6 +5,7 @@ mod callouts;
 mod connectors;
 mod fonts;
 mod icons;
+mod sequence;
 mod tables;
 
 use crate::{
@@ -566,12 +567,13 @@ fn draw(
         let shape = match e.element.body {
             Body::Box { shape, .. } => Some(shape),
             Body::Container(_) | Body::Table(_) | Body::Entity(_) => Some(Shape::Rectangle),
-            Body::Text { .. } | Body::Icon { .. } | Body::Svg(_) => None,
+            Body::Text { .. } | Body::Icon { .. } | Body::Svg(_) | Body::Sequence(_) => None,
         };
         if let Some(shape) = shape {
             canvas.shape(geo.abs, shape, style)?;
         }
         canvas.element_art(l, &e.element.body, geo.abs, style)?;
+        canvas.element_sequence(e.id, geo, styles)?;
         canvas.element_text(&e.element.body, id, geo, styles, style)?;
         if let (Some(t), Some(paint)) = (&geo.table, styles.tables.get(id)) {
             canvas.table(geo.abs, t, paint, style)?;

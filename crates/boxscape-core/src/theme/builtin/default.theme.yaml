@@ -300,6 +300,72 @@ rules:
     set:
       fill: $color.fill.rose
       text.color: $color.ink.rose
+  - select: sequence
+    set:
+      text.color: $color.text
+  - select: sequence::participant
+    set:
+      fill: $color.container.fill
+      stroke: $color.line
+      stroke.width: $stroke.line
+      radius: $space.2
+      max-width: 160
+      font.weight: bold
+      text.align: center
+      padding: [$space.2, $space.3, $space.2, $space.3]
+  - select: sequence::lifeline
+    set:
+      stroke: $color.leader
+      stroke.style: dashed
+      stroke.width: $stroke.line
+  - select: sequence::message
+    set:
+      stroke: $color.line
+      stroke.width: $stroke.line
+      font.size: $font.sm
+      max-width: 200
+      text.align: center
+  - select: sequence::activation
+    set:
+      fill: $color.fill.gray
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+  - select: sequence::fragment
+    set:
+      fill: $color.container.fill
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      max-width: 240
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::note
+    set:
+      fill: $color.fill.amber
+      stroke: none
+      radius: $space.1
+      font.size: $font.sm
+      max-width: 200
+      padding: [$space.2, $space.2, $space.2, $space.2]
+  - select: sequence::group
+    set:
+      fill: $color.fill.gray
+      stroke: none
+      radius: $space.2
+      font.weight: bold
+      font.size: $font.sm
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
+  - select: sequence::rule
+    set:
+      fill: $color.canvas
+      stroke: $color.line
+      stroke.width: $stroke.hairline
+      font.size: $font.sm
+      font.weight: bold
+      max-width: 240
+      text.align: center
+      padding: [$space.1, $space.2, $space.1, $space.2]
   - select: table
     set:
       max-width: $size.table.max-width

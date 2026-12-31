@@ -208,6 +208,7 @@ fn describe(f: &Found<'_>) -> String {
         Body::Container(_) => "container".to_string(),
         Body::Table(_) => "table".to_string(),
         Body::Entity(_) => "entity".to_string(),
+        Body::Sequence(_) => "sequence".to_string(),
     }
 }
 

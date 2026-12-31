@@ -157,6 +157,10 @@ Every diagnostic code, its default severity and what it means.
 | `ref.retired_theme` | Error | A `theme` entry names a built-in theme that was removed (`light`, `dark` or `mono`). The hint names the replacement. |
 | `ref.unknown_theme` | Error | A `theme` entry is neither a built-in theme nor a resolvable `./` path. |
 | `ref.unknown_icon` | Error | An icon reference names an icon that does not exist. |
+| `ref.unknown_participant` | Error | A step or group of a sequence names a participant that is not declared. |
+| `sequence.not_active` | Error | A message ends an activation of a participant that has none. |
+| `sequence.lifetime` | Error | A message involves a participant before it is created or after it is destroyed. |
+| `sequence.reply_without_call` | Warning | A reply answers no earlier call between the two participants. |
 | `icon.pack_not_installed` | Error | A `brand:` icon is used and the brand icons are not installed. |
 | `ref.unresolved_external` | Error | A `./` theme path could not be loaded by the resolver. |
 | `value.bad_form` | Error | A value does not match any value form for this property. |

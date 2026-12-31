@@ -4374,6 +4374,172 @@ elements:
         size: [120, 80]
 ```
 
+## `examples/sequence-lifecycle.boxscape.yaml`
+
+![Preview of sequence-lifecycle](../../../../../../crates/boxscape-cli/tests/snapshots/default/sequence-lifecycle.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: A sub-agent's life
+
+elements:
+  run:
+    type: sequence
+    participants:
+      lead:
+        text: Lead agent
+        icon: ai:orchestrator
+      worker:
+        text: Worker
+        icon: ai:sub-agent
+      tools: Tool server
+    steps:
+      - fragment: loop
+        text: for each task
+        steps:
+          - from: lead
+            to: worker
+            text: Spawn
+            create: true
+          - fragment: par
+            text: research
+            steps:
+              - from: worker
+                to: tools
+                text: Search
+                type: async
+            else:
+              - text: monitor
+                steps:
+                  - from: lead
+                    to: worker
+                    text: Progress?
+          - fragment: critical
+            text: write result
+            steps:
+              - from: worker
+                to: tools
+                text: Save
+            else:
+              - text: on timeout
+                steps:
+                  - from: tools
+                    text: Alert
+                    type: async
+          - fragment: break
+            text: out of budget
+            steps:
+              - note: Stops here
+                left-of: lead
+          - fragment: opt
+            text: verbose
+            steps:
+              - fragment: group
+                text: Logging
+                steps:
+                  - note: Traced
+                    right-of: tools
+          - from: lead
+            to: worker
+            text: Stop
+            destroy: true
+```
+
+## `examples/sequence.boxscape.yaml`
+
+![Preview of sequence](../../../../../../crates/boxscape-cli/tests/snapshots/default/sequence.snap.png)
+
+```yaml
+boxscape: "0.1"
+title: Placing an order
+
+elements:
+  order:
+    type: sequence
+    autonumber: true
+    participants:
+      customer:
+        text: Customer
+        kind: actor
+      api: Orders API
+      agent:
+        text: Fraud agent
+        icon: ai:agent
+      store:
+        text: Orders
+        kind: database
+      events:
+        text: Events
+        kind: queue
+      bank:
+        text: Bank
+        kind: boundary
+    groups:
+      backend:
+        text: Backend
+        participants:
+          - api
+          - agent
+          - store
+          - events
+    # type: sync, the default, is a call.
+    steps:
+      - from: customer
+        to: api
+        text: Place order
+        activate: true
+      - from: api
+        to: agent
+        text: Score the order
+        activate: true
+      - from: agent
+        to: agent
+        text: Check history
+      - from: agent
+        to: api
+        text: Risk score, streamed
+        type: stream
+        deactivate: true
+      - fragment: alt
+        text: low risk
+        steps:
+          - from: api
+            to: bank
+            text: Authorize payment
+          - from: bank
+            to: api
+            text: Authorized
+            type: reply
+          - from: api
+            to: store
+            text: Save order
+          - from: api
+            to: events
+            text: order.placed
+            type: async
+        else:
+          - text: high risk
+            steps:
+              - note: A person reviews the order before anything is charged.
+                over:
+                  - api
+                  - store
+              - ref: Manual review
+                over:
+                  - api
+                  - store
+      - divider: Fulfilment
+      - delay: The next morning
+      - to: api
+        text: Warehouse webhook
+        type: async
+      - from: api
+        to: customer
+        text: Order shipped
+        type: reply
+        deactivate: true
+```
+
 ## `examples/shapes/anchors.boxscape.yaml`
 
 ![Preview of shapes/anchors](../../../../../../crates/boxscape-cli/tests/snapshots/default/shapes/anchors.snap.png)

@@ -1,6 +1,6 @@
 ---
 name: draw-diagram
-description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting.
+description: Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, sequence diagrams, connector routing and text fitting.
 ---
 
 # Draw a diagram with boxscape

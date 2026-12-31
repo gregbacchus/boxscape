@@ -29,6 +29,7 @@ export default defineConfig({
 						{ label: 'Callouts and legend', slug: 'format/callouts' },
 						{ label: 'Icons', slug: 'format/icons' },
 						{ label: 'Custom SVG', slug: 'format/svg' },
+						{ label: 'Sequence diagrams', slug: 'format/sequence' },
 						{ label: 'Styling and themes', slug: 'format/styling-and-themes' },
 						{ label: 'Themes and palette', slug: 'format/themes-and-palette' },
 						{ label: 'Connectors and anchors', slug: 'format/connectors-and-anchors' },

@@ -108,10 +108,8 @@ fn load_with_theme(
     let mut files = std::collections::BTreeMap::new();
     if let Some(d) = &read.diagram {
         let branded = d.walk_elements().iter().any(|f| {
-            f.element
-                .body
-                .icon()
-                .is_some_and(|i| i.starts_with("brand:"))
+            let icons = f.element.body.icons();
+            icons.iter().any(|(_, i)| i.starts_with("brand:"))
         });
         if branded {
             brand = resolver

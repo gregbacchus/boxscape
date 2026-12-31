@@ -8,10 +8,11 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 
 | Skill | Description | Examples |
 |---|---|---|
-| `draw-diagram` | Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, connector routing and text fitting. | 2 |
+| `draw-diagram` | Draw, validate and render diagrams with boxscape (boxes, containers, connectors) written as YAML, with cloud and UI icons, callouts, numbered markers and a legend. Use when asked to draw, annotate, sketch, diagram or visualize a process, system, architecture or flow, or to fix a boxscape diagram. Start here; it links to specialist skills for flowcharts, swim lanes, architecture, tables and ERDs, sequence diagrams, connector routing and text fitting. | 2 |
 | `draw-architecture-diagram` | Draw system and software architecture diagrams with boxscape - layered tiers, nested groups (regions, networks, services), grids of services, color-coded ownership and connectors across boundaries. Use when asked for an architecture, infrastructure, system context, component or deployment diagram. | 6 |
 | `draw-erd` | Draw entity relationship diagrams (ERD, database schema, data model) and plain tables with boxscape - entities with typed columns and keys, relationships attached to rows, crow's-foot or UML cardinality. Use when asked for an ERD, schema diagram, data model or a table in a diagram. | 3 |
 | `draw-flowchart` | Draw flowcharts with boxscape - processes, decisions with yes/no branches, loops and retries - laid out so labels, arrows and diamonds fit. Use when asked for a flowchart, process diagram, decision tree, algorithm or workflow with branching. | 6 |
+| `draw-sequence-diagram` | Draw sequence diagrams with boxscape - participants, lifelines, messages in order, activations, alt/opt/loop/par fragments, notes, dividers and agent or tool icons. Use when asked for a sequence diagram, an interaction, a request flow over time, a protocol exchange or an agent conversation. | 2 |
 | `draw-swimlane-diagram` | Draw swim lane (swimlane, cross-functional) diagrams with boxscape - lanes per team or system, steps in aligned columns, handoffs between lanes. Use when asked for a swim lane diagram, a cross-team process, a handoff diagram or "who does what when". | 5 |
 | `fit-diagram-text` | Make text fit in boxscape diagrams - size boxes to their text, wrap long labels, share leftover width, place several texts in one box, add badges, and avoid overflow and clipped labels. Use when text is clipped, boxes are the wrong size, labels are too long, or a box needs a caption, version or count. | 8 |
 | `route-diagram-connectors` | Route and label diagram connectors with boxscape - choose sides and anchors, space several ends, steer around boxes with waypoints, place labels, pick markers, handle crossings and rounded bends. Use when connectors cross boxes, overlap, bend badly, or their labels and arrowheads do not fit. | 10 |
@@ -37,6 +38,8 @@ description: "Every shipped skill and example, the skills commands and MCP metho
 | `draw-flowchart` | `examples/retry-loop.boxscape.yaml` | Retry loop back to an earlier step |
 | `draw-flowchart` | `examples/skip-a-step.boxscape.yaml` | A shortcut that goes around a step |
 | `draw-flowchart` | `examples/two-exits-one-side.boxscape.yaml` | Two exits from the same side of a decision |
+| `draw-sequence-diagram` | `examples/order.boxscape.yaml` | Placing an order |
+| `draw-sequence-diagram` | `examples/request-reply.boxscape.yaml` | A request and its reply |
 | `draw-swimlane-diagram` | `examples/aligned-columns.boxscape.yaml` | Shared columns keep lanes readable |
 | `draw-swimlane-diagram` | `examples/labeled-handoffs.boxscape.yaml` | Labeled handoffs between two lanes |
 | `draw-swimlane-diagram` | `examples/lane-height.boxscape.yaml` | Sizing a lane for its tallest step |

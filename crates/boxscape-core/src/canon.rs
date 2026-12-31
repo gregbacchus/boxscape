@@ -3,6 +3,8 @@
 //! Property order is the declared order below, maps keyed by id are sorted ascending (they are `BTreeMap`s),
 //! defaults are omitted, and nothing here iterates a hash map (INV-D3).
 
+mod sequence;
+
 use std::collections::BTreeMap;
 
 use crate::Loaded;
@@ -166,6 +168,7 @@ fn element_node(e: &Element) -> Node {
             }
         }
         Body::Text { text } => m.push(entry("text", Node::string(text.clone()))),
+        Body::Sequence(s) => sequence::entries(&mut m, s),
         Body::Svg(svg) => {
             use crate::model::svg::{SvgFit, SvgSource};
             let (key, value) = match &svg.source {

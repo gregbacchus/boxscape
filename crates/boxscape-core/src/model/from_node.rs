@@ -19,6 +19,10 @@ use crate::model::container::{
 use crate::model::diagram::{Canvas, CanvasSize, Diagram, FORMAT_VERSION};
 use crate::model::element::{Body, Edges, Element, Part, PartMap, Place, Position, Shape};
 use crate::model::id::Id;
+use crate::model::sequence::{
+    Branch, Fragment, FragmentKind, Message, MessageKind, Note, NotePlace, Participant,
+    ParticipantGroup, ParticipantKind, Reference, Sequence, Step,
+};
 use crate::model::svg::{Svg, SvgFit, SvgSource};
 use crate::model::table::{
     Attribute, Cell, Column, ColumnAlign, ColumnWidth, Entity, Key, RowStyle, Table,
@@ -205,6 +209,43 @@ const BADGE_STYLE: &[&str] = &[
 ];
 const TEXT_FIELDS: &[&str] = &["text", "max-width"];
 const ICON_FIELDS: &[&str] = &["icon", "text"];
+/// The values of a step's keys, before its kind is decided.
+#[derive(Default)]
+struct StepParts {
+    /// The message keys; `text` and `class` serve the other kinds too.
+    message: Message,
+    fragment: Option<FragmentKind>,
+    steps: Vec<Step>,
+    branches: Vec<Branch>,
+    note: Option<String>,
+    reference: Option<String>,
+    divider: Option<String>,
+    delay: Option<String>,
+    over: Vec<Id>,
+    left: Vec<Id>,
+    right: Vec<Id>,
+}
+
+const SEQUENCE_FIELDS: &[&str] = &["autonumber", "participants", "groups", "steps"];
+const PARTICIPANT_FIELDS: &[&str] = &["text", "kind", "icon", "class"];
+const GROUP_FIELDS: &[&str] = &["text", "participants"];
+const MESSAGE_FIELDS: &[&str] = &[
+    "from",
+    "to",
+    "text",
+    "type",
+    "activate",
+    "deactivate",
+    "create",
+    "destroy",
+    "class",
+];
+const FRAGMENT_FIELDS: &[&str] = &["fragment", "text", "steps", "else", "class"];
+const BRANCH_FIELDS: &[&str] = &["text", "steps"];
+const NOTE_FIELDS: &[&str] = &["note", "over", "left-of", "right-of", "class"];
+const REF_FIELDS: &[&str] = &["ref", "over", "class"];
+const DIVIDER_FIELDS: &[&str] = &["divider"];
+const DELAY_FIELDS: &[&str] = &["delay"];
 const SVG_FIELDS: &[&str] = &["source", "fit", "anchors"];
 const TABLE_FIELDS: &[&str] = &[
     "icon",
@@ -285,6 +326,16 @@ pub fn field_tables() -> BTreeMap<&'static str, Vec<&'static str>> {
         ("element:text", element(TEXT_FIELDS)),
         ("element:icon", element(ICON_FIELDS)),
         ("element:svg", element(SVG_FIELDS)),
+        ("element:sequence", element(SEQUENCE_FIELDS)),
+        ("participant", PARTICIPANT_FIELDS.to_vec()),
+        ("participant-group", GROUP_FIELDS.to_vec()),
+        ("step:message", MESSAGE_FIELDS.to_vec()),
+        ("step:fragment", FRAGMENT_FIELDS.to_vec()),
+        ("branch", BRANCH_FIELDS.to_vec()),
+        ("step:note", NOTE_FIELDS.to_vec()),
+        ("step:ref", REF_FIELDS.to_vec()),
+        ("step:divider", DIVIDER_FIELDS.to_vec()),
+        ("step:delay", DELAY_FIELDS.to_vec()),
         ("element:container", element(CONTAINER_FIELDS)),
         ("element:table", element(TABLE_FIELDS)),
         ("element:entity", element(ENTITY_FIELDS)),
@@ -321,6 +372,7 @@ enum ElKind {
     Text,
     Icon,
     Svg,
+    Sequence,
     Container,
     Table,
     Entity,
@@ -1092,16 +1144,17 @@ impl Rd<'_> {
             "text" => (TEXT_FIELDS, ElKind::Text),
             "icon" => (ICON_FIELDS, ElKind::Icon),
             "svg" => (SVG_FIELDS, ElKind::Svg),
+            "sequence" => (SEQUENCE_FIELDS, ElKind::Sequence),
             "container" => (CONTAINER_FIELDS, ElKind::Container),
             "table" => (TABLE_FIELDS, ElKind::Table),
             "entity" => (ENTITY_FIELDS, ElKind::Entity),
             other => {
                 let (msg, hint) = later_feature(other).map_or_else(
                     || {
-                        let known = ["box", "container", "text", "icon", "svg", "table", "entity"];
+                        let known = ["box", "container", "text", "icon", "svg", "sequence", "table", "entity"];
                         let h = nearest(known, other).map_or_else(
                             || {
-                                "Valid types in this version: box, container, text, icon, svg, table, entity."
+                                "Valid types in this version: box, container, text, icon, svg, sequence, table, entity."
                                     .to_string()
                             },
                             |n| format!("Did you mean '{n}'?"),
@@ -1158,6 +1211,10 @@ impl Rd<'_> {
         let mut source: Option<SvgSource> = None;
         let mut fit = SvgFit::default();
         let mut art_anchors = IndexMap::new();
+        let mut autonumber = false;
+        let mut participants = IndexMap::new();
+        let mut groups = IndexMap::new();
+        let mut steps = None;
         let mut columns: Option<&Node> = None;
         let mut rows: Option<&Node> = None;
         let mut row_styles: Option<&Node> = None;
@@ -1182,7 +1239,19 @@ impl Rd<'_> {
                     }
                     "text" if is_box => text_node = Some(v),
                     "text" => text = rd.string(v),
-                    "icon" if kind != ElKind::Text && kind != ElKind::Svg => icon = rd.string(v),
+                    "icon" if !matches!(kind, ElKind::Text | ElKind::Svg | ElKind::Sequence) => {
+                        icon = rd.string(v);
+                    }
+                    "autonumber" if kind == ElKind::Sequence => {
+                        autonumber = rd.boolean(v).unwrap_or(false);
+                    }
+                    "participants" if kind == ElKind::Sequence => {
+                        participants = rd.id_map(v, Rd::participant);
+                    }
+                    "groups" if kind == ElKind::Sequence => {
+                        groups = rd.id_map(v, Rd::participant_group);
+                    }
+                    "steps" if kind == ElKind::Sequence => steps = Some(rd.steps(v, 0)),
                     "source" if kind == ElKind::Svg => source = rd.svg_source(v),
                     "fit" if kind == ElKind::Svg => {
                         let table = [("contain", SvgFit::Contain), ("stretch", SvgFit::Stretch)];
@@ -1247,7 +1316,9 @@ impl Rd<'_> {
                 ElKind::Container => (!matches!(cont.slots.get("title"), Some(Slot::Text(_))))
                     .then_some("slots.title"),
                 ElKind::Table => title.is_none().then_some("title"),
-                ElKind::Text | ElKind::Icon | ElKind::Svg | ElKind::Entity => None,
+                ElKind::Text | ElKind::Icon | ElKind::Svg | ElKind::Sequence | ElKind::Entity => {
+                    None
+                }
             };
             if let Some(field) = missing {
                 self.err(
@@ -1290,6 +1361,22 @@ impl Rd<'_> {
                 badge,
                 icon,
             }
+        } else if kind == ElKind::Sequence {
+            if participants.is_empty() || steps.is_none() {
+                self.err(
+                    code::SCHEMA_MISSING_PROPERTY,
+                    span,
+                    "A sequence element needs 'participants' and 'steps'.",
+                    "Add participants: (id to name) and steps: (the messages in order).",
+                );
+                return None;
+            }
+            Body::Sequence(Sequence {
+                autonumber,
+                participants,
+                groups,
+                steps: steps.unwrap_or_default(),
+            })
         } else if kind == ElKind::Svg {
             let Some(source) = source else {
                 self.err(
@@ -1447,6 +1534,273 @@ impl Rd<'_> {
             return None;
         }
         found.pop()
+    }
+
+    fn participant(&mut self, node: &Node) -> Option<Participant> {
+        if let Kind::Scalar { value, .. } = &node.kind {
+            return Some(Participant {
+                text: value.clone(),
+                ..Participant::default()
+            });
+        }
+        let entries = self.entries(node, "a name or a {text, kind, icon, class} mapping")?;
+        self.unknown_fields(entries, PARTICIPANT_FIELDS);
+        let mut p = Participant::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "text" => p.text = rd.string(&e.value).unwrap_or_default(),
+                    "kind" => {
+                        p.kind = rd
+                            .enumeration(&e.value, &ParticipantKind::ALL)
+                            .unwrap_or_default();
+                    }
+                    "icon" => p.icon = rd.string(&e.value),
+                    "class" => p.class = rd.classes(&e.value),
+                    _ => {}
+                }
+            });
+        }
+        Some(p)
+    }
+
+    fn participant_group(&mut self, node: &Node) -> Option<ParticipantGroup> {
+        let entries = self.entries(node, "a {text, participants} mapping")?;
+        self.unknown_fields(entries, GROUP_FIELDS);
+        let mut g = ParticipantGroup::default();
+        for e in entries {
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                match e.key.as_str() {
+                    "text" => g.text = rd.string(&e.value).unwrap_or_default(),
+                    "participants" => g.participants = rd.ids(&e.value),
+                    _ => {}
+                }
+            });
+        }
+        Some(g)
+    }
+
+    /// An id, or a list of them.
+    fn ids(&mut self, node: &Node) -> Vec<Id> {
+        let one = |rd: &mut Self, n: &Node| {
+            let text = rd.string(n)?;
+            match Id::parse(&text) {
+                Ok(id) => Some(id),
+                Err(d) => {
+                    rd.push(d, n.span);
+                    None
+                }
+            }
+        };
+        match &node.kind {
+            Kind::Seq { items, .. } => items
+                .iter()
+                .enumerate()
+                .filter_map(|(i, n)| {
+                    self.at(i.to_string(), |rd| {
+                        rd.record(n.span, n.span);
+                        one(rd, n)
+                    })
+                })
+                .collect(),
+            _ => one(self, node).into_iter().collect(),
+        }
+    }
+
+    fn steps(&mut self, node: &Node, depth: usize) -> Vec<Step> {
+        if depth > self.limits.depth {
+            if let Some(d) = self.limits.check_depth(depth) {
+                let loc = self.loc(node.span);
+                self.diags.push(d.at(loc));
+            }
+            return Vec::new();
+        }
+        let Some(items) = self.items(node, "a list of steps") else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (i, n) in items.iter().enumerate() {
+            let step = self.at(i.to_string(), |rd| {
+                rd.record(n.span, n.span);
+                rd.count_parts(1, n.span)
+                    .then(|| rd.step(n, depth))
+                    .flatten()
+            });
+            out.extend(step);
+        }
+        out
+    }
+
+    /// One step: its kind is told by the key it has.
+    fn step(&mut self, node: &Node, depth: usize) -> Option<Step> {
+        let entries = self.entries(node, "a step such as {from, to, text}")?;
+        let has = |key: &str| entries.iter().any(|e| e.key == key);
+        let fields = if has("fragment") {
+            FRAGMENT_FIELDS
+        } else if has("note") {
+            NOTE_FIELDS
+        } else if has("ref") {
+            REF_FIELDS
+        } else if has("divider") {
+            DIVIDER_FIELDS
+        } else if has("delay") {
+            DELAY_FIELDS
+        } else {
+            MESSAGE_FIELDS
+        };
+        self.unknown_fields(entries, fields);
+        let mut found = StepParts::default();
+        for e in entries {
+            if !fields.contains(&e.key.as_str()) {
+                continue;
+            }
+            self.at(e.key.clone(), |rd| {
+                rd.record(e.key_span, e.value.span);
+                rd.step_key(&mut found, &e.key, &e.value, depth);
+            });
+        }
+        if has("fragment") {
+            return self.fragment(node, found);
+        }
+        if has("note") {
+            return self.note(node, found);
+        }
+        if has("ref") {
+            if found.over.is_empty() {
+                self.err(
+                    code::SCHEMA_MISSING_PROPERTY,
+                    node.span,
+                    "A ref needs 'over'.",
+                    "Add over: with the participants it covers.",
+                );
+                return None;
+            }
+            return Some(Step::Ref(Reference {
+                name: found.reference?,
+                over: found.over,
+                class: found.message.class,
+            }));
+        }
+        if has("divider") {
+            return Some(Step::Divider {
+                divider: found.divider?,
+            });
+        }
+        if has("delay") {
+            return Some(Step::Delay {
+                delay: found.delay?,
+            });
+        }
+        if found.message.from.is_none() && found.message.to.is_none() {
+            self.err(
+                code::SCHEMA_MISSING_PROPERTY,
+                node.span,
+                "A step needs 'from' or 'to', or else 'fragment', 'note', 'ref', 'divider' or 'delay'.",
+                "Add from: and to: with participant ids.",
+            );
+            return None;
+        }
+        Some(Step::Message(found.message))
+    }
+
+    fn step_key(&mut self, found: &mut StepParts, key: &str, v: &Node, depth: usize) {
+        let m = &mut found.message;
+        match key {
+            "from" => m.from = self.ids(v).pop(),
+            "to" => m.to = self.ids(v).pop(),
+            "text" => m.text = self.string(v).unwrap_or_default(),
+            "type" => m.kind = self.enumeration(v, &MessageKind::ALL).unwrap_or_default(),
+            "activate" => m.activate = self.boolean(v).unwrap_or(false),
+            "deactivate" => m.deactivate = self.boolean(v).unwrap_or(false),
+            "create" => m.create = self.boolean(v).unwrap_or(false),
+            "destroy" => m.destroy = self.boolean(v).unwrap_or(false),
+            "class" => m.class = self.classes(v),
+            "fragment" => found.fragment = self.enumeration(v, &FragmentKind::ALL),
+            "steps" => found.steps = self.steps(v, depth + 1),
+            "else" => found.branches = self.branches(v, depth + 1),
+            "note" => found.note = self.string(v),
+            "ref" => found.reference = self.string(v),
+            "divider" => found.divider = self.string(v),
+            "delay" => found.delay = self.string(v),
+            "over" => found.over = self.ids(v),
+            "left-of" => found.left = self.ids(v),
+            "right-of" => found.right = self.ids(v),
+            _ => {}
+        }
+    }
+
+    fn fragment(&mut self, node: &Node, found: StepParts) -> Option<Step> {
+        let kind = found.fragment?;
+        if !found.branches.is_empty() && !kind.has_branches() {
+            self.err(
+                code::SCHEMA_UNKNOWN_PROPERTY,
+                node.span,
+                format!("A '{}' fragment has no 'else'.", kind.as_str()),
+                "Only alt, par and critical take else.",
+            );
+        }
+        Some(Step::Fragment(Fragment {
+            fragment: kind,
+            text: found.message.text,
+            steps: found.steps,
+            branches: found.branches,
+            class: found.message.class,
+        }))
+    }
+
+    fn note(&mut self, node: &Node, mut found: StepParts) -> Option<Step> {
+        let places = [&found.over, &found.left, &found.right];
+        if places.iter().filter(|p| !p.is_empty()).count() != 1 {
+            self.err(
+                code::SCHEMA_MISSING_PROPERTY,
+                node.span,
+                "A note needs exactly one of 'over', 'left-of' and 'right-of'.",
+                "Add over: with a participant id.",
+            );
+            return None;
+        }
+        let place = if let Some(id) = found.left.pop() {
+            NotePlace::LeftOf(id)
+        } else if let Some(id) = found.right.pop() {
+            NotePlace::RightOf(id)
+        } else {
+            NotePlace::Over(found.over)
+        };
+        Some(Step::Note(Note {
+            note: found.note?,
+            place,
+            class: found.message.class,
+        }))
+    }
+
+    fn branches(&mut self, node: &Node, depth: usize) -> Vec<Branch> {
+        let Some(items) = self.items(node, "a list of {text, steps} branches") else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for (i, n) in items.iter().enumerate() {
+            let branch = self.at(i.to_string(), |rd| {
+                rd.record(n.span, n.span);
+                let entries = rd.entries(n, "a {text, steps} mapping")?;
+                rd.unknown_fields(entries, BRANCH_FIELDS);
+                let mut b = Branch::default();
+                for e in entries {
+                    rd.at(e.key.clone(), |rd| {
+                        rd.record(e.key_span, e.value.span);
+                        match e.key.as_str() {
+                            "text" => b.text = rd.string(&e.value).unwrap_or_default(),
+                            "steps" => b.steps = rd.steps(&e.value, depth),
+                            _ => {}
+                        }
+                    });
+                }
+                Some(b)
+            });
+            out.extend(branch);
+        }
+        out
     }
 
     fn column(&mut self, node: &Node) -> Option<Column> {

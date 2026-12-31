@@ -62,7 +62,11 @@ fn edit(d: &mut Diagram, pick: usize, kind: u8, tag: &str) -> usize {
                 *text = format!("edited {tag}");
                 old
             }
-            Body::Svg(_) | Body::Container(_) | Body::Table(_) | Body::Entity(_) => {
+            Body::Sequence(_)
+            | Body::Svg(_)
+            | Body::Container(_)
+            | Body::Table(_)
+            | Body::Entity(_) => {
                 let old = el.name.as_deref().map_or(0, lines);
                 el.name = Some(format!("edited {tag}"));
                 old
