@@ -128,6 +128,13 @@ fn shallow_enough(source: &str) -> bool {
     true
 }
 
+/// Whether CSS asks for something whose cost has no bound in the size of the art: a filter (a
+/// blur of any radius) or a dash pattern (any number of dashes).
+fn costly_css(css: &str) -> bool {
+    let lower = css.to_ascii_lowercase();
+    lower.contains("filter") || lower.contains("stroke-dasharray")
+}
+
 /// Refuses anything that is not a plain drawing.
 fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
     let too_large = |what: &str| refuse(code::SVG_TOO_LARGE, format!("The SVG has {what}."));
@@ -151,13 +158,17 @@ fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
         let name = node.tag_name().name();
         if name == "style" {
             let css: String = node.descendants().filter_map(|n| n.text()).collect();
-            if css.contains('\\') || css.contains('@') || external_url(&css) {
+            if css.contains('\\') || css.contains('@') || external_url(&css) || costly_css(&css) {
                 return Err(unsafe_art(
-                    "<style> may not import, escape or load anything.",
+                    "<style> may not import, escape, load, filter or dash anything.",
                 ));
             }
         } else if !ELEMENTS.contains(&name) && !IGNORED.contains(&name) {
             return Err(unsafe_art(format!("<{name}> is not allowed.")));
+        }
+        // With two, which one the renderer follows is not ours to say.
+        if node.attributes().filter(|a| a.name() == "href").count() > 1 {
+            return Err(unsafe_art("An element may have only one href."));
         }
         for a in node.attributes() {
             let (key, value) = (a.name(), a.value());
@@ -171,6 +182,10 @@ fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
             }
             if external_url(value) || value.contains('\\') && key == "style" {
                 return Err(unsafe_art("url() may only point inside the document."));
+            }
+            let dashed = key == "stroke-dasharray" && value.trim() != "none";
+            if key == "filter" || dashed || key == "style" && costly_css(value) {
+                return Err(unsafe_art("Filters and dash patterns are not allowed."));
             }
         }
         if name == "use" {
@@ -188,7 +203,12 @@ fn check_elements(document: &roxmltree::Document<'_>) -> Result<(), Refused> {
             .and_then(|a| a.value().strip_prefix('#'));
         let holds_use = document
             .descendants()
-            .filter(|n| target.is_some() && n.attribute("id") == target)
+            .filter(|n| {
+                // `id` and `xml:id` alike.
+                target.is_some()
+                    && n.attributes()
+                        .any(|a| a.name() == "id" && Some(a.value()) == target)
+            })
             .any(|n| n.descendants().any(|d| d.tag_name().name() == "use"));
         if holds_use {
             return Err(unsafe_art("A <use> may not repeat another <use>."));

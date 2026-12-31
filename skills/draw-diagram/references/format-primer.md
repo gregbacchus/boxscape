@@ -197,7 +197,7 @@ Every diagnostic code, its default severity and what it means.
 | `erd.bad_cardinality` | Error | A cardinality value is unknown, or an end has both a marker and a cardinality. |
 | `marker.duplicate` | Warning | Two callouts carry the same marker label. |
 | `marker.unmatched` | Warning | A marker has no note with its label, or a note has no marker to show where it belongs. |
-| `svg.unsafe` | Error | A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, text, or an element other than shapes, gradients, clip paths and styles. |
+| `svg.unsafe` | Error | A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, a dash pattern, text, or an element other than shapes, gradients, clip paths and styles. |
 | `svg.no_bounds` | Error | A custom SVG has no viewBox, and no width and height. |
 | `svg.too_large` | Error | A custom SVG has too many elements, nests too deeply or is too big on one side. |
 | `meta.no_title` | Warning | The diagram has no `title`. |

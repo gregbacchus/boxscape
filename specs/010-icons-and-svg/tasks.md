@@ -26,3 +26,17 @@
 Not built in 010, and to be specified before they are: other installable sets (FR-007), recording a
 set's version in a diagram (FR-008; versions are fixed per boxscape release), anchor ranges and the
 ellipse anchor family on art (001 FR-025, FR-025a), and SVG used as an `icon:`.
+
+## Security review
+
+Custom SVG and the brand pack download were reviewed after T013. Fixed, with regressions in
+`crates/boxscape-core/tests/svg_attacks.rs`:
+
+- Filter functions (`filter="blur(100000)"`) and tiny `stroke-dasharray` patterns hung the
+  renderer. Both are now refused, which also refuses honest dashed outlines in custom art.
+- A second `href`, or `xml:id`, got past the check for a `<use>` of a `<use>`.
+- The work budget ignored what `<use>` repeats.
+
+Not changed: art is parsed again for validation, layout and drawing without being charged to the
+work budget; the 4 MiB total bounds it. An installed brand pack is trusted as written (its source
+is checked by SHA-256 at install).
