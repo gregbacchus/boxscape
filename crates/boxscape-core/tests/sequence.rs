@@ -116,3 +116,42 @@ fn a_sequence_is_drawn_and_sized_to_its_content() {
     .unwrap();
     assert!(png.width > 300 && png.height > 300);
 }
+
+#[test]
+fn a_participant_cannot_create_itself() {
+    let loaded = read(
+        "    participants:\n      a: A\n    steps:\n      - from: a\n        to: a\n        create: true\n",
+    );
+    assert!(
+        loaded
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "sequence.lifetime")
+    );
+}
+
+#[test]
+fn creation_in_a_further_branch_counts_afterwards() {
+    let loaded = read(
+        "    participants:\n      a: A\n      b: B\n    steps:\n      - fragment: alt\n        steps: []\n        else:\n          - steps:\n              - from: a\n                to: b\n                create: true\n      - from: a\n        to: b\n",
+    );
+    assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+}
+
+#[test]
+fn only_the_first_unknown_names_get_a_suggestion() {
+    let steps = "      - from: a\n        to: bb\n".repeat(30);
+    let loaded = read(&format!(
+        "    participants:\n      a: A\n      bc: B\n    steps:\n{steps}"
+    ));
+    let guessed = loaded
+        .diagnostics
+        .iter()
+        .filter(|d| {
+            d.hint
+                .as_deref()
+                .is_some_and(|h| h.starts_with("Did you mean"))
+        })
+        .count();
+    assert_eq!((loaded.diagnostics.len(), guessed), (30, 20));
+}

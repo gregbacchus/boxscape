@@ -8,6 +8,9 @@ use crate::model::element::Body;
 use crate::model::id::Id;
 use crate::model::sequence::{Message, MessageKind, NotePlace, Sequence, Step};
 
+/// Unknown names that get a "did you mean": each search reads every name.
+const SUGGESTIONS: usize = 20;
+
 /// What has happened so far.
 #[derive(Clone, Default)]
 struct State<'a> {
@@ -23,6 +26,8 @@ struct Walk<'a, 'c, 'd> {
     /// Participants that some message creates.
     born: BTreeSet<&'a Id>,
     path: String,
+    /// Suggestions still to make.
+    suggestions: usize,
 }
 
 impl<'a> Walk<'a, '_, '_> {
@@ -38,7 +43,11 @@ impl<'a> Walk<'a, '_, '_> {
             return true;
         }
         let names = self.seq.participants.keys().map(Id::as_str);
-        let hint = nearest(names, id.as_str()).map_or_else(
+        let near = (self.suggestions > 0)
+            .then(|| nearest(names, id.as_str()))
+            .flatten();
+        self.suggestions = self.suggestions.saturating_sub(1);
+        let hint = near.map_or_else(
             || "Declare it under participants.".to_string(),
             |n| format!("Did you mean '{n}'?"),
         );
@@ -60,11 +69,22 @@ impl<'a> Walk<'a, '_, '_> {
             match step {
                 Step::Message(m) => self.message(m, &path, state),
                 Step::Fragment(f) => {
+                    // Each branch starts from a copy of what is known.
+                    let size = state.calls.len() + state.created.len() + state.active.len();
+                    let copies = f.branches.len() + 1;
+                    if self
+                        .cx
+                        .spend(u64::try_from(size * copies).unwrap_or(u64::MAX))
+                    {
+                        return;
+                    }
                     let before = state.clone();
                     self.steps(&f.steps, &format!("{path}.steps"), state);
                     for (b, branch) in f.branches.iter().enumerate() {
                         let mut other = before.clone();
                         self.steps(&branch.steps, &format!("{path}.else.{b}.steps"), &mut other);
+                        // What any branch creates has a head from there on.
+                        state.created.extend(other.created);
                     }
                 }
                 Step::Note(n) => match &n.place {
@@ -100,7 +120,8 @@ impl<'a> Walk<'a, '_, '_> {
                 .filter(|id| self.known(id, &format!("{path}.to")));
         if m.create {
             match to {
-                Some(id) if state.created.insert(id) && !state.destroyed.contains(id) => {}
+                Some(id)
+                    if from != to && state.created.insert(id) && !state.destroyed.contains(id) => {}
                 _ => self.report(
                     code::SEQUENCE_LIFETIME,
                     &format!("{path}.create"),
@@ -192,6 +213,7 @@ pub fn check(cx: &mut Cx<'_>) {
             seq,
             born,
             path: f.path.clone(),
+            suggestions: SUGGESTIONS,
         };
         let path = format!("{}.steps", walk.path);
         walk.steps(&seq.steps, &path, &mut State::default());
