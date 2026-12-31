@@ -9,19 +9,8 @@ use crate::diag::{Diagnostic, code};
 use crate::geom::result::{IconGeometry, Rect};
 use crate::model::svg::{Svg, SvgFit};
 use crate::model::theme::Style;
+use crate::svg::parse;
 use crate::value::Num;
-
-/// Parses SVG that may not pull in anything from outside itself.
-fn parse(text: &str) -> Option<usvg::Tree> {
-    let options = usvg::Options {
-        image_href_resolver: usvg::ImageHrefResolver {
-            resolve_data: Box::new(|_, _, _| None),
-            resolve_string: Box::new(|_, _| None),
-        },
-        ..usvg::Options::default()
-    };
-    usvg::Tree::from_str(text, &options).ok()
-}
 
 impl Canvas {
     /// Draws custom art, which validation has accepted, into the box of its element.
@@ -43,7 +32,10 @@ impl Canvas {
         let uses = art.normalized.matches("<use").count();
         let repeats = u64::try_from(uses).unwrap_or(u64::MAX).saturating_add(1);
         let cost = area(r).saturating_mul(1 + shapes / 64);
-        self.spend(cost.saturating_mul(repeats))?;
+        self.spend(
+            cost.saturating_mul(repeats)
+                .saturating_add(art.dashes * 100),
+        )?;
         let tree = parse(&art.normalized).ok_or_else(failed)?;
         let placed = crate::svg::place(
             art.view,

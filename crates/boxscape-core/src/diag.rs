@@ -718,7 +718,7 @@ pub mod code {
         ),
         (
             "svg.unsafe",
-            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, a dash pattern, text, or an element other than shapes, gradients, clip paths and styles.",
+            "A custom SVG holds something that is not allowed: a script, an event handler, a link outside itself, a filter, text, or an element other than shapes, gradients, clip paths and styles.",
         ),
         (
             "svg.no_bounds",
@@ -726,7 +726,7 @@ pub mod code {
         ),
         (
             "svg.too_large",
-            "A custom SVG has too many elements, nests too deeply or is too big on one side.",
+            "A custom SVG has too many elements or dashes, nests too deeply or is too big on one side.",
         ),
         ("meta.no_title", "The diagram has no `title`."),
         (
