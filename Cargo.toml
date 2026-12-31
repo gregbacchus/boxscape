@@ -3,15 +3,15 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/gregbacchus/boxscape"
 rust-version = "1.85"
 
 [workspace.dependencies]
-boxscape-core = { path = "crates/boxscape-core", version = "0.4.0" }
-boxscape-brands = { path = "crates/boxscape-brands", version = "0.4.0" }
+boxscape-core = { path = "crates/boxscape-core", version = "0.5.0" }
+boxscape-brands = { path = "crates/boxscape-brands", version = "0.5.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 schemars = { version = "1", features = ["indexmap2"] }

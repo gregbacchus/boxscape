@@ -193,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "boxscape-brands"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "boxscape-core",
  "flate2",
@@ -206,7 +206,7 @@ dependencies = [
 
 [[package]]
 name = "boxscape-cli"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "assert_cmd",
  "base64 0.23.1",
@@ -222,7 +222,7 @@ dependencies = [
 
 [[package]]
 name = "boxscape-core"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "diffy",
  "indexmap",
@@ -243,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "boxscape-mcp"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "boxscape-brands",
@@ -2384,7 +2384,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.4.1"
+version = "0.5.0"
 dependencies = [
  "boxscape-core",
  "serde_json",
